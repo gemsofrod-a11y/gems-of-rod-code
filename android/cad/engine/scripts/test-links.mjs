@@ -172,6 +172,14 @@ const bodyKept = r => { const why = seated(r); if (why) return why;
   return lost > 0.01 ? `corps entamé de ${lost.toFixed(2)} mm³ par les sièges` : null; };
 for (const cut of ['rond', 'ovale', 'coussin', 'poire', 'marquise', 'emeraude', 'princesse', 'coeur', 'radiant', 'asscher', 'trillion', 'baguette'])
   for (const setting of ['griffes', 'clos', 'tulipe']) for (const center of [5, 10]) { nFab++; run(`sièges · ${cut} · ${setting} · ${center} mm`, { cut, setting, center, shankStyle: 'effile', halo: 0, pave: false }, true, false, bodyKept); }
+// 19/12/2026 (rapport de Sébastien : « le métal se coupe en 20 morceaux une fois les sièges creusés ») : chaque pierre
+// d'ornement, sur plusieurs corps et en plusieurs tailles, garde un seul morceau une fois ses sièges creusés (le pavé
+// débordait du corps et ses grains ne tenaient plus à rien ; le serti étoilé enfermait sa pierre dans la plaque)
+for (const type of ['pierre-clos', 'pierre-cluster', 'pierre-etoile', 'pierre-grains', 'pierre-griffes', 'pierre-pave', 'pierre-rang-onde', 'rang-pierres'])
+  for (const shankStyle of ['effile', 'bombe', 'droit']) for (const size of [1.2, 2.5]) { nFab++;
+    run(`sièges · ${type} · ${shankStyle} · ${size} mm`, { mode: 'libre', shankStyle, halo: 0, pave: false, metal: 'argent', elements: [{ type, th: 0.6, size, metal: 'rose' }] }, true, false, seated); }
+for (const cut of ['rond', 'ovale', 'poire', 'coeur', 'emeraude', 'trillion']) { nFab++;   // marquise de 2,5 mm : ses pointes plongent dans un corps effilé (alerte légitime)
+  run(`sièges · serti étoilé · ${cut}`, { mode: 'libre', shankStyle: 'effile', halo: 0, pave: false, elements: [{ type: 'pierre-etoile', th: 0.5, cut, size: 2.5 }] }, true, false, seated); }
 // alerte « pierre qui coupe le métal » : doit se déclencher quand une pierre de chaton tranche le corps
 const cuts3 = r => { const L = checkLinks(r.parts), P = r.parts.filter(p => p.kind !== 'calque'); return confirmCuts(wasm, gemIntrusions(P, p => L.W[P.indexOf(p)]), ps => solid({ parts: ps })); };
 for (const [label, cfg] of [['chaton ajouté enfoncé de 2 mm (création libre)', { mode: 'libre', shankStyle: 'effile', halo: 0, pave: false, sides: [{ th: 0, d: 10, cut: 'marquise', off: [0, -2, 0] }] }],

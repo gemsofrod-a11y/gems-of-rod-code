@@ -73,7 +73,13 @@ export function earCases(buildRing, mats, bad) {
   });
   const free = { at: 'p1', p: [-2, -6], type: 'libre', back: 'disque', els: [{ kind: 'pierre', size: 2.2, x: 0, y: 0 }, { kind: 'motif', motif: 'fleur', size: 6, x: 4, y: -4 }, { kind: 'bille', size: 1.6, x: -3, y: -6 }] };
   const items = [{ kind: 'perle', t: 0.3, size: 3 }, { kind: 'station', t: 0.5, size: 2.5, gem: 'saphir' }, { kind: 'pampille', t: 0.7, len: 10, end: 'perle', endSize: 3 },
-    { kind: 'breloque', t: 0.85, motif: 'coeur', size: 5 }, { kind: 'breloque', t: 0.2, motif: 'lune', size: 6, len: 6 }, { kind: 'pampille', t: 0.5, len: 0, end: 'etoile', endSize: 4 }];
+    { kind: 'breloque', t: 0.85, motif: 'coeur', size: 5 }, { kind: 'breloque', t: 0.2, motif: 'lune', size: 6, len: 6 }, { kind: 'pampille', t: 0.5, len: 0, end: 'etoile', endSize: 4 },
+    // pièces du collier libre (20/12/2026) : chacune directement sur la chaîne, au bout d'une chaîne d'accroche, et tournée
+    ...[{ kind: 'perle-clou', bead: 'perle', shape: 'goutte', size: 3 }, { kind: 'grappe', bead: 'grenat', size: 2.4, n: 7 }, { kind: 'gland', n: 9, tl: 12 },
+      { kind: 'cabochon', gem: 'labradorite', cut: 'cabochon-poire', size: 5, turn: 180 }, { kind: 'medaille', size: 7, style: 'perle' },
+      { kind: 'medaille', size: 8, style: 'pierre', gem: 'rubis' }, { kind: 'initiale', letter: 'M', font: 'anglaise', size: 6 }, { kind: 'initiale', letter: 'S', font: 'didot', size: 5 },
+      { kind: 'barrette', size: 10, turn: 90 }, { kind: 'barrette', size: 8 }, { kind: 'cadenas', size: 5 }]
+      .flatMap((it, i) => [{ ...it, t: 0.3 + 0.04 * i }, { ...it, t: 0.6, len: 8 + i, chain: i % 2 ? 'forcat' : 'fine' }])];
   for (const side of ['droite', 'gauche']) {
     ear(`chaînes libres ${side}`, { side, holes: [free, studs[0], studs[3]], chains: [
       { a: { hole: 'p1', el: 1 }, b: { hole: 'lobe1' }, chain: 'fine', drop: 5, items },
@@ -92,6 +98,26 @@ export function earCases(buildRing, mats, bad) {
     { at: 'lobe1', type: 'puce', gem: 'diamant', cut: 'rond', size: 3, set: 'griffes', back: 'papillon' }], chains: [
     { a: { hole: 'lobe1' }, b: { hole: 'p1' }, chain: 'fine', drop: 5, items: [{ kind: 'perle', t: 0.3, gem: 'perle', size: 2.4 }, { kind: 'station', t: 0.55, gem: 'saphir', size: 2 }, { kind: 'pampille', t: 0.75, len: 6, end: 'goutte', endGem: 'rubis' }] },
     { a: { chain: 0, t: 0.45 }, chain: 'fine', len: 12, end: 'etoile', items: [{ kind: 'breloque', t: 1, motif: 'lune', size: 3 }] }] });
+  // chaîne arrière (20/12/2026) : part de la puce, passe sous le lobe et remonte au fermoir (1 à 3 brins, creux, chaque fermoir)
+  for (const side of ['droite', 'gauche']) for (const back of ['papillon', 'disque', 'bille']) for (const at of ['lobe1', 'lobe2', 'lobe3']) for (const strands of [1, 2]) {
+    const J = { ...jewelOfType(at, 'puce'), gem: 'diamant', cut: 'rond', size: 2.6, set: 'griffes', back };
+    ear(`chaîne sous le lobe ${at} ${back} ${strands} ${side}`, { side, holes: [J], chains: [{ a: { hole: at }, b: { hole: at, back: true }, chain: strands > 1 ? 'fine' : 'forcat', drop: 3 + strands, strands, gap: 3,
+      items: [{ kind: 'perle', t: 0.25, size: 2 }, { kind: 'breloque', t: 0.5, motif: 'etoile', size: 4 }] }] });
+  }
+  // scènes de démonstration « oreille-chaine-arriere » / « oreille-pieces » (App.kt), à l'identique
+  ear('démo chaîne arrière', { holes: [{ at: 'lobe1', type: 'puce', gem: 'diamant', cut: 'rond', size: 3.2, set: 'griffes', back: 'papillon' },
+    { at: 'lobe2', type: 'puce', gem: 'diamant', cut: 'rond', size: 2.4, set: 'griffes', back: 'papillon' }, { at: 'helix', type: 'puce', gem: 'diamant', cut: 'rond', size: 2, set: 'clos', back: 'disque' }],
+  chains: [{ a: { hole: 'lobe1' }, b: { hole: 'lobe1', back: true }, chain: 'fine', drop: 4, strands: 2, gap: 4, items: [{ kind: 'perle-clou', t: 0.3, bead: 'perle', shape: 'ronde', size: 2.2 }] },
+    { a: { hole: 'lobe2' }, b: { hole: 'lobe1' }, chain: 'fine', drop: 5, items: [{ kind: 'breloque', t: 0.5, motif: 'soleil', size: 4 }] }] });
+  ear('démo pièces', { holes: [{ at: 'lobe1', type: 'anneau', R: 3.6, wire: 1, stones: 0 }, { at: 'lobe2', type: 'anneau', R: 3.4, wire: 1, stones: 0 },
+    { at: 'helix', type: 'puce', gem: 'saphir', cut: 'rond', size: 2.2, set: 'clos', back: 'disque' }], chains: [
+    { a: { hole: 'lobe1' }, b: { hole: 'lobe2' }, chain: 'fine', drop: 9, items: [{ kind: 'perle-clou', t: 0.22, bead: 'perle', shape: 'goutte', size: 2.6 },
+      { kind: 'medaille', t: 0.5, size: 5, style: 'perle' }, { kind: 'initiale', t: 0.78, letter: 'S', font: 'didot', size: 4.5 }] },
+    { a: { hole: 'helix' }, chain: 'fine', len: 24, items: [{ kind: 'barrette', t: 0.45, size: 7, turn: 90 }, { kind: 'cabochon', t: 0.97, gem: 'labradorite', cut: 'cabochon-poire', size: 4, turn: 180 }] }] });
+  ear('chaîne sous le lobe vers une autre puce', { holes: [studs[0], { ...studs[0], at: 'lobe2' }], chains: [{ a: { hole: 'lobe1' }, b: { hole: 'lobe2', back: true }, drop: 4 }] });
+  ear('chaîne sous le lobe depuis un trou percé', { holes: [{ at: 'p1', p: [2, -24], type: 'puce', gem: 'saphir', size: 2.4, back: 'papillon' }], chains: [{ a: { hole: 'p1' }, b: { hole: 'p1', back: true }, drop: 5 }] });
+  { const r = buildRing({ ...DEFAULT, jewel: 'oreille', stage: 3, ear: { holes: [jewelOfType('helix', 'puce')], chains: [{ a: { hole: 'helix' }, b: { hole: 'helix', back: true } }] } }, mats); n++;
+    if (!r.assembly().floating.length) bad.push('oreille chaîne sous le bord depuis l’hélix (trop loin) : non signalée'); }
   { const r = buildRing({ ...DEFAULT, jewel: 'oreille', stage: 3, ear: { holes: [studs[0]], chains: [{ a: { chain: 3, t: 0.5 }, len: 10 }] } }, mats); n++;
     if (!r.assembly().floating.length) bad.push('oreille chaîne vers une chaîne absente : non signalée'); }
   return n;

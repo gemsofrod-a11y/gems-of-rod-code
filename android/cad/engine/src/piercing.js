@@ -11,6 +11,8 @@ import { gemById } from './gems.js';
 import { earGeometry, earPoint, earAt, earNormal, edgeAlong, EAR_HOLES } from './ear.js';
 import { linkGeo, sphereGeo, CHAINS, BEADS, beadById, beadGeo, beadMat, beadLen } from './necklace.js';
 import { motifParts } from './catalogue.js';
+import { Font } from 'three/examples/jsm/loaders/FontLoader.js';
+import FONTS from './fonts.json' with { type: 'json' };
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const Z = V(0, 0, 1);
@@ -39,7 +41,7 @@ const DANGLE_OK = new Set(['lobe1', 'lobe2', 'lobe3', 'helix', 'helix-bas', 'tra
 const ROLE_NAME = { tige: 'Tige', fermoir: 'Fermoir', chaine: 'Chaînes' };
 const MSG = ['Enfoncé dans la peau', 'Fermoir dans la peau', 'Tige trop courte', 'Touche la peau entre les trous', 'Touche le bijou voisin', 'Traverse l’oreille',
   'Accrochée à un trou sans bijou', 'Chaîne dans la peau'];
-const CHAIN_NAME = 'Chaîne';
+const CHAIN_NAME = 'Chaîne', BACK_NAME = 'Derrière, au fermoir', FAR_MSG = 'Trop loin du bord : la chaîne ne peut pas passer sous l’oreille';
 
 const typeLabel = t => (EAR_TYPES.find(x => x[0] === t) || EAR_TYPES[0])[1];
 // Trous percés où l'on veut (19/12/2026, demande de Sébastien) : `at` = « p1 », « p2 »… ; la position (mm) est gardée dans
@@ -195,7 +197,9 @@ function postAndBack(J, F, base, out, info) {
   const tC = base.clone().sub(C.position).dot(F.N);
   const len = back === 'papillon' ? Math.max(10, Math.ceil((tC + 3.9) * 2) / 2) : back === 'bille' ? Math.ceil((tC + 1.6) * 2) / 2 : Math.ceil((tC + 0.7) * 2) / 2;
   out.push(C, rodW(base.clone().addScaledVector(F.N, 0.3), pt(len), r, 'tige'));
-  Object.assign(info, { gauge: g, post: len, skin: tOut - tIn, back });
+  // point d'accroche derrière l'oreille (chaîne qui passe sous le lobe et remonte au fermoir) : boucle soudée sous le fermoir
+  const bc = C.position.clone().addScaledVector(F.N, back === 'disque' ? -0.45 : -1.2);
+  Object.assign(info, { gauge: g, post: len, skin: tOut - tIn, back, backAt: bc, backHook: bc.clone().addScaledVector(F.U, back === 'disque' ? -2.6 : -1.75) });
 }
 
 // ---------- Décors posés sur la peau ----------
@@ -243,6 +247,27 @@ function drapePath(A, B, sag, r) {
   const n = Math.max(16, Math.ceil(A.distanceTo(B) / 0.4)), P = [];
   for (let i = 0; i <= n; i++) { const t = i / n, q = A.clone().lerp(B, t); q.y -= 4 * sag * t * (1 - t); q.z += 1.2 * sag * t * (1 - t) * 0.15; P.push(q); }
   layOn(P, r); relax(P, r); return P;
+}
+/** Pose un point hors de l'épaisseur de l'oreille, du côté le plus proche (devant ou derrière). */
+function layBoth(P, r) {
+  P.forEach((q, i) => { if (i === 0 || i === P.length - 1) return; const s = earAt(q.x, q.y); if (!s.inside || q.z > s.front + r + GAP || q.z < s.back - r - GAP) return;
+    q.z = q.z > (s.front + s.back) / 2 ? s.front + r + GAP : s.back - r - GAP; });
+}
+/**
+ * Chaîne qui part de A devant l'oreille, passe sous le bord (le lobe) et remonte derrière jusqu'à B (au fermoir) :
+ * la « chaîne arrière » des puces à chaîne. Le creux `sag` se prend sous le bord. Null si le bord est trop loin sous A.
+ */
+function wrapPath(A, B, sag, r) {
+  const x = (A.x + B.x) / 2; let y = Math.min(A.y, B.y), last = null;
+  for (let k = 0; k < 90; k++, y -= 0.25) { const s = earAt(x, y); if (!s.inside) break; last = { y, s }; }
+  if (!last || earAt(x, y).inside || A.y - y > 22) return null;
+  const yb = y - Math.max(1, sag), zf = last.s.front, zb = last.s.back, zm = (zf + zb) / 2, h = (zf - zb) / 2 + r + GAP + 0.6;
+  const key = [A, V(A.x * 0.6 + x * 0.4, (A.y + y) / 2, zf + r + GAP), V(x, y + 0.6, zf + r + GAP + 0.2)];
+  for (let k = 1; k < 8; k++) { const a = Math.PI * k / 8; key.push(V(x, y - (y - yb) * Math.sin(a) - 0.2, zm + h * Math.cos(a))); }
+  key.push(V(x, y + 0.6, zb - r - GAP - 0.2), V(B.x * 0.6 + x * 0.4, (B.y + y) / 2, zb - r - GAP), B);
+  const curve = new THREE.CatmullRomCurve3(key), n = Math.max(30, Math.ceil(curve.getLength() / 0.35)), P = curve.getPoints(n);
+  for (let k = 0; k < 3; k++) { layBoth(P, r); for (let i = 1; i < P.length - 1; i++) P[i].lerpVectors(P[i - 1], P[i + 1], 0.5).lerp(P[i], 0.5); }
+  layBoth(P, r); return P;
 }
 /** Chaîne qui pend d'aplomb depuis A sur `len` mm (posée sur la peau si elle passe devant l'oreille). */
 function hangPath(A, len, r, dx = 0) {
@@ -680,7 +705,84 @@ const markerMat = new THREE.MeshBasicMaterial({ color: 0x2a2e35, transparent: tr
 const markerOn = new THREE.MeshBasicMaterial({ color: 0xc9a45c });
 
 // ---------- Éléments accrochés le long d'une chaîne ----------
-export const CHAIN_ITEMS = [['perle', 'Perle enfilée'], ['station', 'Pierre sertie'], ['pampille', 'Pampille'], ['breloque', 'Breloque']];
+// mêmes pièces que sur le collier libre (20/12/2026, demande de Sébastien : « même principe que les colliers pour les éléments »),
+// à l'échelle d'une boucle d'oreille : chacune pend d'aplomb de la chaîne, par une chaîne d'accroche (len) si on veut, et se tourne
+// au quart de tour (turn)
+export const CHAIN_ITEMS = [['perle', 'Perle enfilée'], ['station', 'Pierre sertie'], ['pampille', 'Pampille'], ['breloque', 'Breloque'],
+  ['perle-clou', 'Perle sur clou'], ['grappe', 'Grappe de perles'], ['gland', 'Gland (pompon de chaînes)'], ['cabochon', 'Pendentif serti'],
+  ['medaille', 'Médaille'], ['initiale', 'Initiale'], ['barrette', 'Barrette'], ['cadenas', 'Cadenas']];
+const HANGING = new Set(['perle-clou', 'grappe', 'gland', 'cabochon', 'medaille', 'initiale', 'barrette', 'cadenas']);
+const clampN = (x, a, b, d) => Math.max(a, Math.min(b, Number.isFinite(+x) ? +x : d));
+const flatOn = obj => { obj.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(-1, 0, 0), Z.clone(), V(0, 1, 0))); return obj; };
+/**
+ * Pièce qui pend (repère local : origine = accroche, la pièce descend en -y, face vers soi en +z) : sa bélière à l'origine,
+ * le corps dessous, tourné au quart de tour autour de son centre. Renvoie le groupe et la ligne du rapport.
+ */
+function hangingBody(it, stones) {
+  const kind = it.kind, g = new THREE.Group(), C = new THREE.Group(), add = (m, k = 'metal') => C.add(tagM(m, k, 'chaine'));
+  const loop = tagM(new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.14, 8, 20), METAL), 'metal', 'chaine'); loop.position.y = -0.4; loop.rotation.y = Math.PI / 2; g.add(loop);
+  let desc = '', lx = 0, turns = true;
+  if (kind === 'perle-clou' || kind === 'grappe') {                 // perles sur clous à tête, prises dans la même boucle (en éventail pour la grappe)
+    const b = beadById(it.bead || 'perle'), shape = it.shape || 'ronde', d = clampN(it.size, 1.5, 8, 3), L = beadLen(shape, d);
+    const n = kind === 'grappe' ? Math.round(clampN(it.n, 2, 9, 5)) : 1;
+    for (let k = 0; k < n; k++) {
+      const u = n === 1 ? 0 : k / (n - 1) - 0.5, dir = V(Math.sin(u * 1.1), -Math.cos(u * 1.1), 0), drop = n > 1 ? (k % 2) * d * 0.5 : 0, z = n > 1 ? ((k % 3) - 1) * d * 0.35 : 0;
+      const a = V(0, 0, z), e = dir.clone().multiplyScalar(drop + L + 0.3).setZ(z);
+      add(rodW(a, e, 0.16)); add(ballW(e, 0.3));
+      const m = new THREE.Mesh(beadGeo(shape, d, b), beadMat(b, shape === 'facettee' || shape === 'briolette'));
+      m.position.copy(dir.clone().multiplyScalar(drop + L / 2 + 0.1)).setZ(z); m.quaternion.setFromUnitVectors(V(0, 1, 0), dir.clone().negate()); add(m, 'bead');
+    }
+    desc = n > 1 ? `Grappe de ${n} perles Ø ${fmt(d)} mm` : `Perle sur clou Ø ${fmt(d)} mm`; turns = false;
+  } else if (kind === 'gland') {                                   // calotte + chaînettes terminées par une boule
+    const n = Math.round(clampN(it.n, 3, 12, 7)), tl = clampN(it.tl, 4, 30, 10), capR = 1.3, capH = 2.2;
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.4, capR, capH, 20), METAL); cap.position.y = -capH / 2; add(cap);
+    for (let k = 0; k < n; k++) {
+      const a = 2 * Math.PI * k / n, x = Math.cos(a) * (capR - 0.4), z = Math.sin(a) * (capR - 0.4) * 0.7, P = [];
+      for (let q = 0; q <= 12; q++) { const t = q / 12; P.push(V(x * (1 + 0.25 * t), -capH + 0.2 - tl * t, z)); }
+      C.add(chainMesh(P, 'fine').mesh); add(ballW(P[12].clone().add(V(0, -0.35, 0)), 0.38));
+    }
+    desc = `Gland de ${n} chaînettes de ${fmt(tl, 0)} mm`; turns = false;
+  } else if (kind === 'cabochon') {                                // pierre sertie clos qui pend par sa bélière
+    const cut = it.cut || 'cabochon-ovale', w = clampN(it.size, 2, 10, 4), L = w * (cutById(cut).ratio || 1), S = stone(cut, it.gem || 'labradorite', w, { set: 'clos' });
+    flatOn(S).position.set(0, -L / 2 - 0.35, -0.3); C.add(S); S.traverse(o => { if (o.isMesh) o.userData.role = 'chaine'; }); stones.push(w);
+    desc = `Pendentif serti ${fmt(w)} mm`;
+  } else if (kind === 'medaille') {
+    const D = clampN(it.size, 4, 14, 7), st = it.style || 'lisse', th = st === 'pierre' ? 1.0 : 0.6;
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(D / 2, D / 2, th, 60), METAL); disc.rotation.x = Math.PI / 2; disc.position.y = -D / 2; add(disc);
+    // face légèrement bombée (calotte de 0,3 mm) : une face plate polie ne renverrait que le fond sombre du studio
+    if (st !== 'pierre') { const a = D / 2 - (st === 'lisse' ? 0 : 0.45), hh = 0.3, Rc = (a * a + hh * hh) / (2 * hh), cap = new THREE.Mesh(new THREE.SphereGeometry(Rc, 64, 16, 0, 2 * Math.PI, 0, Math.asin(a / Rc)), METAL);
+      cap.rotation.x = Math.PI / 2; cap.position.set(0, -D / 2, th / 2 - (Rc - hh)); add(cap); }
+    if (st !== 'lisse') { const rim = new THREE.Mesh(new THREE.TorusGeometry(D / 2 - 0.25, 0.25, 8, 60), METAL); rim.position.set(0, -D / 2, th / 2); add(rim); }
+    if (st === 'perle') { const rr = D / 2 - 0.9, n = Math.max(10, Math.round(2 * Math.PI * rr / 0.75)); for (let k = 0; k < n; k++) { const a = 2 * Math.PI * k / n; add(ballW(V(Math.cos(a) * rr, -D / 2 + Math.sin(a) * rr, th / 2), 0.28)); } }
+    if (st === 'pierre') { const ws = Math.max(1.2, D * 0.3), S = stone('rond', it.gem || 'diamant', ws, { set: 'clos' }); flatOn(S).position.set(0, -D / 2, th / 2 + 0.1); C.add(S); S.traverse(o => { if (o.isMesh) o.userData.role = 'chaine'; }); stones.push(ws); }
+    desc = `Médaille Ø ${fmt(D)} mm`; turns = false;
+  } else if (kind === 'initiale') {
+    const ch = (String(it.letter || 'A').toUpperCase().match(/[A-Z0-9&]/) || ['A'])[0], h = clampN(it.size, 4, 12, 6), F = FONTS[it.font] || FONTS.didot;
+    const geo = new THREE.ExtrudeGeometry(new Font(F).generateShapes(ch, h * 1.35), { depth: 0.4, bevelEnabled: true, bevelThickness: 0.3, bevelSize: 0.12, bevelSegments: 4, curveSegments: 8 });   // arêtes arrondies (lettre polie)
+    geo.computeBoundingBox(); const bb = geo.boundingBox; geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.max.y, -0.4);
+    // la bélière tombe sur la matière la plus haute, au plus près du milieu (U, V, Y : sur un jambage)
+    const pa = geo.attributes.position, H = bb.max.y - bb.min.y; let best = Infinity;
+    for (let i = 0; i < pa.count; i++) if (pa.getY(i) > -H * 0.06 && Math.abs(pa.getX(i)) < best) { best = Math.abs(pa.getX(i)); lx = pa.getX(i); }
+    add(new THREE.Mesh(geo, METAL)); desc = `Initiale ${ch} · ${fmt(h, 0)} mm`;
+  } else if (kind === 'barrette') {
+    const Lb = clampN(it.size, 4, 20, 10), wb = 1.4, bar = new THREE.Mesh(new THREE.CapsuleGeometry(wb / 2, Lb - wb, 8, 20), METAL);   // jonc arrondi
+    bar.scale.z = 0.6; bar.position.y = -Lb / 2; add(bar); desc = `Barrette ${fmt(Lb, 0)} mm`;
+  } else {                                                         // cadenas : anse prise dans le corps, trou de serrure
+    const W = clampN(it.size, 3, 10, 5), Hb = W * 0.82, r = W * 0.28, tube = Math.max(0.25, W * 0.075);
+    const sh = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 10, 40), METAL); sh.position.y = -(r + tube); add(sh);
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.5, 40, 24), METAL); body.scale.set(W, Hb, W * 0.36); body.position.y = -(r + tube) - Hb / 2 + 0.2; add(body);   // cadenas bombé
+    const kh = new THREE.Mesh(new THREE.CylinderGeometry(W * 0.06, W * 0.06, 0.2, 14), M.keyhole || new THREE.MeshStandardMaterial({ color: 0x1a1410, roughness: 0.6 }));
+    kh.rotation.x = Math.PI / 2; kh.position.set(0, -(r + tube) - Hb * 0.55, W * 0.17); C.add(tagM(kh, 'metal', 'chaine'));
+    desc = `Cadenas ${fmt(W)} mm`; turns = false;
+  }
+  // sens au quart de tour autour du centre de la pièce, puis le haut de la pièce remis sous la bélière
+  const turn = turns ? ((Math.round((+it.turn || 0) / 90) % 4) + 4) % 4 : 0;
+  C.position.x = -lx; if (turn) { const w = new THREE.Group(); w.add(C); w.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(w).getCenter(V(0, 0, 0)); C.position.sub(c); const R = new THREE.Group(); R.rotation.z = turn * Math.PI / 2; R.add(C); g.add(R); }
+  else g.add(C);
+  g.updateMatrixWorld(true); const box = new THREE.Box3(); C.updateMatrixWorld(true); C.traverse(o => { if (o.isMesh && !o.isInstancedMesh) box.expandByObject(o); });
+  const host = C.parent === g ? C : C.parent; host.position.y += -0.7 - box.max.y; if (turn) host.position.x -= (box.min.x + box.max.x) / 2;
+  return { g, desc };
+}
 /** Point d'un tracé à la fraction t de sa longueur, et la tangente. */
 function pointOn(P, t) {
   const cum = [0]; for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + P[i].distanceTo(P[i - 1]));
@@ -711,12 +813,18 @@ function chainItem(it, P, chain, out, stones, info) {
     const len = Math.max(0, +(it.len ?? 12)), top = p.clone(); g.add(jumpRing(top, 0.5, 0.16)); const tip = top.clone().add(V(0, -0.5, 0));
     if (len >= 1) { const sub = [], Q = hangPath(tip, len, chainR(it.chain || chain)); buildChain(Q, { ...it, chain: it.chain || chain, size: undefined }, sub, stones, info, 'Pampille'); sub.forEach(o => g.add(o)); }
     else chainEnd(tip, { ...it, end: it.end || 'perle' }, stones).forEach(o => g.add(o));
+  } else if (HANGING.has(kind)) {                     // pièce du collier libre : bélière prise dans un anneau, chaîne d'accroche au choix
+    const len = Math.max(0, +(it.len ?? 0)); g.add(jumpRing(p, 0.5, 0.16)); let top = p.clone().add(V(0, -0.45, 0));
+    if (len >= 1) { const Q = hangPath(top, len, chainR(it.chain || chain)); g.add(chainMesh(Q, it.chain || chain).mesh); top = Q[Q.length - 1].clone(); g.add(jumpRing(top.clone().add(V(0, -0.4, 0)), 0.45, 0.15)); top.y -= 0.8; }
+    const { g: B, desc } = hangingBody(it, stones); B.position.copy(top); g.add(B); info.desc.push(desc);
   } else {                                           // breloque : un motif du catalogue qui pend de face, sa pointe vers le haut
     const len = Math.max(0, +(it.len ?? 0)); g.add(jumpRing(p, 0.5, 0.16)); let top = p.clone().add(V(0, -0.55, 0));
     if (len >= 1) { const sub = [], Q = hangPath(top, len, chainR(it.chain || chain)); const c = chainMesh(Q, it.chain || chain); g.add(c.mesh); top = Q[Q.length - 1].clone(); g.add(jumpRing(top.clone().add(V(0, -0.4, 0)), 0.45, 0.15)); top.y -= 0.9; }
     const inner = new THREE.Group(), w = new THREE.Group();
     motifParts({ type: it.motif || 'etoile', size, thick: 0.6, gem: it.gem || 'diamant' }, { ...M, metal: METAL }).forEach(q => { q.obj.traverse(o => { if (o.isMesh) tagM(o, q.kind === 'gem' ? 'gem' : 'metal', 'chaine'); }); inner.add(q.obj); if (q.stone) stones.push(q.stone); });
-    inner.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 1, 0), V(0, 0, 1), V(1, 0, 0))); w.add(inner); w.updateMatrixWorld(true);
+    inner.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 1, 0), V(0, 0, 1), V(1, 0, 0)));
+    const tq = ((Math.round((+it.turn || 0) / 90) % 4) + 4) % 4; if (tq) inner.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(Z, tq * Math.PI / 2));   // sens au quart de tour
+    w.add(inner); w.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(w), c = box.getCenter(V(0, 0, 0)); inner.position.set(top.x - c.x, top.y - box.max.y + 0.15, top.z - c.z);
     g.add(w); info.desc.push(`Breloque ${fmt(size)} mm`);
   }
@@ -753,7 +861,7 @@ export function buildEar(cfg, mats, G, checkLinks) {
   // chaînes : accrochées à un bijou ({ hole }), à un élément d'une création libre ({ hole, el }) ou à une autre chaîne ({ chain, t })
   const chains = (E.chains || []).filter(c => c && c.a && (c.a.hole || c.a.chain !== undefined));
   const ends = chains.flatMap(c => [c.a, c.b].filter(Boolean)), elOf = e => e.el !== undefined && e.el !== null;
-  const hooked = new Set(ends.filter(e => e.hole && !elOf(e)).map(e => e.hole)), hookEls = new Map();
+  const hooked = new Set(ends.filter(e => e.hole && !elOf(e) && !e.back).map(e => e.hole)), hookEls = new Map();
   ends.filter(e => e.hole && elOf(e)).forEach(e => { if (!hookEls.has(e.hole)) hookEls.set(e.hole, new Set()); hookEls.get(e.hole).add(+e.el); });
   holes.forEach((J, k) => {
     METAL = mats.metalOf ? mats.metalOf(J.metal || cfg.metal || 'jaune') : mats.metal;
@@ -783,12 +891,13 @@ export function buildEar(cfg, mats, G, checkLinks) {
   });
   // chaînes posées une à une : d'un bijou à un autre (drapée, 1 à 3 brins étagés) ou pendante depuis un bijou
   const chainPts = [];                               // tracé de chaque chaîne posée (on peut y accrocher une autre chaîne)
-  const endLabel = e => !e ? '' : e.chain !== undefined ? `${CHAIN_NAME} ${+e.chain + 1}` : `${holeOf(e.hole).label}${elOf(e) ? ` · Élément ${+e.el + 1}` : ''}`;
+  const endLabel = e => !e ? '' : e.chain !== undefined ? `${CHAIN_NAME} ${+e.chain + 1}` : e.back ? `${holeOf(e.hole).label} · ${BACK_NAME}` : `${holeOf(e.hole).label}${elOf(e) ? ` · Élément ${+e.el + 1}` : ''}`;
   const extra = [];
   const endOf = e => {
     if (!e) return null;
     if (e.chain !== undefined) { const P = chainPts[+e.chain]; if (!P) return null; const q = pointOn(P, Math.max(0.02, Math.min(0.98, e.t ?? 0.5))).p.clone(); q.z += 0.1; extra.push(jumpRing(q, 0.5, 0.16)); return q; }
     const I = infos.find(I => I.at === e.hole); if (!I) return null;
+    if (e.back) { if (!I.backHook) return null; const h = I.backHook.clone(); extra.push(rodW(I.backAt, h.clone().add(V(0, 0.45, 0)), 0.2), jumpRing(h, 0.5, 0.16)); return h; }
     if (elOf(e)) return I.elHooks && I.elHooks[+e.el] ? I.elHooks[+e.el].clone() : null;
     return I.hook ? I.hook.clone() : null;
   };
@@ -797,12 +906,15 @@ export function buildEar(cfg, mats, G, checkLinks) {
     extra.length = 0;
     const A = endOf(C.a), B = C.b ? endOf(C.b) : null, to = !!B;
     const tag = `chaine:${i}`, picked = sel.some(s => tag === s || tag.startsWith(s + ':')), name = `${CHAIN_NAME} ${i + 1}`, key = `c${i}`;
-    const info = { label: name, name, type: 'chaine', desc: [], k: key, chainOf: i, a: C.a.hole || '', b: C.b ? (C.b.hole || '') : null, aLabel: endLabel(C.a), bLabel: C.b ? endLabel(C.b) : '' };
+    const info = { label: name, name, type: 'chaine', desc: [], k: key, chainOf: i, a: C.a.hole || '', b: C.b ? (C.b.hole || '') : null, aLabel: endLabel(C.a), bLabel: C.b ? endLabel(C.b) : '', back: !!C.b?.back };
     if (!A || (C.b && !B)) { info.missing = true; infos.push(info); chainPts[i] = null; return; }
+    const wrap = !!C.b?.back;
+    if (wrap && !wrapPath(A, B, 4, 0.5)) { info.far = true; infos.push(info); chainPts[i] = null; return; }
     const r = chainR(C.chain || 'fine'), out = [...extra], st0 = stones.length;
     const strands = to ? Math.max(1, Math.min(3, Math.round(C.strands || 1))) : 1;
     for (let s = 0; s < strands; s++) {
-      const P = to ? drapePath(A, B, Math.max(0, +(C.drop ?? 6)) + s * Math.max(1, +(C.gap ?? 3)), r) : hangPath(A, Math.max(3, +C.len || 20), r);
+      const sag = Math.max(0, +(C.drop ?? 6)) + s * Math.max(1, +(C.gap ?? 3));
+      const P = wrap ? wrapPath(A, B, sag, r) : to ? drapePath(A, B, sag, r) : hangPath(A, Math.max(3, +C.len || 20), r);
       buildChain(P, { ...C, to }, out, stones, info, name);
       if (!s) chainPts[i] = P;
     }
@@ -829,7 +941,7 @@ export function buildEar(cfg, mats, G, checkLinks) {
   const assembly = () => {
     const floating = [], inv = new THREE.Matrix4().copy(group.matrixWorld).invert();
     infos.forEach(I => {
-      if (I.type === 'chaine') { if (I.missing) floating.push({ name: `${I.name} · ${MSG[6]}`, d: 0, tol: 0 }); else if (chainInSkin(I)) floating.push({ name: `${I.name} · ${MSG[7]}`, d: 0, tol: 0 }); return; }
+      if (I.type === 'chaine') { if (I.missing) floating.push({ name: `${I.name} · ${MSG[6]}`, d: 0, tol: 0 }); else if (I.far) floating.push({ name: `${I.name} · ${FAR_MSG}`, d: 0, tol: 0 }); else if (chainInSkin(I)) floating.push({ name: `${I.name} · ${MSG[7]}`, d: 0, tol: 0 }); return; }
       jewelIssues(I, parts.filter(p => p.jewel === I.k), inv).forEach(name => floating.push({ name, d: 0, tol: 0 }));
     });
     // deux bijoux voisins ne doivent pas se toucher : le métal des deux, contrôlé ensemble, ne doit pas faire moins de blocs que séparément
@@ -847,7 +959,7 @@ export function buildEar(cfg, mats, G, checkLinks) {
   const report = () => {
     const chainLine = c => [(EAR_CHAINS.find(x => x[0] === c.chain) || EAR_CHAINS[0])[1], `${fmt(c.len, 0)} mm`, ...(c.beads ? [`${c.beads} perles`] : []), ...(c.end ? [(CHAIN_ENDS.find(x => x[0] === c.end) || CHAIN_ENDS[0])[1]] : [])].join(' · ');
     const lines = infos.map(I => {
-      if (I.type === 'chaine') return [I.name, I.missing ? MSG[6] : [...(I.chains || []).map(chainLine), ...I.desc].join(' · '), '1'];
+      if (I.type === 'chaine') return [I.name, I.missing ? MSG[6] : I.far ? FAR_MSG : [...(I.back ? [BACK_NAME] : []), ...(I.chains || []).map(chainLine), ...I.desc].join(' · '), '1'];
       const extra = [];
       if (I.type !== 'cascade') (I.chains || []).forEach(c => extra.push(chainLine(c)));
       if (I.post) extra.push(`Tige Ø ${fmt(I.gauge)} × ${fmt(I.post)} mm`);
@@ -857,7 +969,7 @@ export function buildEar(cfg, mats, G, checkLinks) {
       extra.push(`Épaisseur de l’oreille ${fmt(I.skin)} mm`);
       return [I.name, [...I.desc, ...extra].join(' · '), '1'];
     });
-    return { lines, chains: infos.filter(I => I.type === 'chaine').map(I => ({ i: I.chainOf, a: I.a, b: I.b, aLabel: I.aLabel, bLabel: I.bLabel, missing: !!I.missing, len: +(chainPts[I.chainOf] ? pathLen(chainPts[I.chainOf]) : 0).toFixed(1) })),
+    return { lines, chains: infos.filter(I => I.type === 'chaine').map(I => ({ i: I.chainOf, a: I.a, b: I.b, aLabel: I.aLabel, bLabel: I.bLabel, missing: !!I.missing, far: !!I.far, back: !!I.back, len: +(chainPts[I.chainOf] ? pathLen(chainPts[I.chainOf]) : 0).toFixed(1) })),
       holes: infos.filter(I => I.type !== 'chaine').map(I => ({ at: I.at, type: I.type, skin: +(I.skin ?? 0).toFixed(2), post: I.post ? +I.post.toFixed(1) : null, gauge: I.gauge, inner: I.inner ? +I.inner.toFixed(2) : null, fitted: !!I.fitted, moved: !!I.moved })) };
   };
   // toucher : chaîne touchée (point le long), élément d'une création libre, bijou posé ou trou le plus proche (6 mm au plus) ;
