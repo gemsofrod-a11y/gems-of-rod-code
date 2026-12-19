@@ -127,21 +127,47 @@ export function seatCutter(CSG, s, { pilot = true } = {}) {
 export function cutSeats(CSG, u, seats, metalOf) {
   const free = (...xs) => xs.forEach(x => { try { x && x.delete(); } catch (e) { /* mémoire WASM */ } });
   const count = m => { const ps = m.decompose(), k = ps.filter(x => x.volume() > 0.01).length; free(...ps); return k; };
-  const bare = [], piloted = [];
+  const bare = [];
+  // pierres sans serti propre (halo, pavé, ornements) : siège et trou de dégagement creusent tout, comme avant
+  for (const s of seats) { try { bare.push(seatCutter(CSG, s, { pilot: !ownerOf(s.part.tag) })); } catch (e) { /* pierre sans géométrie utilisable : non creusée */ } }
+  if (bare.length) { const c = CSG.Manifold.union(bare); free(...bare); const v = u.subtract(c); free(u, c); u = v; }
+  // trou de dégagement d'une pierre de chaton (19/12/2026, retour de Sébastien : griffes et rail bas « en dents de scie »
+  // dans le STL) : un trou aussi large que le rail bas le rongeait jusqu'à une pellicule déchiquetée. Il n'est percé que
+  // là où il traverse du métal plein (fond de serti clos, galerie) — sinon plus étroit, puis on y renonce — ne creuse que
+  // son chaton et seulement s'il ne détache rien.
+  const owned = [];
   for (const s of seats) {
     try {
-      const own = ownerOf(s.part.tag);
-      bare.push(seatCutter(CSG, s, { pilot: !own }));
-      if (own) { const m = metalOf(own); if (m) { const h = seatCutter(CSG, s, { pilot: true }), hx = h.intersect(m); free(h, m); piloted.push(hx); } }
-    } catch (e) { /* pierre sans géométrie utilisable : non creusée */ }
+      const own = ownerOf(s.part.tag); if (!own) continue;
+      const m = metalOf(own); if (!m) continue;
+      const h = pilotHole(CSG, s, m); free(m); if (h) owned.push(h);
+    } catch (e) { /* pas de trou pour cette pierre */ }
   }
-  if (bare.length) { const c = CSG.Manifold.union(bare); free(...bare); const v = u.subtract(c); free(u, c); u = v; }
-  // trou de dégagement d'un chaton : gardé seulement s'il ne détache rien (pied de griffe, galerie)
-  if (piloted.length) {
+  if (owned.length) {
     let k = count(u);
-    for (const h of piloted) { const w = u.subtract(h); free(h); const kw = count(w); if (kw <= k) { free(u); u = w; k = kw; } else free(w); }
+    for (const h of owned) { const w = u.subtract(h); free(h); const kw = count(w); if (kw <= k) { free(u); u = w; k = kw; } else free(w); }
   }
   return u;
+}
+/**
+ * Trou de dégagement d'une pierre, limité à ce qu'il perce franchement dans `metal` : de Ø 55 % à Ø 18 % de la pierre,
+ * le plus large dont le métal enlevé forme un disque plein (≥ 85 % du cylindre de même hauteur, sur toute sa largeur) ;
+ * null si aucun ne convient ou s'il n'y a rien à percer. Renvoie la partie du trou dans `metal` (Manifold).
+ */
+function pilotHole(CSG, s, metal) {
+  const B = new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 1, 0));
+  const inv = s.M.clone().multiply(B).invert().elements;
+  for (const k of [0.275, 0.2, 0.14, 0.09]) {
+    const r = Math.min(s.w, s.L) * k, c = CSG.CrossSection.circle(r, 48), e = c.extrude(4), mi = e.mirror([0, 0, 1]), t = mi.translate([0, 0, -s.pav * 0.7]);
+    const h = t.transform(s.M.clone().multiply(B).elements); [c, e, mi, t].forEach(x => x.delete());
+    const hx = h.intersect(metal); h.delete();
+    const V = hx.volume(); if (V < 1e-4) { hx.delete(); return null; }   // rien sous la pierre : pas de trou
+    const loc = hx.transform(inv), b = loc.boundingBox(); loc.delete();
+    const H = b.max[2] - b.min[2], full = b.max[0] - b.min[0] > 1.9 * r && b.max[1] - b.min[1] > 1.9 * r;
+    if (full && V >= 0.85 * Math.PI * r * r * H) return hx;
+    hx.delete();
+  }
+  return null;
 }
 export function seatCutters(CSG, seats) {
   const list = seats.map(s => { try { return seatCutter(CSG, s, { pilot: !ownerOf(s.part.tag) }); } catch (e) { return null; } }).filter(Boolean);

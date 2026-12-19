@@ -136,6 +136,8 @@ projets restent dans le téléphone (`filesDir/projets`).
 - Sièges des pierres d'ornement (19/12/2026) : le rapport ne compte que les morceaux de plus de 0,01 mm³ (comme
   l'export) ; pavé de surface posé sur une embase qui épouse le corps (ses grains se détachaient une fois creusés) ;
   serti étoilé ouvert au-dessus du rondiste, plaque à la taille de la pierre, rabattu sur son contour.
+- Trou de dégagement d'un chaton percé seulement à travers du métal plein (`pilotHole`) : il rongeait le rail bas et
+  le pied des griffes en dents de scie dans le STL.
 - `ear.js` + `piercing.js` — oreille composée (13/12/2026, demande de Sébastien : « un support oreille avec plusieurs
   trous ») : oreille de présentation modélisée en 3D (face avant, face arrière, épaisseur réelle 2,6 à 5,6 mm, rebord
   arrondi en demi-jonc ; `earAt(x, y)` → avant, arrière, distance au bord, sur une grille de 0,2 mm), 16 trous de la
