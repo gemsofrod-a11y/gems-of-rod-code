@@ -888,6 +888,13 @@ def main():
         "/*\n  Strict-Transport-Security: max-age=31536000\n  X-Content-Type-Options: nosniff\n"
         "  X-Frame-Options: SAMEORIGIN\n  Referrer-Policy: strict-origin-when-cross-origin\n"
         "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()\n"
+        # CSP : scripts, styles, images et polices du site seulement (plus la mesure d'audience
+        # Cloudflare, sans cookie) ; aucune page ne peut être affichée dans le cadre d'un autre site.
+        "  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; "
+        "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; "
+        "connect-src 'self' https://gemsofrod.com https://cloudflareinsights.com; media-src 'self'; object-src 'none'; base-uri 'self'; "
+        "form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests\n"
+        "  Cross-Origin-Opener-Policy: same-origin\n"
         "/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n"
         "/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n"
         "/img/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n")

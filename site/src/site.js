@@ -148,7 +148,7 @@ if (form) {
     try { const {message, ...keep} = customer; localStorage.setItem('gor-client', JSON.stringify(keep)); } catch (e) {}
     btn.disabled = true; btn.textContent = tr('Préparation du paiement…'); msg.textContent = '';
     const r = await api('checkout', {items: cart.filter(s => !sold.has(s)), customer, cgv: true, lang: LOC, hp: $('#f-hp').value, t: Date.now() - T0});
-    if (r.url) { location.href = r.url; return; }
+    if (r.url && /^https:\/\/([a-z0-9-]+\.)*sumup\.com\//.test(r.url)) { location.href = r.url; return; }
     btn.disabled = false; btn.textContent = tr('Payer par carte');
     msg.textContent = r.offline ? tr('Aperçu : le paiement SumUp sera actif une fois le site en ligne. Votre formulaire est bien rempli.') : tr(r.error || 'Le paiement n\'a pas pu être préparé.');
     if (r.sold) markSold([r.sold]);

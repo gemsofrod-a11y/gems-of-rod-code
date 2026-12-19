@@ -207,3 +207,10 @@ avec ventes, visites du site, cours des métaux et lettre d'information.
   (gratuit, Microsoft Store). Clé et image de fond : clic droit → Personnaliser. Aperçu sans clé :
   `https://gemsofrod.com/tableau/#demo` (données d'exemple signalées). Hors index (robots + noindex).
 - **Widget Android** : dans l'app Gestion (`android/gestion`, voir son README).
+
+## Sécurité (19/12/2026)
+
+- `DASH_KEY` : seulement en en-tête `x-cle`, comparée en temps constant, blocage d'une heure après 10 essais ratés par IP (`checkKey`, `lib/shop.js`). Protège `/api/tableau` et le diagnostic `GET /api/lettre`.
+- `/api/commande` : 30 références inconnues par heure et par IP ; `/api/sumup-webhook` : 30 signalements inconnus par heure, chaque paiement toujours relu chez SumUp.
+- Le navigateur ne suit la redirection de paiement que vers `https://*.sumup.com`.
+- `_headers` : HSTS, CSP (sources du site + Cloudflare Web Analytics), COOP, X-Frame-Options, nosniff. Ajouter toute nouvelle source externe à la CSP, sinon le navigateur la bloque.

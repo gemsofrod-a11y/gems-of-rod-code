@@ -153,7 +153,7 @@ function render(d) {
   else {
     $('ca').innerHTML = eur(v.mois.ca) + '<small>ce mois</small>';
     const diff = v.moisPrec.ca ? Math.round(100 * (v.mois.ca - v.moisPrec.ca) / v.moisPrec.ca) : null;
-    $('caSub').innerHTML = `<b>${v.mois.n}</b> vente${v.mois.n > 1 ? 's' : ''}` + (diff != null ? ` · <span class="${diff >= 0 ? 'up' : 'down'}">${diff >= 0 ? '▲' : '▼'} ${Math.abs(diff)} %</span> vs mois dernier` : '');
+    $('caSub').innerHTML = `<b>${+v.mois.n || 0}</b> vente${v.mois.n > 1 ? 's' : ''}` + (diff != null ? ` · <span class="${diff >= 0 ? 'up' : 'down'}">${diff >= 0 ? '▲' : '▼'} ${Math.abs(diff)} %</span> vs mois dernier` : '');
     draws.push(() => bars($('chVentes'), v.jours.map(j => ({d: j.d, v: j.ca})), x => eur(x)));
   }
   const vi = d.visites || {};
@@ -180,7 +180,7 @@ function render(d) {
   else {
     $('ins').innerHTML = num(l.inscrits) + '<small>inscrits</small>';
     const parts = [];
-    if (l.derniere) parts.push(`Dernière lettre : <b>${num(l.derniere.tauxOuverture)} %</b> d'ouverture · <b>${l.derniere.clics}</b> clic${l.derniere.clics > 1 ? 's' : ''}`);
+    if (l.derniere) parts.push(`Dernière lettre : <b>${num(l.derniere.tauxOuverture)} %</b> d'ouverture · <b>${num(+l.derniere.clics || 0)}</b> clic${l.derniere.clics > 1 ? 's' : ''}`);
     if (l.prochaine) parts.push(`Prochaine : <b>${new Date(l.prochaine.date).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'})}</b>`);
     $('letSub').innerHTML = parts.join('<br>');
     const pts = h.filter(x => x.inscrits != null).map(x => ({d: x.d, v: x.inscrits}));

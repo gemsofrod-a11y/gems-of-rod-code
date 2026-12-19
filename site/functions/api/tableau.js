@@ -1,6 +1,6 @@
 // GET /api/tableau : données du tableau de bord privé de Sébastien (widget Android de l'app
 // Gestion, fond d'écran animé Windows). Protégé par la clé DASH_KEY réglée dans Cloudflare,
-// passée en en-tête « x-cle » ou en paramètre « ?cle= ». Rien n'est public.
+// passée en en-tête « x-cle » seulement (voir checkKey dans lib/shop.js). Rien n'est public.
 //
 // Sources, chacune facultative (une source absente renvoie { erreur } sans bloquer les autres) :
 //  - ventes : paiements réussis SumUp (SUMUP_API_KEY, SUMUP_MERCHANT_CODE), boutique et Tap to Pay ;
@@ -11,6 +11,7 @@
 // Les cours et le nombre d'inscrits sont relevés une fois par jour dans KV (« tb:AAAA-MM-JJ »)
 // pour en tracer la courbe. Réponse gardée 4 minutes dans le cache de Cloudflare (le fond d'écran et le widget lisent toutes les 5 minutes).
 import { onRequestGet as cours } from './cours.js';
+import { checkKey } from '../../lib/shop.js';
 
 const TZ = 'Europe/Paris';
 const DAYS = 30;
@@ -147,9 +148,10 @@ const settle = (p) => p.catch(e => ({ erreur: String(e && e.message || e).slice(
 
 export async function onRequestGet({ request, env, waitUntil }) {
   const url = new URL(request.url);
-  const key = request.headers.get('x-cle') || url.searchParams.get('cle') || '';
-  if (!env.DASH_KEY) return reply({ erreur: 'Tableau de bord non activé (réglage DASH_KEY dans Cloudflare).' }, 503);
-  if (key !== env.DASH_KEY) return reply({ erreur: 'Clé incorrecte.' }, 401);
+  const k = await checkKey(env, request);
+  if (k === 'off') return reply({ erreur: 'Tableau de bord non activé (réglage DASH_KEY dans Cloudflare).' }, 503);
+  if (k === 'locked') return reply({ erreur: 'Trop d\'essais de clé : réessayez dans une heure.' }, 429);
+  if (k !== 'ok') return reply({ erreur: 'Clé incorrecte.' }, 401);
 
   const cache = caches.default;
   const ck = new Request(new URL('/api/tableau/cache', url).toString());

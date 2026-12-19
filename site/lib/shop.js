@@ -219,3 +219,34 @@ export async function tooMany(env, request, what, max) {
   await env.ORDERS.put(key, String(n + 1), { expirationTtl: 3600 });
   return false;
 }
+
+// Essais ratés (référence inconnue, faux signalement…) : seuls les échecs sont comptés dans KV,
+// pour ne pas dépenser d'écriture à chaque visite normale. blocked() lit sans écrire, strike() compte.
+const strikeKey = (request, what) => `rl:${what}:${request.headers.get('cf-connecting-ip') || ''}`;
+export async function blocked(env, request, what, max) {
+  if (!env.ORDERS || !request.headers.get('cf-connecting-ip')) return false;
+  return (Number(await env.ORDERS.get(strikeKey(request, what))) || 0) >= max;
+}
+export async function strike(env, request, what) {
+  if (!env.ORDERS || !request.headers.get('cf-connecting-ip')) return;
+  const k = strikeKey(request, what);
+  await env.ORDERS.put(k, String((Number(await env.ORDERS.get(k)) || 0) + 1), { expirationTtl: 3600 });
+}
+
+// Clé privée (DASH_KEY) : comparée en temps constant (empreintes SHA-256), lue seulement dans
+// l'en-tête « x-cle » (jamais dans l'adresse, qui finit dans les journaux), et 10 essais ratés
+// par heure et par adresse IP au plus : au-delà, même la bonne clé est refusée jusqu'à l'heure suivante.
+const sha = async s => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s))));
+export async function sameSecret(a, b) {
+  const [x, y] = await Promise.all([sha(a), sha(b)]);
+  let d = 0;
+  for (let i = 0; i < x.length; i++) d |= x[i] ^ y[i];
+  return d === 0;
+}
+export async function checkKey(env, request) {
+  if (!env.DASH_KEY) return 'off';
+  if (await blocked(env, request, 'cle', 10)) return 'locked';
+  if (await sameSecret(request.headers.get('x-cle') || '', env.DASH_KEY)) return 'ok';
+  await strike(env, request, 'cle');
+  return 'bad';
+}
