@@ -561,7 +561,7 @@ window.cad = {
       const metals = keys.map((k, i) => { const M = METALS[k] || m, v2 = vol * share[i] / tot; return { key: k, label: M.label, volume: v2, grams: v2 / 1000 * M.density }; });
       const grams = metals.reduce((a, b) => a + b.grams, 0);
       const stones = {}; ring.parts.filter(p => p.kind === 'gem').forEach(p => { const k = p.name; stones[k] = (stones[k] || 0) + 1; });
-      const gg = gemGaps(gemSeats(ring.parts)); let pieces = 1; try { const parts = u.decompose(); pieces = parts.length; free(...parts); } catch (e) { /* ancienne version */ }
+      const gg = gemGaps(gemSeats(ring.parts)); let pieces = 1; try { const parts = u.decompose(); pieces = parts.filter(x => x.volume() > 0.01).length; free(...parts); } catch (e) { /* ancienne version */ }
       let cuts = []; try { cuts = ring.ear ? [] : gemCutsOf(L.W ? L : checkLinks(ring.parts)); } catch (e) { /* contrôle indisponible */ }
       send('onReport', { gemGap: gg.min, gemCollisions: gg.pairs.length, gemCuts: cutsJson(cuts), pieces, seats: cfg.seats !== false, volume: vol, grams, density: m.density, metal: metals.length > 1 ? metals.map(x => x.label).join(' + ') : (METALS[keys[0]] || m).label, metals, watertight: true, triangles: u.numTri(),
         parts: L.total, floating: [...new Set(L.floating.map(p => p.name))], stones: ring.stones, topT: cfg.topT + (cfg.thick || 0), prongD: 2 * ((cfg.head?.prongR || 0.36) + (cfg.thick || 0) / 2), ...(ring.ear ? { ear: ring.report() } : {}) });

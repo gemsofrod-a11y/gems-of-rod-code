@@ -510,11 +510,19 @@ export function motifParts(E, mats) {
     }
     case 'pierre-etoile': {
       // pierre affleurante dans une plaque, six rayons gravés autour
-      const d = s, info = gemGeometry(cutById(D.cut || 'rond'), d).userData, top = Math.max(0.6, info.pav * 0.75), R = d / 2 + 0.55;
-      metal(disc(R, top, m), label + ' · plaque');
-      gemAt(d, 0, top - info.crown - 0.02, 0);
-      metal(mesh(new THREE.TorusGeometry(d / 2 + 0.03, 0.08, 8, 32).rotateX(Math.PI / 2).translate(0, top - 0.02, 0), m), label + ' · rabattu');
-      for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3, b = new THREE.BoxGeometry(0.42, 0.1, 0.08); b.rotateY(-a); b.translate(Math.cos(a) * (d / 2 + 0.3), top - 0.03, Math.sin(a) * (d / 2 + 0.3)); metal(mesh(b, mats.facetMetal || m), label + ' · rayon'); }
+      const d = s, info = gemGeometry(cutById(D.cut || 'rond'), d).userData, top = Math.max(0.6, info.pav * 0.75), R = Math.max(info.w, info.L) / 2 + 0.55;   // une poire ou une marquise plus longue que large reste dans la plaque
+      // plaque ouverte au-dessus du rondiste (19/12/2026) : pleine, elle recouvrait la couronne et le siège devenait une
+      // bulle fermée dans le fichier de fonte ; l'ouverture suit le contour de la pierre, le rabattu tient le rondiste
+      const yg = top - info.crown - 0.02, ol = info.poly;
+      metal(disc(R, yg, m), label + ' · plaque');
+      const ring = new THREE.Shape(Array.from({ length: 48 }, (_, i) => new THREE.Vector2(Math.cos(i / 48 * 2 * Math.PI) * R, Math.sin(i / 48 * 2 * Math.PI) * R)));
+      const hole = (ol && ol.length > 2 ? ol : Array.from({ length: 32 }, (_, i) => [Math.cos(i / 32 * 2 * Math.PI), Math.sin(i / 32 * 2 * Math.PI)])).map(([x, z]) => new THREE.Vector2(x * (info.w / 2 + 0.02), -z * (info.L / 2 + 0.02)));
+      ring.holes.push(new THREE.Path(hole));
+      const up = new THREE.ExtrudeGeometry(ring, { depth: top - yg + 0.01, bevelEnabled: false, curveSegments: 1 }); up.rotateX(-Math.PI / 2); up.translate(0, yg - 0.01, 0);
+      metal(mesh(solidify(up), m), label + ' · plaque');
+      gemAt(d, 0, yg, 0);
+      metal(tube(hole.map(q => V(q.x, top - 0.02, -q.y)), 0.08, m, true), label + ' · rabattu');   // rabattu sur le contour réel de la pierre (poire, marquise…)
+      for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3, b = new THREE.BoxGeometry(0.42, 0.1, 0.08); b.rotateY(-a); b.translate(Math.cos(a) * (R - 0.25), top - 0.03, Math.sin(a) * (R - 0.25)); metal(mesh(b, mats.facetMetal || m), label + ' · rayon'); }
       break;
     }
     case 'rang-pierres': {
@@ -552,6 +560,17 @@ export function motifParts(E, mats) {
       for (let r = -rows; r <= rows; r++) { const off = Math.abs(r) % 2 ? step / 2 : 0, cols = Math.ceil(W / step) + 1; for (let c = -cols; c <= cols; c++) { const x = c * step + off, z = r * dz; if (inside(x, z)) pts.push([x, z]); } }
       if (!pts.length) pts.push([0, 0]);
       const yG = 0.3 - info.crown * 0.1;                  // rondiste au ras du métal (le motif est posé 0,3 mm dans le corps), tenu par les grains
+      // embase sous tout le pavé (19/12/2026, rapport de Sébastien « le métal se coupe en 20 morceaux une fois les
+      // sièges creusés ») : un pavé plus large que le corps n'avait que l'air sous ses pierres du bord, et leurs grains
+      // ne tenaient plus à rien une fois les sièges creusés. Plaque assez épaisse pour garder du métal sous les pavillons,
+      // découpée finement pour épouser l'arrondi du corps (les trous de dégagement la percent comme il se doit).
+      // Grille de carré à ~0,3 mm ; l'ovale vient du carré par la correspondance carré → disque (les bords du carré
+      // deviennent l'ellipse), ce qui garde un solide fermé sans couture.
+      const tp = Math.max(0.6, info.pav + 0.2), ax = W / 2 + 0.3, az = L / 2 + 0.3;
+      const plate = new THREE.BoxGeometry(2, tp, 2, Math.ceil(2 * ax / 0.3), 1, Math.ceil(2 * az / 0.3));
+      deform(plate, v => { const u = v.x, w = v.z, k = rect ? [1, 1] : [Math.sqrt(Math.max(0, 1 - w * w / 2)), Math.sqrt(Math.max(0, 1 - u * u / 2))];
+        v.set(u * k[0] * ax, v.y + 0.3 - tp / 2, w * k[1] * az); });
+      metal(mesh(solidify(plate), m), label + ' · embase');
       pts.forEach(([x, z]) => gemAt(d, x, yG, z));
       const has = (x, z) => pts.some(([a, b]) => Math.abs(a - x) < 1e-6 && Math.abs(b - z) < 1e-6), rg = Math.max(0.14, 0.15 * d);
       for (const [x, z] of pts) for (const [ax, az, bx, bz] of [[step, 0, step / 2, dz], [step / 2, dz, -step / 2, dz]]) {
