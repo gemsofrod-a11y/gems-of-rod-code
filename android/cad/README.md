@@ -176,6 +176,9 @@ projets restent dans le téléphone (`filesDir/projets`).
   arrière `b = {hole, back: true}` qui passe sous le lobe et remonte à une boucle soudée sous le fermoir (`wrapPath`,
   `backHook`, alerte si le bord est trop loin). Captures `oreille-chaine-arriere`, `oreille-pieces`,
   `toucher-oreille-arriere-profil` (902 oreilles testées).
+- **Refonte boucles d'oreilles, étape 1** (19/12/2026) : pierres de l'oreille montées sur le chaton de la bague
+  (`headGroup`, `ring.js`) — vraie forme de la taille, griffes sur le contour, tous les sertis, halo 0 à 2 rangs,
+  platine de tige ; « + Percer ici » réparé (`bustOf` cherche l'oreille dans les sous-groupes) ; 1 318 oreilles testées.
 - `geom.js` — briques communes (balayage du corps, tubes bouchés, murets, lofts) ; tout
   maillage fermé est remis à l'endroit (`orient`) avant la fusion.
 - `bridge.js` — API appelée par l'app (`window.cad.load / report / exportStl / render / views`)

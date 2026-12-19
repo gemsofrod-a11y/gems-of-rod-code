@@ -7,6 +7,7 @@
 // Repère de l'oreille (ear.js) : x vers l'arrière, y vers le haut, z hors de la tête ; une oreille gauche est le miroir.
 import * as THREE from 'three';
 import { cutById, gemGeometry } from './cuts.js';
+import { headGroup } from './ring.js';
 import { gemById } from './gems.js';
 import { earGeometry, earPoint, earAt, earNormal, edgeAlong, EAR_HOLES } from './ear.js';
 import { linkGeo, sphereGeo, CHAINS, BEADS, beadById, beadGeo, beadMat, beadLen } from './necklace.js';
@@ -87,9 +88,9 @@ export function defaultJewel(at) {
     case 'tragus': return { ...base, gem: 'saphir', size: 2.8 };
     case 'contraconch': return { ...base, gem: 'emeraude', size: 2.4 };
     case 'anti-helix': return { ...base, size: 2.6 };
-    case 'flat': return { ...base, type: 'eventail', cut: 'marquise', size: 1.55, n: 5, spread: 88 };
+    case 'flat': return { ...base, type: 'eventail', cut: 'marquise', size: 1.55, n: 4, spread: 70 };
     case 'helix': return { ...base, type: 'grimpeur', n: 5, size: 2.6, small: 1.6, len: 12, dir: -96, bend: 10, middle: 'poire' };
-    case 'rook': return { ...base, type: 'pendant', size: 2, drop: 'marquise', dropGem: 'diamant', dropSize: 2.2 };
+    case 'rook': return { ...base, type: 'pendant', size: 1.8, drop: 'marquise', dropGem: 'diamant', dropSize: 1.8 };
     case 'daith': return { ...base, type: 'clicker', R: 5.2, wire: 1.7, tilt: 70, stones: 11, middle: '' };
     case 'conque': return { ...base, type: 'clicker', R: 7.2, wire: 1.3, tilt: 55, stones: 9, middle: 'marquise', middleSize: 2.4 };
     case 'industriel': return { ...base, type: 'barre', wire: 1.6, ball: 3.2 };
@@ -116,27 +117,23 @@ export const EAR_DEFAULT = { side: 'droite', skin: 'claire', see: false, holes: 
 // ---------- Pièces de joaillerie (repère local : y hors de la peau, z vers le haut du bijou, base en y = 0) ----------
 let M = null, METAL = null;
 const tagM = (m, kind, role) => { m.userData.kind = kind; m.userData.role = role; return m; };
-function stone(cutId, gemId, w, { prongs = true, set = 'griffes', up = 0.15 } = {}) {
-  const cut = cutById(cutId), geo = gemGeometry(cut, w); geo.computeBoundingBox(); const bb = geo.boundingBox, g = new THREE.Group();
-  const st = M.stone(geo, gemById(gemId), w); st.position.y = -bb.min.y + up; st.traverse(o => { if (o.isMesh) tagM(o, 'gem', 'decor'); }); g.add(st);
-  const L = bb.max.z - bb.min.z, gird = -bb.min.y + up, wid = bb.max.x - bb.min.x;
-  if (set === 'clos') {                                // serti clos : muret qui épouse le rondiste
-    const wall = new THREE.Mesh(new THREE.CylinderGeometry(wid * 0.56, wid * 0.46, gird + 0.35, 32, 1, true), METAL); wall.scale.z = L / wid; wall.position.y = (gird + 0.35) / 2;
-    const bot = new THREE.Mesh(new THREE.CylinderGeometry(wid * 0.46, wid * 0.46, 0.3, 32), METAL); bot.scale.z = L / wid; bot.position.y = 0.15;
-    g.add(tagM(wall, 'metal', 'decor'), tagM(bot, 'metal', 'decor'));
-    const lip = new THREE.Mesh(new THREE.TorusGeometry(wid * 0.54, 0.16, 8, 40), METAL); lip.rotation.x = Math.PI / 2; lip.scale.y = L / wid; lip.position.y = gird + 0.35; g.add(tagM(lip, 'metal', 'decor'));
-  } else {
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(wid * 0.46, wid * 0.2, gird + 0.05, 24), METAL); cup.scale.z = L / wid; cup.position.y = (gird + 0.05) / 2; g.add(tagM(cup, 'metal', 'decor'));
-    if (prongs) {
-      const pts = cut.id === 'marquise' ? [[0, L / 2], [0, -L / 2]] : cut.points ? [[0, -L / 2], [wid / 2, L * 0.12], [-wid / 2, L * 0.12]]
-        : [0, 1, 2, 3].map(k => [Math.cos(k * Math.PI / 2 + Math.PI / 4) * wid / 2, Math.sin(k * Math.PI / 2 + Math.PI / 4) * L / 2]);
-      for (const [x0, z0] of pts) {
-        const x = x0 * 0.96, z = z0 * 0.96, r = Math.max(0.2, wid * 0.09), pr = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.8, gird + 0.25, 10), METAL); pr.position.set(x, (gird + 0.25) / 2, z); g.add(tagM(pr, 'metal', 'decor'));
-        const tip = new THREE.Mesh(new THREE.SphereGeometry(r * 1.05, 12, 8), METAL); tip.position.set(x * 0.97, gird + 0.25, z * 0.97); g.add(tagM(tip, 'metal', 'decor'));
-      }
-    }
-  }
-  g.userData.size = Math.max(wid, L); return g;
+// Pierre sertie : le chaton de la bague (headGroup, ring.js) — 19/12/2026, refonte demandée par Sébastien : les griffes
+// étaient posées aux coins d'un rectangle (à côté d'une poire ou d'un ovale) et le métal dessous était toujours ovale.
+// o : { prongs (nombre), halo, haloStone, haloGem, H } ; set : tout serti de la bague (griffes, griffes-v, clos, tulipe…).
+function stone(cutId, gemId, w, { prongs = 4, set = 'griffes', halo = 0, haloStone, haloGem, H } = {}) {
+  const st = set === 'bille' || set === 'tension' ? 'griffes' : set;
+  const R = headGroup({ cut: cutId || 'rond', gem: gemId || 'diamant', w, setting: st, prongs: prongs === false ? 4 : prongs === true ? 4 : prongs, halo, haloStone, haloGem, H }, { ...M, metal: METAL });
+  // platine sous le chaton : la tige (ou le fil d'une création) s'y soude, au centre du rail bas — sous la pointe du pavillon
+  R.group.add(new THREE.Mesh(new THREE.CylinderGeometry(R.lowR + 0.05, R.lowR + 0.05, R.lowY + 0.02, 32).translate(0, (R.lowY + 0.02) / 2, 0), METAL));
+  R.group.traverse(o => { if (o.isMesh) tagM(o, o.userData.kind === 'gem' ? 'gem' : 'metal', 'decor'); });
+  R.group.userData.size = 2 * R.outer; R.group.userData.head = R; return R.group;
+}
+/** Point du métal de la pièce S le plus avancé dans la direction dir (repère de `parent`), 0,1 mm à l'intérieur : une tige s'y soude. */
+function metalToward(S, parent, dir) {
+  parent.updateMatrixWorld(true); const inv = parent.matrixWorld.clone().invert(), v = V(0, 0, 0); let best = null, bd = -Infinity;
+  S.traverse(o => { if (!o.isMesh || o.userData.kind !== 'metal') return; const P = o.geometry.attributes.position, m = o.matrixWorld.clone().premultiply(inv);
+    for (let i = 0; i < P.count; i += 3) { v.fromBufferAttribute(P, i).applyMatrix4(m); const d = v.dot(dir); if (d > bd) { bd = d; best = v.clone(); } } });
+  return best ? best.addScaledVector(dir, -0.1) : V(0, 0, 0);
 }
 function ballLocal(r) { const g = new THREE.Group(), b = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 20), METAL); b.position.y = r * 0.92; g.add(tagM(b, 'metal', 'decor')); g.userData.size = 2 * r; return g; }
 function rodW(a, b, r, role = 'decor') { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, Math.max(0.01, a.distanceTo(b)), 18), METAL); m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()); return tagM(m, 'metal', role); }
@@ -155,7 +152,7 @@ const place = (obj, F, lift) => { obj.quaternion.setFromRotationMatrix(new THREE
  *  le plus haut dépassement au-dessus de la face arrière ; mesuré sur les sommets réels (pierre comprise). */
 function skinDepth(obj, sg) {
   obj.updateMatrixWorld(true); let m = -Infinity; const v = new THREE.Vector3();
-  obj.traverse(o => { if (!o.isMesh) return; const pos = o.geometry.attributes.position, step = Math.max(1, Math.floor(pos.count / 500));
+  obj.traverse(o => { if (!o.isMesh) return; const pos = o.geometry.attributes.position, step = Math.max(1, Math.floor(pos.count / 3000));   // chaton de la bague : beaucoup de sommets, échantillon plus fin
     for (let i = 0; i < pos.count; i += step) { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); const s = earAt(v.x, v.y); if (!s.inside) continue;
       m = Math.max(m, sg > 0 ? s.front - v.z : v.z - s.back); } });
   return m;
@@ -205,7 +202,7 @@ function postAndBack(J, F, base, out, info) {
 // ---------- Décors posés sur la peau ----------
 function decorStud(J) {
   if ((J.set || 'griffes') === 'bille') return ballLocal(Math.max(0.8, (J.size || 3) / 2));
-  return stone(J.cut || 'rond', J.gem || 'diamant', J.size || 3, { set: J.set || 'griffes' });
+  return stone(J.cut || 'rond', J.gem || 'diamant', J.size || 3, { set: J.set || 'griffes', prongs: +J.prongs || 4, halo: +J.halo || 0, haloStone: +J.haloStone || undefined, haloGem: J.haloGem });
 }
 function decorFlower(J, stones) {
   const g = new THREE.Group(), n = Math.round(J.n || 6), c = J.size || 2.8, p = J.petal || 2.1, R = (c + p) / 2 * 0.92;
@@ -367,7 +364,7 @@ function hookUnder(D, F, out) {
 function cascade(J, F, D, out, stones, info) {
   const n = Math.max(1, Math.min(J.style === 'gland' ? 15 : 9, Math.round(J.n || 3))), len = Math.max(3, +J.len || 14), step = +(J.step ?? 6);
   const style = J.style || 'barre', spread = Math.max(0, +J.spread || 4), size = D.userData.size || 3;
-  D.updateMatrixWorld(true); const c0 = D.position.clone().addScaledVector(F.N, 0.3), mid = (n - 1) / 2;
+  D.updateMatrixWorld(true); const c0 = D.position.clone().addScaledVector(F.N, 0.5), mid = (n - 1) / 2;   // dans le rail bas du chaton
   const Ls = [...Array(n)].map((_, i) => len + Math.max(0, step) * (J.pattern === 'egal' ? 0 : J.pattern === 'v' ? mid - Math.abs(i - mid) : i));
   const anchors = [], Hg = new THREE.Group(), top = c0.clone().addScaledVector(F.U, -(size / 2 + 0.4));
   // la partie qui pend (calotte ou barrette et ses anneaux) est montée à part, écartée de la peau d'un bloc, puis soudée
@@ -492,7 +489,7 @@ function freeEl(e, w, stones, J) {
     g.userData.size = L; return g;
   }
   stones.push(w);
-  return stone(e.cut || 'rond', e.gem || 'diamant', w, { set: e.set === 'clos' || J.set === 'clos' ? 'clos' : 'griffes' });
+  return stone(e.cut || 'rond', e.gem || 'diamant', w, { set: e.set || (J.set === 'clos' ? 'clos' : 'griffes'), prongs: +e.prongs || 4, halo: +e.halo || 0, haloStone: +e.haloStone || undefined, haloGem: e.haloGem });
 }
 function buildJewel(J, k, stones, needHook = false, hookEls = null) {
   const H = holeOf(J.at), P0 = holePos(J.at), off = J.off || [0, 0];
@@ -514,8 +511,8 @@ function buildJewel(J, k, stones, needHook = false, hookEls = null) {
       const jr = new THREE.Mesh(new THREE.TorusGeometry(ringR, tw, 10, 32), METAL); jr.position.copy(rc); jr.rotation.y = Math.PI / 2; Hg.add(tagM(jr, 'metal', 'decor'));
       const S = stone(dcut, J.dropGem || 'diamant', dw), U = V(0, pointUp ? -1 : 1, 0);
       place(S, { o: V(0, cy, 0), N: Z.clone(), U, X: Z.clone().cross(U) }, 0); Hg.add(S); stones.push(dw);
-      const tipLocal = cutById(dcut).points ? dl * 0.46 : dl * 0.18;          // la griffe de la pointe, ou le panier
-      Hg.add(rodW(V(0, rc.y - ringR + 0.05, 0), V(0, cy + tipLocal, 0.35), 0.28));
+      // attache : le point du métal du chaton (griffe ou rail) le plus haut, vers l'anneau — chaton de la bague depuis le 19/12/2026
+      Hg.add(rodW(V(0, rc.y - ringR + 0.05, 0), metalToward(S, Hg, V(0, 1, 0)), 0.28));
       Hg.position.copy(hook);
       for (let k = 0; k < 12; k++) { const d = skinDepth(Hg, 1); if (d === -Infinity || d + 0.2 < 0.005) break; Hg.position.z += d + 0.2; }
       Hg.updateMatrixWorld(true); out.push(Hg, rodW(hook, Hg.localToWorld(V(0, rc.y + ringR - 0.05, 0)), 0.3));

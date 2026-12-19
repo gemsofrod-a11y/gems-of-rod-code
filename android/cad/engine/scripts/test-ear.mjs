@@ -7,6 +7,7 @@
 //  - chaque bijou (décor + tige) est d'un seul tenant.
 import * as THREE from 'three';
 import { DEFAULT } from '../src/ring.js';
+import { CUTS } from '../src/cuts.js';
 import { EAR_HOLES } from '../src/ear.js';
 import { EAR_BACKS, holeTypes, jewelOfType, defaultJewel } from '../src/piercing.js';
 
@@ -120,6 +121,11 @@ export function earCases(buildRing, mats, bad) {
     if (!r.assembly().floating.length) bad.push('oreille chaîne sous le bord depuis l’hélix (trop loin) : non signalée'); }
   { const r = buildRing({ ...DEFAULT, jewel: 'oreille', stage: 3, ear: { holes: [studs[0]], chains: [{ a: { chain: 3, t: 0.5 }, len: 10 }] } }, mats); n++;
     if (!r.assembly().floating.length) bad.push('oreille chaîne vers une chaîne absente : non signalée'); }
+  // chaton de la bague sur l'oreille (19/12/2026) : chaque taille × chaque serti, avec ou sans halo, d'un seul tenant
+  // (pierre tenue par ses griffes ou son muret, rien qui flotte), posé sur la peau sans y entrer
+  for (const c of CUTS) for (const set of ['griffes', 'griffes-v', 'couronne', 'clos', 'demi-clos', 'tulipe']) for (const halo of [0, 1])
+    ear(`puce ${c.id} ${set}${halo ? ' halo' : ''}`, { side: 'droite', holes: [{ ...jewelOfType('lobe2', 'puce'), cut: c.id, set, halo, size: 4 }] });
+  for (const c of CUTS) ear(`libre ${c.id}`, { side: 'droite', holes: [{ at: 'lobe2', type: 'libre', back: 'papillon', els: [{ kind: 'pierre', cut: c.id, size: 3.5, x: 0, y: 0 }, { kind: 'pierre', cut: 'rond', size: 2, x: 0, y: -4.5 }] }] });
   return n;
 }
 if (import.meta.url === `file://${process.argv[1]}`) {

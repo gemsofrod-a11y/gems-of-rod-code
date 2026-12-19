@@ -328,6 +328,48 @@ function chaton(P, mats, add) {
   return placed;
 }
 
+/**
+ * Chaton complet hors bague (19/12/2026, refonte des boucles d'oreilles demandée par Sébastien : un seul serti dans toute
+ * l'app, celui de la bague — vraie poire, griffes posées sur le contour réel, serti clos qui épouse la pierre).
+ * Repère local : y vers le haut (hors de la peau), axe long de la pierre selon z, dessous du chaton en y = 0.
+ * o : { cut, gem, w, setting, prongs, t, H, halo, haloStone, haloGem } — renvoie { group, stones, top, outer, girdleY, railAt }.
+ */
+export function headGroup(o, mats) {
+  const t = o.t || 0, setting = o.setting || 'griffes', inv = setting === 'invisible';
+  const S = stoneInfo(inv ? 'princesse' : (o.cut || 'rond'), o.w || 3), pd = inv ? S.pav / 3 : S.pav, d = (S.w + S.L) / 2;
+  const lowRr = 0.32 + t / 2, lowY = lowRr, girdleY = lowY + pd + 0.15;   // profil bas (boucles d’oreilles) : pointe du pavillon dans le rail bas
+  const outline = byAngle(S.poly, 64).map(p => new THREE.Vector3(p[0] * S.w / 2, 0, p[1] * S.L / 2));
+  const bezel = ['clos', 'clos-ras', 'invisible'].includes(setting), e = Math.max(0.4, 0.06 * d) * (setting === 'clos-ras' ? 1.6 : 1);
+  const hd = o.haloStone || Math.max(0.8, Math.min(1.6, d * 0.22)), haloTube = 0.45 * hd + t / 2, halos = [];
+  for (let h = 0; h < (S.cut.style === 'pearl' ? 0 : o.halo || 0); h++) {   // perle : sur coupelle, pas de halo
+    const delta = (bezel ? e : 0) + 0.12 + hd / 2 + 0.05 + h * (hd + 0.1), stoneY = girdleY - 0.3 - h * 0.25;
+    halos.push({ ring: offsetRing(outline, delta, stoneY), stoneY, frameY: stoneY - 0.35 * hd });
+  }
+  const group = new THREE.Group(), stones = [];
+  const add = (obj, stage, kind, name, tag) => { obj.traverse(m => { if (m.isMesh) { m.userData.kind = kind; m.userData.name = name; m.userData.tag = tag; } }); group.add(obj); };
+  const P = { id: o.id || 'el', stage: 1, label: o.label || 'Chaton', S, gem: o.gem || 'diamant', setting, prongs: o.prongs || 4, girdleY, lowY,
+    lowR: Math.max(0.35, Math.min(S.w, S.L) * 0.22 * ((o.H || {}).bottom || 1)), railY: girdleY - 0.45 * pd, outline, halos, haloTube, t, H: o.H || {}, top: 0, e };
+  stones.push(...chaton(P, mats, add));
+  // halo : petites pierres sur chaque siège, grain entre deux pierres (comme sur la bague)
+  if (halos.length) {
+    const hcut = cutById('rond'), hgeo = gemGeometry(hcut, hd), done = [];
+    for (const h of halos) {
+      const pts = [];
+      for (const p of along(h.ring, hd + 0.14)) if (pts.every(q => q.distanceTo(p) >= hd + 0.1) && done.every(q => q.distanceTo(p) >= hd + 0.1)) pts.push(p);
+      done.push(...pts);
+      pts.forEach((p, i) => {
+        const hs = mats.stone(hgeo, gemById(o.haloGem || 'diamant'), hd); hs.position.copy(p); add(hs, 1, 'gem', 'Pierre de halo', `halostone:${i}`); stones.push(hd);
+        const q = pts[(i + 1) % pts.length], mid = p.clone().lerp(q, 0.5), on = h.ring.reduce((b, r) => (r.distanceToSquared(mid.clone().setY(r.y)) < b.distanceToSquared(mid.clone().setY(b.y)) ? r : b), h.ring[0]);
+        add(ball(on.clone().setY(h.stoneY + 0.1), 0.22, mats.metal), 1, 'metal', 'Grain de halo', 'halograin');
+      });
+    }
+  }
+  const box = new THREE.Box3().setFromObject(group);
+  const last = halos.length ? halos[halos.length - 1].ring : offsetRing(outline, bezel ? e : 0.3, 0);
+  const outer = Math.max(...last.map(p => Math.hypot(p.x, p.z))) + (halos.length ? haloTube : 0);
+  return { group, stones, top: box.max.y, outer, girdleY, lowY, lowR: P.lowR, railY: P.railY, railAt: P.railAt, S, halos, bezel };
+}
+
 // rang tennis fusionné, gardé pour les reconstructions suivantes (audit vitesse du 19/12/2026 : la fusion de centaines de
 // griffes reprenait à chaque cran de curseur, même quand seuls le métal ou la pierre changeaient)
 const TENNIS_CACHE = new Map();

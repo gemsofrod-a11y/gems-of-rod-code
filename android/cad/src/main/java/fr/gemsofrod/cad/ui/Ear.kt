@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.gemsofrod.cad.Catalog
+import fr.gemsofrod.cad.Cut
 import fr.gemsofrod.cad.EngineState
 import fr.gemsofrod.cad.Item
 import fr.gemsofrod.cad.Ring
@@ -179,8 +180,8 @@ private fun JewelsPanel(m: EditorModel, cat: Catalog, state: EngineState, onPick
     when (type) {
         "puce" -> {
             Text(tr("Pierre sertie posée sur la peau, tige au travers de l’oreille, fermoir derrière."), color = C.text2, fontSize = 12.sp)
-            Label(tr("Serti")); Chips(cat.ear.sets.map { it.id to it.label }, j.optString("set", "griffes")) { set("set", it) }
             if (j.optString("set") != "bille") { gemRow(tr("Pierre"), "gem", "diamant"); cutRow(tr("Taille"), "cut", "rond") }
+            EarSetting(cat, j, cat.cut(j.optString("cut", "rond")), withBall = true, pickHaloGem = { onPicker("ear:gem:$at.haloGem") }) { k, v -> set(k, v) }
             ValueSlider(if (j.optString("set") == "bille") tr("Diamètre de la bille") else tr("Taille de la pierre"), num("size", 3.0), 1.5..8.0, "mm", 1, step = 0.1) { set("size", it) }
         }
         "grappe" -> {
@@ -231,8 +232,8 @@ private fun JewelsPanel(m: EditorModel, cat: Catalog, state: EngineState, onPick
         }
         "cascade" -> {
             Text(tr("Une pierre sur le trou et des chaînes qui pendent dessous, chacune terminée par une pièce."), color = C.text2, fontSize = 12.sp)
-            Label(tr("Serti")); Chips(cat.ear.sets.map { it.id to it.label }, j.optString("set", "griffes")) { set("set", it) }
             if (j.optString("set") != "bille") { gemRow(tr("Pierre"), "gem", "diamant"); cutRow(tr("Taille"), "cut", "rond") }
+            EarSetting(cat, j, cat.cut(j.optString("cut", "rond")), withBall = true, pickHaloGem = { onPicker("ear:gem:$at.haloGem") }) { k, v -> set(k, v) }
             ValueSlider(if (j.optString("set") == "bille") tr("Diamètre de la bille") else tr("Taille de la pierre"), num("size", 3.0), 1.5..8.0, "mm", 1, step = 0.1) { set("size", it) }
             Label(tr("Montage des chaînes")); Chips(cat.ear.styles.map { it.id to it.label }, j.optString("style", "barre")) { set("style", it) }
             val gland = j.optString("style") == "gland"
@@ -480,8 +481,8 @@ private fun FreeEarPanel(m: EditorModel, cat: Catalog, j: JSONObject, at: String
                     val g = cat.gem(e.optString("gem", "diamant")); val c = cat.cut(e.optString("cut", "rond"))
                     PickRow(tr("Pierre"), g.name, Thumbs.get(ctx, "gems", g.id)) { onPicker("ear:gem:${path}gem") }
                     PickRow(tr("Taille"), c.label, Thumbs.get(ctx, "cuts", c.id)) { onPicker("ear:cut:${path}cut") }
-                    Chips(listOf("griffes" to tr("Griffes"), "clos" to tr("Serti clos")), e.optString("set", "griffes")) { setEl(i, "set", it) }
                     ValueSlider(tr("Taille de la pierre"), e.optDouble("size", 2.4), 1.0..8.0, "mm", 1, step = 0.1) { setEl(i, "size", it) }
+                    EarSetting(cat, e, c, pickHaloGem = { onPicker("ear:gem:${path}haloGem") }) { k, v -> setEl(i, k, v) }
                 }
                 "bille" -> ValueSlider(tr("Diamètre de la bille"), e.optDouble("size", 2.0), 1.0..6.0, "mm", 1, step = 0.1) { setEl(i, "size", it) }
                 "perle" -> {
@@ -570,5 +571,28 @@ data class EarInfo(val lines: List<Triple<String, String, String>>, val holes: L
             chains = e.optJSONArray("chains")?.let { a -> (0 until a.length()).map { a.getJSONObject(it).let { c ->
                 EarChainInfo(c.optInt("i"), c.optString("a"), if (c.isNull("b") || !c.has("b")) null else c.optString("b"), c.optBoolean("missing"), c.optDouble("len", 0.0),
                     trName(c.optString("aLabel")), trName(c.optString("bLabel")), c.optBoolean("far")) } } } ?: emptyList()) }
+    }
+}
+
+/**
+ * Serti d'une pierre de l'oreille (19/12/2026, refonte demandée par Sébastien) : les mêmes sertis que le chaton de la bague,
+ * nombre de griffes symétrique selon la taille, halo de petites pierres autour (0 à 2 rangs).
+ */
+@Composable
+internal fun EarSetting(cat: Catalog, o: JSONObject, cut: Cut, withBall: Boolean = false, pickHaloGem: () -> Unit, put: (String, Any) -> Unit) {
+    val ctx = LocalContext.current
+    val set = o.optString("set", "griffes")
+    val list = cat.settings.filter { it.id !in listOf("tension", "invisible", "illusion") }.map { it.id to it.label } + (if (withBall) listOf("bille" to tr("Bille d’or")) else emptyList())
+    Label(tr("Serti")); Chips(list, set) { put("set", it) }
+    if (set == "bille") return
+    if (set.startsWith("griff") || set == "couronne" || set == "tulipe") {
+        val ch = cut.prongChoices(set); val n = o.optInt("prongs", 4).let { p -> ch.minByOrNull { kotlin.math.abs(it - p) } ?: p }
+        Label(tr("Griffes")); Chips(ch.map { it.toString() to "$it" }, n.toString()) { put("prongs", it.toInt()) }
+        if (cut.pointed) Text(tr("Une griffe en V sur chaque pointe, les autres réparties en miroir."), color = C.text2, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+    }
+    Label(tr("Halo"))
+    Chips(listOf("0" to tr("Sans"), "1" to tr("1 rang"), "2" to tr("2 rangs")), o.optInt("halo", 0).toString()) { put("halo", it.toInt()) }
+    if (o.optInt("halo", 0) > 0) {
+        val g = cat.gem(o.optString("haloGem", "diamant")); PickRow(tr("Pierres du halo"), g.name, Thumbs.get(ctx, "gems", g.id)) { pickHaloGem() }
     }
 }

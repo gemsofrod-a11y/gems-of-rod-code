@@ -145,7 +145,8 @@ function jewelBox() {
   if (!ring.necklace && !ring.ear) return new THREE.Box3().setFromObject(ring.group);
   const b = new THREE.Box3(); ring.group.updateMatrixWorld(true); ring.parts.forEach(p => { if (p.kind !== 'marker') b.expandByObject(p.mesh); }); return b;
 }
-const bustOf = () => ring && ring.group.children.find(o => o.userData.bust);
+// buste du collier (enfant direct) ou oreille (rangée dans un sous-groupe : 19/12/2026, « Percer ici » ne touchait jamais la peau)
+const bustOf = () => { if (!ring) return null; let b = ring.group.children.find(o => o.userData.bust); if (!b) ring.group.traverse(o => { if (!b && o.userData.bust) b = o; }); return b || null; };
 
 // ---------- Boucle d'affichage ----------
 // Fluidité (06/12/2026) : pendant un geste (vue qu'on tourne, flèche qu'on tire, curseur qu'on glisse), l'image est calculée
