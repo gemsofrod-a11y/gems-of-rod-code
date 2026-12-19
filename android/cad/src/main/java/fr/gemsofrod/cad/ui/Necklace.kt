@@ -283,8 +283,8 @@ private fun itemLabel(type: String) = ITEM_TYPES.firstOrNull { it.first == type 
 /** Perles qu'une chaîne droite de len mm peut porter (Ø d) : une tous les d + 1,5 mm, bouts libres — même règle que beadsMax du moteur. */
 private fun beadsMax(len: Double, d: Double) = kotlin.math.floor((len - 4) / (d.coerceAtLeast(2.0) + 1.5)).toInt().coerceAtLeast(0)
 /** Sens d'un pendentif (quart de tour) : une goutte ou un cœur pointe en bas, en haut, ou de côté. */
-private val TURNS = listOf("0" to tr("Normal"), "180" to tr("Retourné"), "90" to tr("Quart à droite"), "270" to tr("Quart à gauche"))
-private val INITIAL_FONTS = listOf("didot" to tr("Didot"), "classique" to tr("Classique"), "baton" to tr("Bâton"), "anglaise" to tr("Anglaise"), "art-deco" to tr("Art déco"), "gothique" to tr("Gothique"))
+internal val TURNS = listOf("0" to tr("Normal"), "180" to tr("Retourné"), "90" to tr("Quart à droite"), "270" to tr("Quart à gauche"))
+internal val INITIAL_FONTS = listOf("didot" to tr("Didot"), "classique" to tr("Classique"), "baton" to tr("Bâton"), "anglaise" to tr("Anglaise"), "art-deco" to tr("Art déco"), "gothique" to tr("Gothique"))
 
 /** Nouvel élément de type id, avec ses réglages de départ ; on = pont qui le porte (numéro 1-based), sinon posé sur le rang. */
 private fun newItem(id: String, row: Int, s: Double, on: Int = 0): JSONObject {
@@ -470,7 +470,7 @@ private fun ItemEditor(m: EditorModel, cat: Catalog, k: Int, o: JSONObject, item
 }
 
 @Composable
-private fun TurnChips(o: JSONObject, onSet: (Int) -> Unit) {
+internal fun TurnChips(o: JSONObject, onSet: (Int) -> Unit) {
     Label(tr("Sens")); Chips(TURNS, "${((o.optInt("turn", 0) % 360) + 360) % 360}") { onSet(it.toInt()) }
 }
 

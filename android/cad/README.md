@@ -165,7 +165,12 @@ projets restent dans le téléphone (`filesDir/projets`).
   peau, anneau de rotation), création libre élément par élément (`FREE_KINDS` : pierre, bille, perle, motif, barrette,
   pampille), chaînes tendues entre deux points touchés comme sur le collier libre (bijou, élément `{hole, el}` ou autre
   chaîne `{chain, t}`), avec des éléments posés le long (`items[]` : perle, pierre sertie, pampille, breloque).
-  Captures : `oreille-percer`, `oreille-creation`, `oreille-chaines-libres`, `oreille-deplacer` (817 oreilles testées).
+  Captures : `oreille-percer`, `oreille-creation`, `oreille-chaines-libres`, `oreille-deplacer`.
+  Pièces du collier sur les chaînes (20/12/2026) : `CHAIN_ITEMS` ajoute perle sur clou, grappe, gland, pendentif serti,
+  médaille, initiale, barrette et cadenas (`hangingBody` : bélière, chaîne d'accroche `len`, sens `turn`) ; chaîne
+  arrière `b = {hole, back: true}` qui passe sous le lobe et remonte à une boucle soudée sous le fermoir (`wrapPath`,
+  `backHook`, alerte si le bord est trop loin). Captures `oreille-chaine-arriere`, `oreille-pieces`,
+  `toucher-oreille-arriere-profil` (902 oreilles testées).
 - `geom.js` — briques communes (balayage du corps, tubes bouchés, murets, lofts) ; tout
   maillage fermé est remis à l'endroit (`orient`) avant la fusion.
 - `bridge.js` — API appelée par l'app (`window.cad.load / report / exportStl / render / views`)
