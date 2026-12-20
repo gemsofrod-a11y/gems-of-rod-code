@@ -48,6 +48,19 @@ const typeLabel = t => (EAR_TYPES.find(x => x[0] === t) || EAR_TYPES[0])[1];
 // Trous percés où l'on veut (19/12/2026, demande de Sébastien) : `at` = « p1 », « p2 »… ; la position (mm) est gardée dans
 // le bijou lui-même (J.p = [x, y]) et relue à chaque construction.
 const CUSTOM = new Map();
+// « Ajouter sur l'oreille » (20/12/2026, demande de Sébastien) : un élément choisi dans la palette apparaît au centre de
+// l'oreille (p: 'centre' pour un trou, c: n pour un élément d'une création libre, n = rang d'arrivée pour ne pas les
+// empiler), puis se place aux flèches — qui remplacent ce repère par une vraie position.
+export function earCentre(k = 0) { const P = earPoint([240, 300]); return { x: P.x + (k % 2 ? 3.4 : 0), y: P.y - 3.4 * k }; }
+const customXY = p => Array.isArray(p) ? { x: +p[0] || 0, y: +p[1] || 0 } : p === 'centre' ? earCentre() : null;
+/** Position d'un élément de création libre dans le repère du bijou (avant sa rotation), centre de l'oreille résolu. */
+export function freeElXY(J, e) {
+  if (e.c === undefined || e.c === null || e.x !== undefined) return { x: +e.x || 0, y: +e.y || 0 };
+  const P0 = holePos(J.at), off = J.off || [0, 0], C = earCentre(+e.c || 0), dx = C.x - P0.x - (+off[0] || 0), dy = C.y - P0.y - (+off[1] || 0);
+  const a = -(+J.rot || 0) * Math.PI / 180; return { x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a) };
+}
+/** Trou percé où l'on veut : sa position (centre de l'oreille résolu). */
+export function customHoleXY(J) { const r = customXY(J.p); return r ? [r.x, r.y] : [0, 0]; }
 export const isCustom = id => /^p\d+$/.test(id || '');
 const holeOf = id => isCustom(id) ? { id, label: `Trou ${id.slice(1)}`, p: null, custom: true } : (EAR_HOLES.find(h => h.id === id) || EAR_HOLES[0]);
 // Un perceur ne perce jamais à flanc de pli : chaque trou est recalé (1,6 mm au plus) là où la peau est la plus à plat
@@ -205,11 +218,22 @@ function decorStud(J) {
   return stone(J.cut || 'rond', J.gem || 'diamant', J.size || 3, { set: J.set || 'griffes', prongs: +J.prongs || 4, halo: +J.halo || 0, haloStone: +J.haloStone || undefined, haloGem: J.haloGem });
 }
 function decorFlower(J, stones) {
-  const g = new THREE.Group(), n = Math.round(J.n || 6), c = J.size || 2.8, p = J.petal || 2.1, R = (c + p) / 2 * 0.92;
-  const plate = new THREE.Mesh(new THREE.CylinderGeometry(R + p * 0.42, R + p * 0.42, 0.45, Math.max(5, n)), METAL); plate.position.y = 0.22; g.add(tagM(plate, 'metal', 'decor'));
-  const mid = stone(J.cut || 'rond', J.gem || 'saphir', c); mid.position.y = 0.35; g.add(mid); stones.push(c);
-  for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, s = stone('rond', J.petalGem || 'diamant', p, { prongs: false }); s.position.set(Math.cos(a) * R, 0.3, Math.sin(a) * R); g.add(s); stones.push(p); }
-  g.userData.size = 2 * (R + p * 0.6); return g;
+  // entourage fleur comme chez le joaillier (refait le 20/12/2026, Sébastien trouvait le lobe « trop chargé ») : pétales
+  // autour du cœur sur une galerie pleine, tenus par des griffes PARTAGÉES — une entre deux pétales voisins, une entre le
+  // cœur et chaque paire de pétales — au lieu de quatre griffes par pierre qui se marchaient dessus.
+  const g = new THREE.Group(), n = Math.max(5, Math.min(8, Math.round(J.n || 6))), c = J.size || 2.8, p = J.petal || 2.1;
+  const R = Math.max((c + p) / 2 + 0.15, (p + 0.12) / (2 * Math.sin(Math.PI / n))), pl = 0.4, gr = Math.max(0.24, p * 0.13);
+  const gem = (cut, id, w, x, z) => { const geo = gemGeometry(cutById(cut), w); geo.computeBoundingBox();
+    const m = M.stone(geo, gemById(id), w); m.position.set(x, pl - geo.boundingBox.min.y - 0.08, z); g.add(tagM(m, 'gem', 'decor')); stones.push(w); return m.position.y; };
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(R + p * 0.12, R, pl, 48).translate(0, pl / 2, 0), METAL); g.add(tagM(plate, 'metal', 'decor'));
+  const yc = gem(J.cut || 'rond', J.gem || 'saphir', c, 0, 0); let yp = 0;
+  for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2; yp = gem('rond', J.petalGem || 'diamant', p, Math.cos(a) * R, Math.sin(a) * R); }
+  const prong = (r, a, y) => { const top = V(Math.cos(a) * r, y + 0.06, Math.sin(a) * r);
+    g.add(rodW(V(top.x, pl - 0.05, top.z), top, gr * 0.7)); g.add(ballW(top, gr)); };
+  for (let k = 0; k < n; k++) { const a = (k + 0.5) / n * Math.PI * 2;
+    prong(R * Math.cos(Math.PI / n), a, yp);                           // entre deux pétales voisins
+    prong(c / 2 + gr * 0.55, a, yc); }                                // entre le cœur et la paire de pétales
+  g.userData.size = 2 * (R + p * 0.55); return g;
 }
 function decorFan(J, stones) {
   const g = new THREE.Group(), n = Math.round(J.n || 5), w = J.size || 1.55, spread = (J.spread ?? 88) * Math.PI / 180, cut = J.cut || 'marquise';
@@ -544,7 +568,7 @@ function buildJewel(J, k, stones, needHook = false, hookEls = null) {
       }
     } else {
       (J.els || []).forEach((e, i) => {
-        const a = rot * Math.PI / 180, ex = (+e.x || 0) * Math.cos(a) - (+e.y || 0) * Math.sin(a), ey = (+e.x || 0) * Math.sin(a) + (+e.y || 0) * Math.cos(a);
+        const a = rot * Math.PI / 180, r = freeElXY(J, e), ex = r.x * Math.cos(a) - r.y * Math.sin(a), ey = r.x * Math.sin(a) + r.y * Math.cos(a);
         let px = x + ex, py = y + ey;
         for (let k = 0; k < 20; k++) { const s = earAt(px, py); if (s.inside && s.edge >= 1) break; px += (x - px) * 0.2; py += (y - py) * 0.2; }   // ramené sur l'oreille
         pts.push({ x: px, y: py, w: e.size || 2.4, cut: e.cut || 'rond', gem: e.gem || 'diamant', ball: e.kind === 'bille', e, i, rot: (+e.rot || 0) + rot });
@@ -829,7 +853,7 @@ function chainItem(it, P, chain, out, stones, info) {
 }
 export function buildEar(cfg, mats, G, checkLinks) {
   M = mats; const E = { ...EAR_DEFAULT, ...(cfg.ear || {}) }, holes = (E.holes || []).filter(j => j && j.at);
-  CUSTOM.clear(); holes.forEach(J => { if (isCustom(J.at) && Array.isArray(J.p)) CUSTOM.set(J.at, { x: +J.p[0] || 0, y: +J.p[1] || 0 }); });
+  CUSTOM.clear(); holes.forEach(J => { const r = isCustom(J.at) && customXY(J.p); if (r) CUSTOM.set(J.at, r); });
   const root = new THREE.Group(), group = new THREE.Group(); root.add(group);
   if (E.side === 'gauche') group.scale.x = -1;       // oreille gauche : miroir de la droite
   const parts = [], stones = [], infos = [], sel = cfg.select || [];

@@ -733,7 +733,7 @@ private fun Stepper2(text: String, modifier: Modifier, onStep: (Int) -> Unit) {
 @Composable
 private fun MovePanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Unit) {
     if (m.ring.jewel == "collier") { NeckMovePanel(m); return }
-    if (m.ring.jewel == "oreille") { EarMovePanel(m); return }
+    if (m.ring.jewel == "oreille") { EarMovePanel(m, cat); return }
     val target = m.moveTarget
     SelBar(m, if (target == null) tr("Touchez un élément : motif, chaton, pierre, griffe…") else tr("Glissez une flèche pour déplacer, un anneau pour tourner"))
     if (target == null) return

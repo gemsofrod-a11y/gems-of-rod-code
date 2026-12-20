@@ -10,6 +10,7 @@ import { setCSG } from './motifs.js';
 import { isEngraving, free } from './engrave.js';
 import { gemSeats, gemGaps, cutSeats, gemIntrusions, confirmCuts, intrusionExempt, thicknessOf, thicknessColor } from './fab.js';
 import { gemById } from './gems.js';
+import { freeElXY, customHoleXY } from './piercing.js';
 import { cutById } from './cuts.js';
 
 const A = window.Android || { onReady() {}, onState() {}, onPick() {}, onMove() {}, onReport() {}, onFile() {}, onViews() {}, onError: e => console.error(e) };
@@ -336,15 +337,15 @@ function placeGizmo() {
     const front = tag => () => { const b = boxOf(tag); if (!b) return new THREE.Vector3(); const c = b.getCenter(new THREE.Vector3()); return c.setZ(b.max.z + 1); };
     if (el === undefined) {
       const key = /^p\d+$/.test(at) ? 'p' : 'off';
-      get = () => { const v = J()[key] || [0, 0]; return [(+v[0] || 0) * sx, +v[1] || 0, 0]; };
+      get = () => { const v = key === 'p' ? customHoleXY(J()) : (J()[key] || [0, 0]); return [(+v[0] || 0) * sx, +v[1] || 0, 0]; };
       set = val => put({ [key]: [+(val[0] * sx).toFixed(2), +(+val[1]).toFixed(2)] });
       getR = () => [0, 0, (+J().rot || 0) * sx]; setR = val => put({ rot: +(val[2] * sx).toFixed(1) });
       origin = front(`trou:${at}`);
     } else {
       const i = +el, ang = () => (+J().rot || 0) * Math.PI / 180, eOf = () => (J().els || [])[i] || {};
       const putE = o => put({ els: (J().els || []).map((e, k) => k === i ? { ...e, ...o } : e) });
-      get = () => { const e = eOf(), c = Math.cos(ang()), s = Math.sin(ang()), x = +e.x || 0, y = +e.y || 0; return [(x * c - y * s) * sx, x * s + y * c, 0]; };
-      set = val => { const c = Math.cos(ang()), s = Math.sin(ang()), X = val[0] * sx, Y = val[1]; putE({ x: +(X * c + Y * s).toFixed(2), y: +(-X * s + Y * c).toFixed(2) }); };
+      get = () => { const { x, y } = freeElXY(J(), eOf()), c = Math.cos(ang()), s = Math.sin(ang()); return [(x * c - y * s) * sx, x * s + y * c, 0]; };
+      set = val => { const c = Math.cos(ang()), s = Math.sin(ang()), X = val[0] * sx, Y = val[1]; putE({ x: +(X * c + Y * s).toFixed(2), y: +(-X * s + Y * c).toFixed(2), c: undefined }); };
       getR = () => [0, 0, (+eOf().rot || 0) * sx]; setR = val => putE({ rot: +(val[2] * sx).toFixed(1) });
       origin = front(`trou:${at}:e${i}`);
     }

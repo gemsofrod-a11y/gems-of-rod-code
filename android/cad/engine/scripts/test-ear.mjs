@@ -125,6 +125,10 @@ export function earCases(buildRing, mats, bad) {
   // (pierre tenue par ses griffes ou son muret, rien qui flotte), posé sur la peau sans y entrer
   for (const c of CUTS) for (const set of ['griffes', 'griffes-v', 'couronne', 'clos', 'demi-clos', 'tulipe']) for (const halo of [0, 1])
     ear(`puce ${c.id} ${set}${halo ? ' halo' : ''}`, { side: 'droite', holes: [{ ...jewelOfType('lobe2', 'puce'), cut: c.id, set, halo, size: 4 }] });
+  // palette « Ajouter sur l'oreille » (20/12/2026) : trou percé au centre, éléments de chaque sorte posés au centre (c)
+  for (const side of ['droite', 'gauche']) ear(`ajouter au centre ${side}`, { side, holes: [{ at: 'p1', p: 'centre', type: 'libre', back: 'disque', els: [
+    { kind: 'pierre', cut: 'poire', size: 3.4 }, { kind: 'perle', size: 3, c: 1 }, { kind: 'bille', size: 1.6, c: 2 }, { kind: 'motif', motif: 'fleur', size: 5, c: 3 },
+    { kind: 'barrette', len: 6, size: 1.1, c: 4 }, { kind: 'pampille', size: 1.6, len: 10, c: 5 }] }, { at: 'lobe1', type: 'puce', size: 3 }] });
   for (const c of CUTS) ear(`libre ${c.id}`, { side: 'droite', holes: [{ at: 'lobe2', type: 'libre', back: 'papillon', els: [{ kind: 'pierre', cut: c.id, size: 3.5, x: 0, y: 0 }, { kind: 'pierre', cut: 'rond', size: 2, x: 0, y: -4.5 }] }] });
   return n;
 }

@@ -6,6 +6,8 @@ import fr.gemsofrod.cad.tr
 import fr.gemsofrod.cad.trName
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -116,11 +118,67 @@ internal fun EarPanel(m: EditorModel, cat: Catalog, state: EngineState, onPicker
     }
 }
 
+// ---------------- Palette « Ajouter sur l'oreille » ----------------
+
+/** Réglages de départ d'un élément de création libre (pierre, bille, perle, motif, barrette, pampille). */
+internal fun newFreeEl(kind: String, last: JSONObject?): JSONObject {
+    val o = JSONObject().put("kind", kind)
+    when (kind) {
+        "pierre" -> o.put("gem", last?.optString("gem", "diamant") ?: "diamant").put("cut", "rond").put("size", 2.4)
+        "bille" -> o.put("size", 1.8); "perle" -> o.put("bead", "perle").put("size", 4.0)
+        "motif" -> o.put("motif", "feuille").put("size", 6.0); "barrette" -> o.put("len", 8.0).put("size", 1.2)
+        else -> o.put("size", 1.6).put("chain", "fine").put("len", 15.0).put("end", "perle").put("endBead", "perle").put("endSize", 3.0)
+    }
+    return o
+}
+
+/**
+ * Ajoute un élément choisi dans la palette (20/12/2026, demande de Sébastien : « créer la boucle directement sur l'oreille,
+ * en plein centre, des éléments que je choisis dans une liste, et les placer comme j'ai envie ») : il apparaît au centre de
+ * l'oreille, déjà pris par les flèches de l'outil Déplacer. Si une création libre est ouverte, il s'y ajoute (relié par
+ * un fil) ; sinon une nouvelle boucle naît là, sur un trou percé au centre qui se déplace avec elle.
+ */
+internal fun addEarElement(m: EditorModel, cat: Catalog, kind: String) {
+    val r = m.ring; val holes = r.earHoles()
+    val target = holes.firstOrNull { it.optString("at") == m.earHole && it.optString("type") == "libre" }
+    if (target != null) {
+        val at = target.optString("at"); val els = target.optJSONArray("els")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } } ?: emptyList()
+        val o = newFreeEl(kind, els.lastOrNull()).put("c", els.count { it.has("c") && !it.has("x") } + 1)
+        m.edit(r.withJewel(at, "els", JSONArray(els + o)))
+        m.earHole = at; m.tool = "deplacer"; m.selectTags = listOf("trou:$at:e${els.size}"); m.selectName = tr("Élément {0}", els.size + 1); m.moveTarget = "earE:$at:${els.size}"
+    } else {
+        val id = nextCustomHole(holes)
+        val j = cat.ear.jewel(id, "libre").put("p", "centre").put("rot", 0.0).put("els", JSONArray(listOf(newFreeEl(kind, null))))
+        if (!j.has("back")) j.put("back", "disque")
+        m.edit(r.withEarHoles(holes + j))
+        m.selectEarHole(id); m.tool = "deplacer"; m.selectTags = listOf("trou:$id"); m.selectName = cat.ear.hole(id)?.label ?: id; m.moveTarget = "earJ:$id"
+    }
+    m.earPierce = false; m.cancelEarChain(); m.stage = 2
+}
+
+@Composable
+private fun EarAddBar(m: EditorModel, cat: Catalog) {
+    val holes = m.ring.earHoles()
+    val target = holes.firstOrNull { it.optString("at") == m.earHole && it.optString("type") == "libre" }?.optString("at")
+    Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(RoundedCornerShape(12.dp)).background(C.panel2).padding(10.dp)) {
+        Text(if (target != null) tr("Ajouter à « {0} »", cat.ear.hole(target)?.label ?: target) else tr("Ajouter sur l’oreille"), color = C.gold, fontSize = 13.sp)
+        Row(Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            cat.ear.freeKinds.forEach { (id, label) -> Chip("+ $label", false) { addEarElement(m, cat, id) } }
+            Chip(if (m.earChainPick > 0 && m.earChainFor < 0) tr("Touchez les deux points…") else tr("+ Chaîne"), m.earChainPick > 0 && m.earChainFor < 0) { m.startEarChain(-1); m.stage = 2 }
+            if (target != null) Chip(tr("Nouvelle boucle"), false) { m.selectEarHole("") }
+        }
+        Text(if (target != null) tr("Chaque élément apparaît au centre de l’oreille, relié à la boucle : faites-le glisser avec les flèches.")
+             else tr("L’élément apparaît au centre de l’oreille : faites-le glisser avec les flèches, puis ajoutez les suivants, ils s’y relient."),
+             color = C.text2, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
+    }
+}
+
 // ---------------- Étape 1 : trous ----------------
 
 @Composable
 private fun HolesPanel(m: EditorModel, cat: Catalog) {
     val r = m.ring; val used = r.earHoles().map { it.optString("at") }.toSet()
+    EarAddBar(m, cat)
     Text(tr("Choisissez les trous percés, autant que vous voulez. Chaque trou reçoit son bijou à l’étape suivante. Les points gris sur l’oreille sont les trous libres : touchez-en un pour l’ajouter."), color = C.text2, fontSize = 12.sp, modifier = Modifier.padding(bottom = 4.dp))
     Label(tr("Oreille"))
     Chips(listOf("droite" to tr("Droite"), "gauche" to tr("Gauche")), r.ear().optString("side", "droite")) { m.edit(r.withEar("side", it)) }
@@ -150,6 +208,7 @@ private fun HolesPanel(m: EditorModel, cat: Catalog) {
 @Composable
 private fun JewelsPanel(m: EditorModel, cat: Catalog, state: EngineState, onPicker: (String) -> Unit) {
     val r = m.ring; val holes = r.earHoles()
+    EarAddBar(m, cat)
     if (holes.isEmpty()) { Text(tr("Aucun trou choisi : ajoutez-en à l’étape Trous."), color = C.text2, fontSize = 12.sp); return }
     val chainsOn = m.earHole == CHAINS
     val at = holes.map { it.optString("at") }.let { l -> if (m.earHole in l) m.earHole else l.first() }
@@ -507,7 +566,8 @@ private fun FreeEarPanel(m: EditorModel, cat: Catalog, j: JSONObject, at: String
                     EndOf(cat, e, path, onPicker) { k, v -> setEl(i, k, v) }
                 }
             }
-            if (i > 0) {
+            if (i > 0 && e.has("c") && !e.has("x")) Text(tr("Au centre de l’oreille : placez-le avec les flèches de l’outil Déplacer."), color = C.text2, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+            else if (i > 0) {
                 ValueSlider(tr("Vers l’arrière"), e.optDouble("x", 0.0).coerceIn(-25.0, 25.0), -25.0..25.0, "mm", 1, step = 0.1) { setEl(i, "x", it) }
                 ValueSlider(tr("Vers le haut"), e.optDouble("y", 0.0).coerceIn(-25.0, 25.0), -25.0..25.0, "mm", 1, step = 0.1) { setEl(i, "y", it) }
             }
@@ -530,8 +590,9 @@ private fun FreeEarPanel(m: EditorModel, cat: Catalog, j: JSONObject, at: String
 
 /** Outil Déplacer sur l'oreille : un bijou, un élément d'une création libre ou un élément posé sur une chaîne, au doigt. */
 @Composable
-internal fun EarMovePanel(m: EditorModel) {
+internal fun EarMovePanel(m: EditorModel, cat: Catalog) {
     val t = m.moveTarget
+    EarAddBar(m, cat)
     SelBar(m, when {
         t == null -> tr("Touchez un bijou, un élément d’une création libre ou un élément posé sur une chaîne")
         t.startsWith("earC:") -> tr("Flèche rouge : le long de la chaîne · verte : longueur de sa chaîne d’accroche")

@@ -178,7 +178,12 @@ projets restent dans le téléphone (`filesDir/projets`).
   `toucher-oreille-arriere-profil` (902 oreilles testées).
 - **Refonte boucles d'oreilles, étape 1** (19/12/2026) : pierres de l'oreille montées sur le chaton de la bague
   (`headGroup`, `ring.js`) — vraie forme de la taille, griffes sur le contour, tous les sertis, halo 0 à 2 rangs,
-  platine de tige ; « + Percer ici » réparé (`bustOf` cherche l'oreille dans les sous-groupes) ; 1 318 oreilles testées.
+  platine de tige ; « + Percer ici » réparé (`bustOf` cherche l'oreille dans les sous-groupes) ; 1 320 oreilles testées.
+- **Palette « Ajouter sur l'oreille »** (20/12/2026) : boutons Pierre, Bille, Perle, Motif, Barrette, Pampille, Chaîne en
+  tête des étapes Trous et Bijoux et de l'outil Déplacer (`EarAddBar`, `addEarElement` dans `ui/Ear.kt`). L'élément
+  apparaît au centre de l'oreille (`p: 'centre'` pour un trou percé, `c: n` pour un élément de création libre ;
+  `earCentre`, `freeElXY`, `customHoleXY` dans `piercing.js`), déjà pris par les flèches ; s'il y a une création libre
+  ouverte il s'y ajoute, sinon une nouvelle boucle naît là. Entourage fleur refait à griffes partagées (`decorFlower`).
 - `geom.js` — briques communes (balayage du corps, tubes bouchés, murets, lofts) ; tout
   maillage fermé est remis à l'endroit (`orient`) avant la fusion.
 - `bridge.js` — API appelée par l'app (`window.cad.load / report / exportStl / render / views`)

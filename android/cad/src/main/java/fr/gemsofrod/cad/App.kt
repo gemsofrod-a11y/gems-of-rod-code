@@ -510,6 +510,11 @@ private fun demoProject(d: String): Project {
             {"kind":"pierre","gem":"saphir","cut":"poire","size":3,"x":0,"y":0,"rot":0},{"kind":"bille","size":1.4,"x":-2.5,"y":-3,"rot":0},
             {"kind":"pierre","gem":"diamant","cut":"rond","size":1.8,"x":-4,"y":-6,"rot":0},{"kind":"bille","size":1.2,"x":2,"y":-4,"rot":0}]}""")))
         "oreille-dessous" -> Ring.ear().withEar("see", true)
+        // palette « Ajouter sur l'oreille » (20/12/2026) : éléments apparus au centre de l'oreille, le dernier pris par les flèches
+        "oreille-ajouter" -> Ring.ear().withEarHoles(listOf(
+            org.json.JSONObject("""{"at":"lobe1","type":"puce","gem":"diamant","cut":"rond","size":3,"set":"griffes","back":"papillon"}"""),
+            org.json.JSONObject("""{"at":"p1","p":"centre","type":"libre","back":"disque","rot":0,"els":[
+            {"kind":"pierre","gem":"saphir","cut":"poire","size":3.4},{"kind":"perle","bead":"perle","size":3,"c":1},{"kind":"bille","size":1.6,"c":2}]}""")))
         // oreille libre (19/12/2026) : trous percés où l'on veut, bijou composé élément par élément, chaînes tendues comme le collier libre
         "oreille-percer", "oreille-creation", "oreille-chaines-libres", "oreille-deplacer" -> Ring.ear().withEarHoles(listOf(
             org.json.JSONObject("""{"at":"p1","p":[3,14],"type":"puce","gem":"saphir","cut":"rond","size":2.4,"set":"clos","back":"papillon"}"""),
@@ -554,7 +559,7 @@ private fun demoProject(d: String): Project {
     }
     val name = when { d.startsWith("oreille") -> tr("Oreille constellation"); d.startsWith("collier-libre") || d == "collier-deplacer" || d == "collier-pont" -> tr("Collier Bohème"); d.startsWith("collier") -> tr("Collier Chapelet"); d.startsWith("chevaliere") || d.startsWith("gravure") || d == "epaisseurs" || d == "image-gravee" || d == "pave-plateau" -> tr("Chevalière Monogramme"); d.startsWith("libre") -> tr("Jardin d’or"); d == "marquise" || d == "metaux" -> tr("Création libre"); else -> tr("Halo Céleste") }
     return Project(name = name, client = if (d.startsWith("chevaliere") || d.startsWith("gravure")) tr("M. R.") else tr("Mme L."), ring = ring, stage = when (d) {
-        "chaton", "couronne", "interactions", "selection", "chevaliere-plateau", "tulipe" -> 1; "corps", "courbure", "libre", "libre-catalogue", "libre-motif", "chaton-ajoute", "chaton-railbas", "marquise", "metaux", "chevaliere-corps", "epaisseurs", "pendentif", "belieres", "tresse", "dessin", "dessin-metal", "dessin-metal-rendu", "boucle", "cadre-coeur", "collier-festons", "collier-libre", "collier-deplacer", "collier-pont", "oreille-bijoux", "oreille-industriel", "oreille-anneaux", "oreille-libre", "oreille-chaines", "oreille-cascade", "oreille-manchette", "oreille-creation", "oreille-chaines-libres", "oreille-deplacer", "oreille-chaine-arriere", "oreille-pieces", "metal-coupe" -> 2; "collier", "collier-perles", "collier-nombre", "oreille", "oreille-percer" -> 1; else -> 3 })
+        "chaton", "couronne", "interactions", "selection", "chevaliere-plateau", "tulipe" -> 1; "corps", "courbure", "libre", "libre-catalogue", "libre-motif", "chaton-ajoute", "chaton-railbas", "marquise", "metaux", "chevaliere-corps", "epaisseurs", "pendentif", "belieres", "tresse", "dessin", "dessin-metal", "dessin-metal-rendu", "boucle", "cadre-coeur", "collier-festons", "collier-libre", "collier-deplacer", "collier-pont", "oreille-bijoux", "oreille-industriel", "oreille-anneaux", "oreille-libre", "oreille-chaines", "oreille-cascade", "oreille-manchette", "oreille-creation", "oreille-chaines-libres", "oreille-deplacer", "oreille-chaine-arriere", "oreille-pieces", "oreille-ajouter", "metal-coupe" -> 2; "collier", "collier-perles", "collier-nombre", "oreille", "oreille-percer" -> 1; else -> 3 })
 }
 private fun demoSetup(m: EditorModel, d: String) {
     when (d) {
@@ -581,6 +586,7 @@ private fun demoSetup(m: EditorModel, d: String) {
         "oreille-chaines" -> m.selectEarChain(0)          // onglet Chaînes : la chaîne lobe → hélix dépliée (2 brins, perles)
         "oreille-cascade" -> m.selectEarHole("lobe1")     // pendant multi-chaînes : longueurs en V, gouttes serties au bout
         "oreille-manchette" -> m.selectEarHole("manchette-milieu")   // manchette : enserre le rebord sans trou
+        "oreille-ajouter" -> { m.selectEarHole("p1"); m.tool = "deplacer"; m.selectTags = listOf("trou:p1:e2"); m.moveTarget = "earE:p1:2" }   // palette + flèches sur la bille
         "oreille-percer" -> { m.selectEarHole(""); m.earPierce = true }   // mode « Percer ici » : toucher l'oreille perce un trou
         "oreille-creation" -> m.selectEarHole("p2")       // bijou composé : pierre, perle, motif, barrette, bille, pampille
         "oreille-chaines-libres" -> m.selectEarChain(0)   // chaîne lobe → trou percé, éléments posés le long
