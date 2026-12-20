@@ -772,7 +772,7 @@ def main():
         shutil.rmtree(DIST)
     shutil.copytree(ROOT / "public", DIST)
     (DIST / "assets").mkdir()
-    for f in ("site.css", "site.js", "home.css", "home.js", "simu.js"):
+    for f in ("site.css", "site.js", "home.css", "home.js", "simu.js", "fx.css", "fx.js"):
         shutil.copy(ROOT / "src" / f, DIST / "assets" / f)
     mini = {p["slug"]: {"name": p["name"], "price": p["price"], "img": img(p)} for p in avail}
     ship = {k: z.get("prix") for k, z in MAISON.get("livraison", {}).items()}
@@ -831,7 +831,7 @@ def main():
     (DIST / "google-produits.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>'
         f'<title>Gems of Rod</title><link>{SITE}/</link><description>Pierres précieuses et fines taillées à la main</description>\n'
         + "\n".join(items) + "\n</channel></rss>\n")
-    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /outils/\nDisallow: /tableau/\nDisallow: /cdn-cgi/\nSitemap: {SITE}/sitemap.xml\n")
+    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /outils/\nDisallow: /tableau/\nDisallow: /essai\nDisallow: /cdn-cgi/\nSitemap: {SITE}/sitemap.xml\n")
     # Fond d'écran « tableau de bord » pour Lively Wallpaper (Windows) : servi tel quel (aperçu dans
     # un navigateur, /tableau/#demo) et en paquet à importer dans Lively. Données lues par
     # /api/tableau avec la clé privée DASH_KEY (jamais dans le dépôt). Hors index (robots + noindex).
@@ -907,6 +907,13 @@ def main():
         t = re.sub(r'href="((?:\.\./)*)index\.html', lambda m: f'href="{m.group(1) or "./"}', t)
         t = re.sub(r'href="((?:\.\./)*[a-z0-9/-]+)\.html', r'href="\1', t)
         f.write_text(t)
+    # Page d'essai des effets « écrin » (/essai) : l'accueil tel quel + fx.css/fx.js, hors index.
+    t = (DIST / "index.html").read_text()
+    t = t.replace("<head>", '<head>\n<meta name="robots" content="noindex">', 1)
+    t = re.sub(r'<link rel="canonical"[^>]*>\n?', "", t)
+    t = t.replace("</head>", f'<link rel="stylesheet" href="assets/fx.css?v={ver("fx.css")}">\n</head>', 1)
+    t = t.replace("</body>", f'<script src="assets/fx.js?v={ver("fx.js")}"></script>\n</body>', 1)
+    (DIST / "essai.html").write_text(t)
     print(f"site construit dans {DIST} : {len(CAT)} fiches produits")
     if pages.MISSING:
         print("À compléter dans data/maison.json avant la mise en ligne :")
