@@ -86,20 +86,45 @@ async function api(path, body) {
 
 const T0 = Date.now();  // anti-spam : délai depuis l'affichage de la page
 const bad = (el, on) => el && el.setAttribute('aria-invalid', on ? 'true' : 'false');
-/* lettre d'information */
-const nl = $('#nl');
-if (nl) nl.addEventListener('submit', async e => {
+/* lettre d'information : formulaire en bas de chaque page et fenêtre d'invitation */
+const NLK = 'gor-nl';  // 'ok' = inscrit ; sinon date du refus (la fenêtre revient 60 jours plus tard)
+$$('form.nl').forEach(f => f.addEventListener('submit', async e => {
   e.preventDefault();
-  const v = $('#nlEmail').value.trim(), msg = $('#nlMsg');
+  const em = f.querySelector('.nl-email'), msg = f.querySelector('.nl-msg'), v = em.value.trim();
   const okMail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
-  bad($('#nlEmail'), !okMail);
-  if (!okMail) { msg.textContent = tr('Merci d\'indiquer une adresse email valide.'); $('#nlEmail').focus(); return; }
-  if (!$('#nlConsent').checked) { msg.textContent = tr('Merci de cocher la case d\'accord.'); return; }
-  const r = await api('lettre', {email: v, consent: true, hp: $('#nlHp').value, t: Date.now() - T0});
+  bad(em, !okMail);
+  if (!okMail) { msg.textContent = tr('Merci d\'indiquer une adresse email valide.'); em.focus(); return; }
+  if (!f.querySelector('.nl-ok').checked) { msg.textContent = tr('Merci de cocher la case d\'accord.'); return; }
+  const r = await api('lettre', {email: v, consent: true, hp: f.querySelector('.nl-hp').value, t: Date.now() - T0});
   msg.textContent = r.offline ? tr('Aperçu : l\'inscription fonctionnera une fois le site en ligne.')
     : r.ok ? tr('Merci, vous êtes inscrit. À très bientôt.') : tr(r.error || 'Inscription impossible pour le moment.');
-  if (r.ok) nl.reset();
-});
+  if (r.ok) { f.reset(); try { localStorage.setItem(NLK, 'ok'); } catch (x) {} if (f.closest('#nlPop')) setTimeout(closePop, 2600); }
+}));
+const pop = $('#nlPop');
+function closePop(remember) {
+  if (!pop || pop.hidden) return;
+  pop.classList.toggle('on', false);
+  setTimeout(() => { pop.hidden = true; }, 500);
+  if (remember) try { if (localStorage.getItem(NLK) !== 'ok') localStorage.setItem(NLK, String(Date.now())); } catch (x) {}
+}
+if (pop) {
+  let seen = null; try { seen = localStorage.getItem(NLK); } catch (x) {}
+  const fresh = !seen || (seen !== 'ok' && Date.now() - Number(seen) > 60 * 864e5);
+  const inView = el => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; };
+  const busy = () => document.documentElement.classList.contains('x-intro-on') || ($('#cart') && $('#cart').getAttribute('aria-hidden') === 'false')
+    || ($('#cookieNote') && !$('#cookieNote').hidden) || $$('.letter').some(inView);
+  if (fresh && !$('#orderForm') && !$('#thanks')) {
+    const t1 = Date.now();
+    const tick = setInterval(() => {
+      const far = scrollY > (document.documentElement.scrollHeight - innerHeight) * 0.45;
+      if ((Date.now() - t1 > 25000 || far) && Date.now() - t1 > 6000 && !busy()) {
+        clearInterval(tick); pop.hidden = false; requestAnimationFrame(() => pop.classList.add('on'));
+      }
+    }, 1000);
+    $('#nlPopX').addEventListener('click', () => closePop(true));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(true); });
+  }
+}
 
 /* pièces déjà vendues en ligne */
 function markSold(slugs) {

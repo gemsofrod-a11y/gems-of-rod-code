@@ -345,3 +345,19 @@ input[aria-invalid=true]{border-color:#e7908f!important;box-shadow:0 0 0 1px #e7
 .cookie a{color:var(--gold2)}
 .cookie .btn{flex:none;min-height:44px}
 @media(max-width:560px){.cookie{flex-direction:column;align-items:stretch;bottom:10px}.cookie .btn{width:100%}}
+/* fenêtre d'invitation à la lettre (une fois, jamais pendant une commande) */
+.nlpop{position:fixed;z-index:95;right:20px;bottom:20px;width:min(400px,calc(100% - 24px));padding:28px 26px 22px;background:linear-gradient(160deg,#4f1626,#2b0b14);border:1px solid #d9b6738c;border-radius:18px;box-shadow:0 24px 60px -16px #000;opacity:0;transform:translateY(24px);transition:opacity .5s ease,transform .6s cubic-bezier(.16,1,.3,1)}
+.nlpop.on{opacity:1;transform:none}
+.nlpop[hidden]{display:none}
+.nlpop img{display:block;width:58px;height:auto;margin-bottom:10px}
+.nlpop h2{font-size:28px;padding-right:36px}
+.nlpop p{margin:10px 0 16px;color:var(--mute);font-size:15px;line-height:1.55}
+.nlpop .nlpop-x{position:absolute;top:12px;right:12px;width:40px;height:40px}
+.nlpop .nlpop-x svg{width:18px;height:18px}
+.nlpop form.nl .msg{margin:0}
+@media(max-width:560px){.nlpop{right:12px;bottom:12px;padding:24px 20px 18px}.nlpop h2{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.nlpop{transition:none;transform:none}}
+.nlpop form.nl .msg:empty{display:none}
+.nlpop form.nl{gap:10px}
+@media(max-width:560px){.nlpop img{display:none}.nlpop p{margin:8px 0 12px}}
+.nlpop .check{margin:8px 0 2px}

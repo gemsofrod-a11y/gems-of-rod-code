@@ -174,6 +174,7 @@ def page(r, title, desc, body, path, current="", head_extra="", search="", home=
 <link rel="icon" href="{r}img/logo/icone-32.png" sizes="32x32"><link rel="apple-touch-icon" href="{r}img/logo/icone-180.png">
 <meta name="theme-color" content="#1a050b">
 <link rel="stylesheet" href="{r}assets/site.css?v={ver('site.css')}">
+<link rel="stylesheet" href="{r}assets/fx.css?v={ver('fx.css')}">
 <!--I18NJS--><script>window.tr=s=>(window.GOR_T||{{}})[s]||s</script>
 {head_extra}</head>
 <body{body_cls}>
@@ -181,6 +182,7 @@ def page(r, title, desc, body, path, current="", head_extra="", search="", home=
 <nav class="mnav" id="mnav" aria-label="Menu">{links}</nav>
 <main>
 {body}
+{letter_band(r)}
 </main>
 <footer id="contact"><div class="foot">
 <div><img class="brandf" src="{r}img/logo/logo-480.webp" alt="Gems of Rod" width="210" height="130" loading="lazy"><p>Atelier lapidaire et maison de gemmes de couleur. Pierres précieuses et fines naturelles, taillées à la main en France.</p>{social_icons()}</div>
@@ -199,11 +201,30 @@ def page(r, title, desc, body, path, current="", head_extra="", search="", home=
 <small id="payMsg">{e(TERMS[0])}. Paiement par carte via SumUp.</small></div>
 </aside>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+{nl_pop(r)}
 <script src="{r}assets/catalogue.js?v={ver('catalogue.js')}"></script>
 <script src="{r}assets/site.js?v={ver('site.js')}"></script>{home_js}
+<script src="{r}assets/fx.js?v={ver('fx.js')}"></script>
 </body>
 </html>
 """
+
+def nl_form(r, s=""):
+    """Formulaire d'inscription à la lettre (bas de toutes les pages, et fenêtre d'invitation avec s="p")."""
+    return (f'<form class="nl" novalidate><div class="hp" aria-hidden="true"><input class="nl-hp" name="gor_verif" type="text" tabindex="-1" autocomplete="off"></div>'
+            f'<label for="nlEmail{s}" class="vh">Votre adresse email</label><input id="nlEmail{s}" class="nl-email" type="email" placeholder="Votre adresse email" autocomplete="email">'
+            f'<button class="btn solid" type="submit">S\'inscrire</button><label class="check"><input type="checkbox" class="nl-ok"> <span>J\'accepte de recevoir la lettre de Gems of Rod. Désinscription en un clic, voir la <a href="{r}confidentialite.html">confidentialité</a>.</span></label>'
+            f'<p class="msg nl-msg" aria-live="polite"></p></form>')
+
+def letter_band(r):
+    return (f'<section class="band letter">\n <div class="wrap">\n  <div><h2>Les nouvelles pierres, en avant-première</h2><p class="lead" style="margin-top:12px">Une lettre par mois : nouvelles pierres, coulisses de l\'atelier, conseils pour bien choisir.</p></div>\n  '
+            + nl_form(r) + '\n </div>\n</section>')
+
+def nl_pop(r):
+    """Fenêtre d'invitation à la lettre : montrée une fois (site.js), jamais pendant une commande."""
+    return (f'<div class="nlpop" id="nlPop" role="dialog" aria-modal="false" aria-labelledby="nlPopT" hidden><button class="icon-btn nlpop-x" id="nlPopX" type="button" aria-label="Fermer">{ICON["close"]}</button>'
+            f'<img src="{r}img/logo/monogramme.webp" alt="" width="77" height="48"><h2 id="nlPopT">Les nouvelles pierres, en avant-première</h2>'
+            f'<p>Une lettre par mois : nouvelles pierres, coulisses de l\'atelier, conseils pour bien choisir.</p>{nl_form(r, "p")}</div>')
 
 def card(p, r, lazy=True, prio=False):
     key, label = catkey(p)
@@ -388,14 +409,7 @@ def home():
  <div class="x-row x-rv">{mail}</div>
 </section>
 
-{app}
-
-<section class="band letter">
- <div class="wrap">
-  <div><h2>Les nouvelles pierres, en avant-première</h2><p class="lead" style="margin-top:12px">Une lettre par mois : nouvelles pierres, coulisses de l'atelier, conseils pour bien choisir.</p></div>
-  <form class="nl" id="nl" novalidate><div class="hp" aria-hidden="true"><input id="nlHp" name="gor_verif" type="text" tabindex="-1" autocomplete="off"></div><label for="nlEmail" class="vh">Votre adresse email</label><input id="nlEmail" type="email" placeholder="Votre adresse email" autocomplete="email"><button class="btn solid" type="submit">S'inscrire</button><label class="check"><input type="checkbox" id="nlConsent"> <span>J'accepte de recevoir la lettre de Gems of Rod. Désinscription en un clic, voir la <a href="confidentialite.html">confidentialité</a>.</span></label><p class="msg" id="nlMsg" aria-live="polite"></p></form>
- </div>
-</section>"""
+{app}"""
     org = {"@context": "https://schema.org", "@type": "OnlineStore", "@id": f"{SITE}/#maison", "name": "Gems of Rod",
            "url": f"{SITE}/", "logo": f"{SITE}/img/logo/logo.webp", "image": f"{SITE}/img/maison/partage-jenny.jpg",
            "description": "Atelier lapidaire en France : pierres précieuses et fines naturelles taillées à la main, bijoux et créations sur mesure.",
@@ -831,7 +845,7 @@ def main():
     (DIST / "google-produits.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>'
         f'<title>Gems of Rod</title><link>{SITE}/</link><description>Pierres précieuses et fines taillées à la main</description>\n'
         + "\n".join(items) + "\n</channel></rss>\n")
-    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /outils/\nDisallow: /tableau/\nDisallow: /essai\nDisallow: /cdn-cgi/\nSitemap: {SITE}/sitemap.xml\n")
+    (DIST / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /outils/\nDisallow: /tableau/\nDisallow: /cdn-cgi/\nSitemap: {SITE}/sitemap.xml\n")
     # Fond d'écran « tableau de bord » pour Lively Wallpaper (Windows) : servi tel quel (aperçu dans
     # un navigateur, /tableau/#demo) et en paquet à importer dans Lively. Données lues par
     # /api/tableau avec la clé privée DASH_KEY (jamais dans le dépôt). Hors index (robots + noindex).
@@ -879,7 +893,7 @@ def main():
     rules += ["/index.php / 301\n", "/index.php/* /:splat 301\n", "/product/* /boutique 301\n",
               "/article/* /boutique 301\n", "/page/* / 301\n", "/produits /boutique 301\n",
               "/categorie/* /boutique 301\n", "/cat%C3%A9gorie/* /boutique 301\n", "/catégorie/* /boutique 301\n",
-              "/politique-cookies /confidentialite 301\n"]
+              "/politique-cookies /confidentialite 301\n", "/essai / 302\n"]
     (DIST / "_redirects").write_text("".join(rules))
     # En-têtes Cloudflare : HTTPS imposé aux navigateurs (HSTS, sans les sous-domaines : la
     # messagerie LWS mail.gemsofrod.com reste à part), protections de base et cache long des
@@ -907,13 +921,6 @@ def main():
         t = re.sub(r'href="((?:\.\./)*)index\.html', lambda m: f'href="{m.group(1) or "./"}', t)
         t = re.sub(r'href="((?:\.\./)*[a-z0-9/-]+)\.html', r'href="\1', t)
         f.write_text(t)
-    # Page d'essai des effets « écrin » (/essai) : l'accueil tel quel + fx.css/fx.js, hors index.
-    t = (DIST / "index.html").read_text()
-    t = t.replace("<head>", '<head>\n<meta name="robots" content="noindex">', 1)
-    t = re.sub(r'<link rel="canonical"[^>]*>\n?', "", t)
-    t = t.replace("</head>", f'<link rel="stylesheet" href="assets/fx.css?v={ver("fx.css")}">\n</head>', 1)
-    t = t.replace("</body>", f'<script src="assets/fx.js?v={ver("fx.js")}"></script>\n</body>', 1)
-    (DIST / "essai.html").write_text(t)
     print(f"site construit dans {DIST} : {len(CAT)} fiches produits")
     if pages.MISSING:
         print("À compléter dans data/maison.json avant la mise en ligne :")
