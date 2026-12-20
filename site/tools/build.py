@@ -123,6 +123,7 @@ ICON = {
  "menu": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 8h16M4 16h16"/></svg>',
  "close": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m6 6 12 12M18 6 6 18"/></svg>',
  "prev": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m14 6-6 6 6 6"/></svg>',
+ "user": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.8-3.8 3.6-6 7.2-6s6.4 2.2 7.2 6"/></svg>',
  "next": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m10 6 6 6-6 6"/></svg>',
 }
 
@@ -132,7 +133,7 @@ def ver(name):
     return hashlib.sha1((DIST / "assets" / name).read_bytes()).hexdigest()[:8]
 
 
-TOOLS = ('<!--LANGSEL-->' + f'<button class="icon-btn" id="cartBtn" aria-label="Ouvrir le panier">{ICON["cart"]}<span class="count" id="count"></span></button>'
+TOOLS = ('<!--LANGSEL-->' + '<a class="icon-btn acct-btn" id="acctBtn" href="{R}compte.html" aria-label="Mon compte" title="Mon compte">' + ICON["user"] + '</a>' + f'<button class="icon-btn" id="cartBtn" aria-label="Ouvrir le panier">{ICON["cart"]}<span class="count" id="count"></span></button>'
          f'<button class="icon-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">{ICON["menu"]}</button>')
 
 def home_header(r):
@@ -141,7 +142,7 @@ def home_header(r):
     return f"""<header class="x-top">
 <a href="{r}index.html" id="xTopLogo" class="x-tl" aria-label="Gems of Rod, accueil"><img src="{r}img/logo/logo.webp" srcset="{r}img/logo/logo-480.webp 480w, {r}img/logo/logo.webp 1000w" sizes="240px" alt="" width="1000" height="617"></a>
 <span class="x-mid">PIERRES PRÉCIEUSES &amp; FINES</span>
-<nav class="x-nav" aria-label="Navigation principale"><a class="x-menu x-hideS" href="{r}histoire.html">Notre histoire</a><a class="x-menu x-hideS" href="{r}tarifs.html">Tarifs</a><a class="x-menu x-hideS" href="#atelier">L'atelier</a><a class="x-menu x-hideS" href="#sur-mesure">Sur mesure</a><a class="x-shop" href="{r}boutique.html">{ICON['cart']}Boutique</a>{TOOLS}</nav>
+<nav class="x-nav" aria-label="Navigation principale"><a class="x-menu x-hideS" href="{r}histoire.html">Notre histoire</a><a class="x-menu x-hideS" href="{r}tarifs.html">Tarifs</a><a class="x-menu x-hideS" href="#atelier">L'atelier</a><a class="x-menu x-hideS" href="#sur-mesure">Sur mesure</a><a class="x-shop" href="{r}boutique.html">{ICON['cart']}Boutique</a>{TOOLS.replace("{R}", r)}</nav>
 </header>"""
 
 def page(r, title, desc, body, path, current="", head_extra="", search="", home=False):
@@ -157,7 +158,7 @@ def page(r, title, desc, body, path, current="", head_extra="", search="", home=
     else:
         top = ('<div class="ribbon">' + " · ".join(e(t) for t in TERMS) + '</div>\n<header><div class="bar">\n'
                f'<a class="logo" href="{r}index.html" aria-label="Gems of Rod, accueil"><img src="{r}img/logo/monogramme.webp" alt="" width="77" height="48">Gems of Rod</a>\n'
-               f'<nav class="main" aria-label="Navigation principale">{links}</nav>\n<div class="tools">{TOOLS}</div>\n</div></header>')
+               f'<nav class="main" aria-label="Navigation principale">{links}</nav>\n<div class="tools">{TOOLS.replace("{R}", r)}</div>\n</div></header>')
     home_js = f'<script src="{r}assets/home.js?v={ver("home.js")}"></script>' if home else ""
     body_cls = ' class="imm"' if home else ""
     return f"""<!DOCTYPE html>
@@ -179,7 +180,7 @@ def page(r, title, desc, body, path, current="", head_extra="", search="", home=
 {head_extra}</head>
 <body{body_cls}>
 {top}
-<nav class="mnav" id="mnav" aria-label="Menu">{links}</nav>
+<nav class="mnav" id="mnav" aria-label="Menu">{links}<a href="{r}compte.html"{" aria-current=page" if current == "Mon compte" else ""}>Mon compte</a></nav>
 <main>
 {body}
 {letter_band(r)}
@@ -188,11 +189,11 @@ def page(r, title, desc, body, path, current="", head_extra="", search="", home=
 <div><img class="brandf" src="{r}img/logo/logo-480.webp" alt="Gems of Rod" width="210" height="130" loading="lazy"><p>Atelier lapidaire et maison de gemmes de couleur. Pierres précieuses et fines naturelles, taillées à la main en France.</p>{social_icons()}</div>
 <div><h2>Boutique</h2><ul>{shop_links}</ul></div>
 <div><h2>Contact</h2><ul>{contact_links}</ul></div>
-<div><h2>Informations</h2><ul><li><a href="{r}livraison-retours.html">Livraison et retours</a></li><li><a href="{r}cgv.html">Conditions générales de vente</a></li><li><a href="{r}mentions-legales.html">Mentions légales</a></li><li><a href="{r}cgv.html#mediation">Médiation : CM2C</a></li><li><a href="{r}confidentialite.html">Confidentialité</a></li></ul></div>
+<div><h2>Informations</h2><ul><li><a href="{r}livraison-retours.html">Livraison et retours</a></li><li><a href="{r}cgv.html">Conditions générales de vente</a></li><li><a href="{r}mentions-legales.html">Mentions légales</a></li><li><a href="{r}cgv.html#mediation">Médiation : CM2C</a></li><li><a href="{r}confidentialite.html">Confidentialité</a></li><li><a href="{r}compte.html">Mon compte</a></li></ul></div>
 </div>
 <div class="legal"><span>© {date.today().year} Gems of Rod, gemsofrod.com</span><span>Paiement sécurisé par SumUp</span></div></footer>
 <div class="veil" id="veil"></div>
-<div class="cookie" id="cookieNote" role="region" aria-label="Cookies" hidden><div><p>Ce site ne dépose aucun cookie. Votre panier reste dans votre navigateur, et une mesure d'audience anonyme, sans cookie, nous aide à améliorer le site.</p><a href="{r}confidentialite.html#cookies">Politique de confidentialité</a></div><button class="btn" id="cookieOk" type="button">J'ai compris</button></div>
+<div class="cookie" id="cookieNote" role="region" aria-label="Cookies" hidden><div><p>Ce site ne dépose aucun cookie de suivi ni de publicité. Votre panier reste dans votre navigateur, une mesure d'audience anonyme, sans cookie, nous aide à améliorer le site, et un cookie de connexion, strictement nécessaire, n'est créé que si vous vous connectez à votre compte client.</p><a href="{r}confidentialite.html#cookies">Politique de confidentialité</a></div><button class="btn" id="cookieOk" type="button">J'ai compris</button></div>
 <aside class="cart" id="cart" aria-label="Panier" aria-hidden="true">
 <div class="cart-h"><h3>Votre panier</h3><button class="icon-btn" id="closeCart" aria-label="Fermer le panier">{ICON['close']}</button></div>
 <div class="cart-l" id="cartList"></div>
@@ -786,7 +787,7 @@ def main():
         shutil.rmtree(DIST)
     shutil.copytree(ROOT / "public", DIST)
     (DIST / "assets").mkdir()
-    for f in ("site.css", "site.js", "home.css", "home.js", "simu.js", "fx.css", "fx.js"):
+    for f in ("site.css", "site.js", "home.css", "home.js", "simu.js", "fx.css", "fx.js", "compte.js"):
         shutil.copy(ROOT / "src" / f, DIST / "assets" / f)
     mini = {p["slug"]: {"name": p["name"], "price": p["price"], "img": img(p)} for p in avail}
     ship = {k: z.get("prix") for k, z in MAISON.get("livraison", {}).items()}
@@ -798,13 +799,14 @@ def main():
     (DIST / "tarifs.html").write_text(tarifs())
     upd = date.today().strftime("%d/%m/%Y")
     extra = [("commande.html", "Votre commande | Gems of Rod", "Finaliser votre commande Gems of Rod.", pages.commande(MAISON)),
+             ("compte.html", "Mon compte | Gems of Rod", "Votre compte client Gems of Rod : commandes et adresse de livraison.", pages.compte(MAISON).replace("COMPTEVER", ver("compte.js"))),
              ("merci.html", "Merci | Gems of Rod", "Confirmation de commande Gems of Rod.", pages.merci()),
              ("mentions-legales.html", "Mentions légales | Gems of Rod", "Mentions légales de gemsofrod.com : éditeur, hébergement, médiation de la consommation et contact de Gems of Rod, lapidaire.", pages.mentions(MAISON, upd)),
              ("cgv.html", "Conditions générales de vente | Gems of Rod", "Conditions générales de vente de Gems of Rod : commande, paiement sécurisé par SumUp, livraison, droit de rétractation de 14 jours et médiation.", pages.cgv(MAISON, upd)),
              ("livraison-retours.html", "Livraison et retours | Gems of Rod", "Livraison Colissimo suivie et assurée, retours sous 14 jours.", pages.livraison(MAISON, upd)),
              ("confidentialite.html", "Confidentialité | Gems of Rod", "Confidentialité chez Gems of Rod : données collectées pour une commande ou la lettre d'information, prestataires, mesure d'audience sans cookie et vos droits.", pages.confidentialite(MAISON, upd))]
     for name, title, desc, body in extra:
-        (DIST / name).write_text(page("", title, desc, body, name))
+        (DIST / name).write_text(page("", title, desc, body, name, head_extra='<meta name="robots" content="noindex">\n' if name == "compte.html" else ""))
     # Page introuvable : Cloudflare Pages la sert avec le code 404 (sinon toute adresse inconnue
     # renvoie l'accueil en 200, ce que Google prend pour des pages en double).
     (DIST / "404.html").write_text(page("/", "Page introuvable | Gems of Rod", "Cette page n'existe pas ou plus.",

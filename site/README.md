@@ -214,3 +214,12 @@ avec ventes, visites du site, cours des métaux et lettre d'information.
 - `/api/commande` : 30 références inconnues par heure et par IP ; `/api/sumup-webhook` : 30 signalements inconnus par heure, chaque paiement toujours relu chez SumUp.
 - Le navigateur ne suit la redirection de paiement que vers `https://*.sumup.com`.
 - `_headers` : HSTS, CSP (sources du site + Cloudflare Web Analytics), COOP, X-Frame-Options, nosniff. Ajouter toute nouvelle source externe à la CSP, sinon le navigateur la bloque.
+
+## Comptes clients (facultatifs)
+
+Page `/compte` (`tools/pages.py` → `compte()`, script `src/compte.js`) et fonction `functions/api/compte.js`
+(actions : inscription, verif, connexion, deconnexion, moi, oubli, reinit, profil, supprimer). Clés KV :
+`user:<email>`, `sess:<empreinte>` (30 j), `verif:` (48 h), `reset:` (1 h), `cmds:<email>` (références de
+commandes, écrites par `checkout.js`). Les emails partent par Resend (`RESEND_API_KEY` + `MAIL_FROM`) ou, à
+défaut, par Brevo transactionnel (`BREVO_API_KEY`, expéditeur = email de `maison.json`). Rien à régler de plus
+dans Cloudflare. Supprimer un compte n'efface pas les commandes (obligations comptables).

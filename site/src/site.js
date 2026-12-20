@@ -157,6 +157,9 @@ function drawSummary() {
 }
 if (form) {
   try { const saved = JSON.parse(localStorage.getItem('gor-client') || '{}'); for (const [k, v] of Object.entries(saved)) { const el = $('#f-' + k); if (el && k !== 'message') el.value = v; } } catch (e) {}
+  /* client connecté : son adresse enregistrée remplit les champs encore vides */
+  api('compte', {action: 'moi'}).then(r => { if (r.code !== 'connecte') return; const p = Object.assign({email: r.email}, r.profil || {});
+    for (const [k, v] of Object.entries(p)) { const el = $('#f-' + k); if (el && v && (!el.value || k === 'pays')) el.value = v; } drawSummary(); });
   $('#f-pays').addEventListener('change', drawSummary);
   document.addEventListener('cartchange', drawSummary);
   form.addEventListener('submit', async e => {

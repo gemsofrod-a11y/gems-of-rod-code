@@ -51,5 +51,8 @@ export async function onRequestPost({ request, env }) {
   };
   await env.ORDERS.put('commande:' + ref, JSON.stringify(order));
   await markPending(env, order);
+  // index des commandes par adresse, lu par l'espace client (/api/compte)
+  const ck = 'cmds:' + customer.email, refs = JSON.parse((await env.ORDERS.get(ck)) || '[]');
+  if (!refs.includes(ref)) await env.ORDERS.put(ck, JSON.stringify([...refs, ref].slice(-200)));
   return json({ url: data.hosted_checkout_url, ref });
 }

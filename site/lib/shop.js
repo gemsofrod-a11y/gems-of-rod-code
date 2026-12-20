@@ -250,3 +250,22 @@ export async function checkKey(env, request) {
   await strike(env, request, 'cle');
   return 'bad';
 }
+
+// Emails de service (comptes clients) : Resend si RESEND_API_KEY et MAIL_FROM sont réglés,
+// sinon l'envoi transactionnel de Brevo (BREVO_API_KEY, expéditeur vérifié = email de la maison).
+// Renvoie true si l'email est parti.
+export async function sendMail(env, to, subject, html) {
+  try {
+    if (env.RESEND_API_KEY && env.MAIL_FROM) return (await sender(env)(to, subject, html)).ok;
+    if (env.BREVO_API_KEY && maison.email) {
+      const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: { 'api-key': env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ sender: { name: 'Gems of Rod', email: maison.email }, to: [{ email: to }], subject, htmlContent: html }),
+      });
+      return r.ok;
+    }
+  } catch (e) {}
+  return false;
+}
+export { esc };

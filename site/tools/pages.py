@@ -165,12 +165,13 @@ def confidentialite(m, updated):
 <li><b>Commandes</b> : nom, prénom, email, téléphone, adresse de livraison et contenu de la commande, pour préparer, expédier et facturer la commande (exécution du contrat), puis conservés pour les obligations comptables (dix ans pour les pièces comptables).</li>
 <li><b>Paiement</b> : traité directement par SumUp sur sa page sécurisée. Gems of Rod ne voit ni ne conserve les données de carte bancaire.</li>
 <li><b>Lettre d'information</b> : votre adresse email, uniquement si vous cochez la case d'accord, pour vous écrire au sujet des nouvelles pierres. Vous pouvez vous désinscrire à tout moment par le lien présent dans chaque lettre, en répondant à un message ou en nous écrivant.</li>
+<li id="compte"><b>Compte client</b> (facultatif) : votre email, votre mot de passe sous forme d'empreinte chiffrée (nous ne connaissons jamais votre mot de passe), votre prénom et, si vous l'enregistrez, votre adresse de livraison, pour vous permettre de retrouver vos commandes et de commander plus vite. Ces données sont gardées tant que le compte existe ; vous pouvez le supprimer à tout moment depuis la page « Mon compte », les commandes passées restant conservées pour les obligations comptables.</li>
 <li><b>Emails envoyés</b> : nos réponses et vos échanges avec nous, le temps de traiter votre demande.</li>
 </ul>
 <h2>Qui reçoit ces données</h2>
-<p>Uniquement les prestataires nécessaires : SumUp (paiement), Cloudflare (hébergement du site, stockage des commandes et mesure d'audience), Brevo (envoi de la lettre d'information), Resend (envoi des emails de confirmation) et La Poste – Colissimo (livraison). Vos données ne sont jamais vendues ni louées.</p>
+<p>Uniquement les prestataires nécessaires : SumUp (paiement), Cloudflare (hébergement du site, stockage des commandes et mesure d'audience), Brevo (envoi de la lettre d'information et des emails du compte client), Resend (envoi des emails de confirmation) et La Poste – Colissimo (livraison). Vos données ne sont jamais vendues ni louées.</p>
 <h2 id="cookies">Cookies et mesure d'audience</h2>
-<p>Le site ne dépose aucun cookie, ni publicitaire ni de mesure d'audience. Votre panier est simplement gardé dans votre navigateur (stockage local), ce qui ne nécessite pas de consentement. Les polices de caractères sont servies depuis le site lui-même, sans appel à un service tiers.</p>
+<p>Le site ne dépose aucun cookie publicitaire ni de mesure d'audience. Un seul cookie peut être créé : le cookie de connexion « gor_s », uniquement si vous vous connectez à votre compte client. Strictement nécessaire à ce service que vous demandez, il ne sert qu'à vous garder connecté (30 jours au plus, effacé à la déconnexion) et n'exige donc pas de consentement. Votre panier est simplement gardé dans votre navigateur (stockage local), ce qui ne nécessite pas de consentement. Les polices de caractères sont servies depuis le site lui-même, sans appel à un service tiers.</p>
 <p>Pour connaître la fréquentation du site, nous utilisons Cloudflare Web Analytics, une mesure d'audience sans cookie : rien n'est enregistré sur votre appareil, vous n'êtes pas suivi d'un site à l'autre, et nous ne voyons que des statistiques globales (pages consultées, pays, type d'appareil).</p>
 <h2>Vos droits</h2>
 <p>Vous pouvez accéder à vos données, les faire rectifier ou effacer, vous opposer à leur traitement, en demander la limitation ou la portabilité, en écrivant à <a href="mailto:{e(m.get('email', ''))}">{e(m.get('email', ''))}</a>. Vous pouvez aussi adresser une réclamation à la CNIL (cnil.fr).</p>""")
@@ -227,3 +228,85 @@ def merci():
   </div>
  </div>
 </section>"""
+
+
+def compte(m):
+    """Espace client : connexion, ouverture de compte, mot de passe oublié, commandes et
+    adresse de livraison (src/compte.js, /api/compte). Un compte reste facultatif pour commander."""
+    pays = '<option value="">—</option>' + "".join(f'<option value="{e(k)}">{e(z["nom"])}</option>' for k, z in m.get("livraison", {}).items())
+    pw = lambda i, auto, lab="Mot de passe": f'<label class="full">{lab}<input id="{i}" type="password" autocomplete="{auto}" minlength="10" maxlength="200" required></label>'
+    return f"""
+<section class="band acct" style="padding-top:clamp(28px,4vw,56px)">
+ <div class="wrap" style="max-width:760px">
+  <h1>Mon compte</h1>
+  <p class="lead" id="acLead">Retrouvez vos commandes et gardez votre adresse de livraison. Un compte reste facultatif : vous pouvez toujours commander sans en ouvrir.</p>
+  <p class="msg" id="acMsg" aria-live="polite"></p>
+
+  <form class="form ac-box" id="acLogin" novalidate hidden>
+   <h2>Se connecter</h2>
+   <div class="fields">
+    <label class="full">Email<input id="acLoginEmail" type="email" autocomplete="email" required></label>
+    {pw("acLoginPw", "current-password")}
+   </div>
+   <button class="btn solid wide" type="submit">Se connecter</button>
+   <p class="ac-links"><button type="button" class="ac-link" data-go="acForgot">Mot de passe oublié ?</button><button type="button" class="ac-link" data-go="acSignup">Créer un compte</button></p>
+  </form>
+
+  <form class="form ac-box" id="acSignup" novalidate hidden><div class="hp" aria-hidden="true"><input id="acHp" type="text" tabindex="-1" autocomplete="off"></div>
+   <h2>Créer un compte</h2>
+   <div class="fields">
+    <label class="full">Prénom <small>(facultatif)</small><input id="acSignPrenom" autocomplete="given-name" maxlength="60"></label>
+    <label class="full">Email<input id="acSignEmail" type="email" autocomplete="email" required></label>
+    {pw("acSignPw", "new-password")}
+   </div>
+   <p class="small">10 caractères au moins. Un email de confirmation vous sera envoyé : vos commandes s'affichent une fois votre adresse confirmée. Vos données sont traitées comme l'explique notre <a href="confidentialite.html#compte">politique de confidentialité</a>.</p>
+   <button class="btn solid wide" type="submit">Créer mon compte</button>
+   <p class="ac-links"><button type="button" class="ac-link" data-go="acLogin">J'ai déjà un compte</button></p>
+  </form>
+
+  <form class="form ac-box" id="acForgot" novalidate hidden>
+   <h2>Mot de passe oublié</h2>
+   <p class="small">Indiquez l'adresse de votre compte : nous vous envoyons un lien pour choisir un nouveau mot de passe.</p>
+   <div class="fields"><label class="full">Email<input id="acForgotEmail" type="email" autocomplete="email" required></label></div>
+   <button class="btn solid wide" type="submit">Recevoir le lien</button>
+   <p class="ac-links"><button type="button" class="ac-link" data-go="acLogin">Retour à la connexion</button></p>
+  </form>
+
+  <form class="form ac-box" id="acReset" novalidate hidden>
+   <h2>Nouveau mot de passe</h2>
+   <div class="fields">{pw("acResetPw", "new-password", "Nouveau mot de passe")}</div>
+   <p class="small">10 caractères au moins.</p>
+   <button class="btn solid wide" type="submit">Enregistrer</button>
+  </form>
+
+  <div class="ac-space" id="acSpace" hidden>
+   <div class="ac-hello"><h2 id="acHello">Bienvenue</h2><span class="small" id="acWho"></span><button class="btn" type="button" id="acLogout">Se déconnecter</button></div>
+   <h2>Mes commandes</h2>
+   <div id="acOrders"></div>
+   <form class="form" id="acProfile" novalidate>
+    <h2>Mon adresse de livraison</h2>
+    <p class="small">Elle remplit pour vous le formulaire de commande.</p>
+    <div class="fields">
+     <label>Prénom<input id="ap-prenom" autocomplete="given-name" maxlength="60"></label>
+     <label>Nom<input id="ap-nom" autocomplete="family-name" maxlength="60"></label>
+     <label class="full">Téléphone <small>(pour le transporteur)</small><input id="ap-telephone" type="tel" autocomplete="tel" maxlength="30"></label>
+     <label class="full">Adresse<input id="ap-adresse" autocomplete="address-line1" maxlength="120"></label>
+     <label class="full">Complément <small>(bâtiment, étage…)</small><input id="ap-complement" autocomplete="address-line2" maxlength="120"></label>
+     <label>Code postal<input id="ap-code_postal" autocomplete="postal-code" inputmode="numeric" maxlength="12"></label>
+     <label>Ville<input id="ap-ville" autocomplete="address-level2" maxlength="80"></label>
+     <label class="full">Pays<select id="ap-pays">{pays}</select></label>
+    </div>
+    <button class="btn solid wide" type="submit">Enregistrer mon adresse</button>
+   </form>
+   <details class="ac-del">
+    <summary>Supprimer mon compte</summary>
+    <form class="form" id="acDelete" novalidate>
+     <p class="small">Votre compte et votre adresse enregistrée sont effacés. Les commandes déjà passées restent conservées par la maison pour ses obligations comptables.</p>
+     <div class="fields">{pw("acDelPw", "current-password", "Mot de passe, pour confirmer")}</div>
+     <button class="btn wide" type="submit">Supprimer définitivement mon compte</button>
+    </form>
+   </details>
+  </div>
+ </div>
+</section>
+<script src="assets/compte.js?v=COMPTEVER"></script>"""

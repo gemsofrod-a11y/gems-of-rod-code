@@ -361,3 +361,24 @@ input[aria-invalid=true]{border-color:#e7908f!important;box-shadow:0 0 0 1px #e7
 .nlpop form.nl{gap:10px}
 @media(max-width:560px){.nlpop img{display:none}.nlpop p{margin:8px 0 12px}}
 .nlpop .check{margin:8px 0 2px}
+/* espace client (compte.html) */
+.acct .msg{margin:14px 0 4px}
+.acct .msg.good{color:var(--gold2)}
+.ac-box{margin-top:18px;padding:clamp(20px,4vw,34px);border:1px solid var(--line);border-radius:18px;background:linear-gradient(160deg,#2a0a14cc,#1a050bcc)}
+.ac-box .btn.wide,.ac-space .form .btn.wide{margin-top:20px}
+.ac-box .small{margin-top:14px;line-height:1.55}
+.ac-links{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between;margin-top:16px}
+.ac-link{background:none;border:0;padding:6px 0;color:var(--gold2);font:400 15px var(--sans);cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#d9b67366}
+.ac-link:hover{text-decoration-color:currentColor}
+.ac-space>h2,.ac-space .form h2{font-size:28px;margin:34px 0 14px}
+.ac-hello{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:10px}
+.ac-hello h2{font-size:clamp(30px,5vw,42px);margin:0;flex-basis:100%}
+.ac-hello .btn{margin-left:auto}
+.ac-order{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;background:#ffffff06}
+.ac-oh{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:8px}
+.ac-oh span{color:var(--mute);font-size:14px}
+.ac-st{margin-left:auto;padding:2px 10px;border:1px solid #d9b67366;border-radius:999px;color:var(--gold2)!important}
+.ac-del{margin:40px 0 10px;border-top:1px solid var(--line);padding-top:18px}
+.ac-del summary{cursor:pointer;color:var(--mute);font-size:15px}
+.ac-del .form{margin-top:12px}
+@media (max-width:420px){.tools .acct-btn,.x-nav .acct-btn{display:none}}
