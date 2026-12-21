@@ -21,3 +21,42 @@ backend/.env
 /content-matrix-*.md
 /outputs/post-scorer/
 /outputs/reels/
+
+# Rapports écrits par les skills ventes / marketing / agence (Zubair Trabzada) :
+# données clients et prospects, jamais versionnées (dépôt public)
+/AD-AUDIT.md
+/AD-CAMPAIGNS.md
+/AGENCY-PIPELINE.md
+/AGENCY-REPORT.pdf
+/BRAND-VOICE.md
+/CLIENT-PROPOSAL.md
+/COMPANY-RESEARCH.md
+/COMPETITIVE-INTEL.md
+/COMPETITOR-ANALYSIS.md
+/COMPETITOR-REPORT.md
+/CONTENT-AUDIT.md
+/COPY-SUGGESTIONS.md
+/DECISION-MAKERS.md
+/EMAIL-AUDIT.md
+/EMAIL-SEQUENCES.md
+/FOLLOWUP-SEQUENCE.md
+/FUNNEL-ANALYSIS.md
+/IDEAL-CUSTOMER-PROFILE.md
+/LANDING-CRO.md
+/LAUNCH-PLAYBOOK.md
+/LEAD-QUALIFICATION.md
+/MARKETING-AUDIT.md
+/MARKETING-REPORT.md
+/MARKETING-REPORT.pdf
+/MEETING-PREP.md
+/OBJECTION-PLAYBOOK.md
+/OUTREACH-SEQUENCE.md
+/PROSPECT-ANALYSIS.md
+/SALES-REPORT.md
+/SALES-REPORT.pdf
+/SEO-AUDIT.md
+/SOCIAL-AUDIT.md
+/SOCIAL-CALENDAR.md
+
+# État local d'oh-my-claudecode
+/.omc/
