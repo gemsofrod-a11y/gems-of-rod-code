@@ -382,3 +382,15 @@ input[aria-invalid=true]{border-color:#e7908f!important;box-shadow:0 0 0 1px #e7
 .ac-del summary{cursor:pointer;color:var(--mute);font-size:15px}
 .ac-del .form{margin-top:12px}
 @media (max-width:420px){.tools .acct-btn,.x-nav .acct-btn{display:none}}
+/* proposition de compte au moment de commander */
+.acask{position:fixed;inset:0;z-index:96;display:grid;place-items:center;padding:16px;background:#0d0206c4;backdrop-filter:blur(3px);opacity:0;transition:opacity .35s ease}
+.acask.on{opacity:1}
+.acask[hidden]{display:none}
+.acask-box{position:relative;width:min(460px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:30px 26px 18px;background:linear-gradient(160deg,#4f1626,#2b0b14);border:1px solid #d9b6738c;border-radius:18px;box-shadow:0 24px 60px -16px #000;transform:translateY(18px);transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.acask.on .acask-box{transform:none}
+.acask h2{font-size:28px;padding-right:40px;margin-bottom:8px}
+.acask .small{line-height:1.55;margin-bottom:16px}
+.acask .btn.wide{margin-top:18px}
+.acask .msg:empty{display:none}
+.acask .msg.good{color:var(--gold2)}
+.acask-x{position:absolute;top:14px;right:14px;font-size:22px;line-height:1}

@@ -223,3 +223,7 @@ Page `/compte` (`tools/pages.py` → `compte()`, script `src/compte.js`) et fonc
 commandes, écrites par `checkout.js`). Les emails partent par Resend (`RESEND_API_KEY` + `MAIL_FROM`) ou, à
 défaut, par Brevo transactionnel (`BREVO_API_KEY`, expéditeur = email de `maison.json`). Rien à régler de plus
 dans Cloudflare. Supprimer un compte n'efface pas les commandes (obligations comptables).
+
+Sur la page commande, un visiteur non connecté avec un panier non vide voit une fenêtre « Créez votre compte
+avant de commander » (`#acAsk`, `commande()` dans `pages.py`, code dans `src/site.js`) : créer un compte, se
+connecter ou « Continuer sans compte ». Une seule fois par visite (`sessionStorage gor-acask`).

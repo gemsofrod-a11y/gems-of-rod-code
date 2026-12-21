@@ -204,6 +204,28 @@ def commande(m):
     <p class="msg" id="orderMsg" aria-live="polite"></p>
     <p class="small">Vous serez dirigé vers la page de paiement sécurisée de SumUp. Gems of Rod ne voit jamais les données de votre carte.</p>
    </form>
+   <div class="acask" id="acAsk" role="dialog" aria-modal="true" aria-labelledby="acAskT" hidden><div class="acask-box">
+    <button class="icon-btn acask-x" id="acAskX" type="button" aria-label="Fermer">×</button>
+    <h2 id="acAskT">Créez votre compte avant de commander</h2>
+    <p class="small">Retrouvez vos commandes et votre adresse de livraison à chaque visite. C'est facultatif : vous pouvez aussi commander sans compte.</p>
+    <form class="form" id="acAskSign" novalidate><div class="hp" aria-hidden="true"><input id="acAskHp" type="text" tabindex="-1" autocomplete="off"></div>
+     <div class="fields">
+      <label class="full">Prénom <small>(facultatif)</small><input id="acAskPrenom" autocomplete="given-name" maxlength="60"></label>
+      <label class="full">Email<input id="acAskEmail" type="email" autocomplete="email" required></label>
+      <label class="full">Mot de passe <small>(10 caractères au moins)</small><input id="acAskPw" type="password" autocomplete="new-password" minlength="10" maxlength="200" required></label>
+     </div>
+     <button class="btn solid wide" type="submit">Créer mon compte et continuer</button>
+    </form>
+    <form class="form" id="acAskLog" novalidate hidden>
+     <div class="fields">
+      <label class="full">Email<input id="acAskLEmail" type="email" autocomplete="email" required></label>
+      <label class="full">Mot de passe<input id="acAskLPw" type="password" autocomplete="current-password" maxlength="200" required></label>
+     </div>
+     <button class="btn solid wide" type="submit">Se connecter et continuer</button>
+    </form>
+    <p class="msg" id="acAskMsg" aria-live="polite"></p>
+    <p class="ac-links"><button type="button" class="ac-link" id="acAskSwap">J'ai déjà un compte</button><button type="button" class="ac-link" id="acAskSkip">Continuer sans compte</button></p>
+   </div></div>
    <aside class="summary" aria-label="Récapitulatif">
     <h2>Récapitulatif</h2>
     <div id="sumList"></div>

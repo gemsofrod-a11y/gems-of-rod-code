@@ -157,9 +157,70 @@ function drawSummary() {
 }
 if (form) {
   try { const saved = JSON.parse(localStorage.getItem('gor-client') || '{}'); for (const [k, v] of Object.entries(saved)) { const el = $('#f-' + k); if (el && k !== 'message') el.value = v; } } catch (e) {}
-  /* client connecté : son adresse enregistrée remplit les champs encore vides */
-  api('compte', {action: 'moi'}).then(r => { if (r.code !== 'connecte') return; const p = Object.assign({email: r.email}, r.profil || {});
-    for (const [k, v] of Object.entries(p)) { const el = $('#f-' + k); if (el && v && (!el.value || k === 'pays')) el.value = v; } drawSummary(); });
+  /* client connecté : son adresse enregistrée remplit les champs encore vides ;
+     sinon, une fenêtre propose de créer son compte (ou de se connecter) avant de commander */
+  const fill = r => { const p = Object.assign({email: r.email}, r.profil || {});
+    for (const [k, v] of Object.entries(p)) { const el = $('#f-' + k); if (el && v && (!el.value || k === 'pays')) el.value = v; } drawSummary(); };
+  const ask = $('#acAsk'), askMsg = $('#acAskMsg'), t0 = Date.now();
+  const ASK_MSG = {
+    email: tr('Merci d\'indiquer une adresse email valide.'),
+    mdp_court: tr('Le mot de passe doit compter au moins 10 caractères.'),
+    identifiants: tr('Email ou mot de passe incorrect.'),
+    non_verifie: tr('Votre adresse n\'est pas encore confirmée : nous venons de vous renvoyer l\'email de confirmation.'),
+    bloque: tr('Trop d\'essais : par sécurité, réessayez dans une heure.'),
+    trop: tr('Trop de tentatives, merci de réessayer dans une heure.'),
+    mail_off: tr('L\'envoi d\'emails n\'est pas encore activé. Écrivez-nous pour ouvrir votre compte.'),
+  };
+  const askSay = (code, good) => { askMsg.textContent = ASK_MSG[code] || (/\s/.test(code || '') ? code : code ? tr('Une erreur est survenue. Réessayez dans un instant.') : ''); askMsg.classList.toggle('good', !!good); };
+  function askClose() {
+    if (!ask || ask.hidden) return;
+    ask.classList.toggle('on', false); setTimeout(() => { ask.hidden = true; }, 350);
+    try { sessionStorage.setItem('gor-acask', '1'); } catch (e) {}
+    $('#f-prenom').focus();
+  }
+  function askOpen() {
+    let seen = false; try { seen = !!sessionStorage.getItem('gor-acask'); } catch (e) {}
+    if (!ask || seen || !cart.length) return;
+    ask.hidden = false; requestAnimationFrame(() => ask.classList.toggle('on', true));
+    const em = $('#f-email').value; if (em) { $('#acAskEmail').value = em; $('#acAskLEmail').value = em; }
+    setTimeout(() => $('#acAskEmail').focus(), 60);
+  }
+  api('compte', {action: 'moi'}).then(r => { if (r.code === 'connecte') fill(r); else if (r.code === 'anonyme') askOpen(); });
+  if (ask) {
+    const busy = (f, on) => { f.querySelector('[type=submit]').disabled = on; };
+    $('#acAskX').addEventListener('click', askClose);
+    $('#acAskSkip').addEventListener('click', askClose);
+    ask.addEventListener('click', e => { if (e.target === ask) askClose(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') askClose(); });
+    $('#acAskSwap').addEventListener('click', () => {
+      const toLog = !$('#acAskSign').hidden;
+      $('#acAskSign').hidden = toLog; $('#acAskLog').hidden = !toLog; askSay('');
+      $('#acAskSwap').textContent = toLog ? tr('Créer un compte') : tr('J\'ai déjà un compte');
+      $(toLog ? '#acAskLEmail' : '#acAskEmail').focus();
+    });
+    $('#acAskSign').addEventListener('submit', async e => {
+      e.preventDefault(); const f = e.currentTarget;
+      const email = $('#acAskEmail').value.trim(), password = $('#acAskPw').value, prenom = $('#acAskPrenom').value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { askSay('email'); return; }
+      if (password.length < 10) { askSay('mdp_court'); return; }
+      busy(f, true);
+      const r = await api('compte', {action: 'inscription', email, password, prenom, lang: LOC.slice(0, 2), hp: $('#acAskHp').value, t: Date.now() - t0});
+      busy(f, false);
+      if (r.code !== 'verif_envoye') { askSay(r.offline ? tr('Aperçu : les comptes fonctionneront une fois le site en ligne.') : r.code); return; }
+      $('#f-email').value = email; if (prenom && !$('#f-prenom').value) $('#f-prenom').value = prenom;
+      askSay(tr('Votre compte est créé : confirmez-le plus tard avec le lien reçu par email. Vous pouvez commander dès maintenant.'), true);
+      f.hidden = true; $('#acAskSwap').hidden = true; $('#acAskSkip').textContent = tr('Continuer ma commande');
+    });
+    $('#acAskLog').addEventListener('submit', async e => {
+      e.preventDefault(); const f = e.currentTarget; busy(f, true);
+      const r = await api('compte', {action: 'connexion', email: $('#acAskLEmail').value.trim(), password: $('#acAskLPw').value, lang: LOC.slice(0, 2)});
+      busy(f, false);
+      if (r.code !== 'connecte') { askSay(r.offline ? tr('Aperçu : les comptes fonctionneront une fois le site en ligne.') : r.code); return; }
+      $('#acAskLPw').value = '';
+      const me = await api('compte', {action: 'moi'}); if (me.code === 'connecte') fill(me);
+      askClose();
+    });
+  }
   $('#f-pays').addEventListener('change', drawSummary);
   document.addEventListener('cartchange', drawSummary);
   form.addEventListener('submit', async e => {
