@@ -11,6 +11,7 @@ import android.view.MotionEvent
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -85,7 +86,16 @@ internal fun createEngineWebView(
     settings.javaScriptEnabled = true
     settings.allowFileAccess = false
     settings.allowContentAccess = false
-    webViewClient = WebViewClient()
+    webViewClient = object : WebViewClient() {
+        // moteur arrêté par le téléphone (mémoire pleine, pilote graphique) : sans cette réponse,
+        // Android ferme toute l'app ; ici on passe à l'aperçu sans 3D
+        override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            (view.parent as? ViewGroup)?.removeView(view)
+            view.destroy()
+            onError("moteur arrêté")
+            return true
+        }
+    }
     addJavascriptInterface(RingBridge(onReady, onSheet, onView, onError), "AndroidRing")
     // l'objet se fait tourner au doigt : on empêche la page de défiler pendant le geste
     setOnTouchListener { v, event ->

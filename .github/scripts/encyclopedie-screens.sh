@@ -2,9 +2,9 @@
 # Fait tourner l'encyclopédie dans l'émulateur : captures de chaque étape et
 # vidéos des animations 3D. Les écrans où une pierre tourne sans fin ne sont
 # jamais « au repos » : uiautomator n'y lit rien, on y touche des positions.
-# Usage : encyclopedie-screens.sh <apk> <dossier>
+# Usage : encyclopedie-screens.sh <apk> <dossier> [tout|atelier]
 set -u
-APK=$1; OUT=$2; PKG=fr.gemsofrod.encyclopedie
+APK=$1; OUT=$2; PARCOURS=${3:-tout}; PKG=fr.gemsofrod.encyclopedie
 mkdir -p "$OUT"
 
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; echo "capture $1"; }
@@ -37,8 +37,9 @@ adb shell wm size 720x1600; adb shell wm density 280
 adb shell settings put global hide_error_dialogs 1
 adb shell cmd uimode night yes
 sleep 20; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
-adb logcat -c
+adb logcat -c; adb logcat -G 16M
 
+if [ "$PARCOURS" = tout ]; then
 launch; sleep 6; shot 01_accueil_sombre
 adb shell am force-stop $PKG
 rec_start v1_ouverture_defilement 14
@@ -47,6 +48,8 @@ adb shell input swipe 360 1267 360 467 1200; sleep 0.6
 adb shell input swipe 360 1267 360 467 1200; sleep 0.6
 adb shell input swipe 360 467 360 1267 900
 rec_stop
+# un défilement pris pour un appui par le simulateur trop lent : on repart de l'accueil
+launch; sleep 8
 adb shell input swipe 360 1267 360 600 700; sleep 1; shot 02_accueil_defile
 adb shell input swipe 360 467 360 1400 500; adb shell input swipe 360 467 360 1400 500; sleep 1
 
@@ -116,6 +119,7 @@ tap_text "Partager ma carte" || { adb shell input swipe 360 1267 360 467 500; sl
 sleep 4; shot 19_partage; adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
 launch; sleep 6; touch_at 360 340; sleep 4; touch_at 587 141; sleep 1; adb shell input keyevent BACK; sleep 2
 rec_start v9_ecrin 5; touch_at 503 141; rec_stop; shot 20_ecrin
+fi
 
 # Lapidaire → machine à facetter, puis angles, ASET et brut (WebGL dans l'émulateur)
 launch; sleep 6
@@ -137,8 +141,10 @@ tap_text "Rendu"; sleep 14; shot 28_rendu
 rec_start v11_rendu 7
 adb shell input swipe 200 450 520 520 900; adb shell input swipe 400 600 380 330 900
 rec_stop; shot 29_rendu_tourne
-adb shell input tap 360 450; adb shell input tap 360 450; sleep 5
-adb shell input swipe 360 1400 360 900 600; sleep 3; shot 30_rendu_palette
+adb shell pidof $PKG >/dev/null || echo "ATTENTION : app fermée après la rotation"
+adb shell input tap 360 450; adb shell input tap 360 450; sleep 5; shot 29b_de_face
+adb shell pidof $PKG >/dev/null || echo "ATTENTION : app fermée après le double toucher"
+adb shell input swipe 360 1300 360 900 600; sleep 3; shot 30_rendu_palette
 adb shell input keyevent BACK; sleep 3; adb shell input keyevent BACK; sleep 3
 adb shell input swipe 360 1267 360 467 500; sleep 2; shot 31_mes_tailles
 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
@@ -147,14 +153,16 @@ adb shell cat /sdcard/ui.xml | grep -q "MES TAILLES" && echo "ATTENTION : taille
 # pierre à deux couleurs : amétrine dans le rectangle à degrés, limite déplacée au doigt
 adb shell input swipe 360 467 360 1267 500; adb shell input swipe 360 467 360 1267 500; sleep 2
 tap_text "Rectangle"; sleep 10; tap_text "Rendu"; sleep 14; shot 32_ametrine
-adb shell input swipe 360 1400 360 700 700; sleep 3; shot 33_plan_couleurs
-adb shell input swipe 360 1400 360 700 700; sleep 3; shot 34_palette_garder
+adb shell input swipe 360 1300 360 850 700; sleep 3; shot 33_plan_couleurs
+adb shell input swipe 360 1300 360 850 700; sleep 3; shot 34_palette_garder
 adb shell input keyevent BACK; sleep 2; adb shell input keyevent BACK; sleep 2
 
 # textes agrandis dans les réglages du téléphone : aucun nom ne doit être coupé
 adb shell settings put system font_scale 1.3; sleep 1; launch; sleep 6; shot 12_grands_textes
 adb shell settings put system font_scale 1.0
 
+adb logcat -d | grep -E "ANR in|am_anr|am_kill|am_proc_died|has died|lowmemorykiller|Render process|RenderProcessGone|FATAL|Fatal signal|OutOfMemory|Force finishing" | tail -80 > "$OUT/journal.txt"
+adb logcat -d -b events | grep -E "am_anr|am_kill|am_proc_died|am_crash|lmk" | grep -F "$PKG" | tail -40 >> "$OUT/journal.txt"
 adb logcat -d -b crash > "$OUT/plantages.txt"
 adb shell dumpsys gfxinfo $PKG | sed -n '1,40p' > "$OUT/fluidite.txt"
 if grep -q "$PKG" "$OUT/plantages.txt"; then echo "PLANTAGE"; cat "$OUT/plantages.txt"; exit 1; fi
