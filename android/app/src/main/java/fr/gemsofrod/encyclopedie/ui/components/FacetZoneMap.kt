@@ -92,8 +92,8 @@ fun FacetZoneMap(
         fun at(v: Offset) = c + v * scale
 
         // dégradé des zones, avec la vraie largeur de passage
-        val stops = Array(49) { k ->
-            val t = k / 48f
+        val stops = Array(25) { k ->
+            val t = k / 24f
             val u = if (zones.layout == ZoneLayout.CORE) t.toDouble() else t * 2.0 - 1
             var color = colors[0].toColor()
             zones.cuts.forEachIndexed { i, cut -> color = lerp(color, colors[i + 1].toColor(), ((u - cut) / zones.width + 0.5).coerceIn(0.0, 1.0).toFloat()) }
@@ -101,11 +101,13 @@ fun FacetZoneMap(
         }
         val brush = if (zones.layout == ZoneLayout.CORE) Brush.radialGradient(*stops, center = c, radius = reachPx)
         else Brush.linearGradient(*stops, start = c - dir * reachPx, end = c + dir * reachPx)
-        val paths = shape.faces.map { f ->
-            Path().apply { f.forEachIndexed { i, p -> val q = at(p); if (i == 0) moveTo(q.x, q.y) else lineTo(q.x, q.y) }; close() }
+        // toutes les facettes dans un seul tracé : un dégradé, un trait
+        val outline = Path().apply {
+            shape.faces.forEach { f -> f.forEachIndexed { i, p -> val q = at(p); if (i == 0) moveTo(q.x, q.y) else lineTo(q.x, q.y) }; close() }
         }
-        paths.forEach { drawPath(it, brush); drawPath(it, brush, style = Stroke(1.5f)) }
-        paths.forEach { drawPath(it, Color.Black.copy(alpha = 0.28f), style = Stroke(1.dp.toPx())) }
+        drawPath(outline, brush)
+        drawPath(outline, brush, style = Stroke(1.5f))
+        drawPath(outline, Color.Black.copy(alpha = 0.28f), style = Stroke(1.dp.toPx()))
 
         // limites à glisser
         val thick = 2.dp.toPx()

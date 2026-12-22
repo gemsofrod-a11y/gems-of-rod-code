@@ -125,7 +125,7 @@ class FacetDemoVideoTest {
         val bril = FacetPresets.brilliantRound
 
         // 1. bibliothèque → « Nouvelle taille » (36)
-        for (i in 0 until 36) frame(if (i >= 10) tap(rest, Finger(106f, 514f), 26, i - 10) else null) {
+        for (i in 0 until 36) frame(if (i >= 10) tap(rest, Finger(306f, 535f), 26, i - 10) else null) {
             FacetLibraryScreen(designs = emptyList(), onOpenPreset = {}, onOpen = {}, onNew = {}, onBack = {})
         }
         // 2. cube brut → outil « Couper » (30)

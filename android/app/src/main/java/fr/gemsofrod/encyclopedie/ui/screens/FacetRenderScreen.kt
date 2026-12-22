@@ -58,7 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.luminance
@@ -105,6 +105,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * Rendu réaliste de l'Atelier de facettage (étape 2, validée par Sébastien le
@@ -404,6 +405,19 @@ private fun ZonePanel(
     }
 }
 
+/** Couleurs de la palette, une fois pour toutes : 180 teintes, 64 tons du pâle au foncé. */
+private val padImage by lazy {
+    val w = 180
+    val h = 64
+    val tones = List(h) { j -> padTone(j / (h - 1.0)) }
+    val pixels = IntArray(w * h) { k ->
+        val (sat, l) = tones[k / w]
+        val c = hslToRgb((k % w + 0.5) / w * 360, sat, l)
+        android.graphics.Color.rgb((c[0] * 255).roundToInt(), (c[1] * 255).roundToInt(), (c[2] * 255).roundToInt())
+    }
+    Bitmap.createBitmap(pixels, w, h, Bitmap.Config.ARGB_8888).asImageBitmap()
+}
+
 /** Palette : la teinte de gauche à droite, du plus pâle (incolore) en haut au plus foncé en bas. */
 @Composable
 private fun ColorPad(color: StoneColor, onPick: (StoneColor) -> Unit) {
@@ -426,17 +440,8 @@ private fun ColorPad(color: StoneColor, onPick: (StoneColor) -> Unit) {
                 }
             }
     ) {
-        // une colonne fine par teinte, en dégradé continu du pâle au foncé
-        val columns = 240
-        val w = size.width / columns
-        for (i in 0 until columns) {
-            val tones = List(17) { j ->
-                val (sat, l) = padTone(j / 16.0)
-                val c = hslToRgb((i + 0.5) / columns * 360, sat, l)
-                Color(c[0].toFloat(), c[1].toFloat(), c[2].toFloat())
-            }
-            drawRect(Brush.verticalGradient(tones, 0f, size.height), Offset(i * w, 0f), Size(w + 1, size.height))
-        }
+        // l'image de la palette est calculée une seule fois, puis étirée : rien à recalculer pendant le défilement
+        drawImage(padImage, dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()), filterQuality = FilterQuality.Medium)
         val at = Offset((color.hue / 360 * size.width).toFloat(), (padHeight(color) * size.height).toFloat())
         val room = 13.dp.toPx()
         val c = Offset(at.x.coerceIn(room, size.width - room), at.y.coerceIn(room, size.height - room))
