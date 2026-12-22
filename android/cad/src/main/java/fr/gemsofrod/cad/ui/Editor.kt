@@ -256,7 +256,7 @@ class EditorModel(start: Project) {
     fun redo() { if (canRedo) { index++; project = project.copy(ring = ring) } }
 
     /** Ce que le moteur doit savoir de l'interface (outil, sélection, flèches). */
-    fun view(): JSONObject = JSONObject().put("thickness", tool == "mesurer" && thickness).put("penR", penR).put("tool", tool).put("select", JSONArray(selectTags)).put("moveTarget", moveTarget ?: JSONObject.NULL).put("step", step)
+    fun view(): JSONObject = JSONObject().put("motion", Motion.on).put("thickness", tool == "mesurer" && thickness).put("penR", penR).put("tool", tool).put("select", JSONArray(selectTags)).put("moveTarget", moveTarget ?: JSONObject.NULL).put("step", step)
 
     /**
      * Un toucher dans la vue 3D sélectionne exactement l'élément touché : une griffe, le rail haut,
@@ -475,8 +475,9 @@ fun EditorScreen(m: EditorModel, catalog: Catalog, state: EngineState, onViewpor
  * Le fond de ce calque ne capte rien : un glissé hors des boutons fait tourner la bague.
  */
 @Composable
-fun EditorOverlay(m: EditorModel, state: EngineState, onCamera: (String) -> Unit, modifier: Modifier) {
+fun EditorOverlay(m: EditorModel, state: EngineState, onLean: (Double) -> Unit = {}, onCamera: (String) -> Unit, modifier: Modifier) {
     val ctx = LocalContext.current
+    if (m.ring.hangs && Motion.on) PhoneLean(onLean)
     val ref = remember(m.project.id, m.refVersion) { fr.gemsofrod.cad.Images.reference(ctx, m.project.id) }
     Box(modifier) {
         // photo ou croquis de référence, en transparence par-dessus la bague (comme un calque de dessinateur)
@@ -487,6 +488,7 @@ fun EditorOverlay(m: EditorModel, state: EngineState, onCamera: (String) -> Unit
         ToolRail(m.tool, Modifier.align(Alignment.CenterStart).padding(start = 10.dp), necklace = m.ring.jewel == "collier", ear = m.ring.jewel == "oreille") { t -> if (t == "dessin") fr.gemsofrod.cad.Pro.ask(tr("Dessiner sur la bague")) { m.tool = t } else m.tool = t }
         LinkChip(state, Modifier.align(Alignment.TopStart).padding(start = 82.dp, top = 10.dp, end = 78.dp))
         Column(Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (m.ring.hangs) Text(tr("MOUV."), color = if (Motion.on) Color(0xFF1A1408) else C.text2, fontSize = 10.sp, modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(if (Motion.on) C.gold else C.panel.copy(alpha = 0.85f)).border(1.dp, C.line, RoundedCornerShape(8.dp)).clickable { Motion.on = !Motion.on }.padding(horizontal = 9.dp, vertical = 7.dp))
             listOf("iso" to tr("ISO"), "face" to tr("FACE"), "profil" to tr("PROFIL"), "dessus" to tr("DESSUS")).forEach { (id, l) ->
                 Text(l, color = C.text2, fontSize = 10.sp, modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(C.panel.copy(alpha = 0.85f)).border(1.dp, C.line, RoundedCornerShape(8.dp)).clickable { onCamera(id) }.padding(horizontal = 9.dp, vertical = 7.dp))
             }
@@ -897,4 +899,28 @@ private fun PenPanel(m: EditorModel) {
         color = C.text2, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp))
     ValueSlider(tr("Épaisseur du fil"), m.penR * 2, 0.5..3.0, tr("mm Ø"), step = 0.05) { m.penR = it / 2 }
     Text(tr("{0} fil(s) dessiné(s) · « Annuler » en haut retire le dernier trait. Chaque fil se sélectionne ensuite pour être déplacé, tourné ou supprimé.", wires.size), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp))
+}
+
+/** Pesanteur et mouvement (22/12/2026, demande de Sébastien) : ce qui pend balance quand on tourne la vue ou qu'on penche le téléphone. */
+object Motion { var on by androidx.compose.runtime.mutableStateOf(true) }
+
+/** Téléphone penché sur le côté : l'angle (degrés) est donné au moteur, la pesanteur suit. Capteur coupé dès que la vue disparaît. */
+@Composable
+private fun PhoneLean(onLean: (Double) -> Unit) {
+    val ctx = LocalContext.current
+    val send by androidx.compose.runtime.rememberUpdatedState(onLean)
+    androidx.compose.runtime.DisposableEffect(ctx) {
+        val sm = ctx.getSystemService(android.content.Context.SENSOR_SERVICE) as? android.hardware.SensorManager
+        val sensor = sm?.getDefaultSensor(android.hardware.Sensor.TYPE_GRAVITY)
+        var last = 0.0
+        val l = object : android.hardware.SensorEventListener {
+            override fun onSensorChanged(e: android.hardware.SensorEvent) {
+                val deg = Math.toDegrees(kotlin.math.asin((e.values[0] / 9.81).toDouble().coerceIn(-1.0, 1.0)))
+                if (kotlin.math.abs(deg - last) >= 2.0) { last = deg; send(deg) }   // une main qui tremble ne réveille pas le bijou
+            }
+            override fun onAccuracyChanged(s: android.hardware.Sensor?, a: Int) {}
+        }
+        if (sensor != null) sm?.registerListener(l, sensor, android.hardware.SensorManager.SENSOR_DELAY_UI)
+        onDispose { sm?.unregisterListener(l); send(0.0) }
+    }
 }

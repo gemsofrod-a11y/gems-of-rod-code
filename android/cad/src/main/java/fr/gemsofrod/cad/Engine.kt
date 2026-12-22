@@ -229,6 +229,8 @@ class Engine(context: Context) {
         js("cad.load(${q(JSONObject().put("cfg", ring.json().put("stage", stage)).put("view", view).toString())})")
     fun setView(view: JSONObject) = js("cad.setView(${q(view.toString())})")
     fun camera(preset: String) = js("cad.camera(${q(preset)})")
+    /** Téléphone penché (degrés) : la pesanteur suit. */
+    fun lean(deg: Double) { if (ready.value) js("cad.lean($deg)") }
     fun report() = js("cad.report()")
     fun exportMesh(format: String, shrink: Boolean, sprue: Boolean) = js("cad.exportStl(${q(JSONObject().put("format", format).put("shrink", shrink).put("sprue", sprue).toString())})")
     fun render(w: Int, h: Int, ambiance: String, purpose: String) =

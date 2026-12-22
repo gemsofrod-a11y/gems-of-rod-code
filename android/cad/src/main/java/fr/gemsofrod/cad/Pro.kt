@@ -33,7 +33,7 @@ object Pro {
  * on voit ce que Pro apporte. Les réglages déjà présents dans un projet ne sont jamais retirés.
  */
 object Free {
-    /** Cases « Créer de A à Z » ouvertes : la création libre, le dessin et le collier libre sont Pro. */
+    /** Cases « Créer de A à Z » ouvertes : la création libre et le collier libre sont Pro. */
     val creations = setOf("chevaliere", "pendentif", "jonc", "creole", "boucle", "collier", "oreille")
     val templates = setOf("solitaire", "halo", "trilogie")
     val gems = setOf("diamant", "rubis", "saphir", "emeraude")

@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import Module from 'manifold-3d';
+import { swayWorld } from './sway.js';
 import { buildRing, makeView, checkLinks, DEFAULT, METALS, geometryOf, prongPlan, rotQ } from './ring.js';
 import { setCSG } from './motifs.js';
 import { isEngraving, free } from './engrave.js';
@@ -50,9 +51,11 @@ function ensureView() {
 let buildMs = 0;                                     // durée de la dernière reconstruction (rythme du gizmo adapté au téléphone)
 function rebuild({ check = true } = {}) {
   ensureView();
-  const t0 = performance.now();
+  const t0 = performance.now(), before = ring?.world && ring.jewelKind === cfg.jewel ? ring.world.state() : null;   // position des chaînes, reprise après la construction
+  if (pull) { pull = null; controls.enabled = true; }
   if (ring) { v.scene.remove(ring.group); dispose(ring.group); }
   ring = buildRing({ ...cfg, select: view.select, preview: dragPreview }, v.mats);
+  ring.jewelKind = cfg.jewel; ring.world = swayWorld(ring, cfg); shadows();
   builtKey = canon(cfg) + '|' + canon(view);
   v.scene.add(ring.group);
   placeGizmo();
@@ -67,6 +70,8 @@ function rebuild({ check = true } = {}) {
   if (ring.necklace) { const R = ring.report(); Object.assign(state, { headWidth: R.width, headHeight: R.drop, necklace: { lines: R.lines, lengths: R.lengths, width: R.width, drop: R.drop, beads: R.beads, rows: R.rows } }); }
   if (ring.ear) { const R = ring.report(); Object.assign(state, { headWidth: sz.x, headHeight: sz.y, ear: { lines: R.lines, holes: R.holes, chains: R.chains } }); }
   controls.maxDistance = ring.necklace ? 900 : ring.ear ? 320 : 140; camera.far = ring.necklace ? 4000 : 500; camera.updateProjectionMatrix();
+  if (before && ring.world && moving()) ring.world.restore(before);
+  if (tilt) window.cad.lean(tilt);
   send('onState', state);
   buildMs = performance.now() - t0; window.cad && (window.cad.stats = { ...window.cad.stats, builds: (window.cad.stats?.builds || 0) + 1, lastMs: buildMs });
   // contrôle des liaisons : une fois le geste fini (½ s sans nouvelle modification), plus à chaque cran de curseur
@@ -75,7 +80,7 @@ function rebuild({ check = true } = {}) {
     const L = ring.assembly(); dirty = true;
     send('onState', { ...state, checking: false, total: L.total, floating: [...new Set(L.floating.map(p => p.name))], floatingCount: L.floating.length, gemGap: null, gemCollisions: 0, thickness: null });
   }, 200); return; }
-  if (check) { linkTimer = setTimeout(() => {
+  if (check) { linkTimer = setTimeout(() => still(() => {
     const L = checkLinks(ring.parts);
     L.floating.forEach(p => { p.mesh.material = v.mats.float; });
     // pierres qui se touchent ou se chevauchent (moins de 0,08 mm) : en rouge, comme une pièce flottante
@@ -87,8 +92,38 @@ function rebuild({ check = true } = {}) {
     dirty = true;
     send('onState', { ...state, checking: false, total: L.total, floating: [...new Set(L.floating.map(p => p.name))], floatingCount: L.floating.length,
       gemGap: gaps.min, gemCollisions: gaps.pairs.length, gemCuts: cutsJson(cuts), thickness: thick });
-  }, 450); }
+  }), 450); }
 }
+// ---------- Pesanteur et mouvement (22/12/2026, demande de Sébastien) ----------
+// Tourner la vue, c'est tourner la tête : ce qui pend prend du retard, balance et se calme (physics.js). Rien n'est redessiné
+// une fois immobile. Coupé sur les rendus logiciels (émulateur des captures), sauf vidéo de démonstration (__motion).
+let pull = null, camDir = null, camW = null, tickAt = 0, slow = 16, tilt = 0;
+const moving = () => !!(ring && ring.world && !ring.world.empty && view.motion !== false && (!globalThis.__softGL || globalThis.__motion));
+/** Exécute fn sur le bijou au repos (contrôles, cotes), puis rend la main au mouvement. */
+const still = fn => ring && ring.world ? ring.world.atRest(() => { ring.group.updateMatrixWorld(true); return fn(); }) : fn();
+/** Bijou remis d'aplomb : avant une image, un plan, un rapport ou un fichier. */
+const rest = () => { if (ring && ring.world && ring.world.awake) { ring.world.settle(); ring.group.updateMatrixWorld(true); } };
+const toLocal = d => { const x = d.clone(); if (ring.mirror) x.x = -x.x; return x; };
+function motion(dt) {
+  const W = ring.world, d = camera.position.clone().sub(controls.target).normalize(), mir = ring.mirror ? -1 : 1;
+  if (camDir && dt > 0) {
+    const w = camDir.clone().cross(d).multiplyScalar(-1 / dt); if (w.length() > 9) w.setLength(9);   // vitesse apparente du bijou (rad/s)
+    if (!camW) camW = w.clone().multiplyScalar(0); const next = camW.clone().lerp(w, 1 - Math.exp(-dt / 0.05)), dw = next.clone().sub(camW); camW = next;
+    dw.y *= mir; dw.z *= mir; if (dw.length() > 0.004) W.kick(dw, W.centre || new THREE.Vector3(0, 10, -70), ring.ear ? 0.62 : 0.8);
+  }
+  camDir = d;
+  return W.step(dt);
+}
+/** Ombres portées du bijou sur la peau (oreille). */
+function shadows() {
+  const on = !!ring.ear; v.scene.environmentRotation.set(on ? (globalThis.__envx ?? 1.0) : 0, on ? (globalThis.__envy ?? 0) : 0, 0);   // un bijou d'oreille se regarde de face : les boîtes à lumière du studio passent devant lui
+  const key = v.scene.children.find(c => c.isDirectionalLight); if (!key) return;
+  if (v.r.shadowMap.enabled !== on) { v.r.shadowMap.enabled = on; v.r.shadowMap.type = THREE.PCFSoftShadowMap; v.scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); }
+  key.castShadow = on; if (!on) { key.position.set(-6, 14, 10); key.intensity = 1.2; return; }
+  key.position.set(-26, 44, 62); key.intensity = 1.7; key.shadow.mapSize.set(2048, 2048); const c = key.shadow.camera; c.left = -34; c.right = 34; c.top = 44; c.bottom = -56; c.near = 10; c.far = 150; c.updateProjectionMatrix(); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.05; key.shadow.radius = 5;
+  ring.group.traverse(o => { if (!o.isMesh) return; if (o.userData.bust) o.receiveShadow = true; else o.castShadow = true; });
+}
+
 // ---------- Réactivité (01/12/2026) ----------
 // Clé canonique (clés triées) : deux réglages identiques ne reconstruisent rien (ex. l'app renvoie la position finale du gizmo).
 let builtKey = '', dragPreview = undefined;
@@ -156,9 +191,12 @@ let lowUntil = 0, renderedLow = false, curPR = 0, curW = 0, curH = 0, orbiting =
 const busy = (ms = 260) => { lowUntil = Math.max(lowUntil, performance.now() + ms); dirty = true; };
 function frame() {
   requestAnimationFrame(frame);
-  if (!v) return;
+  if (!v || globalThis.__film) return;
   if (controls && controls.update()) dirty = true;
-  const low = orbiting || dragging || performance.now() < lowUntil;
+  const now = performance.now(), gap = now - tickAt; tickAt = now;
+  if (moving() && !globalThis.__film) { const ran = motion(Math.min(1 / 30, Math.max(1 / 240, gap / 1000))); if (ran) { dirty = true; if (gap < 200) slow += (gap - slow) * 0.08; } else slow = 16; }
+  // téléphone modeste : si le balancement passe sous 30 images/s, il se dessine en définition réduite, puis l'image nette revient
+  const low = (moving() && ring.world.awake && slow > 33) || orbiting || dragging || performance.now() < lowUntil;
   if (!low && renderedLow) dirty = true;            // geste fini : une image nette
   if (!dirty) return;
   const [w, h] = size(), full = Math.min(2, window.devicePixelRatio || 1), pr = low ? Math.min(full, 1) : full;
@@ -198,9 +236,14 @@ function installPointer(el) {
       }
     }
     down = { x: e.clientX, y: e.clientY };
-    if (!gizmo) return;
-    at(e); const hit = ray.intersectObjects(gizmo.handles, false)[0];
-    if (!hit) return;
+    at(e); const hit = gizmo && ray.intersectObjects(gizmo.handles, false)[0];
+    if (!hit) {                                        // oreille : attraper une chaîne ou ce qui y pend, la tirer, la lâcher
+      if (!ring || !ring.ear || !moving() || pull) return;
+      const all = ray.intersectObjects([...ring.parts.map(p => p.mesh), bustOf()].filter(Boolean), false)[0], part = all && ring.parts.find(p => p.mesh === all.object);
+      if (!part || part.role !== 'chaine' || !ring.world.hold(ring.worldGroup.worldToLocal(all.point.clone()))) return;
+      controls.enabled = false; el.setPointerCapture(e.pointerId);
+      pull = { plane: new THREE.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()).negate(), all.point) }; return;
+    }
     controls.enabled = false;
     const r = el.getBoundingClientRect(), o = gizmo.group.position.clone();
     if (hit.object.userData.rotAxis) {                 // anneau : rotation autour de cet axe
@@ -229,6 +272,7 @@ function installPointer(el) {
       pen.line.geometry.dispose(); pen.line.geometry = new THREE.BufferGeometry().setFromPoints(pen.pts.map((p, i) => p.clone().addScaledVector(pen.ns[i], pen.r)));
       dirty = true; return;
     }
+    if (pull) { at(e); const q = ray.ray.intersectPlane(pull.plane, new THREE.Vector3()); if (q) ring.world.drag(ring.worldGroup.worldToLocal(q)); dirty = true; return; }
     if (!drag) return;
     if (drag.rot) {
       let da = Math.atan2(e.clientY - drag.c.y, e.clientX - drag.c.x) - drag.a0;
@@ -251,12 +295,14 @@ function installPointer(el) {
       drag.last = performance.now(); send('onMove', gizmo.message(false));
     }
   });
+  el.addEventListener('pointercancel', () => { if (pull) { pull = null; ring && ring.world && ring.world.drop(); controls.enabled = true; } });
   el.addEventListener('pointerup', e => {
     if (pen) {
       const P = pen; pen = null; controls.enabled = true; v.scene.remove(P.line); P.line.geometry.dispose(); dirty = true;
       if (P.pts.length >= 3) send('onStroke', { pts: P.pts.map(p => p.toArray().map(x => +x.toFixed(3))), ns: P.ns.map(n => n.toArray().map(x => +x.toFixed(3))), r: P.r });
       return;
     }
+    if (pull) { pull = null; ring.world.drop(); controls.enabled = true; }
     if (drag) {
       controls.enabled = true; const k = drag.calque, wasPreview = dragPreview !== undefined; drag = null; dragPreview = undefined; dragging = false; clearTimeout(settleTimer);
       // au lâcher : calque simple → ce seul calque ; gravure creusée → bague complète (métal creusé, liaisons contrôlées)
@@ -267,6 +313,7 @@ function installPointer(el) {
     const bust = ring.necklace || ring.ear ? bustOf() : null;
     const hit = ray.intersectObjects([...ring.parts.map(p => p.mesh), ...(bust ? [bust] : [])], false)[0];
     const part = hit && ring.parts.find(p => p.mesh === hit.object);
+    if (hit && moving()) ring.world.poke(ring.worldGroup ? ring.worldGroup.worldToLocal(hit.point.clone()) : hit.point, toLocal(ray.ray.direction).multiplyScalar(-0.3).add(new THREE.Vector3(0.9, 0.1, 0)), 120);   // une pichenette
     // collier : point d'accroche le plus proche du toucher (rang, pont ou bout d'une chaîne droite) — sert à tendre un pont
     const anchor = hit && ring.anchorAt ? ring.anchorAt(hit.point.toArray(), part ? part.tag : '') : null;
     send('onPick', part ? { tag: part.tag, name: part.name, anchor } : { tag: '', name: '', anchor });
@@ -462,6 +509,7 @@ const b64 = buf => { const u8 = new Uint8Array(buf); let s = ''; for (let i = 0;
 
 // ---------- Images (rendu, vignettes, vues cotées) ----------
 function snapshot(w, h, cam, amb = view.ambiance, jpeg = false) {
+  if (!globalThis.__film) rest();
   const old = v.r.getPixelRatio(); v.r.setPixelRatio(1); v.r.setSize(w, h, false);
   const c = cam || camera.clone(); c.aspect = w / h; c.updateProjectionMatrix();
   const giz = gizmo && gizmo.group.visible; if (gizmo) gizmo.group.visible = false;
@@ -479,6 +527,7 @@ const earJewel = () => cfg.jewel === 'oreille';
 const flatJewel = () => cfg.jewel === 'pendentif' || cfg.jewel === 'dessin' || cfg.jewel === 'boucle';
 const FRONT_DIR = new THREE.Vector3(0, 1, -0.14).normalize(), FRONT_UP = new THREE.Vector3(0, 0, -1);
 function fitCamera(aspect, fill = 0.86) {
+  rest();
   const c = camera.clone(); c.aspect = aspect; c.updateProjectionMatrix();
   const box = jewelBox(), mid = box.getCenter(new THREE.Vector3()), flat = flatJewel() && !ring.necklace;
   const dir = flat ? FRONT_DIR.clone() : earJewel() ? new THREE.Vector3(0.12, 0.08, 1).normalize() : camera.position.clone().sub(controls.target).normalize();
@@ -498,6 +547,7 @@ function fitCamera(aspect, fill = 0.86) {
   return c;
 }
 function orthoViews() {
+  rest();
   const box = jewelBox(), G = ring.G, out = [], bust = bustOf();
   if (bust) bust.visible = false;                    // plans : le bijou seul
   const defs = [['FACE', [0, 0, 60], [0, 1, 0]], ['PROFIL', [60, 0, 0], [0, 1, 0]], ['DESSUS', [0, 60, 0.001], [0, 0, -1]]];
@@ -540,6 +590,21 @@ window.cad = {
     camera.position.copy(c).add(new THREE.Vector3(...D).normalize().multiplyScalar(d));
     controls.target.copy(c); controls.update(); dirty = true;
   },
+  /** Téléphone penché (degrés, autour de l'axe du regard) : la pesanteur suit, ce qui pend aussi. */
+  lean(deg) {
+    tilt = Math.max(-40, Math.min(40, +deg || 0)); if (!moving()) return; const flat = flatJewel(), down = flat ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, -1, 0);
+    const axis = flat ? new THREE.Vector3(0, -1, 0) : camera.getWorldDirection(new THREE.Vector3()); ring.world.gravity(toLocal(down.applyAxisAngle(axis, tilt * Math.PI / 180))); dirty = true;
+  },
+  /** Donne un coup au bijou (bouton « Balancer »). */
+  shake(power = 1) { if (!moving()) return; ring.world.kick(new THREE.Vector3(1.6, 4.2, 1.2).multiplyScalar(power), ring.world.centre || new THREE.Vector3(0, 10, -70), 0.7); dirty = true; },
+  /** Démonstrations filmées image par image : avance de ms, dessine. Vue : azimut, hauteur (degrés), recul, cible. */
+  filmStep(ms, o = {}) {
+    globalThis.__film = true;
+    if (o.az !== undefined) { const r = o.r || camera.position.distanceTo(controls.target), a = o.az * Math.PI / 180, e = (o.el || 0) * Math.PI / 180; if (o.at) controls.target.set(...o.at); const f = flatJewel(); camera.up.set(0, f ? 0 : 1, f ? -1 : 0); (f ? camera.position.set(Math.sin(a) * Math.cos(e), Math.cos(a) * Math.cos(e), -Math.sin(e)) : camera.position.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e))).multiplyScalar(r).add(controls.target); camera.lookAt(controls.target); camera.updateMatrixWorld(); }
+    if (moving()) for (let t = 0; t < ms - 0.01; t += 1000 / 60) motion(1 / 60);
+    if (!o.skip) { applyAmbiance(view.ambiance); v.r.render(v.scene, camera); }
+  },
+  world() { return ring && ring.world; },
   // cadrer une seule pièce (tag ou préfixe de tag), vue de face
   focus(tag) {
     if (pendingLoad) flushLoad(); if (!ring) return;
@@ -551,6 +616,7 @@ window.cad = {
   },
   report() { if (pendingLoad) flushLoad(); manifoldReady.then(() => this._report(), e => send('onError', 'rapport : ' + e)); },
   _report() {
+    rest();
     if (ring.necklace) return this._reportNecklace();
     try {
       const L = ring.ear ? ring.assembly() : checkLinks(ring.parts), u = metalSolid({ seats: cfg.seats !== false }), vol = u.volume(), m = METALS[cfg.metal] || METALS.jaune;
@@ -581,6 +647,7 @@ window.cad = {
   },
   exportStl(json) { if (pendingLoad) flushLoad(); manifoldReady.then(() => this._exportStl(json), e => send('onError', 'export : ' + e)); },
   _exportStl(json) {
+    rest();
     try {
       if (ring.necklace && !ring.parts.some(p => p.cast)) { send('onError', 'export : ce collier n’a pas de pièce à couler (chaînes, clous et perles s’achètent montés) — ajoutez un cabochon serti ou une breloque'); return; }
       const o = JSON.parse(json || '{}'), u = metalSolid({ shrink: o.shrink ? 0.015 : 0, sprue: !!o.sprue, seats: cfg.seats !== false }), format = o.format || 'stl';

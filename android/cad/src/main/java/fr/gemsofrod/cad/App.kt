@@ -152,7 +152,7 @@ fun StudioCaoApp(engine: Engine, store: ProjectStore, catalog: Catalog, demo: St
     fun persist() { m?.let { store.save(it.project) } }
 
     // Reconstruit la bague à chaque modification, changement d'étape, d'outil ou de sélection.
-    LaunchedEffect(m?.ring, m?.stage, m?.tool, m?.selectTags, m?.moveTarget, m?.step, m?.thickness, ready, screen) {
+    LaunchedEffect(m?.ring, m?.stage, m?.tool, m?.selectTags, m?.moveTarget, m?.step, m?.thickness, fr.gemsofrod.cad.ui.Motion.on, ready, screen) {
         val mm = m ?: return@LaunchedEffect
         if (!ready) return@LaunchedEffect
         engine.load(mm.ring, if (screen == "atelier" || screen == "pick") mm.stage else 3, mm.view())
@@ -261,7 +261,7 @@ fun StudioCaoApp(engine: Engine, store: ProjectStore, catalog: Catalog, demo: St
             // sous une liste (pierre, taille…) la vue garde sa taille, cachée derrière : pas d'image plein écran à recalculer à l'aller et au retour
             modifier = if (inEditor || (screen == "atelier" && viewport.width > 0)) Modifier.zIndex(if (inEditor) 1f else 0f).offset { IntOffset(viewport.left - origin.x, viewport.top - origin.y) }.size(with(density) { viewport.width.toDp() }, with(density) { viewport.height.toDp() })
             else Modifier.zIndex(0f).fillMaxSize()) }
-        if (inEditor && m != null) EditorOverlay(m, state, onCamera = { engine.camera(it) },
+        if (inEditor && m != null) EditorOverlay(m, state, onLean = { engine.lean(it) }, onCamera = { engine.camera(it) },
             Modifier.zIndex(1.5f).offset { IntOffset(viewport.left - origin.x, viewport.top - origin.y) }.size(with(density) { viewport.width.toDp() }, with(density) { viewport.height.toDp() }))
         Box(Modifier.fillMaxSize().zIndex(if (inEditor) 0.5f else 2f)) {
             when {

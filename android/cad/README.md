@@ -138,6 +138,12 @@ projets restent dans le téléphone (`filesDir/projets`).
   serti étoilé ouvert au-dessus du rondiste, plaque à la taille de la pierre, rabattu sur son contour.
 - Trou de dégagement d'un chaton percé seulement à travers du métal plein (`pilotHole`) : il rongeait le rail bas et
   le pied des griffes en dents de scie dans le STL.
+- `physics.js` + `chains.js` + `sway.js` — pesanteur et mouvement (22/12/2026) : chaînes simulées maillon par maillon
+  (longueurs exactes, poids, peau), 10 modèles et grosseur `ck`, balancement des pièces rigides autour de leur attache.
+  `makeWorld()` : `rope`, `body` (pièce qui pend), `swing` (pièce déjà posée), `rider` (enfilée), `settle` (repos, mémorisé),
+  `step(dt)` (faux quand plus rien ne bouge : la vue ne se redessine plus). Toute mesure se fait au repos (`atRest`).
+  `cad.lean(deg)` téléphone penché, `cad.shake()`, `cad.filmStep()` pour filmer une démonstration image par image.
+  Tests : `scripts/test-motion.mjs`.
 - `ear.js` + `piercing.js` — oreille composée (13/12/2026, demande de Sébastien : « un support oreille avec plusieurs
   trous ») : oreille de présentation modélisée en 3D (face avant, face arrière, épaisseur réelle 2,6 à 5,6 mm, rebord
   arrondi en demi-jonc ; `earAt(x, y)` → avant, arrière, distance au bord, sur une grille de 0,2 mm), 16 trous de la

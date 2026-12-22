@@ -13,8 +13,10 @@ import { EAR_BACKS, holeTypes, jewelOfType, defaultJewel } from '../src/piercing
 
 export function earCases(buildRing, mats, bad) {
   let n = 0;
+  // PART=i/n : ne construit qu'un cas sur n (parts lancées en parallèle : node scripts/parts.mjs)
+  const [pi, pn] = (process.env.PART || '0/1').split('/').map(Number);
   function ear(label, E) {
-    n++;
+    n++; if (n % pn !== pi) return;
     let r; try { r = buildRing({ ...DEFAULT, jewel: 'oreille', stage: 3, ear: E }, mats); } catch (e) { bad.push(`oreille ${label} : ${e.message}`); return; }
     r.group.updateMatrixWorld(true);
     for (const p of r.parts) if (!p.mesh.matrixWorld.elements.every(Number.isFinite)) { bad.push(`oreille ${label} : position non finie (${p.name})`); return; }

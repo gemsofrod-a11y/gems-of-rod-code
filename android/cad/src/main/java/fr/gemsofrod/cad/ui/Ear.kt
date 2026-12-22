@@ -299,6 +299,7 @@ private fun JewelsPanel(m: EditorModel, cat: Catalog, state: EngineState, onPick
             ValueSlider(tr("Nombre de chaînes"), num("n", 3.0), 1.0..(if (gland) 15.0 else 9.0), "", 0, step = 1.0) { set("n", it.toInt()) }
             if (j.optString("style", "barre") == "barre") ValueSlider(tr("Largeur de la barrette"), num("spread", 4.0), 0.0..12.0, "mm", 1, step = 0.5) { set("spread", it) }
             Label(tr("Chaîne")); Chips(cat.ear.chains.map { it.id to it.label }, j.optString("chain", "fine")) { set("chain", it) }
+            ValueSlider(tr("Grosseur de la chaîne"), j.optDouble("ck", 1.0), 0.6..2.0, "×", 2, step = 0.05) { set("ck", if (it == 1.0) null else it) }
             ValueSlider(tr("Chaîne la plus courte"), num("len", 14.0), 3.0..50.0, "mm", 0, step = 1.0) { set("len", it) }
             Label(tr("Longueurs")); Chips(cat.ear.patterns.map { it.id to it.label }, j.optString("pattern", "degrade")) { set("pattern", it) }
             if (j.optString("pattern", "degrade") != "egal") ValueSlider(tr("Écart de longueur"), num("step", 6.0), 1.0..20.0, "mm", 0, step = 1.0) { set("step", it) }
@@ -420,6 +421,7 @@ private fun ChainsPanel(m: EditorModel, cat: Catalog, state: EngineState, onPick
                 if (bBack) "$BACK$b" else b) { v -> set("b", when { v.isEmpty() -> null; v.startsWith(BACK) -> JSONObject().put("hole", v.removePrefix(BACK)).put("back", true); else -> JSONObject().put("hole", v) }) }
             if (bBack) Text(tr("La chaîne part devant, passe sous le lobe et remonte derrière jusqu’au fermoir : une boucle soudée sous le fermoir la tient."), color = C.text2, fontSize = 11.5.sp)
             Label(tr("Chaîne")); Chips(cat.ear.chains.map { it.id to it.label }, c.optString("chain", "fine")) { set("chain", it) }
+            ValueSlider(tr("Grosseur de la chaîne"), c.optDouble("ck", 1.0), 0.6..2.0, "×", 2, step = 0.05) { set("ck", if (it == 1.0) null else it) }
             if (bObj != null) {
                 ValueSlider(if (bBack) tr("Creux sous le lobe") else tr("Creux de la chaîne"), c.optDouble("drop", if (bBack) 4.0 else 6.0), (if (bBack) 1.0 else 0.0)..25.0, "mm", 1, step = 0.5) { set("drop", it) }
                 ValueSlider(tr("Nombre de brins"), c.optDouble("strands", 1.0), 1.0..3.0, "", 0, step = 1.0) { set("strands", it.toInt()) }
@@ -561,6 +563,7 @@ private fun FreeEarPanel(m: EditorModel, cat: Catalog, j: JSONObject, at: String
                 "pampille" -> {
                     ValueSlider(tr("Bille d’accroche"), e.optDouble("size", 1.6), 1.0..4.0, "mm", 1, step = 0.1) { setEl(i, "size", it) }
                     Label(tr("Chaîne")); Chips(cat.ear.chains.map { it.id to it.label }, e.optString("chain", "fine")) { setEl(i, "chain", it) }
+                    ValueSlider(tr("Grosseur de la chaîne"), e.optDouble("ck", 1.0), 0.6..2.0, "×", 2, step = 0.05) { setEl(i, "ck", if (it == 1.0) null else it) }
                     ValueSlider(tr("Longueur"), e.optDouble("len", 15.0), 2.0..60.0, "mm", 0, step = 1.0) { setEl(i, "len", it) }
                     BeadsOn(cat, e, path, onPicker) { k, v -> setEl(i, k, v) }
                     EndOf(cat, e, path, onPicker) { k, v -> setEl(i, k, v) }
