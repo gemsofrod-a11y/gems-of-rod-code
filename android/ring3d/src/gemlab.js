@@ -8,7 +8,7 @@ import { traceRay, rayMeshes, edges } from './optics.js';
 import { makeScene, disposeObject } from './engine.js';
 
 const bridge = window.AndroidRing || { onReady() {}, onError(m) { console.error(m); }, onView() {} };
-let R, cur = null, W = 0, H = 0, st = null, yaw = 0.5, pitch = 0.35, auto = true, vx = 0, vy = 0, home = false, lastTap = 0, lastMove = 0, moved = 0, touch = null, tiltX = 0, tiltY = 0, scale = 1, slow = 0, fast = 0, still = 0, dirty = true, pinch = 0;
+let R, cur = null, W = 0, H = 0, st = null, yaw = 0.5, pitch = 0.35, auto = true, vx = 0, vy = 0, home = false, lastTap = 0, lastMove = 0, moved = 0, touch = null, tiltX = 0, tiltY = 0, scale = 1, fence = null, sharp = false, warm = true, fine = 0, sent = 0, drawn = 1, perPixel = 0, rest = 0, cost = 0, dirty = true, pinch = 0;
 const views = {};
 // pierre en main : orientation libre, on la roule sous le doigt. Au repos, la table regarde l'œil.
 const FACE = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2), AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0), AZ = new THREE.Vector3(0, 0, 1);
@@ -40,21 +40,30 @@ function show(json) {
   }
   let r = 0; for (const f of v.gem.faces) for (const p of f.points) r = Math.max(r, Math.hypot(p.x, p.z)); v.size = Math.max(0.2, r);
   if (s.mode === 'machine') v.machine.setLap(s.lap || 'cuivre');
-  if (fresh) { yaw = s.mode === 'aset' ? 0 : s.mode === 'light' ? 0 : 0.5; pitch = s.mode === 'aset' ? 0 : 0.35; auto = s.mode === 'hand'; if (auto) { hold.copy(FACE); roll(0.25, -0.35); } vx = vy = 0; home = false; }
+  if (fresh) { perPixel = 0; warm = true; yaw = s.mode === 'aset' ? 0 : s.mode === 'light' ? 0 : 0.5; pitch = s.mode === 'aset' ? 0 : 0.35; auto = s.mode === 'hand'; if (auto) { hold.copy(FACE); roll(0.25, -0.35); } vx = vy = 0; home = false; }
   if (s.mode === 'aset' && s.tilt != null) pitch = s.tilt * Math.PI / 180;
-  st = s; cur = v; dirty = true; still = 0;
+  st = s; cur = v; dirty = true; sharp = false;
 }
 
 function frame(t) {
   requestAnimationFrame(frame);
   const c = R.domElement, w = c.clientWidth || innerWidth, h = c.clientHeight || innerHeight; if (!cur || w < 2 || h < 2) return;
-  const moving = auto || touch || home || Math.abs(vx) + Math.abs(vy) > 0.0006 || st.mode === 'machine' && st.cutting; if (moving) still = 0; else still++;
-  if (!moving && !dirty && still > 2 && w === W && h === H) return; // rien ne bouge : l'image reste, la batterie aussi
-  // résolution adaptée au téléphone : baissée si l'image traîne, pleine dès que tout est au repos
-  const now = performance.now(), dt = now - (frame.last || now); frame.last = now;
-  if (moving && dt < 400) { if (dt > 42) slow++; else if (dt < 20) fast++; if (slow > 5) { scale = Math.max(0.4, scale * 0.8); slow = fast = 0; } if (fast > 90) { scale = Math.min(1, scale * 1.15); slow = fast = 0; } }
-  const pr = Math.min(devicePixelRatio || 1, 2.5) * (moving ? scale : 1); if (w !== W || h !== H || Math.abs(R.getPixelRatio() - pr) > 0.02) { W = w; H = h; R.setPixelRatio(pr); R.setSize(w, h, false); }
-  const v = cur, cam = v.cam, asp = w / h; cam.aspect = asp; if (auto) { yaw += 0.006; tmpQ.setFromAxisAngle(AY, 0.006); hold.multiply(tmpQ); }
+  const moving = auto || touch || home || Math.abs(vx) + Math.abs(vy) > 0.0006 || st.mode === 'machine' && st.cutting; if (moving) sharp = false;
+  if (!moving && !dirty && sharp && w === W && h === H) return; // rien ne bouge : l'image reste, la batterie aussi
+  // Jamais deux images en attente : tant que la carte graphique n'a pas rendu la précédente, on patiente,
+  // puis on lui laisse souffler (un téléphone très lent resterait figé, « l'application ne répond pas »).
+  const gl = R.getContext(), clock = performance.now();
+  if (fence) {
+    if (gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED) return;
+    gl.deleteSync(fence); fence = null; const ms = Math.max(4, clock - sent), one = ms / drawn; // la première image d'une vue compte aussi la préparation du moteur : on ne s'y fie pas
+    if (warm) warm = false; else perPixel = perPixel && moving ? perPixel * 0.7 + one * 0.3 : one; rest = ms > 40 ? clock + Math.min(400, ms * 0.7) : 0; cost = ms;
+  }
+  if (clock < rest) return;
+  // finesse choisie d'après le temps mesuré par pixel : 28 ms par image en mouvement, 450 ms pour l'image au repos
+  const full = Math.min(devicePixelRatio || 1, 2.5), allowed = perPixel ? Math.sqrt((moving ? 28 : 450) / (perPixel * w * h)) : full * 0.5, want = Math.min(full, Math.max(full * 0.22, allowed));
+  scale = want / full; const have = R.getPixelRatio();
+  if (w !== W || h !== H || (!moving && Math.abs(have - want) > 0.02) || want < have * 0.92 || want > have * 1.12) { W = w; H = h; R.setPixelRatio(want); R.setSize(w, h, false); }
+  const v = cur, cam = v.cam, asp = w / h; cam.aspect = asp; if (auto) { const turn = Math.min(0.08, (clock - (sent || clock)) * 0.00036); yaw += turn; tmpQ.setFromAxisAngle(AY, turn); hold.multiply(tmpQ); }
   if (home) { hold.slerp(FACE, 0.16); if (hold.angleTo(FACE) < 0.004) { hold.copy(FACE); home = false; } } else if (!touch && st.mode === 'hand') { roll(vx, vy); vx *= 0.94; vy *= 0.94; } else if (st.mode !== 'hand') vx = vy = 0;
   if (v.machine) {
     v.machine.pose({ angle: st.angle, index: st.index, side: st.side, cutting: st.cutting, lift: st.lift || 0, time: st.cutting ? t / 1000 : 0, scale: 1.2 });
@@ -68,6 +77,9 @@ function frame(t) {
     }
   }
   cam.updateProjectionMatrix(); R.render(v.scene, cam); dirty = false;
+  // au repos, on affine jusqu'à la pleine finesse (cinq images au plus), puis plus rien ne se calcule
+  fine = moving ? 0 : fine + 1; sharp = !moving && perPixel > 0 && (want >= full * 0.98 || fine > 4);
+  sent = performance.now(); drawn = w * h * R.getPixelRatio() ** 2; fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
 }
 
 function start() {
@@ -96,7 +108,7 @@ function start() {
 function snap(size) {
   if (!cur || cur.machine) return; const cam = cur.cam, d = cam.position.length(), keep = 4.75 * cur.size / cur.zoom;
   R.setPixelRatio(1); R.setSize(size, size, false); cam.aspect = 1; cam.position.multiplyScalar(keep / d); cam.updateProjectionMatrix(); R.render(cur.scene, cam);
-  const url = R.domElement.toDataURL('image/png'); W = H = 0; dirty = true; still = 0; bridge.onSheet(url);
+  const url = R.domElement.toDataURL('image/png'); W = H = 0; dirty = true; sharp = false; bridge.onSheet(url);
 }
-window.lab = { show, snap, roll(x, y) { auto = false; roll(x, y); dirty = true; still = 0; }, tilt(x, y) { if (Math.abs(x - tiltX) + Math.abs(y - tiltY) > 0.01) { tiltX = x; tiltY = y; if (st && st.mode === 'hand') dirty = true; } }, set(y, p, z) { auto = false; yaw = y; pitch = p; if (cur && z) cur.zoom = z; still = 0; dirty = true; }, state: () => ({ mode: st && st.mode, scale, yaw, pitch }) };
+window.lab = { show, snap, roll(x, y) { auto = false; roll(x, y); dirty = true; sharp = false; }, tilt(x, y) { if (Math.abs(x - tiltX) + Math.abs(y - tiltY) > 0.01) { tiltX = x; tiltY = y; if (st && st.mode === 'hand') dirty = true; } }, set(y, p, z) { auto = false; yaw = y; pitch = p; if (cur && z) cur.zoom = z; sharp = false; dirty = true; }, state: () => ({ mode: st && st.mode, scale, cost, waiting: !!fence, yaw, pitch }) };
 start();

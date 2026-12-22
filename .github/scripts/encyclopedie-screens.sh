@@ -125,7 +125,7 @@ fi
 launch; sleep 6
 for i in 1 2 3 4 5 6 7 8; do tap_text "Lapidaire" && break; adb shell input swipe 360 1267 360 867 500; sleep 1; done
 sleep 4; shot 21_lapidaire
-tap_text "Machine à facetter"; sleep 14; shot 22_machine
+tap_text "Machine à facetter"; sleep 25; shot 22_machine
 rec_start v10_machine 5; rec_stop
 for t in "Lumi:23_lumiere" "ASET:24_aset" "Brut:25_en_main"; do
   touch_text "${t%%:*}" || tap_text "${t%%:*}"; sleep 12; shot "${t##*:}"
@@ -136,7 +136,7 @@ adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
 # atelier : une taille de départ, son rendu tourné au doigt, la palette ; puis « Mes tailles » doit rester vide
 launch; sleep 6
 for i in 1 2 3 4 5 6 7 8; do tap_text "Atelier de facettage" && break; adb shell input swipe 360 1267 360 867 500; sleep 1; done
-sleep 4; tap_text "Brillant rond"; sleep 10; shot 27_atelier
+sleep 5; tap_text "Brillant rond"; sleep 10; shot 27_atelier
 tap_text "Rendu"; sleep 14; shot 28_rendu
 rec_start v11_rendu 7
 adb shell input swipe 200 450 520 520 900; adb shell input swipe 400 600 380 330 900
