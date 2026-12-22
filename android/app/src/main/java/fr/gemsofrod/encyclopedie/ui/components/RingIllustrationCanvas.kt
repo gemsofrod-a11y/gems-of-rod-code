@@ -207,8 +207,8 @@ fun RingSertissagePreview(sertissage: RingSertissage, modifier: Modifier = Modif
                 val iw = d * 3.12f
                 val ih = d * 1.02f
                 fun p(x: Float, y: Float) = Offset(c.x + x / 2, c.y + y / 2)
-                fun bevel(color: Color, vararg pts: Offset) = drawPath(Path().apply {
-                    pts.forEachIndexed { i, o -> if (i == 0) moveTo(o.x, o.y) else lineTo(o.x, o.y) }; close()
+                fun bevel(color: Color, a: Offset, b: Offset, e: Offset, f: Offset) = drawPath(Path().apply {
+                    moveTo(a.x, a.y); lineTo(b.x, b.y); lineTo(e.x, e.y); lineTo(f.x, f.y); close()
                 }, color)
                 bevel(Color.White, p(-w, -h), p(w, -h), p(iw, -ih), p(-iw, -ih))
                 bevel(Color(0xFF8B9197), p(-w, h), p(w, h), p(iw, ih), p(-iw, ih))
