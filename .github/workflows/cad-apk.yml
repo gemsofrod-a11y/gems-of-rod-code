@@ -17,12 +17,12 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: cad-apk
-  cancel-in-progress: false
-
 jobs:
   apk:
+    # une seule publication à la fois ; les captures (plus d'une heure) ne bloquent plus la compilation suivante
+    concurrency:
+      group: cad-apk-publication
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
