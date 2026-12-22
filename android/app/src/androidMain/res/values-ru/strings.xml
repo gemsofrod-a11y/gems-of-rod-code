@@ -857,8 +857,6 @@
     <string name="facet_field_name">Название</string>
     <string name="facet_field_angle">Угол</string>
     <string name="facet_symmetry">Симметрия</string>
-    <string name="facet_symmetry_free">Свободно</string>
-    <string name="facet_field_start">Начальный индекс</string>
     <string name="facet_mirror">Зеркально</string>
     <string name="facet_field_indices">Индексы (можно изменить)</string>
     <string name="facet_indices_count">Граней: %1$d</string>
@@ -916,7 +914,7 @@
     <string name="facet_tool_cut">Огранить</string>
     <string name="facet_cut_title">Огранить ряд %1$s</string>
     <string name="facet_cut_new">Огранить новый ряд</string>
-    <string name="facet_cut_hint">Текущий ряд выделен на камне золотом. Задайте угол, индексы, затем глубину огранки.</string>
+    <string name="facet_cut_hint">Текущий проход выделен на камне золотом. Симметрия, зеркало и шкала индексов настраиваются сверху; здесь — угол и глубина реза.</string>
     <string name="facet_rule_title">Глубина огранки</string>
     <string name="facet_rule_center">До центра</string>
     <string name="facet_rule_width">Ширина</string>

@@ -548,13 +548,28 @@ internal fun FacetDesignScreen(
                     if (design.tiers.isEmpty()) firstIndex = needle
                 }
             )
+            // symétrie et miroir : ceux de la passe qu'on coupe, sinon de la passe choisie, sinon de la prochaine
+            val symmetries = FacetWheels.symmetriesFor(design.wheel)
+            val chosen = remember(design, selected) { design.tiers.getOrNull(selected)?.takeIf { it.angleDeg > 0 }?.let { draftFor(design, selected, it) } }
+            val target = draft ?: chosen
+            val symmetryShown = if (target != null) target.symmetry else symmetry // absente : index tapés librement
+            val mirrorShown = target?.mirror ?: mirror
+            val freeCount = target?.tier?.indices?.size ?: symmetry
+            fun pattern(n: Int, m: Int) {
+                val side = m.coerceIn(0, design.wheel / (2 * n))
+                if (target == null) { symmetry = n; mirror = side; return }
+                val start = target.start % (design.wheel / n)
+                val tier = target.tier.copy(indices = FacetWheels.indicesFor(start, n, design.wheel, side))
+                if (draft != null) draft = target.copy(tier = tier, symmetry = n, start = start, mirror = side)
+                else update(design.copy(tiers = design.tiers.mapIndexed { k, t -> if (k == selected) tier else t }))
+            }
             Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Stepper(stringResource(R.string.facet_symmetry), symmetry.toString(), Modifier.weight(1f),
-                    onMinus = { FacetWheels.symmetriesFor(design.wheel).lastOrNull { it < symmetry }?.let { symmetry = it } },
-                    onPlus = { FacetWheels.symmetriesFor(design.wheel).firstOrNull { it > symmetry }?.let { symmetry = it } })
-                Stepper(stringResource(R.string.facet_mirror), mirror.toString(), Modifier.weight(1f),
-                    onMinus = { if (mirror > 0) mirror-- },
-                    onPlus = { if (mirror < design.wheel / (2 * symmetry)) mirror++ })
+                Stepper(stringResource(R.string.facet_symmetry), symmetryShown?.toString() ?: "–", Modifier.weight(1f),
+                    onMinus = { symmetries.lastOrNull { it < (symmetryShown ?: (freeCount + 1)) }?.let { pattern(it, mirrorShown) } },
+                    onPlus = { symmetries.firstOrNull { it > (symmetryShown ?: (freeCount - 1)) }?.let { pattern(it, mirrorShown) } })
+                Stepper(stringResource(R.string.facet_mirror), mirrorShown.toString(), Modifier.weight(1f),
+                    onMinus = { if (mirrorShown > 0) pattern(symmetryShown ?: symmetry, mirrorShown - 1) },
+                    onPlus = { (symmetryShown ?: symmetry).let { n -> if (mirrorShown < design.wheel / (2 * n)) pattern(n, mirrorShown + 1) } })
             }
 
             // pierre en 3D
@@ -1035,11 +1050,6 @@ private fun CutPanel(
     val before = design.tiers.take(draft.index ?: design.tiers.size).map { it.name }
 
     fun set(tier: FacetTier) = onDraft(draft.copy(tier = tier))
-    fun regen(sym: Int?, start: Int, mir: Int) {
-        val idx = if (sym != null) FacetWheels.indicesFor(start, sym, wheel, mir) else t.indices
-        indicesText = idx.joinToString(" ") { FacetWheels.display(it, wheel) }
-        onDraft(draft.copy(tier = t.copy(indices = idx), symmetry = sym, start = start, mirror = mir))
-    }
 
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 8.dp),
@@ -1085,26 +1095,6 @@ private fun CutPanel(
         }
 
         // index
-        Text(stringResource(R.string.facet_symmetry), style = MaterialTheme.typography.labelMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FacetWheels.symmetriesFor(wheel).forEach { n ->
-                FilterChip(colors = chipColors(), selected = draft.symmetry == n, onClick = { regen(n, draft.start, draft.mirror.coerceAtMost(wheel / (2 * n))) }, label = { Text(n.toString()) })
-            }
-            FilterChip(colors = chipColors(), selected = draft.symmetry == null, onClick = { onDraft(draft.copy(symmetry = null)) }, label = { Text(stringResource(R.string.facet_symmetry_free)) })
-        }
-        if (draft.symmetry != null) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = draft.start.toString(),
-                    onValueChange = { v -> v.filter(Char::isDigit).take(3).toIntOrNull()?.let { regen(draft.symmetry, it % wheel, draft.mirror) } },
-                    singleLine = true, label = { Text(stringResource(R.string.facet_field_start)) }, suffix = { Text("/ $wheel") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f)
-                )
-                Stepper(stringResource(R.string.facet_mirror), draft.mirror.toString(), Modifier.weight(1.2f),
-                    onMinus = { if (draft.mirror > 0) regen(draft.symmetry, draft.start, draft.mirror - 1) },
-                    onPlus = { if (draft.mirror < wheel / (2 * draft.symmetry)) regen(draft.symmetry, draft.start, draft.mirror + 1) })
-            }
-        }
         OutlinedTextField(
             value = indicesText,
             onValueChange = { indicesText = it; onDraft(draft.copy(symmetry = null, tier = t.copy(indices = FacetWheels.parse(it, wheel)))) },

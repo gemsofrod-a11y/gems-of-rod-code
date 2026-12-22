@@ -857,8 +857,6 @@
     <string name="facet_field_name">Nom</string>
     <string name="facet_field_angle">Angle</string>
     <string name="facet_symmetry">Symétrie</string>
-    <string name="facet_symmetry_free">Libre</string>
-    <string name="facet_field_start">Index de départ</string>
     <string name="facet_mirror">Miroir</string>
     <string name="facet_field_indices">Index (modifiables)</string>
     <string name="facet_indices_count">%1$d facettes</string>
@@ -916,7 +914,7 @@
     <string name="facet_tool_cut">Couper</string>
     <string name="facet_cut_title">Couper la passe %1$s</string>
     <string name="facet_cut_new">Couper une nouvelle passe</string>
-    <string name="facet_cut_hint">La passe en cours est en or sur la pierre. Réglez l\'angle, les index, puis jusqu\'où couper.</string>
+    <string name="facet_cut_hint">La passe en cours est en or sur la pierre. Symétrie, miroir et barre d\'index se règlent en haut ; ici, l\'angle et jusqu\'où couper.</string>
     <string name="facet_rule_title">Jusqu\'où couper</string>
     <string name="facet_rule_center">Au centre</string>
     <string name="facet_rule_width">Largeur</string>

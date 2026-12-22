@@ -857,8 +857,6 @@
     <string name="facet_field_name">Name</string>
     <string name="facet_field_angle">Winkel</string>
     <string name="facet_symmetry">Symmetrie</string>
-    <string name="facet_symmetry_free">Frei</string>
-    <string name="facet_field_start">Startindex</string>
     <string name="facet_mirror">Spiegelung</string>
     <string name="facet_field_indices">Indizes (bearbeitbar)</string>
     <string name="facet_indices_count">%1$d Facetten</string>
@@ -916,7 +914,7 @@
     <string name="facet_tool_cut">Schleifen</string>
     <string name="facet_cut_title">Reihe %1$s schleifen</string>
     <string name="facet_cut_new">Neue Reihe schleifen</string>
-    <string name="facet_cut_hint">Die aktuelle Reihe ist am Stein golden. Stellen Sie Winkel und Indizes ein, dann wie tief geschliffen wird.</string>
+    <string name="facet_cut_hint">Der aktuelle Durchgang ist auf dem Stein golden. Symmetrie, Spiegel und Indexleiste stellen Sie oben ein; hier den Winkel und wie weit geschliffen wird.</string>
     <string name="facet_rule_title">Wie tief schleifen</string>
     <string name="facet_rule_center">Zur Mitte</string>
     <string name="facet_rule_width">Breite</string>

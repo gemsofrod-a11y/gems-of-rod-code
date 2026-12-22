@@ -857,8 +857,6 @@
     <string name="facet_field_name">名称</string>
     <string name="facet_field_angle">角度</string>
     <string name="facet_symmetry">对称</string>
-    <string name="facet_symmetry_free">自由</string>
-    <string name="facet_field_start">起始分度</string>
     <string name="facet_mirror">镜像</string>
     <string name="facet_field_indices">分度（可修改）</string>
     <string name="facet_indices_count">%1$d 个刻面</string>
@@ -916,7 +914,7 @@
     <string name="facet_tool_cut">切磨</string>
     <string name="facet_cut_title">切磨第 %1$s 层</string>
     <string name="facet_cut_new">切磨新的一层</string>
-    <string name="facet_cut_hint">当前刻面层在宝石上以金色显示。设置角度、分度，再设定切磨深度。</string>
+    <string name="facet_cut_hint">当前工序在宝石上以金色显示。对称、镜像和分度条在上方调节；此处设定角度和切磨深度。</string>
     <string name="facet_rule_title">切磨深度</string>
     <string name="facet_rule_center">至中心</string>
     <string name="facet_rule_width">宽度</string>

@@ -857,8 +857,6 @@
     <string name="facet_field_name">Nombre</string>
     <string name="facet_field_angle">Ángulo</string>
     <string name="facet_symmetry">Simetría</string>
-    <string name="facet_symmetry_free">Libre</string>
-    <string name="facet_field_start">Índice inicial</string>
     <string name="facet_mirror">Espejo</string>
     <string name="facet_field_indices">Índices (editables)</string>
     <string name="facet_indices_count">%1$d facetas</string>
@@ -916,7 +914,7 @@
     <string name="facet_tool_cut">Cortar</string>
     <string name="facet_cut_title">Cortar la pasada %1$s</string>
     <string name="facet_cut_new">Cortar una nueva pasada</string>
-    <string name="facet_cut_hint">La pasada en curso aparece en oro en la piedra. Ajuste el ángulo, los índices y hasta dónde cortar.</string>
+    <string name="facet_cut_hint">La pasada en curso está en dorado sobre la piedra. Simetría, espejo y barra de índices se ajustan arriba; aquí, el ángulo y hasta dónde cortar.</string>
     <string name="facet_rule_title">Hasta dónde cortar</string>
     <string name="facet_rule_center">Al centro</string>
     <string name="facet_rule_width">Ancho</string>

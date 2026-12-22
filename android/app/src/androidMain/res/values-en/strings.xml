@@ -857,8 +857,6 @@
     <string name="facet_field_name">Name</string>
     <string name="facet_field_angle">Angle</string>
     <string name="facet_symmetry">Symmetry</string>
-    <string name="facet_symmetry_free">Free</string>
-    <string name="facet_field_start">Starting index</string>
     <string name="facet_mirror">Mirror</string>
     <string name="facet_field_indices">Indexes (editable)</string>
     <string name="facet_indices_count">%1$d facets</string>
@@ -916,7 +914,7 @@
     <string name="facet_tool_cut">Cut</string>
     <string name="facet_cut_title">Cut tier %1$s</string>
     <string name="facet_cut_new">Cut a new tier</string>
-    <string name="facet_cut_hint">The tier being cut is gold on the stone. Set the angle, the indexes, then how far to cut.</string>
+    <string name="facet_cut_hint">The current tier is gold on the stone. Symmetry, mirror and the index bar are set at the top; here, the angle and how far to cut.</string>
     <string name="facet_rule_title">How far to cut</string>
     <string name="facet_rule_center">To centre</string>
     <string name="facet_rule_width">Width</string>

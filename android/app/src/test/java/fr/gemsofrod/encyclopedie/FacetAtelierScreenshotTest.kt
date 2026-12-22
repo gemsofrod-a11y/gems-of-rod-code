@@ -186,6 +186,7 @@ class FacetAtelierScreenshotTest {
     @Config(qualifiers = "w360dp-h800dp-xhdpi")
     fun designLargeText() {
         RuntimeEnvironment.setFontScale(1.3f)
+        capture("atelier_02c_couper_grands_textes") { FacetDesignScreen(FacetPresets.brilliantRound, {}, {}, {}, {}, allow3d = false, startEditing = 4) }
         capture("atelier_02b_grands_textes") { FacetDesignScreen(FacetPresets.blank("Ma taille"), {}, {}, {}, {}, allow3d = false) }
     }
 

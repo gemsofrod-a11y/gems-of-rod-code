@@ -857,8 +857,6 @@
     <string name="facet_field_name">Nome</string>
     <string name="facet_field_angle">Angolo</string>
     <string name="facet_symmetry">Simmetria</string>
-    <string name="facet_symmetry_free">Libera</string>
-    <string name="facet_field_start">Indice di partenza</string>
     <string name="facet_mirror">Specchio</string>
     <string name="facet_field_indices">Indici (modificabili)</string>
     <string name="facet_indices_count">%1$d faccette</string>
@@ -916,7 +914,7 @@
     <string name="facet_tool_cut">Taglia</string>
     <string name="facet_cut_title">Tagliare il giro %1$s</string>
     <string name="facet_cut_new">Tagliare un nuovo giro</string>
-    <string name="facet_cut_hint">Il giro in corso è in oro sulla pietra. Regola l\'angolo, gli indici, poi fin dove tagliare.</string>
+    <string name="facet_cut_hint">La passata in corso è in oro sulla pietra. Simmetria, specchio e barra degli indici si regolano in alto; qui, l\'angolo e fino a dove tagliare.</string>
     <string name="facet_rule_title">Fin dove tagliare</string>
     <string name="facet_rule_center">Al centro</string>
     <string name="facet_rule_width">Larghezza</string>

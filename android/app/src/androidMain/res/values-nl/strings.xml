@@ -857,8 +857,6 @@
     <string name="facet_field_name">Naam</string>
     <string name="facet_field_angle">Hoek</string>
     <string name="facet_symmetry">Symmetrie</string>
-    <string name="facet_symmetry_free">Vrij</string>
-    <string name="facet_field_start">Startindex</string>
     <string name="facet_mirror">Spiegeling</string>
     <string name="facet_field_indices">Indexen (bewerkbaar)</string>
     <string name="facet_indices_count">%1$d facetten</string>
@@ -916,7 +914,7 @@
     <string name="facet_tool_cut">Slijpen</string>
     <string name="facet_cut_title">Rij %1$s slijpen</string>
     <string name="facet_cut_new">Nieuwe rij slijpen</string>
-    <string name="facet_cut_hint">De huidige rij is goud op de steen. Stel de hoek en indexen in, en dan hoe diep te slijpen.</string>
+    <string name="facet_cut_hint">De huidige gang is goud op de steen. Symmetrie, spiegel en indexbalk stelt u bovenaan in; hier de hoek en hoe ver er wordt geslepen.</string>
     <string name="facet_rule_title">Hoe diep slijpen</string>
     <string name="facet_rule_center">Tot het midden</string>
     <string name="facet_rule_width">Breedte</string>
