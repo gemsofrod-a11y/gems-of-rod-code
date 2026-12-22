@@ -46,6 +46,7 @@ import fr.gemsofrod.encyclopedie.data.FossileFamille
 import fr.gemsofrod.encyclopedie.data.FossileFamilyExplainer
 import fr.gemsofrod.encyclopedie.data.FossilesRepository
 import fr.gemsofrod.encyclopedie.data.GemImages
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogPhotoGallery
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.FavoriteToggleButton
@@ -109,7 +110,7 @@ fun FossilesMenuScreen(
                 FossileFamille.entries.forEach { famille ->
                     val fossiles = FossilesRepository.byFamille(famille)
                         .map { it to it.localized() }
-                        .filter { (_, loc) -> query.isBlank() || loc.nom.contains(query, ignoreCase = true) }
+                        .filter { (_, loc) -> query.isBlank() || loc.nom.matchesSearch(query) }
                     if (fossiles.isNotEmpty()) {
                         anyResults = true
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

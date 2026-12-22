@@ -85,6 +85,7 @@ import fr.gemsofrod.encyclopedie.data.StockItem
 import fr.gemsofrod.encyclopedie.data.StockPhotoStorage
 import fr.gemsofrod.encyclopedie.data.StockRepository
 import fr.gemsofrod.encyclopedie.data.StockStatus
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.data.toDecimalOrNull
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.reportingFailure
@@ -178,7 +179,7 @@ fun StockFormScreen(itemId: String?, onSaveComplete: () -> Unit, onBackClick: ()
     val suggestions = remember(nom, catalogGems) {
         if (nom.length < 2) emptyList()
         else catalogGems
-            .filter { it.nom.contains(nom, ignoreCase = true) }
+            .filter { it.nom.matchesSearch(nom) }
             .take(5)
     }
 

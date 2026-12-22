@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.GemInstrument
 import fr.gemsofrod.encyclopedie.data.GemInstrumentsInfo
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 
@@ -54,7 +55,7 @@ fun InstrumentsScreen(onBackClick: () -> Unit) {
         val displayedInstruments = if (query.isBlank()) {
             page.instruments
         } else {
-            page.instruments.filter { it.nom.contains(query, ignoreCase = true) }
+            page.instruments.filter { it.nom.matchesSearch(query) }
         }
 
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {

@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.GemFamilies
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
@@ -55,7 +56,7 @@ fun FamillesListScreen(onFamilyClick: (String) -> Unit, onBackClick: () -> Unit)
         val displayedGroups = if (query.isBlank()) {
             localizedGroups
         } else {
-            localizedGroups.filter { (_, localizedName, _) -> localizedName.contains(query, ignoreCase = true) }
+            localizedGroups.filter { (_, localizedName, _) -> localizedName.matchesSearch(query) }
         }
 
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {

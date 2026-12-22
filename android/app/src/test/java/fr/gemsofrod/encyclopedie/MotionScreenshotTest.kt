@@ -79,13 +79,14 @@ class MotionScreenshotTest {
     private fun open(mode: ThemeMode, settle: Long = 1500, content: @Composable () -> Unit): Screen {
         prepareScreenCapture()
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        advance(64) // la fenêtre s'attache à la première image
         ThemeRepository.setMode(activity, mode)
         activity.setContent {
             key("capture") { GemsEncyclopedieTheme { Surface(Modifier.fillMaxSize()) { content() } } }
         }
         val view = activity.window.decorView
         view.layoutToScreen()
-        advance(32)
+        advance(16)
         view.layoutToScreen()
         advance(settle)
         return Screen(view, out)

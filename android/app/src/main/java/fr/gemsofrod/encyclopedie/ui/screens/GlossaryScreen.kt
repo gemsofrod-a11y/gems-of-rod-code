@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.GemGlossary
 import fr.gemsofrod.encyclopedie.data.GemGlossaryTerm
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 
@@ -50,7 +51,7 @@ fun GlossaryScreen(onBackClick: () -> Unit) {
         val displayedTermes = if (query.isBlank()) {
             page.termes
         } else {
-            page.termes.filter { it.terme.contains(query, ignoreCase = true) }
+            page.termes.filter { it.terme.matchesSearch(query) }
         }
 
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {

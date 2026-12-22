@@ -31,6 +31,7 @@ import fr.gemsofrod.encyclopedie.data.GemsRepository
 import fr.gemsofrod.encyclopedie.data.MeteoritesRepository
 import fr.gemsofrod.encyclopedie.data.StockRepository
 import fr.gemsofrod.encyclopedie.data.SupplierRepository
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
@@ -61,39 +62,39 @@ fun GlobalSearchScreen(
         emptyList()
     } else {
         GemsRepository.gems.map { it.localized() }.filter {
-            it.nom.contains(query, ignoreCase = true) || it.famille.contains(query, ignoreCase = true)
+            it.nom.matchesSearch(query) || it.famille.matchesSearch(query)
         }
     }
     val meteoriteResults = if (query.isBlank()) {
         emptyList()
     } else {
         MeteoritesRepository.all().map { it.localized() }.filter {
-            it.nom.contains(query, ignoreCase = true) || it.classification.contains(query, ignoreCase = true)
+            it.nom.matchesSearch(query) || it.classification.matchesSearch(query)
         }
     }
     val fossileResults = if (query.isBlank()) {
         emptyList()
     } else {
         FossilesRepository.all().map { it.localized() }.filter {
-            it.nom.contains(query, ignoreCase = true) || it.classification.contains(query, ignoreCase = true)
+            it.nom.matchesSearch(query) || it.classification.matchesSearch(query)
         }
     }
     val coquillageResults = if (query.isBlank()) {
         emptyList()
     } else {
         CoquillagesRepository.all().map { it.localized() }.filter {
-            it.nom.contains(query, ignoreCase = true) || it.nomLatin.contains(query, ignoreCase = true)
+            it.nom.matchesSearch(query) || it.nomLatin.matchesSearch(query)
         }
     }
     val stockResults = if (query.isBlank()) {
         emptyList()
     } else {
         StockRepository.allItems().filter {
-            it.nom.contains(query, ignoreCase = true) || it.reference.contains(query, ignoreCase = true)
+            it.nom.matchesSearch(query) || it.reference.matchesSearch(query)
         }
     }
-    val clientResults = if (query.isBlank()) emptyList() else ClientRepository.allClients().filter { it.nom.contains(query, ignoreCase = true) }
-    val supplierResults = if (query.isBlank()) emptyList() else SupplierRepository.allSuppliers().filter { it.nom.contains(query, ignoreCase = true) }
+    val clientResults = if (query.isBlank()) emptyList() else ClientRepository.allClients().filter { it.nom.matchesSearch(query) }
+    val supplierResults = if (query.isBlank()) emptyList() else SupplierRepository.allSuppliers().filter { it.nom.matchesSearch(query) }
     val hasResults = gemResults.isNotEmpty() || meteoriteResults.isNotEmpty() || fossileResults.isNotEmpty() ||
         coquillageResults.isNotEmpty() || stockResults.isNotEmpty() || clientResults.isNotEmpty() || supplierResults.isNotEmpty()
 

@@ -57,6 +57,7 @@ import fr.gemsofrod.encyclopedie.data.GemsRepository
 import fr.gemsofrod.encyclopedie.data.LithoGuide
 import fr.gemsofrod.encyclopedie.data.LithotherapieInfo
 import fr.gemsofrod.encyclopedie.data.ZodiacSigns
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogPhotoGallery
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.FavoriteToggleButton
@@ -190,7 +191,7 @@ fun LithotherapieLabelListScreen(
         val displayedGroups = if (query.isBlank()) {
             localizedGroups
         } else {
-            localizedGroups.filter { (_, localizedName, _) -> localizedName.contains(query, ignoreCase = true) }
+            localizedGroups.filter { (_, localizedName, _) -> localizedName.matchesSearch(query) }
         }
 
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
@@ -288,7 +289,7 @@ fun LithotherapieGemsScreen(
             }
         } else {
             var query by remember { mutableStateOf("") }
-            val displayedGems = if (query.isBlank()) gems else gems.filter { it.localized().nom.contains(query, ignoreCase = true) }
+            val displayedGems = if (query.isBlank()) gems else gems.filter { it.localized().nom.matchesSearch(query) }
 
             Column(modifier = Modifier.fillMaxSize().padding(padding)) {
                 CatalogSearchField(
@@ -336,7 +337,7 @@ fun LithotherapieAllGemsScreen(
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         var query by remember { mutableStateOf("") }
-        val displayedGems = if (query.isBlank()) gems else gems.filter { it.nom.contains(query, ignoreCase = true) }
+        val displayedGems = if (query.isBlank()) gems else gems.filter { it.nom.matchesSearch(query) }
 
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             CatalogSearchField(

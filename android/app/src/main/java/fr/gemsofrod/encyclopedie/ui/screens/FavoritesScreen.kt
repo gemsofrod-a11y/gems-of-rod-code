@@ -53,6 +53,7 @@ import fr.gemsofrod.encyclopedie.data.GemImageType
 import fr.gemsofrod.encyclopedie.data.GemImages
 import fr.gemsofrod.encyclopedie.data.GemsRepository
 import fr.gemsofrod.encyclopedie.data.MeteoritesRepository
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
@@ -163,7 +164,7 @@ fun FavoritesScreen(
             }
         } else {
             var query by remember { mutableStateOf("") }
-            val displayedEntries = if (query.isBlank()) entries else entries.filter { it.title.contains(query, ignoreCase = true) }
+            val displayedEntries = if (query.isBlank()) entries else entries.filter { it.title.matchesSearch(query) }
 
             Column(modifier = Modifier.fillMaxSize().padding(padding)) {
                 CatalogSearchField(

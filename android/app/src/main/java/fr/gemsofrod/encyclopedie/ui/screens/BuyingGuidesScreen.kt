@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.BuyingGuideArticle
 import fr.gemsofrod.encyclopedie.data.BuyingGuidesInfo
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 
@@ -61,7 +62,7 @@ fun BuyingGuidesScreen(onBackClick: () -> Unit) {
         val displayedArticles = if (query.isBlank()) {
             page.articles
         } else {
-            page.articles.filter { it.pierre.contains(query, ignoreCase = true) }
+            page.articles.filter { it.pierre.matchesSearch(query) }
         }
 
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {

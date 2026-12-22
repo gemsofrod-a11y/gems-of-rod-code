@@ -60,6 +60,7 @@ import fr.gemsofrod.encyclopedie.data.LapidaireOptiqueEntry
 import fr.gemsofrod.encyclopedie.data.LapidairePoidsCalculator
 import fr.gemsofrod.encyclopedie.data.LapidaireTip
 import fr.gemsofrod.encyclopedie.data.LapidaireWeightEstimator
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.data.toDecimalOrNull
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.DropdownField
@@ -91,8 +92,8 @@ fun LapidaireScreen(onBackClick: () -> Unit) {
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         var query by remember { mutableStateOf("") }
-        val displayedMachines = if (query.isBlank()) page.machines else page.machines.filter { it.nom.contains(query, ignoreCase = true) }
-        val displayedDisques = if (query.isBlank()) page.disques else page.disques.filter { it.nom.contains(query, ignoreCase = true) }
+        val displayedMachines = if (query.isBlank()) page.machines else page.machines.filter { it.nom.matchesSearch(query) }
+        val displayedDisques = if (query.isBlank()) page.disques else page.disques.filter { it.nom.matchesSearch(query) }
         val isSearching = query.isNotBlank()
         val noResults = isSearching && displayedMachines.isEmpty() && displayedDisques.isEmpty()
 

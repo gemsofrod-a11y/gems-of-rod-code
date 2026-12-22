@@ -46,6 +46,7 @@ import fr.gemsofrod.encyclopedie.data.CoquillagesRepository
 import fr.gemsofrod.encyclopedie.data.FossilesRepository
 import fr.gemsofrod.encyclopedie.data.GemRarete
 import fr.gemsofrod.encyclopedie.data.MeteoritesRepository
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.ComparisonDetailRow
 import fr.gemsofrod.encyclopedie.ui.components.ComparisonRadarChart
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
@@ -177,7 +178,7 @@ private fun ComparableItemPickerField(
     val results = if (query.isBlank()) {
         emptyList()
     } else {
-        items.filter { it.id != excluding?.id && it.nom.contains(query, ignoreCase = true) }.take(6)
+        items.filter { it.id != excluding?.id && it.nom.matchesSearch(query) }.take(6)
     }
 
     Column {

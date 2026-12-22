@@ -47,6 +47,7 @@ import fr.gemsofrod.encyclopedie.data.GemImageType
 import fr.gemsofrod.encyclopedie.data.GemImages
 import fr.gemsofrod.encyclopedie.data.GemsRepository
 import fr.gemsofrod.encyclopedie.data.LithotherapieInfo
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
@@ -74,7 +75,7 @@ fun AssociationsListScreen(
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         var query by remember { mutableStateOf("") }
-        val displayedAssociations = if (query.isBlank()) associations else associations.filter { it.titre.contains(query, ignoreCase = true) }
+        val displayedAssociations = if (query.isBlank()) associations else associations.filter { it.titre.matchesSearch(query) }
 
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             CatalogSearchField(

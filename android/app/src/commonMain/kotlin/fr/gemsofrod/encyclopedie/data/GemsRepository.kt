@@ -3799,18 +3799,13 @@ object GemsRepository {
      * globale ([GlobalSearchScreen]) qui couvre tout le catalogue.
      */
     fun search(query: String): List<Gem> {
-        val needle = normalizeForSearch(query)
+        val needle = query.trim().searchable()
         if (needle.isBlank()) return emptyList()
         return minerals()
-            .filter { normalizeForSearch(it.nom).contains(needle) }
+            .filter { it.nom.searchable().contains(needle) }
             .sortedWith(
-                compareByDescending<Gem> { normalizeForSearch(it.nom).startsWith(needle) }
+                compareByDescending<Gem> { it.nom.searchable().startsWith(needle) }
                     .thenBy { it.nom }
             )
-    }
-
-    private fun normalizeForSearch(text: String): String {
-        val decomposed = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
-        return decomposed.replace(Regex("\\p{Mn}+"), "").lowercase()
     }
 }

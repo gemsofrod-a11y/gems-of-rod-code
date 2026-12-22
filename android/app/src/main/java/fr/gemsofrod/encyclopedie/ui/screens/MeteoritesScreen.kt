@@ -46,6 +46,7 @@ import fr.gemsofrod.encyclopedie.data.MeteoriteClassificationInfo
 import fr.gemsofrod.encyclopedie.data.MeteoriteFamille
 import fr.gemsofrod.encyclopedie.data.MeteoriteFamilyExplainer
 import fr.gemsofrod.encyclopedie.data.MeteoritesRepository
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogPhotoGallery
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.FavoriteToggleButton
@@ -108,7 +109,7 @@ fun MeteoritesMenuScreen(
                 MeteoriteFamille.entries.forEach { famille ->
                     val meteorites = MeteoritesRepository.byFamille(famille)
                         .map { it to it.localized() }
-                        .filter { (_, loc) -> query.isBlank() || loc.nom.contains(query, ignoreCase = true) }
+                        .filter { (_, loc) -> query.isBlank() || loc.nom.matchesSearch(query) }
                     if (meteorites.isNotEmpty()) {
                         anyResults = true
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

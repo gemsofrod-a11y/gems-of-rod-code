@@ -9,15 +9,17 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Assessment
@@ -62,6 +64,7 @@ import fr.gemsofrod.encyclopedie.data.StockCsvImporter
 import fr.gemsofrod.encyclopedie.data.StockItem
 import fr.gemsofrod.encyclopedie.data.StockRepository
 import fr.gemsofrod.encyclopedie.data.StockStatus
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.data.toDecimalOrNull
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.GemCard
@@ -181,8 +184,8 @@ fun StockListScreen(
 
             val displayedItems = items.filter { item ->
                 val matchesQuery = query.isBlank() ||
-                    item.nom.contains(query, ignoreCase = true) ||
-                    item.reference.contains(query, ignoreCase = true)
+                    item.nom.matchesSearch(query) ||
+                    item.reference.matchesSearch(query)
                 val matchesStatus = selectedStatuses.isEmpty() || item.statut in selectedStatuses
                 val matchesMinPrice = minPrice == null || (item.prixVente != null && item.prixVente >= minPrice)
                 val matchesMaxPrice = maxPrice == null || (item.prixVente != null && item.prixVente <= maxPrice)
@@ -225,14 +228,12 @@ fun StockListScreen(
                         )
                     }
                 } else {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    LazyColumn(
+                        contentPadding = PaddingValues(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxSize()
                     ) {
-                        displayedItems.forEach { item ->
+                        items(displayedItems, key = { it.id }) { item ->
                             StockItemRow(item = item, onClick = { onItemClick(item.id) })
                         }
                     }

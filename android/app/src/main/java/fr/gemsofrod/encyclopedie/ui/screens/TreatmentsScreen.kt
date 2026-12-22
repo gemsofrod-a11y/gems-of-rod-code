@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.TreatmentEntry
 import fr.gemsofrod.encyclopedie.data.TreatmentsInfo
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 
@@ -55,7 +56,7 @@ fun TreatmentsScreen(onBackClick: () -> Unit) {
         val displayedTraitements = if (query.isBlank()) {
             page.traitements
         } else {
-            page.traitements.filter { it.nom.contains(query, ignoreCase = true) }
+            page.traitements.filter { it.nom.matchesSearch(query) }
         }
 
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {

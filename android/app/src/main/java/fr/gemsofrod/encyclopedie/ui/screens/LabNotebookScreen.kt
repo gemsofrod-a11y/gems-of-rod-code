@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.LabNotebookRepository
 import fr.gemsofrod.encyclopedie.data.LabSample
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
@@ -83,7 +84,7 @@ fun LabNotebookScreen(
             }
         } else {
             var query by remember { mutableStateOf("") }
-            val displayedSamples = if (query.isBlank()) samples else samples.filter { it.label.contains(query, ignoreCase = true) }
+            val displayedSamples = if (query.isBlank()) samples else samples.filter { it.label.matchesSearch(query) }
 
             Column(modifier = Modifier.fillMaxSize().padding(padding)) {
                 CatalogSearchField(

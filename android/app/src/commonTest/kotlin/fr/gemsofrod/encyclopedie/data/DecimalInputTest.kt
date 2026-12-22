@@ -33,3 +33,14 @@ class DecimalInputTest {
         for (day in 1..366) assertNotNull(GemsRepository.gemOfDay(day))
     }
 }
+
+class TextSearchTest {
+    @Test
+    fun ignoresAccentsCaseAndTrailingSpace() {
+        assertEquals(true, "Émeraude".matchesSearch("emeraude "))
+        assertEquals(true, "Tourmaline bleue".matchesSearch("BLEUE"))
+        assertEquals(true, "Изумруд".matchesSearch("изум"))
+        assertEquals(true, "祖母绿".matchesSearch("母"))
+        assertEquals(false, "Rubis".matchesSearch("saphir"))
+    }
+}

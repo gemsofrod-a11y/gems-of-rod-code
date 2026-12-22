@@ -47,6 +47,7 @@ import fr.gemsofrod.encyclopedie.data.CoquillageFamilyExplainer
 import fr.gemsofrod.encyclopedie.data.CoquillagesRepository
 import fr.gemsofrod.encyclopedie.data.FavoriteCategory
 import fr.gemsofrod.encyclopedie.data.GemImages
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogPhotoGallery
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.FavoriteToggleButton
@@ -109,7 +110,7 @@ fun CoquillagesMenuScreen(
                 CoquillageFamille.entries.forEach { famille ->
                     val coquillages = CoquillagesRepository.byFamille(famille)
                         .map { it to it.localized() }
-                        .filter { (_, loc) -> query.isBlank() || loc.nom.contains(query, ignoreCase = true) }
+                        .filter { (_, loc) -> query.isBlank() || loc.nom.matchesSearch(query) }
                     if (coquillages.isNotEmpty()) {
                         anyResults = true
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

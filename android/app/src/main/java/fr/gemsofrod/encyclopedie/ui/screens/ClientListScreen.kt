@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.Client
 import fr.gemsofrod.encyclopedie.data.ClientRepository
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
@@ -76,9 +77,9 @@ fun ClientListScreen(onClientClick: (String) -> Unit, onAddClick: () -> Unit, on
                 clients
             } else {
                 clients.filter {
-                    it.nom.contains(query, ignoreCase = true) ||
-                        it.telephone.contains(query, ignoreCase = true) ||
-                        it.email.contains(query, ignoreCase = true)
+                    it.nom.matchesSearch(query) ||
+                        it.telephone.matchesSearch(query) ||
+                        it.email.matchesSearch(query)
                 }
             }
 
