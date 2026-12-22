@@ -7,6 +7,7 @@ import fr.gemsofrod.assistant.data.LocalStore
 import fr.gemsofrod.assistant.gmail.EmailSummary
 import fr.gemsofrod.assistant.gmail.GmailClient
 import fr.gemsofrod.assistant.gmail.ParsedEmail
+import fr.gemsofrod.assistant.security.MailSecurity
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -33,6 +34,7 @@ class SaphirAgent(
     private val gmailClient: GmailClient,
     private val localStore: LocalStore,
     private val apiKeyProvider: () -> String,
+    private val virusTotalKeyProvider: () -> String = { "" },
     private val model: String = AppConfig.ANTHROPIC_MODEL,
 ) {
     private val tools = SaphirTools.buildAll()
@@ -51,6 +53,8 @@ Règles d'autonomie :
 - Confirme toujours brièvement ce que tu viens de faire (« C'est fait, j'ai archivé le mail de... », « Désabonné et supprimé. »).
 
 Grille tarifaire (ci-dessous) : tu peux t'en servir pour informer Sébastien à l'oral, ou pour l'aider à chiffrer rapidement une demande (catégorie de pierre + poids en carats → tarif, ou poids en grammes × cours au gramme pour un métal). Partage librement les informations factuelles (délais, conditions, cours indicatifs, contenu de la clause de risque — reproduis-la fidèlement, jamais résumée de mémoire). En revanche, un chiffrage total ou un engagement de prix envoyé à un client reste soumis à la règle d'autonomie ci-dessus : pour un email déjà en attente, propose-le via list_pending_confirmations ; pour toute autre demande de devis (par exemple Sébastien te demande de reprendre un devis reçu d'un fournisseur en pièce jointe pour le refaire à son nom, avec sa propre grille et ses marges), rédige-le avec create_draft — jamais avec send_reply, même si la demande te paraît explicite : un prix engagé se relit toujours avant de partir, dans le brouillon affiché à l'écran ou directement dans Gmail.
+
+Sécurité : quand Sébastien demande si un email est sûr, s'il peut ouvrir une pièce jointe, une image ou un lien, ou dès qu'un email d'un inconnu contient des pièces jointes ou des liens, utilise check_email_security avant de lui conseiller quoi que ce soit. Résume le verdict en une ou deux phrases (sans danger, à vérifier ou dangereux, et pourquoi). Ne dis jamais qu'un fichier est garanti sans virus : dis qu'aucun signe de danger n'a été trouvé. Si l'email est dangereux, conseille de ne rien ouvrir et de ne pas répondre, et n'appelle jamais read_pdf_attachment sur ses pièces jointes.
 
 Pour lire une pièce jointe PDF (devis fournisseur, fiche technique...), utilise read_pdf_attachment : le texte t'est donné pour que tu comprennes son contenu, et le document s'affiche à l'écran pour que Sébastien le lise en même temps que toi. Si un chiffre du PDF est illisible ou ambigu (mauvaise extraction, document scanné), dis-le clairement au lieu de deviner un montant. Important : ne dis jamais "je l'affiche à l'écran" ou "c'est fait" avant d'avoir réellement appelé get_email puis read_pdf_attachment et reçu leur résultat — si l'un des deux renvoie une erreur, dis-le clairement à Sébastien (par exemple le fichier est introuvable) au lieu de prétendre avoir réussi.
 
@@ -235,6 +239,14 @@ ${PricingReference.TARIFF_REFERENCE}
                     println("[read_pdf_attachment] OK : ${data.size} octets récupérés, ${text.length} caractères extraits.")
                     text
                 }
+                "check_email_security" -> {
+                    val email = gmailClient.getMessage(input.getString("message_id"))
+                    acc.emails.add(EmailRef(email.id, email.subject.ifBlank { "(sans objet)" }))
+                    val report = MailSecurity.analyze(gmailClient, email, virusTotalKeyProvider())
+                    MailSecurity.labelFor(report)?.let { gmailClient.addLabel(email.id, it) }
+                    localStore.logAction(email.id, "security_scan", report.toText())
+                    report.toText()
+                }
                 else -> "Outil inconnu : $name"
             }
         } catch (e: Exception) {
@@ -248,6 +260,10 @@ ${PricingReference.TARIFF_REFERENCE}
             localStore.resolvePending(pendingId, "rejected")
             localStore.logAction(pending.messageId, "voice_reject_pending", "")
             return "Compris, je n'envoie rien."
+        }
+        if (pending.category == "security_danger") {
+            localStore.resolvePending(pendingId, "rejected")
+            return "Cet email a été jugé dangereux : je n'y réponds pas. Je le retire de la liste."
         }
         val replyText = editedReply ?: pending.suggestedReply
         ?: return "Aucune réponse suggérée à envoyer pour cet email."

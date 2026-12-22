@@ -1,0 +1,61 @@
+name: Assistant Saphir APK
+
+# Publie l'APK de l'assistant vocal Saphir (android/assistant) à une adresse
+# fixe, téléchargeable en un geste depuis le téléphone :
+# https://github.com/gemsofrod-a11y/gems-of-rod/releases/download/assistant-latest/gems-of-rod-saphir.apk
+# Version de débogage signée par la clé fixe android/assistant/debug.keystore
+# (son empreinte SHA-1 est celle déclarée dans Google Cloud Console). Jamais
+# dans android-release.yml / le Play Store.
+on:
+  push:
+    branches:
+      - "**"
+    paths:
+      - "android/assistant/**"
+      - ".github/workflows/assistant-apk.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: assistant-apk
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        # Voir android-build.yml : seul platform-tools est nécessaire.
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools"
+
+      - name: Build APK
+        working-directory: android
+        env:
+          ASSISTANT_BUILD: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :assistant:assembleDebug --no-daemon
+          cp assistant/build/outputs/apk/debug/assistant-debug.apk ../gems-of-rod-saphir.apk
+          ls -la ../gems-of-rod-saphir.apk
+
+      - name: Publish release assistant-latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete assistant-latest --yes --cleanup-tag || true
+          gh release create assistant-latest gems-of-rod-saphir.apk \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Saphir, assistant vocal (dernière version)" \
+            --notes "APK de l'assistant Saphir, branche ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}. Télécharger gems-of-rod-saphir.apk et l'ouvrir sur le téléphone."

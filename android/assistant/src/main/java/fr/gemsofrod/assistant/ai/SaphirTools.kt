@@ -86,6 +86,20 @@ object SaphirTools {
         )
         tools.put(
             tool(
+                "check_email_security",
+                "Analyse de sécurité d'un email SANS rien ouvrir : vérifie l'expéditeur " +
+                    "(usurpation, SPF/DKIM/DMARC), chaque lien (lien déguisé, faux site, " +
+                    "raccourci, page de connexion) et chaque pièce jointe ou image (vrai type " +
+                    "du fichier, programme ou page web déguisés, fichier caché dans une photo, " +
+                    "PDF avec code, archive piégée, macros), plus l'avis de ~70 antivirus via " +
+                    "VirusTotal si la clé est configurée. Renvoie un verdict : Sans danger, " +
+                    "À vérifier ou Dangereux, avec les constats.",
+                JSONObject().put("message_id", stringProp()),
+                listOf("message_id"),
+            )
+        )
+        tools.put(
+            tool(
                 "read_pdf_attachment",
                 "Ouvre une pièce jointe PDF d'un email (ex. un devis fournisseur, une fiche " +
                     "technique, un certificat) : en extrait le texte pour que tu puisses le lire " +

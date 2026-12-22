@@ -72,6 +72,20 @@ class GmailClient(private val authManager: GoogleAuthManager) {
         return ""
     }
 
+    /** Corps HTML (premier text/html trouvé) : c'est là que se cachent les
+     * vrais liens derrière un texte affiché, pour l'analyse de sécurité. */
+    private fun extractBodyHtml(part: GmailMessagePart?): String {
+        if (part == null) return ""
+        if (part.mimeType == "text/html" && !part.body?.data.isNullOrEmpty()) {
+            return decodeBase64Url(part.body!!.data!!)
+        }
+        for (child in part.parts.orEmpty()) {
+            val html = extractBodyHtml(child)
+            if (html.isNotEmpty()) return html
+        }
+        return ""
+    }
+
     private fun walkAttachments(part: GmailMessagePart?, out: MutableList<AttachmentInfo>) {
         if (part == null) return
         val filename = part.filename
@@ -107,6 +121,14 @@ class GmailClient(private val authManager: GoogleAuthManager) {
             listUnsubscribe = header(headers, "List-Unsubscribe"),
             listUnsubscribePost = header(headers, "List-Unsubscribe-Post"),
             attachments = attachments,
+            replyTo = header(headers, "Reply-To"),
+            returnPath = header(headers, "Return-Path"),
+            // Le premier en-tête est celui ajouté par les serveurs de Google à la réception.
+            authenticationResults = header(headers, "Authentication-Results"),
+            bodyHtml = extractBodyHtml(raw.payload),
+            listId = header(headers, "List-Id"),
+            precedence = header(headers, "Precedence"),
+            autoSubmitted = header(headers, "Auto-Submitted"),
         )
     }
 

@@ -4,12 +4,15 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import fr.gemsofrod.assistant.AppConfig
+import fr.gemsofrod.assistant.ai.ClassificationDecision
 import fr.gemsofrod.assistant.ai.Classifier
 import fr.gemsofrod.assistant.auth.GoogleAuthManager
 import fr.gemsofrod.assistant.auth.TokenStore
 import fr.gemsofrod.assistant.data.LocalStore
 import fr.gemsofrod.assistant.gmail.GmailClient
 import fr.gemsofrod.assistant.gmail.ParsedEmail
+import fr.gemsofrod.assistant.security.MailScanner
+import fr.gemsofrod.assistant.security.MailSecurity
 
 /** Cycle de triage automatique en tâche de fond — port Kotlin de
  * backend/app/triage.py : parcourt les nouveaux emails, les fait classer,
@@ -23,12 +26,11 @@ class TriageWorker(appContext: Context, params: WorkerParameters) : CoroutineWor
 
     override suspend fun doWork(): Result {
         val tokenStore = TokenStore(applicationContext)
+        // Sans clé Anthropic, le tri tourne quand même : analyse de sécurité et
+        // règles gratuites ; seuls les emails qui demandent Claude restent intacts.
         val apiKey = tokenStore.anthropicApiKey
-        if (apiKey.isBlank()) return Result.success()
 
-        val authManager = GoogleAuthManager(
-            applicationContext, tokenStore, AppConfig.GOOGLE_OAUTH_CLIENT_ID, AppConfig.GOOGLE_OAUTH_REDIRECT_URI,
-        )
+        val authManager = GoogleAuthManager(applicationContext, tokenStore)
         if (!authManager.isSignedIn) {
             authManager.dispose()
             return Result.success()
@@ -38,7 +40,7 @@ class TriageWorker(appContext: Context, params: WorkerParameters) : CoroutineWor
         val localStore = LocalStore(applicationContext)
 
         return try {
-            runCycle(gmailClient, localStore, apiKey)
+            runCycle(gmailClient, localStore, apiKey, tokenStore.virusTotalApiKey)
             Result.success()
         } catch (e: Exception) {
             Result.retry()
@@ -47,12 +49,12 @@ class TriageWorker(appContext: Context, params: WorkerParameters) : CoroutineWor
         }
     }
 
-    private suspend fun runCycle(gmailClient: GmailClient, localStore: LocalStore, apiKey: String) {
+    private suspend fun runCycle(gmailClient: GmailClient, localStore: LocalStore, apiKey: String, virusTotalKey: String) {
         val messages = gmailClient.searchMessages(TRIAGE_QUERY, TRIAGE_MAX_RESULTS)
         for (meta in messages) {
             if (localStore.isProcessed(meta.id)) continue
             try {
-                processOne(meta.id, gmailClient, localStore, apiKey)
+                processOne(meta.id, gmailClient, localStore, apiKey, virusTotalKey)
             } catch (e: Exception) {
                 localStore.logAction(meta.id, "triage_error", e.message ?: "erreur inconnue")
             }
@@ -64,11 +66,59 @@ class TriageWorker(appContext: Context, params: WorkerParameters) : CoroutineWor
         gmailClient: GmailClient,
         localStore: LocalStore,
         apiKey: String,
+        virusTotalKey: String,
     ) {
         val email = gmailClient.getMessage(messageId)
-        val decision = Classifier.classifyEmail(apiKey, AppConfig.ANTHROPIC_MODEL, email)
-        var category = decision.category
         val subject = email.subject.ifBlank { "(sans objet)" }
+
+        // 1. Sécurité d'abord (liens, pièces jointes, images, expéditeur) — voir
+        // security/MailScanner.kt. Rien n'est ouvert ni visité, seulement lu.
+        val security = runCatching { MailSecurity.analyze(gmailClient, email, virusTotalKey) }
+            .onFailure { localStore.logAction(messageId, "security_error", it.message ?: "erreur inconnue") }
+            .getOrNull()
+        if (security != null) {
+            MailSecurity.labelFor(security)?.let { gmailClient.addLabel(messageId, it) }
+            if (security.level != MailScanner.Level.SUR || security.hasContentToCheck) {
+                localStore.logAction(messageId, "security_scan", security.toText())
+            }
+        }
+        if (security != null && security.level == MailScanner.Level.DANGER) {
+            // Email dangereux : aucune action automatique (pas de réponse, pas de
+            // désabonnement — ce serait visiter un lien piégé), il reste dans la
+            // boîte de réception, étiqueté, et Sébastien est prévenu.
+            localStore.createPending(
+                messageId = messageId,
+                threadId = email.threadId,
+                fromAddr = email.from,
+                subject = email.subject,
+                snippet = email.snippet,
+                category = "security_danger",
+                reasoning = "⚠ SÉCURITÉ — ${security.summary()}",
+                suggestedReply = null,
+            )
+            Notifications.notifySecurity(applicationContext, subject, email.from, security.summary())
+            localStore.markProcessed(messageId, "security_danger")
+            return
+        }
+        val suspicious = security?.level == MailScanner.Level.ATTENTION
+
+        // 2. Règles gratuites pour les cas évidents, sinon Claude Haiku.
+        val free = FreeRules.decide(email)
+        val decision = when {
+            free != null -> ClassificationDecision(free.category, free.reasoning, free.label, null)
+            apiKey.isNotBlank() -> Classifier.classifyEmail(apiKey, AppConfig.TRIAGE_MODEL, email)
+            else -> {
+                // Pas de clé : on laisse l'email tel quel dans la boîte de réception.
+                localStore.logAction(messageId, "unclassified_no_key", subject)
+                localStore.markProcessed(messageId, "unclassified")
+                return
+            }
+        }
+        if (free != null) localStore.logAction(messageId, "free_rule", free.reasoning)
+        var category = decision.category
+        // Email « à vérifier » : jamais de réponse automatique.
+        if (suspicious && category == "auto_reply") category = "needs_confirmation"
+        val securityNote = security?.takeIf { it.hasContentToCheck || suspicious }?.let { "Sécurité : ${it.summary()}\n" } ?: ""
 
         when (category) {
             "ignore" -> {
@@ -76,9 +126,12 @@ class TriageWorker(appContext: Context, params: WorkerParameters) : CoroutineWor
                 localStore.logAction(messageId, "auto_ignore", decision.reasoning)
             }
             "auto_delete" -> {
-                val unsub = gmailClient.unsubscribe(messageId)
+                // Email suspect : on ne suit pas son lien de désabonnement.
+                if (!suspicious) {
+                    val unsub = gmailClient.unsubscribe(messageId)
+                    localStore.logAction(messageId, "auto_unsubscribe", unsub.detail)
+                }
                 gmailClient.trashMessage(messageId)
-                localStore.logAction(messageId, "auto_unsubscribe", unsub.detail)
                 localStore.logAction(messageId, "auto_delete", subject)
             }
             "auto_triage" -> {
@@ -109,7 +162,7 @@ class TriageWorker(appContext: Context, params: WorkerParameters) : CoroutineWor
                 subject = email.subject,
                 snippet = email.snippet,
                 category = category,
-                reasoning = decision.reasoning,
+                reasoning = securityNote + decision.reasoning,
                 suggestedReply = decision.suggestedReply,
             )
             localStore.logAction(messageId, "queued_for_confirmation", decision.reasoning)

@@ -48,7 +48,18 @@ object AnthropicClient {
         val body = JSONObject().apply {
             put("model", model)
             put("max_tokens", maxTokens)
-            put("system", system)
+            // Mise en cache du prompt système (et des outils, placés avant lui) :
+            // la grille tarifaire et les consignes ne sont facturées au plein
+            // tarif qu'au premier appel, puis ~10 % pendant 5 minutes —
+            // utile au tri (plusieurs emails d'affilée) et aux boucles d'outils
+            // de Saphir. Sans effet (et sans erreur) sous la taille minimale.
+            put(
+                "system",
+                JSONArray().put(
+                    JSONObject().put("type", "text").put("text", system)
+                        .put("cache_control", JSONObject().put("type", "ephemeral")),
+                ),
+            )
             put("messages", messages)
             if (tools != null) put("tools", tools)
         }

@@ -1,133 +1,114 @@
 package fr.gemsofrod.assistant.auth
 
+import android.accounts.Account
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.AuthorizationResult
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.Scope
+import com.google.android.gms.tasks.Task
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
-import net.openid.appauth.AuthState
-import net.openid.appauth.AuthorizationException
-import net.openid.appauth.AuthorizationRequest
-import net.openid.appauth.AuthorizationResponse
-import net.openid.appauth.AuthorizationService
-import net.openid.appauth.AuthorizationServiceConfiguration
-import net.openid.appauth.NoClientAuthentication
-import net.openid.appauth.ResponseTypeValues
-import net.openid.appauth.TokenResponse
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.json.JSONObject
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-/** Connexion Gmail directement dans l'app, sans passer par un serveur — la
- * même chose que `scripts/gmail_oauth_setup.py` faisait sur ordinateur pour
- * le backend, mais avec l'écran de consentement Google standard affiché sur
- * le téléphone (OAuth 2.0 + PKCE, client "Android" public — pas de secret
- * client à embarquer dans l'app).
+/** Connexion Gmail directement dans l'app, par la connexion Google intégrée
+ * au téléphone (Google Identity Services, `AuthorizationClient`).
  *
- * Nécessite un ID client OAuth de type "Android" créé dans le même projet
- * Google Cloud que le backend (voir android/assistant/README.md pour la
- * procédure : package name + empreinte SHA-1 du certificat de signature).
+ * Remplace AppAuth le 13/12/2026 : Google ne propose plus le « schéma d'URI
+ * personnalisé » sur les nouveaux clients OAuth Android, dont AppAuth avait
+ * besoin pour revenir dans l'app. Ici, Google reconnaît l'app à son nom de
+ * package et à l'empreinte SHA-1 de sa clé de signature (déclarés dans le
+ * client OAuth « Android » de Google Cloud) : aucun ID client ni redirection
+ * à gérer dans le code, aucun jeton à stocker. Les services Google Play
+ * gardent l'autorisation et renouvellent eux-mêmes le jeton d'accès, y
+ * compris en tâche de fond pour le tri automatique.
  */
 class GoogleAuthManager(
-    private val context: Context,
+    context: Context,
     private val tokenStore: TokenStore,
-    private val clientId: String,
-    private val redirectUri: Uri,
 ) {
-    private val authService = AuthorizationService(context)
+    private val client = Identity.getAuthorizationClient(context.applicationContext)
 
-    private val serviceConfig = AuthorizationServiceConfiguration(
-        Uri.parse("https://accounts.google.com/o/oauth2/v2/auth"),
-        Uri.parse("https://oauth2.googleapis.com/token"),
-    )
-
-    private var authState: AuthState = tokenStore.authStateJson
-        ?.let { runCatching { AuthState.jsonDeserialize(it) }.getOrNull() }
-        ?: AuthState(serviceConfig)
-
+    /** Connecté = un compte Google a autorisé Gmail ; son adresse est gardée
+     * pour redemander un jeton à ce compte-là sans rien afficher. */
     val isSignedIn: Boolean
-        get() = authState.isAuthorized
+        get() = !tokenStore.googleAccountEmail.isNullOrBlank()
 
-    private fun persist() {
-        tokenStore.authStateJson = authState.jsonSerializeString()
+    private fun request(account: String?): AuthorizationRequest {
+        val builder = AuthorizationRequest.builder()
+            .setRequestedScopes(listOf(Scope(GMAIL_SCOPE)))
+        if (!account.isNullOrBlank()) builder.setAccount(Account(account, "com.google"))
+        return builder.build()
     }
 
-    /** Intent à lancer avec un ActivityResultLauncher pour afficher l'écran
-     * "Se connecter avec Google". `access_type=offline` + `prompt=consent`
-     * forcent Google à renvoyer un refresh token (indispensable pour le tri
-     * automatique en tâche de fond, qui tourne sans que Sébastien soit en
-     * train de regarder l'app).
-     */
-    fun buildSignInIntent(): Intent {
-        val request = AuthorizationRequest.Builder(
-            serviceConfig, clientId, ResponseTypeValues.CODE, redirectUri
-        )
-            .setScopes(GMAIL_SCOPE)
-            .setAdditionalParameters(mapOf("access_type" to "offline", "prompt" to "consent"))
+    /** Première étape de la connexion. Renvoie l'écran Google à afficher
+     * (choix du compte, accord pour Gmail), ou null si l'accès était déjà
+     * accordé : la connexion est alors terminée. */
+    suspend fun beginSignIn(): PendingIntent? {
+        val result = client.authorize(request(null)).await()
+        if (result.hasResolution()) return result.pendingIntent
+        finish(result)
+        return null
+    }
+
+    /** À appeler avec l'Intent reçu au retour de l'écran Google. */
+    suspend fun handleSignInResult(data: Intent?): Result<Unit> = runCatching {
+        if (data == null) error("Connexion annulée.")
+        finish(client.getAuthorizationResultFromIntent(data))
+    }
+
+    private suspend fun finish(result: AuthorizationResult) {
+        val token = result.accessToken ?: error("Google n'a pas donné d'accès à Gmail.")
+        tokenStore.googleAccountEmail = gmailAddress(token)
+    }
+
+    /** Adresse du compte autorisé, lue dans Gmail lui-même (sans demander
+     * d'autre autorisation que Gmail). */
+    private suspend fun gmailAddress(token: String): String = withContext(Dispatchers.IO) {
+        val req = Request.Builder()
+            .url("https://gmail.googleapis.com/gmail/v1/users/me/profile")
+            .header("Authorization", "Bearer $token")
             .build()
-        return authService.getAuthorizationRequestIntent(request)
-    }
-
-    /** À appeler avec l'Intent reçu dans le callback de l'ActivityResultLauncher
-     * ayant lancé buildSignInIntent(). Échange le code d'autorisation contre
-     * un jeton et persiste le résultat. */
-    suspend fun handleSignInResult(data: Intent?): Result<Unit> {
-        val response = AuthorizationResponse.fromIntent(data ?: return Result.failure(
-            IllegalStateException("Réponse de connexion vide.")
-        ))
-        val exception = AuthorizationException.fromIntent(data)
-        if (exception != null) return Result.failure(exception)
-        if (response == null) return Result.failure(IllegalStateException("Réponse d'autorisation invalide."))
-
-        authState.update(response, null)
-        return try {
-            val tokenResponse = performTokenRequest(response)
-            authState.update(tokenResponse, null)
-            persist()
-            Result.success(Unit)
-        } catch (e: AuthorizationException) {
-            Result.failure(e)
+        OkHttpClient().newCall(req).execute().use { resp ->
+            val body = resp.body?.string().orEmpty()
+            if (!resp.isSuccessful) error("Gmail a refusé l'accès (${resp.code}).")
+            JSONObject(body).getString("emailAddress")
         }
     }
 
-    private suspend fun performTokenRequest(response: AuthorizationResponse): TokenResponse =
-        suspendCancellableCoroutine { cont ->
-            authService.performTokenRequest(
-                response.createTokenExchangeRequest(),
-                NoClientAuthentication.INSTANCE,
-            ) { tokenResponse, ex ->
-                when {
-                    tokenResponse != null -> cont.resume(tokenResponse)
-                    ex != null -> cont.resumeWithException(ex)
-                    else -> cont.resumeWithException(IllegalStateException("Échange de jeton sans réponse."))
-                }
-            }
+    /** Jeton d'accès valide pour un appel Gmail, renouvelé par les services
+     * Google Play, sans rien afficher. Lève une exception si l'autorisation
+     * a été retirée : il faut alors se reconnecter dans Réglages. */
+    suspend fun getFreshAccessToken(): String {
+        val account = tokenStore.googleAccountEmail
+            ?: throw IllegalStateException("Pas connecté à Google.")
+        val result = client.authorize(request(account)).await()
+        if (result.hasResolution()) {
+            throw IllegalStateException("Accès Gmail à renouveler : reconnectez-vous dans Réglages.")
         }
-
-    /** Access token valide pour un appel Gmail — renouvelé automatiquement
-     * via le refresh token si expiré (géré par AppAuth). Lève une exception
-     * si l'utilisateur n'est pas connecté : appeler isSignedIn avant. */
-    suspend fun getFreshAccessToken(): String = suspendCancellableCoroutine { cont ->
-        authState.performActionWithFreshTokens(authService) { accessToken, _, ex ->
-            when {
-                accessToken != null -> {
-                    persist()
-                    cont.resume(accessToken)
-                }
-                ex != null -> cont.resumeWithException(ex)
-                else -> cont.resumeWithException(IllegalStateException("Jeton d'accès indisponible."))
-            }
-        }
+        return result.accessToken ?: throw IllegalStateException("Jeton d'accès indisponible.")
     }
 
     fun signOut() {
-        authState = AuthState(serviceConfig)
         tokenStore.clearAuthState()
     }
 
-    fun dispose() {
-        authService.dispose()
-    }
+    fun dispose() {}
 
     companion object {
         const val GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.modify"
     }
+}
+
+private suspend fun <T> Task<T>.await(): T = suspendCancellableCoroutine { cont ->
+    addOnSuccessListener { cont.resume(it) }
+    addOnFailureListener { cont.resumeWithException(it) }
+    addOnCanceledListener { cont.cancel() }
 }
