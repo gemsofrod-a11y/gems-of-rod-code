@@ -105,7 +105,7 @@ class Ring(private val o: JSONObject = JSONObject()) {
                 Triple("toi-et-moi", tr("Toi et moi"), d.with("shankStyle", "toi-et-moi").with("gem2", "saphir").with("cut", "poire")),
                 Triple("saphir-cathedrale", tr("Saphir cathédrale"), d.with("metal", "platine").with("gem", "saphir").with("cut", "coussin").with("center", 7.0).with("shankStyle", "cathedrale")),
                 Triple("emeraude", tr("Émeraude"), d.with("gem", "emeraude").with("cut", "emeraude").with("halo", 0).with("setting", "griffes-doubles").with("shankStyle", "effile").with("accent", "rail")),
-            )
+            ) + fr.gemsofrod.cad.ui.ROW_MODELS
         }
 
         /** Chevalière : plateau ovale gravé, corps chevalière, or jaune. */

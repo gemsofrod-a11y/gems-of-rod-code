@@ -15,9 +15,9 @@ export const HOOP_SHAPES = [['rond', 'Ronde'], ['ovale', 'Ovale'], ['goutte', 'G
 export const HOOP_SETS = [['grains', 'Grains partagés'], ['griffes', 'Griffes partagées'], ['rail', 'Rail'], ['clos', 'Serti clos']];
 export const HOOP_RATIO = { rond: 1, ovale: 1.35, goutte: 1.35, carre: 1.05, trombone: 1.8 };
 
-const num = (x, d, lo, hi) => Math.max(lo, Math.min(hi, Number.isFinite(+x) && x !== null && x !== '' ? +x : d));
+export const num = (x, d, lo, hi) => Math.max(lo, Math.min(hi, Number.isFinite(+x) && x !== null && x !== '' ? +x : d));
 const geos = new Map();
-const stoneOf = (cut, w) => { const k = cut + '|' + w.toFixed(3); if (!geos.has(k)) { if (geos.size > 400) geos.clear(); const g = gemGeometry(cutById(cut), w); g.userData.keep = true; geos.set(k, g); } return geos.get(k); };
+export const stoneOf = (cut, w) => { const k = cut + '|' + w.toFixed(3); if (!geos.has(k)) { if (geos.size > 400) geos.clear(); const g = gemGeometry(cutById(cut), w); g.userData.keep = true; geos.set(k, g); } return geos.get(k); };
 /** Tailles proposées le long de la créole : ni perle (il lui faut une coupelle), ni briolette (elle pend). */
 export const hoopCut = id => { const c = cutById(id || 'rond'); return c.style === 'pearl' || c.id === 'briolette' ? cutById('rond') : c; };
 
@@ -49,7 +49,7 @@ function curveOf(shape, D, ratio, b) {
 
 // ---------- Rangs de pierres ----------
 /** Pierres d'un rang réparties entre s0 et s1 sur la face (côté sg = +1 dehors, −1 dedans). */
-function layRow(K, R, s0, s1, sg, b) {
+export function layRow(K, R, s0, s1, sg, b) {
   const cut = hoopCut(R.cut), gap = num(R.gap, 0.12, 0.05, 6), d = num(R.d, 1.5, 0.8, 8), d2 = num(R.d2, d, 0.8, 8), turn = !!R.turn, clos = R.set === 'clos', e = clos ? 0.34 : 0;
   const u = stoneOf(cut.id, 1).userData, kL = u.L || 1, along = w => (turn ? w : w * kL) + 2 * e, across = w => (turn ? w * kL : w);
   // longueur vraie le long de la face
@@ -57,16 +57,17 @@ function layRow(K, R, s0, s1, sg, b) {
   for (let i = 1; i <= n; i++) { const q = face(s0 + (s1 - s0) * i / n); cum.push(cum[i - 1] + p.distanceTo(q)); p = q; }
   const total = cum[n], sOf = l => { let i = 1; while (i < n && cum[i] < l) i++; const v = (l - cum[i - 1]) / (cum[i] - cum[i - 1] || 1); return s0 + (s1 - s0) * (i - 1 + v) / n; };
   // dégradé : d au milieu du rang, d2 aux deux bouts (grade « bas » : d2 au départ, d à la fin)
-  const sizeAt = t => { const k = R.grade === 'bout' ? smooth(t) : Math.sin(Math.PI * t); return d2 + (d - d2) * k; };
+  const sizeAt = t => { const k = R.grade === 'bout' ? smooth(t) : R.grade === 'debut' ? smooth(1 - t) : R.grade === 'bords' ? 1 - Math.sin(Math.PI * t) : Math.sin(Math.PI * t); return d2 + (d - d2) * k; };
   const pv = u.pav || 0, lift = Math.min(R.set === 'griffes' ? 0.26 : clos ? 0.2 : 0.02, pv > 0.05 ? pv * 0.6 : -0.03);   // dessous plat (cabochon) : posé dans le métal, jamais au-dessus
   const place = m => {
     if (m < 1) return null;
     const w = Array.from({ length: m }, (_, i) => sizeAt(m === 1 ? 0.5 : i / (m - 1))), sum = w.reduce((a, x) => a + along(x), 0);
     if (sum > total) return null;
-    const g = m > 1 ? (total - sum) / (m - 1) : 0; let l = m > 1 ? 0 : (total - sum) / 2; const list = [];
+    const g = R.loop ? (total - sum) / m : m > 1 ? (total - sum) / (m - 1) : 0; let l = R.loop ? g / 2 : m > 1 ? 0 : (total - sum) / 2;   // tour complet : écart égal aussi entre la dernière et la première
+    const list = [];
     for (const x of w) { const s = sOf(l + along(x) / 2); list.push({ s, a: sOf(l), z: sOf(l + along(x)), w: x, len: along(x), wide: across(x) + 2 * e, N: K.nor(s).multiplyScalar(sg), P: face(s) }); l += along(x) + g; }
     // écart réel, corde à corde, au rondiste
-    let min = Infinity; for (let i = 1; i < m; i++) { const a = list[i - 1], c = list[i], pa = a.P.clone().addScaledVector(a.N, lift * a.w), pc = c.P.clone().addScaledVector(c.N, lift * c.w); min = Math.min(min, pa.distanceTo(pc) - (a.len + c.len) / 2); }
+    let min = Infinity; for (let i = R.loop && m > 2 ? 0 : 1; i < m; i++) { const a = list[(i + m - 1) % m], c = list[i], pa = a.P.clone().addScaledVector(a.N, lift * a.w), pc = c.P.clone().addScaledVector(c.N, lift * c.w); min = Math.min(min, pa.distanceTo(pc) - (a.len + c.len) / 2); }
     list.forEach((q, i) => { q.i = i; });
     return { list, min: m > 1 ? min : null };
   };

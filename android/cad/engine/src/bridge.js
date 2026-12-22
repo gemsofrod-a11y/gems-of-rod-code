@@ -70,6 +70,7 @@ function rebuild({ check = true } = {}) {
     prongs: prongPlan(G.S.cut.id, cfg.setting, cfg.prongs), hollowed: ring.hollowed || 0 };
   if (ring.necklace) { const R = ring.report(); Object.assign(state, { headWidth: R.width, headHeight: R.drop, necklace: { lines: R.lines, lengths: R.lengths, width: R.width, drop: R.drop, beads: R.beads, rows: R.rows } }); }
   if (ring.drop) Object.assign(state, { [ring.climb ? 'climb' : 'drop']: ring.drop, headWidth: 0, headHeight: ring.drop.length });
+  if (ring.rows) state.rows = ring.rows;
   if (ring.hoop) Object.assign(state, { hoop: ring.hoop, headWidth: 0, headHeight: sz.y });
   if (ring.ear) { const R = ring.report(); Object.assign(state, { headWidth: sz.x, headHeight: sz.y, ear: { lines: R.lines, holes: R.holes, chains: R.chains } }); }
   controls.maxDistance = ring.necklace ? 900 : ring.ear ? 320 : 140; camera.far = ring.necklace ? 4000 : 500; camera.updateProjectionMatrix();

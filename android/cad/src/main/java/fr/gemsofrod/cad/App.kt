@@ -34,7 +34,9 @@ import fr.gemsofrod.cad.ui.dropTiers
 import fr.gemsofrod.cad.ui.withClimbTarget
 import fr.gemsofrod.cad.ui.hoopRows
 import fr.gemsofrod.cad.ui.withDropTiers
+import fr.gemsofrod.cad.ui.stoneRows
 import fr.gemsofrod.cad.ui.withHoopRows
+import fr.gemsofrod.cad.ui.withStoneRows
 import fr.gemsofrod.cad.ui.C
 import fr.gemsofrod.cad.ui.earChains
 import fr.gemsofrod.cad.ui.withEarChain
@@ -205,7 +207,7 @@ fun StudioCaoApp(engine: Engine, store: ProjectStore, catalog: Catalog, demo: St
             val mm = editor
             if (pdfWanted && mm != null) {       // « Plans de la bague (PDF) » : vues cotées + nomenclature, enregistrés directement
                 pdfWanted = false; exportBusy = false
-                val f = Exports.sheetPdf(ctx, mm.project, catalog, v, state.stones, state.necklace, state.ear, state.hoop)
+                val f = Exports.sheetPdf(ctx, mm.project, catalog, v, state.stones, state.necklace, state.ear, state.hoop, state.rows)
                 pending = f.readBytes() to tr("Plans PDF"); exportMsg = tr("Plans PDF prêts : vues cotées et nomenclature (2 pages)")
                 savePdf.launch(Exports.safeName(mm.project, "pdf"))
             }
@@ -297,6 +299,15 @@ fun StudioCaoApp(engine: Engine, store: ProjectStore, catalog: Catalog, demo: St
                         val n = org.json.JSONObject(o?.toString() ?: "{}").put(key, id)
                         if (kind == "gem") { val g = catalog.gem(id); if (g.look != "facet" && catalog.cut(n.optString("cut", "rond")).style !in listOf("cabochon", "pearl")) n.put("cut", g.cut) }
                         m.edit(if (i == null) m.ring.with("charm", n) else m.ring.withHoopRows(m.ring.hoopRows().mapIndexed { k, x -> if (k == i) n else x })); picker = null
+                    }
+                }
+                picker?.startsWith("rows:") == true && m != null -> {
+                    // rang de pierres du corps : « rows:<gem|cut>:<n° du rang>:<clé> »
+                    val (kind, target, key) = picker!!.removePrefix("rows:").split(':'); val i = target.toInt(); val o = m.ring.stoneRows().getOrNull(i)
+                    PickerScreen(kind, catalog, o?.optString(key, "") ?: "", onBack = { picker = null }) { id ->
+                        val n = org.json.JSONObject(o?.toString() ?: "{}").put(key, id)
+                        if (kind == "gem") { val g = catalog.gem(id); if (g.look != "facet" && catalog.cut(n.optString("cut", "rond")).style != "cabochon") n.put("cut", g.cut) }
+                        m.edit(m.ring.withStoneRows(m.ring.stoneRows().mapIndexed { k, x -> if (k == i) n else x })); picker = null
                     }
                 }
                 picker?.startsWith("climb:") == true && m != null -> {
@@ -406,7 +417,7 @@ fun StudioCaoApp(engine: Engine, store: ProjectStore, catalog: Catalog, demo: St
                     videoMsg = videoMsg, onVideo = { needPro(tr("La vidéo 360°")) { videoMsg = tr("Préparation…"); engine.turntable(720, 720, 120, ambiance) } }, locked = !Pro.active) {
                     render?.let { val f = Exports.file(ctx, Exports.safeName(m.project, "png")); f.writeBytes(it); Exports.share(ctx, f, "image/png", m.project.name) }
                 }
-                screen == "vues" -> ViewsScreen(m.project, views, onBack = { screen = "atelier" }) { if (!Pro.active) needPro(tr("Les plans PDF")) {} else views?.let { Exports.share(ctx, Exports.sheetPdf(ctx, m.project, catalog, it, neck = state.necklace, ear = state.ear, hoop = state.hoop), "application/pdf", m.project.name) } }
+                screen == "vues" -> ViewsScreen(m.project, views, onBack = { screen = "atelier" }) { if (!Pro.active) needPro(tr("Les plans PDF")) {} else views?.let { Exports.share(ctx, Exports.sheetPdf(ctx, m.project, catalog, it, neck = state.necklace, ear = state.ear, hoop = state.hoop, rowInfo = state.rows), "application/pdf", m.project.name) } }
                 screen == "export" -> ExportScreen(m.project, exportBusy, exportMsg, state.gemCuts, state.floating, shrink, sprue, { shrink = it }, { sprue = it }, m.ring.bool("seats", true), { m.edit(m.ring.with("seats", it)) }, onBack = { screen = "atelier" },
                     locked = !Pro.active,
                     onMesh = { format -> if (!Pro.active) needPro(tr("L’export {0} pour l’impression 3D", format.uppercase())) {} else { exportBusy = true; exportMsg = null; engine.load(m.ring, 3, org.json.JSONObject().put("tool", "choisir")); engine.exportMesh(format, shrink, sprue); store.save(m.project.copy(ready = true)); m.project = m.project.copy(ready = true) } },
@@ -456,6 +467,9 @@ private fun demoProject(d: String): Project {
         // lot 3 (d'après Drakon) : pavé couvrant le plateau, perlage du bord ; serti tulipe
         "pave-plateau" -> Ring.signet().with("metal", "gris").with("profile", "plat").with("signet.body", "monobloc").with("signet.shape", "coussin").with("signet.w", 12.0).with("signet.face", "lisse").with("signet.millegrain", true)
             .withElements(listOf(Ring.element("pierre-pave", 0.0, tr("Pavé de surface")).put("on", "plateau").put("width", 9.5).put("length", 10.5)))
+        "rangs-solitaire", "rangs-selection" -> Ring.default().with("cut", "ovale").with("center", 7.0).with("metal", "platine").with("halo", 0).with("pave", false).with("shankStyle", "effile").withStoneRows(listOf(fr.gemsofrod.cad.ui.stoneRow(5, 80, 2.2, 1.1, "griffes")))
+        "rangs-trois", "rangs-rapport" -> fr.gemsofrod.cad.ui.ROW_MODELS.first { it.first == "trois-rangs" }.third
+        "rangs-alliance", "rangs-chevron", "rangs-spirale" -> fr.gemsofrod.cad.ui.ROW_MODELS.first { it.first == d.removePrefix("rangs-") }.third
         "tulipe" -> Ring.default().with("setting", "tulipe").with("cut", "ovale").with("gem", "saphir").with("halo", 0).with("pave", false).with("shankStyle", "effile")
         // lot 4 (d'après Drakon) : pendentif à bélière, jonc ajouré, bague tressée
         // mode Dessin (01/12/2026) : un cœur et deux volutes tracés au stylet, en pendentif
@@ -599,7 +613,7 @@ private fun demoProject(d: String): Project {
     }
     val name = when { d.startsWith("oreille") -> tr("Oreille constellation"); d.startsWith("collier-libre") || d == "collier-deplacer" || d == "collier-pont" -> tr("Collier Bohème"); d.startsWith("collier") -> tr("Collier Chapelet"); d.startsWith("chevaliere") || d.startsWith("gravure") || d == "epaisseurs" || d == "image-gravee" || d == "pave-plateau" -> tr("Chevalière Monogramme"); d.startsWith("libre") -> tr("Jardin d’or"); d == "marquise" || d == "metaux" -> tr("Création libre"); else -> tr("Halo Céleste") }
     return Project(name = name, client = if (d.startsWith("chevaliere") || d.startsWith("gravure")) tr("M. R.") else tr("Mme L."), ring = ring, stage = when (d) {
-        "contour", "contour-jacket", "contour-manchette", "contour-traversante", "contour-feuillage", "pendante", "creole", "chaton", "couronne", "interactions", "selection", "chevaliere-plateau", "tulipe" -> 1; "corps", "courbure", "libre", "libre-catalogue", "libre-motif", "chaton-ajoute", "chaton-railbas", "marquise", "metaux", "chevaliere-corps", "epaisseurs", "contour-pierres", "pendante-etages", "pendante-goutte", "pendentif", "belieres", "tresse", "dessin", "dessin-metal", "dessin-metal-rendu", "boucle", "cadre-coeur", "collier-festons", "collier-libre", "collier-deplacer", "collier-pont", "oreille-bijoux", "oreille-industriel", "oreille-anneaux", "oreille-libre", "oreille-chaines", "oreille-cascade", "oreille-manchette", "oreille-creation", "oreille-chaines-libres", "oreille-deplacer", "oreille-chaine-arriere", "oreille-pieces", "oreille-ajouter", "metal-coupe" -> 2; "collier", "collier-perles", "collier-nombre", "oreille", "oreille-percer" -> 1; else -> 3 })
+        "contour", "contour-jacket", "contour-manchette", "contour-traversante", "contour-feuillage", "rangs-spirale", "pendante", "creole", "chaton", "couronne", "interactions", "selection", "chevaliere-plateau", "tulipe" -> 1; "corps", "courbure", "libre", "libre-catalogue", "libre-motif", "chaton-ajoute", "chaton-railbas", "marquise", "metaux", "chevaliere-corps", "epaisseurs", "contour-pierres", "pendante-etages", "pendante-goutte", "pendentif", "belieres", "tresse", "dessin", "dessin-metal", "dessin-metal-rendu", "boucle", "cadre-coeur", "collier-festons", "collier-libre", "collier-deplacer", "collier-pont", "oreille-bijoux", "oreille-industriel", "oreille-anneaux", "oreille-libre", "oreille-chaines", "oreille-cascade", "oreille-manchette", "oreille-creation", "oreille-chaines-libres", "oreille-deplacer", "oreille-chaine-arriere", "oreille-pieces", "oreille-ajouter", "metal-coupe" -> 2; "collier", "collier-perles", "collier-nombre", "oreille", "oreille-percer" -> 1; else -> 3 })
 }
 private fun demoSetup(m: EditorModel, d: String) {
     when (d) {
@@ -607,6 +621,7 @@ private fun demoSetup(m: EditorModel, d: String) {
         "echelle" -> { m.tool = "echelle"; m.edit(m.ring.with("halo", 0).with("pave", false).with("shankStyle", "effile").with("head.top", 1.15).with("head.bottom", 0.7).with("head.prong.2.len", 1.35).with("head.prong.2.r", 0.5)); m.pick("prong:main:2", tr("Chaton central · griffe 2")) }
         "mesurer" -> m.tool = "mesurer"
         // une seule griffe sélectionnée (et plus tout le chaton), avec ses réglages à elle
+        "rangs-selection" -> m.pick("rowstone:1:2", tr("Pierre du rang"))
         "selection" -> m.pick("prong:main:2", tr("Chaton central · griffe 2"))
         "courbure" -> { m.tool = "courber"; m.pick("shank:1", tr("Corps")) }
         "libre-motif" -> { m.pick("elem:2", tr("Papillon")); m.tool = "deplacer" }

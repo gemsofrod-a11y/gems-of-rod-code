@@ -30,8 +30,9 @@ import org.json.JSONObject
 data class HoopRow(val n: Int, val max: Int, val gap: Double?)
 data class HoopInfo(val type: String, val rows: List<HoopRow>, val width: Double, val height: Double, val thick: Double, val band: Double) {
     companion object {
+        fun rows(a: JSONArray?): List<HoopRow> = a?.let { (0 until a.length()).map { a.getJSONObject(it).let { r -> HoopRow(r.optInt("n"), r.optInt("max"), if (r.isNull("gap") || !r.has("gap")) null else r.optDouble("gap")) } } } ?: emptyList()
         fun parse(o: JSONObject?): HoopInfo? = o?.let { h -> HoopInfo(h.optString("type"),
-            h.optJSONArray("rows")?.let { a -> (0 until a.length()).map { a.getJSONObject(it).let { r -> HoopRow(r.optInt("n"), r.optInt("max"), if (r.isNull("gap") || !r.has("gap")) null else r.optDouble("gap")) } } } ?: emptyList(),
+            rows(h.optJSONArray("rows")),
             h.optDouble("width", 0.0), h.optDouble("height", 0.0), h.optDouble("thick", 0.0), h.optDouble("band", 0.0)) }
     }
 }
@@ -44,7 +45,7 @@ internal fun Ring.charmSet(key: String, v: Any?): Ring = with("charm", (json().o
 
 internal val HOOP_TYPES get() = listOf("huggie" to tr("Charnière à clip"), "infinie" to tr("Fil continu"), "dormeuse" to tr("Dormeuse"), "tige" to tr("Tige et poussette"), "manchette" to tr("Manchette sans trou"))
 internal val HOOP_SHAPES get() = listOf("rond" to tr("Ronde"), "ovale" to tr("Ovale"), "goutte" to tr("Goutte"), "carre" to tr("Carrée"), "trombone" to tr("Trombone"))
-private val HOOP_SETS get() = listOf("grains" to tr("Grains partagés"), "griffes" to tr("Griffes partagées"), "rail" to tr("Rail"), "clos" to tr("Serti clos"))
+internal val HOOP_SETS get() = listOf("grains" to tr("Grains partagés"), "griffes" to tr("Griffes partagées"), "rail" to tr("Rail"), "clos" to tr("Serti clos"))
 internal fun hoopTypeLabel(id: String) = HOOP_TYPES.firstOrNull { it.first == id }?.second ?: id
 private val RATIO = mapOf("ovale" to 1.35, "goutte" to 1.35, "carre" to 1.05, "trombone" to 1.8)
 

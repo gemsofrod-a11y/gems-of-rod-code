@@ -19,6 +19,8 @@ import org.json.JSONObject
 
 /** État de la bague renvoyé par le moteur après chaque construction. */
 data class EngineState(
+    /** Rangs de pierres posés sur le corps d’une bague : nombre, maximum, écart réel. */
+    val rows: List<fr.gemsofrod.cad.ui.HoopRow> = emptyList(),
     val parts: Int = 0,
     val checking: Boolean = true,
     val floating: List<String> = emptyList(),
@@ -142,7 +144,7 @@ class EngineBridge(private val engine: Engine) {
                 prongChoices = o.optJSONObject("prongs")?.optJSONArray("choices")?.let { a -> (0 until a.length()).map { a.getInt(it) } } ?: emptyList(),
                 gemGap = if (o.isNull("gemGap") || !o.has("gemGap")) null else o.optDouble("gemGap"), gemCollisions = o.optInt("gemCollisions"), gemCuts = GemCut.list(o.optJSONArray("gemCuts")),
                 thickMin = o.optJSONObject("thickness")?.let { t -> if (t.isNull("min")) null else t.optDouble("min") }, thickShare = o.optJSONObject("thickness")?.optDouble("thinShare") ?: 0.0,
-                hollowed = o.optInt("hollowed"), necklace = NeckInfo.parse(o.optJSONObject("necklace")), ear = fr.gemsofrod.cad.ui.EarInfo.parse(o.optJSONObject("ear")), hoop = fr.gemsofrod.cad.ui.HoopInfo.parse(o.optJSONObject("hoop")), drop = fr.gemsofrod.cad.ui.DropInfo.parse(o.optJSONObject("drop")), climb = fr.gemsofrod.cad.ui.ClimbInfo.parse(o.optJSONObject("climb")),
+                hollowed = o.optInt("hollowed"), rows = fr.gemsofrod.cad.ui.HoopInfo.rows(o.optJSONArray("rows")), necklace = NeckInfo.parse(o.optJSONObject("necklace")), ear = fr.gemsofrod.cad.ui.EarInfo.parse(o.optJSONObject("ear")), hoop = fr.gemsofrod.cad.ui.HoopInfo.parse(o.optJSONObject("hoop")), drop = fr.gemsofrod.cad.ui.DropInfo.parse(o.optJSONObject("drop")), climb = fr.gemsofrod.cad.ui.ClimbInfo.parse(o.optJSONObject("climb")),
             )
         }
         fun parseReport(o: JSONObject) = Report(

@@ -116,7 +116,8 @@ internal fun ClimbItemsPanel(m: EditorModel, cat: Catalog, state: EngineState, o
         Chips((if (jacket) listOf("-1" to tr("Puce de devant")) else emptyList()) + (0 until n).map { "$it" to "${it + 1}" }, "$i") { kept = it.toInt() }
     }
     if (i < 0) {
-        val f = c.optJSONObject("front") ?: JSONObject(); fun put(k: String, v: Any) = m.edit(r.climbSet("front" to JSONObject(f.toString()).put(k, v))); val type = f.optString("type", "pierre")
+        val f = c.optJSONObject("front") ?: JSONObject(); fun put(k: String, v: Any) = m.edit(r.climbSet("front" to JSONObject(f.toString()).put(k, v)))
+        val type = f.optString("type", "pierre")
         Label(tr("Puce de devant")); Chips(listOf("pierre" to tr("Pierre sertie"), "perle" to tr("Perle")), type) { v -> m.edit(r.climbSet("front" to JSONObject(f.toString()).put("type", v).put("gem", if (v == "perle") "perle-akoya" else "diamant"))) }
         if (type == "perle") Pearls(cat, f) { put("gem", it) } else {
             GemCutSet(cat, f, ctx, { k -> onPicker("climb:$k:front:$k") }) { put("setting", it) }

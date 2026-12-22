@@ -92,6 +92,11 @@ function dropCase() {
       inner: pick([0, range(2, 12)]), n: int(1, 9), w: type === 'cadre' ? range(0.45, 1.5) : range(4, 40), node: pick([0, range(1.2, 4)]), link: pick(['anneau', 'chaine', 'tige']), len: range(3, 30), pattern: pick(['egal', 'v', 'v-inverse', 'degrade']), step: range(1, 10) }; };
   return ['pendante', { mode: 'libre', jewel: 'boucle', noHead: true, halo: 0, pave: false, drop: { back: pick(['puce', 'crochet', 'dormeuse']), hook: range(7, 25), wire: range(0.7, 1.2), tiers: Array.from({ length: int(1, 5) }, tier) } }];
 }
+function rowsCase() {
+  const row = () => ({ side: pick(['deux', 'deux', 'droite', 'gauche']), from: range(0, 90), to: range(20, 180), off: pick([0, 0, range(-3, 3)]), d: range(0.8, 4), d2: range(0.8, 4), grade: pick(['haut', 'milieu', 'bas']), count: pick([0, 0, int(1, 30)]), gap: range(0.08, 1), cut: pick(facetCuts), gem: pick(gemIds), set: pick(['grains', 'griffes', 'rail', 'clos']), turn: rnd() < 0.3 });
+  const libre = rnd() < 0.5, base = { shankStyle: pick(['droit', 'effile', 'inverse', 'cathedrale', 'fendu', 'croise', 'vague', 'double', 'epaule', 'bombe', 'chevron', 'contour', 'spirale']), profile: pick(['demi-jonc', 'confort', 'plat', 'couteau', 'carre', 'rond']), size: range(44, 68), halo: libre ? 0 : pick([0, 1]), pave: false, wave: range(0.5, 7), coils: int(2, 5), rows: Array.from({ length: int(1, 3) }, row) };
+  return ['rangs', libre ? { ...base, mode: 'libre', noHead: true } : { ...base, cut: pick(facetCuts), center: range(3, 10), setting: pick(['griffes', 'clos', 'griffes-v']) }];
+}
 function climbCase() {
   const type = () => pick(['pierre', 'perle', 'bille', 'motif']), item = () => ({ type: type(), d: range(1.5, 8), cut: pick(facetCuts), gem: pick(gemIds), setting: pick(['griffes', 'griffes-v', 'clos', 'clos-ras', 'demi-clos']), halo: pick([0, 0, 1]), motif: pick(CHARMS) });
   const n = int(1, 12), items = {}; for (let i = 0; i < n; i++) if (rnd() < 0.3) items[i] = item();
@@ -104,8 +109,8 @@ function hoopCase() {
     charm: { on: rnd() < 0.5, type: pick(['pierre', 'perle', 'motif']), motif: pick(CHARMS), d: range(2, 9), cut: pick(ids(CUTS)), gem: pick(gemIds), setting: pick(['clos', 'griffes', 'demi-clos']) },
     sides: rnd() < 0.3 ? [{ th: range(0.8, 2.4), d: range(3, 7), cut: pick(ids(CUTS)), gem: pick(gemIds) }] : [] }];
 }
-const kinds = [climbCase, dropCase, hoopCase, ringCase, ringCase, ringCase, pendantCase, pendantCase, earringCase, braceletCase, freeCase, signetCase];
-if (process.env.KIND) kinds.splice(0, kinds.length, { climb: climbCase, drop: dropCase, hoop: hoopCase, bague: ringCase, libre: freeCase }[process.env.KIND]);   // KIND=hoop : une seule famille
+const kinds = [rowsCase, climbCase, dropCase, hoopCase, ringCase, ringCase, ringCase, pendantCase, pendantCase, earringCase, braceletCase, freeCase, signetCase];
+if (process.env.KIND) kinds.splice(0, kinds.length, { rangs: rowsCase, climb: climbCase, drop: dropCase, hoop: hoopCase, bague: ringCase, libre: freeCase }[process.env.KIND]);   // KIND=hoop : une seule famille
 const bad = [], slow = [];
 const t00 = Date.now();
 for (let i = 0; i < N; i++) {

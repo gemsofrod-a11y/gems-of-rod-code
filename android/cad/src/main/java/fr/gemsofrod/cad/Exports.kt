@@ -20,7 +20,10 @@ import fr.gemsofrod.cad.ui.dropCfg
 import fr.gemsofrod.cad.ui.dropTierText
 import fr.gemsofrod.cad.ui.dropTiers
 import fr.gemsofrod.cad.ui.hoopCfg
+import fr.gemsofrod.cad.ui.canRows
 import fr.gemsofrod.cad.ui.hoopRows
+import fr.gemsofrod.cad.ui.stoneRowText
+import fr.gemsofrod.cad.ui.stoneRows
 import fr.gemsofrod.cad.ui.hoopTypeLabel
 import java.io.File
 import java.text.SimpleDateFormat
@@ -63,7 +66,7 @@ object Exports {
      * Fiche atelier A4 paysage : les trois vues orthogonales cotées et un cartouche
      * (projet, cliente, pierre, métal, tour de doigt, date).
      */
-    fun sheetPdf(ctx: Context, p: Project, catalog: Catalog, views: List<OrthoView>, stones: Map<Double, Int> = emptyMap(), neck: NeckInfo? = null, ear: fr.gemsofrod.cad.ui.EarInfo? = null, hoop: fr.gemsofrod.cad.ui.HoopInfo? = null): File {
+    fun sheetPdf(ctx: Context, p: Project, catalog: Catalog, views: List<OrthoView>, stones: Map<Double, Int> = emptyMap(), neck: NeckInfo? = null, ear: fr.gemsofrod.cad.ui.EarInfo? = null, hoop: fr.gemsofrod.cad.ui.HoopInfo? = null, rowInfo: List<fr.gemsofrod.cad.ui.HoopRow> = emptyList()): File {
         val doc = PdfDocument(); val page = doc.startPage(PdfDocument.PageInfo.Builder(842, 595, 1).create()); val c = page.canvas
         val ink = Paint().apply { color = Color.rgb(27, 29, 33); isAntiAlias = true; textSize = 11f }
         val gold = Paint(ink).apply { color = Color.rgb(143, 106, 36) }
@@ -103,13 +106,13 @@ object Exports {
         ink.textSize = 8.5f; ink.color = Color.rgb(93, 97, 105)
         c.drawText(tr("Cotes en millimètres, mesurées sur le modèle 3D. Document de travail interne — à vérifier sur pièce avant fabrication."), 36f, 572f, ink)
         doc.finishPage(page)
-        bomPage(doc, p, catalog, stones, neck, ear, hoop)
+        bomPage(doc, p, catalog, stones, neck, ear, hoop, rowInfo)
         val f = file(ctx, safeName(p, "pdf")); f.outputStream().use { doc.writeTo(it) }; doc.close()
         return f
     }
 
     /** Page 2 des plans : nomenclature de la bague (corps, métal, pierres une à une, motifs, plateau). */
-    private fun bomPage(doc: PdfDocument, p: Project, catalog: Catalog, stones: Map<Double, Int>, neck: NeckInfo? = null, ear: fr.gemsofrod.cad.ui.EarInfo? = null, hoop: fr.gemsofrod.cad.ui.HoopInfo? = null) {
+    private fun bomPage(doc: PdfDocument, p: Project, catalog: Catalog, stones: Map<Double, Int>, neck: NeckInfo? = null, ear: fr.gemsofrod.cad.ui.EarInfo? = null, hoop: fr.gemsofrod.cad.ui.HoopInfo? = null, rowInfo: List<fr.gemsofrod.cad.ui.HoopRow> = emptyList()) {
         val page = doc.startPage(PdfDocument.PageInfo.Builder(842, 595, 2).create()); val c = page.canvas; val r = p.ring
         val ink = Paint().apply { color = Color.rgb(27, 29, 33); isAntiAlias = true; textSize = 10.5f }
         val gold = Paint(ink).apply { color = Color.rgb(143, 106, 36); textSize = 9f; letterSpacing = 0.15f }
@@ -147,6 +150,7 @@ object Exports {
             (r.at("charm") as? org.json.JSONObject)?.takeIf { it.optBoolean("on") }?.let { c -> rows += Triple(tr("Breloque"), if (c.optString("type") == "motif") catalog.motif(c.optString("motif", "etoile")).label else "${catalog.gem(c.optString("gem", "diamant")).name} ${fmtFr(c.optDouble("d", 4.0))} mm", "2") }
         }
         else rows += Triple(if (r.jewel == "bague") tr("Corps") else tr("Anneau"), tr("{0}, profil {1} · largeur {2} → {3} mm · épaisseur {4} → {5} mm", catalog.label(catalog.shanks, r.str("shankStyle", "fendu")), catalog.label(catalog.profiles, r.str("profile", "confort")).lowercase(), fmtFr(r.num("topW", 1.7)), fmtFr(r.num("bottomW", 2.2)), fmtFr(r.num("topT", 1.5)), fmtFr(r.num("bottomT", 1.8))), if (r.jewel == "creole") "2" else "1")
+        if (r.canRows) r.stoneRows().forEachIndexed { i, o -> rows += Triple(tr("Rang {0}", i + 1), stoneRowText(o, catalog), rowInfo.getOrNull(i)?.let { "${it.n}" } ?: "") }
         r.sizeInfo?.let { rows += Triple(it.first, it.second, "") }
         if (r.jewel == "jonc") rows += Triple(tr("Modèle de bracelet"), braceletLabel(r), "1")
         if (r.mode == "bague") rows += Triple(tr("Pierre centrale"), tr("{0}, {1} {2} mm · {3}{4}", catalog.gem(r.str("gem", "diamant")).name, catalog.cut(r.str("cut", "rond")).label.lowercase(), fmtFr(r.num("center", 6.5)), catalog.label(catalog.settings, r.str("setting", "griffes")).lowercase(), own(r.at("head.metal") as? String)), if (r.jewel == "boucle") "2" else "1")

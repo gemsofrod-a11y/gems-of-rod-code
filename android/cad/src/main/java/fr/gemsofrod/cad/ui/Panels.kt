@@ -69,13 +69,13 @@ internal fun StagePanel(m: EditorModel, cat: Catalog, state: EngineState, onPick
         "libre" to 1 -> if (m.ring.climbCfg != null) ClimbPanel(m, cat, state, onPicker) else if (m.ring.dropCfg != null) DropPanel(m, cat, state) else if (m.ring.jewel == "creole") HoopPanel(m, cat, state, onPicker) else if (m.ring.jewel == "jonc") BraceletPanel(m, cat, onPicker, state) else { Text(tr("Commencez par l’anneau : style, profil, tour de doigt. Les éléments se posent dessus à l’étape suivante."), color = C.text2, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp)); CorpsPanel(m, cat, onPicker, withSides = false, state = state) }
         "libre" to 2 -> if (m.ring.climbCfg != null) ClimbItemsPanel(m, cat, state, onPicker) else if (m.ring.dropCfg != null) DropTiersPanel(m, cat, state, onPicker) else ElementsPanel(m, cat, withChatons = true, onPicker)
         "libre" to 3 -> if (m.ring.hangs) EngravePanel(m, cat, onPicker) else if (m.ring.jewel == "creole" && m.ring.hoopCfg != null) { HoopRowsPanel(m, cat, state, onPicker); HoopCharmPanel(m, cat, onPicker); OrnamentStones(m, cat, onPicker); EngravePanel(m, cat, onPicker) }
-            else { if (m.ring.jewel == "creole") CharmPanel(m, cat); OrnamentStones(m, cat, onPicker); EngravePanel(m, cat, onPicker); Label(tr("Pavé automatique (facultatif)")); DecorPanel(m, cat, onPicker) }
+            else { if (m.ring.jewel == "creole") CharmPanel(m, cat); OrnamentStones(m, cat, onPicker); EngravePanel(m, cat, onPicker); if (m.ring.jewel != "creole") StoneRowsPanel(m, cat, state, onPicker); if (m.ring.stoneRows().isEmpty() || !m.ring.canRows) { Label(tr("Pavé automatique (facultatif)")); DecorPanel(m, cat, onPicker) } }
         "bague" to 1 -> if (m.ring.jewel == "pendentif") PendantMainPanel(m, cat, state, onPicker) else ChatonPanel(m, cat, state, onPicker)
         "bague" to 2 -> if (m.ring.jewel == "pendentif") { BailPanel(m); if (m.ring.at("medal.on") != true) FramePanel(m) } else if (m.ring.jewel == "boucle") EarringPanel(m, cat) else CorpsPanel(m, cat, onPicker, state = state)
         "bague" to 3 -> if (m.ring.jewel == "pendentif" || m.ring.jewel == "boucle") { Text(if (m.ring.jewel == "pendentif") tr("Pendentif : pierres et motifs posés autour de la pierre (ou sur la médaille), gravures partout.") else tr("Boucles : gravures posées partout (chaton, attache)."), color = C.text2, fontSize = 12.sp)
             if (m.ring.jewel == "pendentif") ElementsPanel(m, cat, withChatons = m.ring.at("medal.on") != true, onPicker)
             EngravePanel(m, cat, onPicker); Label(tr("Métal")); Chips(cat.metals.map { it.id to it.label }, m.ring.str("metal", "jaune")) { m.edit(m.ring.with("metal", it)) } }
-            else { DecorPanel(m, cat, onPicker); OrnamentStones(m, cat, onPicker); EngravePanel(m, cat, onPicker); ElementsPanel(m, cat, withChatons = false, onPicker) }
+            else { StoneRowsPanel(m, cat, state, onPicker); DecorPanel(m, cat, onPicker); OrnamentStones(m, cat, onPicker); EngravePanel(m, cat, onPicker); ElementsPanel(m, cat, withChatons = false, onPicker) }
         else -> { DecorPanel(m, cat, onPicker); OrnamentStones(m, cat, onPicker); EngravePanel(m, cat, onPicker); ElementsPanel(m, cat, withChatons = false, onPicker) }
     }
 }
@@ -107,6 +107,7 @@ internal fun SelectionPanel(m: EditorModel, cat: Catalog, state: EngineState, on
             ValueSlider(tr("Ø pierres de halo"), r.num("haloStone", 1.3), 0.8..2.2, "mm") { m.edit(r.with("haloStone", it)) }
         }
         "hoop" -> HoopRowsPanel(m, cat, state, onPicker)
+        "rows" -> StoneRowsPanel(m, cat, state, onPicker, only = m.rowIndex)
         "drop" -> DropTiersPanel(m, cat, state, onPicker, m.dropIndex)
         "climb" -> ClimbItemsPanel(m, cat, state, onPicker, m.climbIndex ?: -1)
         "charm" -> HoopCharmPanel(m, cat, onPicker)

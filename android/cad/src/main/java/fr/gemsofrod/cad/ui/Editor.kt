@@ -340,6 +340,7 @@ class EditorModel(start: Project) {
         sideIndex >= 0 && ring.sides.getOrNull(sideIndex) != null -> tr("Supprimer ce chaton ajouté")
         selTag.startsWith("halo") -> tr("Supprimer le halo")
         selTag.startsWith("pavestone") || selTag == "grain" -> tr("Supprimer le pavé")
+        rowIndex != null -> tr("Supprimer ce rang de pierres")
         (selTag == "gravure" || selTag.endsWith(":signet")) && ring.mode == "chevaliere" && (ring.at("signet.face") as? String ?: "gravure") != "lisse" -> tr("Effacer la face du plateau")
         else -> null
     }
@@ -351,6 +352,7 @@ class EditorModel(start: Project) {
             sideIndex >= 0 -> r.withSides(r.sides.filterIndexed { i, _ -> i != sideIndex })
             selTag.startsWith("halo") -> r.with("halo", 0)
             selTag.startsWith("pavestone") || selTag == "grain" -> r.with("pave", false)
+            rowIndex != null -> rowIndex!!.let { k -> r.withStoneRows(r.stoneRows().filterIndexed { i, _ -> i != k }) }
             selTag == "gravure" || selTag.endsWith(":signet") -> r.with("signet.face", "lisse")
             else -> return
         }
@@ -364,6 +366,7 @@ class EditorModel(start: Project) {
         selTag == "gravure" || selTag.endsWith(":signet") -> "face"
         ring.climbCfg != null && (climbIndex != null || selTag.endsWith(":front")) -> "climb"   // pièce d'un contour d'oreille
         dropIndex != null -> "drop"                            // étage d'une boucle pendante
+        rowIndex != null -> "rows"                             // rang de pierres du corps
         selTag.startsWith("hoop") -> "hoop"                    // rang de pierres de la créole
         ring.hoopCfg != null && selTag.contains("charm") -> "charm"
         selTag.startsWith("prong:") -> "prong"                // griffe du chaton central ou d'un chaton ajouté
@@ -381,6 +384,8 @@ class EditorModel(start: Project) {
     /** Étage touché d'une boucle pendante (« …:d2c0… »), ou null. */
     val dropIndex: Int? get() = if (ring.dropCfg == null) null else Regex(":d(\\d+)c\\d").find(selTag)?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it < ring.dropTiers().size }
     val climbIndex: Int? get() = if (ring.climbCfg == null) null else Regex(":d(\\d+)c\\d").find(selTag)?.groupValues?.get(1)?.toIntOrNull()
+    /** Rang de pierres touché sur le corps (« rowstone:2:5 », « rowset:2 »), ou null. */
+    val rowIndex: Int? get() = Regex("^row(?:stone|set):(\\d+)").find(selTag)?.groupValues?.get(1)?.toIntOrNull()?.minus(1)?.takeIf { it < ring.stoneRows().size }
     val elemIndex: Int get() = if (selTag.startsWith("elem:")) (selTag.removePrefix("elem:").substringBefore(':').toIntOrNull() ?: 0) - 1 else -1
     val sideIndex: Int get() = (Regex("side(\\d+)").find(selTag)?.groupValues?.get(1)?.toIntOrNull() ?: 0) - 1
     /** Décalage X/Y/Z (mm) et rotation X/Y/Z (degrés, null si l'élément ne tourne pas) de la cible du gizmo. */
@@ -662,6 +667,14 @@ internal fun ChatonPanel(m: EditorModel, cat: Catalog, state: EngineState, onPic
 internal fun CorpsPanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Unit, withSides: Boolean = true, state: EngineState? = null) {
     val ctx = LocalContext.current; val r = m.ring; val size = r.num("size", 54.0)
     PickRow(tr("Style du corps"), cat.label(cat.shanks, r.str("shankStyle", "fendu")), Thumbs.get(ctx, "shanks", r.str("shankStyle", "fendu"))) { onPicker("shank") }
+    when (r.str("shankStyle", "fendu")) {
+        "chevron" -> ValueSlider(tr("Hauteur du V"), r.num("wave", 3.0), 0.5..7.0, "mm", 1, step = 0.1) { m.edit(r.with("wave", it)) }
+        "contour" -> ValueSlider(tr("Creux du contour"), r.num("wave", 3.0), 0.5..7.0, "mm", 1, tr("la place de la pierre de la bague voisine"), step = 0.1) { m.edit(r.with("wave", it)) }
+        "spirale" -> {
+            ValueSlider(tr("Nombre de tours"), r.num("coils", 3.0), 2.0..5.0, "", 0, step = 1.0) { m.edit(r.with("coils", it.toInt())) }
+            ValueSlider(tr("Écart entre les tours"), r.num("coilGap", 0.5), 0.2..3.0, "mm", 1, step = 0.1) { m.edit(r.with("coilGap", it)) }
+        }
+    }
     Label(tr("Profil")); Chips(cat.profiles.map { it.id to it.label }, r.str("profile", "confort")) { m.edit(r.with("profile", it)) }
     if (r.at("innerD") != null) {
         val jonc = r.jewel == "jonc"
@@ -700,8 +713,8 @@ internal fun AddChatons(m: EditorModel) {
 internal fun DecorPanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Unit) {
     val ctx = LocalContext.current; val r = m.ring
     if (r.mode == "bague" && r.int("halo", 1) > 0) ValueSlider(tr("Ø pierres de halo"), r.num("haloStone", 1.3), 0.8..2.2, "mm", hint = tr("{0} ct / pierre", fmt(carats(r.num("haloStone", 1.3)), 3))) { m.edit(r.with("haloStone", it)) }
-    Toggle(tr("Pavé sur les épaules"), r.bool("pave", true), if (r.mode == "bague") tr("Commence à la sortie du chaton, s’arrête à 60°") else tr("Laisse la place aux motifs et au plateau")) { m.edit(r.with("pave", it)) }
-    if (r.bool("pave", true)) ValueSlider(tr("Ø pierres de pavé"), r.num("paveStone", 1.2), 0.8..2.2, "mm") { m.edit(r.with("paveStone", it)) }
+    if (r.stoneRows().isEmpty() || !r.canRows) Toggle(tr("Pavé sur les épaules"), r.bool("pave", true), if (r.mode == "bague") tr("Commence à la sortie du chaton, s’arrête à 60°") else tr("Laisse la place aux motifs et au plateau")) { m.edit(r.with("pave", it)) }
+    if (r.bool("pave", true) && (r.stoneRows().isEmpty() || !r.canRows)) ValueSlider(tr("Ø pierres de pavé"), r.num("paveStone", 1.2), 0.8..2.2, "mm") { m.edit(r.with("paveStone", it)) }
     Label(tr("Serti d’accompagnement")); Chips(cat.accents.map { it.id to it.label }, r.str("accent", "grains")) { m.edit(r.with("accent", it)) }
     Label(tr("Taille des pierres d’accompagnement")); Chips(cat.accentCuts.map { it.id to it.label }, r.str("accentCut", "rond")) { m.edit(r.with("accentCut", it)) }
     val ag = cat.gem(r.str("accentGem", "diamant"))
