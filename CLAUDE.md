@@ -663,3 +663,17 @@ de la maison (section « Voix de marque » ci-dessus). Les fichiers qu'elles
 créent (`about-me.md`, `voice.md`, `newsletter-voice.md`, `outputs/…`) sont
 exclus par `.gitignore` : ne jamais les versionner, le dépôt est public. Le
 système privé payant « AI OS for LinkedIn » de Charlie Hills n'est pas inclus.
+
+---
+
+## Visionneuse STL — app Android (module `android/stl`, usage atelier)
+
+App séparée (`:stl`, `fr.gemsofrod.stl`, APK direct par `stl-apk.yml`, release `stl-latest`,
+jamais dans `android-release.yml`), demandée le 15/12/2026 par Sébastien : « ouvrir les
+fichiers STL que j'importerai ». WebView + three.js embarqué (`android/stl/viewer`, sans
+réseau, aucune permission) ; lit aussi OBJ et 3MF depuis la v1.1 (19/12/2026, format reconnu au contenu) ; ouverture par le bouton « Ouvrir » ou « Ouvrir avec » / « Partager »
+depuis Gmail, Fichiers, Drive. Affiche dimensions, volume, surface, étanchéité du maillage,
+poids estimé par matière (densités identiques à `METALS` de Studio CAO, plus cire et résine),
+unité du fichier (mm par défaut), mesure entre deux points, capture partagée. Après toute
+modification de `viewer/src` : `npm run build` et committer `assets/viewer/viewer.js`
+(le workflow échoue sinon) ; `npm test` contrôle les mesures. Voir `android/stl/README.md`.

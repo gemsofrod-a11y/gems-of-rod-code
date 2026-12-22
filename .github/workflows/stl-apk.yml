@@ -1,0 +1,70 @@
+name: Visionneuse STL APK
+
+# Publie l'APK de la Visionneuse STL à une adresse fixe, téléchargeable en un
+# geste depuis le téléphone (les artefacts d'Actions ne le sont pas) :
+# https://github.com/gemsofrod-a11y/gems-of-rod/releases/download/stl-latest/gems-of-rod-stl.apk
+on:
+  push:
+    branches:
+      - "**"
+    paths:
+      - "android/stl/**"
+      - ".github/workflows/stl-apk.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stl-apk
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Contrôle de la visionneuse (mesures, lecture STL, page à jour)
+        working-directory: android/stl/viewer
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run build
+          git diff --exit-code -- ../src/main/assets/viewer/ || { echo "viewer.js n'est pas à jour : lancer npm run build et committer"; exit 1; }
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        # Voir android-build.yml : seul platform-tools est nécessaire.
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools"
+
+      - name: Build APK
+        working-directory: android
+        env:
+          STL_BUILD: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :stl:assembleRelease --no-daemon
+          cp stl/build/outputs/apk/release/stl-release.apk ../gems-of-rod-stl.apk
+          ls -la ../gems-of-rod-stl.apk
+
+      - name: Publish release stl-latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete stl-latest --yes --cleanup-tag || true
+          gh release create stl-latest gems-of-rod-stl.apk \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Visionneuse STL (dernière version)" \
+            --notes "APK de la Visionneuse STL, branche ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}. Télécharger gems-of-rod-stl.apk et l'ouvrir sur le téléphone."

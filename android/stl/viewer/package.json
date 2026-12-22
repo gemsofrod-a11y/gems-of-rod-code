@@ -1,0 +1,14 @@
+{
+  "name": "gems-of-rod-visionneuse-stl",
+  "private": true,
+  "type": "module",
+  "description": "Visionneuse STL (three.js), empaquetée dans android/stl/src/main/assets/viewer/",
+  "scripts": {
+    "build": "esbuild src/viewer.js --bundle --minify --format=iife --target=es2020 --legal-comments=inline --log-level=warning --outfile=../src/main/assets/viewer/viewer.js",
+    "test": "node scripts/test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0",
+    "three": "0.169.0"
+  }
+}

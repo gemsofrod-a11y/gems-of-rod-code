@@ -21,3 +21,6 @@ backend/.env
 /content-matrix-*.md
 /outputs/post-scorer/
 /outputs/reels/
+
+# Fichiers livrés à Sébastien pendant une session (ses créations : jamais dans ce dépôt public)
+livrables/

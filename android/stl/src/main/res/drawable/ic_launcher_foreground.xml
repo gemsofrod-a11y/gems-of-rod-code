@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gemme taillée posée sur un cube en fil de fer (modèle 3D), or sur onyx. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:strokeColor="#8A7444"
+        android:strokeWidth="1.6"
+        android:fillColor="#00000000"
+        android:pathData="M30,44 L54,32 L78,44 L78,70 L54,82 L30,70 Z M30,44 L54,56 L78,44 M54,56 L54,82" />
+    <path
+        android:fillColor="#C9A45C"
+        android:pathData="M44,46 L64,46 L71,54 L54,72 L37,54 Z" />
+    <path
+        android:fillColor="#E3C88E"
+        android:pathData="M44,46 L50,54 L37,54 Z M64,46 L71,54 L58,54 Z M50,54 L54,46 L58,54 Z" />
+    <path
+        android:fillColor="#A8843F"
+        android:pathData="M50,54 L58,54 L54,72 Z" />
+</vector>

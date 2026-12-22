@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Visionneuse STL</title>
+<style>
+  :root { --bg: #15171b; --card: #1f2227; --line: #2e3238; --text: #ece7dd; --muted: #9b968c; --gold: #c9a45c; --gold2: #e3c88e; --warn: #e0a458; --ok: #8fc29a; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, -apple-system, Roboto, sans-serif; overflow: hidden; }
+  body { background: radial-gradient(ellipse at 50% 40%, #2a2d33 0%, var(--bg) 70%); }
+  .serif { font-family: "Noto Serif", Georgia, "Times New Roman", serif; }
+  header { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 14px 10px; z-index: 3; background: linear-gradient(var(--bg), rgba(21,23,27,0)); }
+  header .t { flex: 1; min-width: 96px; }
+  #weightChip { padding: 8px 12px; font-size: 14px; white-space: nowrap; }
+  header .brand { white-space: nowrap; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+  #name { font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  button { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 8px 14px; cursor: pointer; }
+  button.gold { background: var(--gold); border-color: var(--gold); color: #1a1508; font-weight: 600; }
+  button.sel { border-color: var(--gold); color: var(--gold2); background: #2a261d; }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+  body.measuring #scene { cursor: crosshair; }
+  #empty { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 30px; text-align: center; z-index: 2; }
+  #empty.off { display: none; }
+  #empty h1 { margin: 0; font-weight: 400; font-size: 28px; }
+  #empty p { margin: 0; color: var(--muted); max-width: 320px; }
+  #empty .gem { width: 74px; height: 74px; }
+  #empty button { padding: 13px 26px; font-size: 16px; }
+  nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; display: none; flex-direction: column; align-items: center; gap: 8px; padding: 10px 10px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(21,23,27,0), var(--bg) 45%); }
+  body.loaded nav { display: flex; }
+  nav button { flex: 0 0 auto; font-size: 13px; padding: 7px 11px; }
+  nav .bar { display: flex; gap: 8px; justify-content: center; flex-wrap: nowrap; }
+  #dist { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(118px + env(safe-area-inset-bottom)); z-index: 3; background: #1d3550; border: 1px solid #2f7dd8; color: #d9e9fb; padding: 6px 14px; border-radius: 16px; font-size: 14px; display: none; white-space: nowrap; }
+  body.measuring #dist { display: block; }
+  #weightChip { display: none; }
+  body.loaded #weightChip { display: inline-block; }
+  #panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; max-height: 78%; overflow-y: auto; background: var(--card); border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; padding: 14px 18px calc(18px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .25s ease; }
+  body.panel #panel { transform: none; }
+  #panel .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  #panel h2 { margin: 0; font-weight: 400; font-size: 20px; }
+  .big { font-size: 30px; color: var(--gold2); margin: 2px 0 0; }
+  .lab { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: 14px; }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .row span:first-child { color: var(--muted); }
+  .row span:last-child { text-align: right; }
+  select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+  td { padding: 7px 4px; border-bottom: 1px solid var(--line); }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.sel td { color: var(--gold2); }
+  .ok { color: var(--ok); } .warn { color: var(--warn); }
+  .hint { color: var(--warn); font-size: 13px; }
+  .note { color: var(--muted); font-size: 12px; margin-top: 12px; }
+  #busy { position: fixed; inset: 0; z-index: 6; display: none; align-items: center; justify-content: center; background: rgba(21,23,27,.6); }
+  #busy.on { display: flex; }
+  #busy div { width: 42px; height: 42px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--gold); animation: r 0.9s linear infinite; }
+  @keyframes r { to { transform: rotate(360deg); } }
+  #toast { position: fixed; left: 50%; top: calc(70px + env(safe-area-inset-top)); transform: translate(-50%, -20px); opacity: 0; transition: .25s; z-index: 7; background: #3a2b20; border: 1px solid var(--warn); padding: 9px 16px; border-radius: 14px; pointer-events: none; max-width: 90%; text-align: center; }
+  #toast.on { opacity: 1; transform: translate(-50%, 0); }
+  @media (min-width: 760px) { #panel { left: auto; top: 0; width: 380px; max-height: none; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); transform: translateX(105%); } body.panel #panel { transform: none; } }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<header>
+  <div class="t"><div class="brand">Gems of Rod</div><div id="name" class="serif">Visionneuse STL</div></div>
+  <button id="weightChip" class="sel" onclick="document.body.classList.toggle('panel')"><span id="weightTop"></span></button>
+  <button id="open" class="gold">Ouvrir</button>
+</header>
+
+<div id="empty">
+  <svg class="gem" viewBox="24 32 60 50"><path fill="#C9A45C" d="M40,38 L68,38 L78,50 L54,76 L30,50 Z"/><path fill="#E3C88E" d="M40,38 L48,50 L30,50 Z M68,38 L78,50 L60,50 Z M48,50 L54,38 L60,50 Z"/><path fill="#A8843F" d="M48,50 L60,50 L54,76 Z"/></svg>
+  <h1 class="serif">Visionneuse STL</h1>
+  <p>Ouvrez un fichier STL, OBJ ou 3MF pour le voir en 3D, le mesurer et estimer son poids en or, argent ou platine.</p>
+  <button id="open2" class="gold">Ouvrir un fichier 3D</button>
+  <p style="font-size:13px">Depuis Gmail ou Fichiers : touchez le fichier puis « Ouvrir avec » → Visionneuse STL.</p>
+</div>
+
+<nav>
+  <div class="bar">
+    <button data-view="iso" class="sel">3D</button>
+    <button data-view="face">Face</button>
+    <button data-view="dessus">Dessus</button>
+    <button data-view="cote">Côté</button>
+  </div>
+  <div class="bar">
+    <button id="measure">Mesurer</button>
+    <button id="wire">Maillage</button>
+    <button id="shot">Capture</button>
+    <button id="infoBtn" class="gold">Infos</button>
+  </div>
+</nav>
+<div id="dist"></div>
+
+<section id="panel">
+  <div class="head"><h2 class="serif">Informations</h2><button id="closePanel">Fermer</button></div>
+  <div class="note" id="panelName" style="margin:0 0 4px;word-break:break-all"></div>
+  <div class="lab" id="weightLabel">Poids estimé</div>
+  <div class="big serif" id="weight">—</div>
+  <div class="row"><span>Matière</span><span><select id="metal"></select></span></div>
+  <div class="row"><span>Dimensions (X × Y × Z)</span><span id="dims"></span></div>
+  <div class="row"><span>Volume</span><span id="vol"></span></div>
+  <div class="row"><span>Surface</span><span id="area"></span></div>
+  <div class="row"><span>Triangles</span><span id="tris"></span></div>
+  <div class="row"><span>Modèle fermé (étanche)</span><span id="tight"></span></div>
+  <div class="row"><span>Unité du fichier</span><span><select id="unit"><option value="mm">millimètre</option><option value="cm">centimètre</option><option value="in">pouce</option></select></span></div>
+  <div class="hint" id="unitHint"></div>
+  <div class="lab">Poids dans chaque matière</div>
+  <table id="all"></table>
+  <p class="note">Poids calculé d'après le volume du modèle et la densité de la matière, hors carottes de coulée et pierres. Un STL ou un OBJ ne précise pas son unité : millimètre par défaut.</p>
+</section>
+
+<div id="busy"><div></div></div>
+<div id="toast"></div>
+<input type="file" id="file" accept=".stl,.obj,.3mf,model/stl,model/obj,model/3mf,application/sla,application/octet-stream" hidden>
+<script src="viewer.js"></script>
+</body>
+</html>
