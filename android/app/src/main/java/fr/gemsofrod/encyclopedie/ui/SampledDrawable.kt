@@ -67,7 +67,7 @@ fun rememberSampledDrawablePainter(name: String?, targetSize: Dp): Painter? {
             sampleSize = sampleSize,
             placeholder = placeholder
         ).apply {
-            val ready = if (PhotoCache.decodeSynchronously) decode(resources, resId, key, sampleSize) else PhotoCache[key]
+            val ready = if (CaptureMode.active) decode(resources, resId, key, sampleSize) else PhotoCache[key]
             if (ready != null) show(ready)
         }
     } ?: return null

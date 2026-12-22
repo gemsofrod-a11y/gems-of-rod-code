@@ -17,12 +17,6 @@ internal object PhotoCache {
         override fun sizeOf(key: String, value: Bitmap): Int = (value.allocationByteCount / 1024).coerceAtLeast(1)
     }
 
-    /**
-     * Décodage immédiat plutôt qu'en arrière-plan : réservé aux tests de
-     * captures d'écran, qui dessinent l'écran sans attendre les photos.
-     */
-    var decodeSynchronously = false
-
     @Volatile
     private var gemSheetRef: SoftReference<Bitmap>? = null
 
@@ -48,4 +42,12 @@ internal object PhotoCache {
         }
         return bitmap?.also { cache.put(key, it) }
     }
+}
+
+/**
+ * Mode des tests de captures d'écran, qui dessinent l'écran sans attendre :
+ * photos décodées immédiatement plutôt qu'en arrière-plan, pierres immobiles.
+ */
+internal object CaptureMode {
+    var active = false
 }

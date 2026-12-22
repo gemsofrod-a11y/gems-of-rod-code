@@ -58,7 +58,7 @@ class ScreenshotTest {
         // `setContent` a déjà réalisé la composition/mesure/dessin initiaux
         // de façon synchrone, il suffit de vider les tâches en attente
         // (ripple, focus...) via le looper Robolectric directement.
-        advance(1200)
+        settle()
         val bitmap = composeTestRule.onRoot().captureToImage().asAndroidBitmap()
         FileOutputStream(File(outputDir, "$name.png")).use { out ->
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)

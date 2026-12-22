@@ -49,13 +49,13 @@ class FacetAtelierScreenshotTest {
         activity.setContent {
             GemsEncyclopedieTheme { Surface(modifier = Modifier.fillMaxSize(), content = content) }
         }
-        advance(1200)
+        settle()
         val root: View = activity.window.decorView
         val res = activity.resources.displayMetrics
         val w = res.widthPixels; val h = res.heightPixels
         root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
         root.layout(0, 0, w, h)
-        advance(200)
+        settle()
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bitmap))
         FileOutputStream(File(outputDir, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }

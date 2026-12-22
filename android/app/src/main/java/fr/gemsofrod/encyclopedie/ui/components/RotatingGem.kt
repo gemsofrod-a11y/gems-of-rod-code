@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.GemColorCategory
+import fr.gemsofrod.encyclopedie.ui.CaptureMode
 import fr.gemsofrod.encyclopedie.ui.PhotoCache
 import fr.gemsofrod.encyclopedie.ui.motion.LocalMotion3D
 import kotlinx.coroutines.Dispatchers
@@ -84,7 +85,7 @@ fun RotatingGem(
     var angle by remember { mutableFloatStateOf(phase) }
     var held by remember { mutableStateOf(false) }
 
-    if (motion && spinning) {
+    if (motion && spinning && !CaptureMode.active) {
         LaunchedEffect(Unit) {
             var last = 0L
             while (true) {
@@ -238,7 +239,7 @@ private fun rememberGemSheet(): State<ImageBitmap?> {
     val context = LocalContext.current
     val state = remember {
         mutableStateOf(
-            (if (PhotoCache.decodeSynchronously) loadGemSheet(context) else PhotoCache.gemSheet)?.asImageBitmap()
+            (if (CaptureMode.active) loadGemSheet(context) else PhotoCache.gemSheet)?.asImageBitmap()
         )
     }
     LaunchedEffect(Unit) {

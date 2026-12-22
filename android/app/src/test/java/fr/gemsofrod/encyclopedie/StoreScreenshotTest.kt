@@ -134,12 +134,12 @@ class StoreScreenshotTest {
                 }
             }
         }
-        advance(1200)
+        settle()
         val root: View = activity.window.decorView
         val dm = activity.resources.displayMetrics
         root.measure(View.MeasureSpec.makeMeasureSpec(dm.widthPixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(dm.heightPixels, View.MeasureSpec.EXACTLY))
         root.layout(0, 0, dm.widthPixels, dm.heightPixels)
-        advance(1200)
+        settle()
         val bmp = Bitmap.createBitmap(dm.widthPixels, dm.heightPixels, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bmp))
         FileOutputStream(File(out, "$name.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }

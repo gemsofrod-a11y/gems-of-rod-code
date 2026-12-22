@@ -30,7 +30,7 @@ fun rememberStockPhotoBitmap(fileName: String?, targetSize: Dp): Bitmap? {
     val key = "stock/$fileName@$targetPx"
     fun load() = PhotoCache.decode(key) { StockPhotoStorage.loadSampledBitmap(context, fileName, targetPx) }
     var bitmap by remember(key) {
-        mutableStateOf(if (fileName == null) null else if (PhotoCache.decodeSynchronously) load() else PhotoCache[key])
+        mutableStateOf(if (fileName == null) null else if (CaptureMode.active) load() else PhotoCache[key])
     }
     LaunchedEffect(key) {
         if (fileName != null && bitmap == null) bitmap = withContext(Dispatchers.IO) { load() }
