@@ -119,7 +119,6 @@
     <string name="price_calc_price_label">Цена/кар (€)</string>
     <string name="price_calc_exceeds_max">Указанная цена превышает максимум карточки (%1$s/кар).</string>
     <string name="price_calc_result">Оценочная стоимость: %1$s</string>
-    <string name="price_calc_button">Рассчитать</string>
 
     <!-- Минеральные семейства -->
     <string name="familles_title">Минеральные семейства</string>
@@ -1000,4 +999,9 @@
     <string name="facet_demo_c6">Выберите камень в списке: показатель преломления, дисперсия и цвет настроятся сами.</string>
     <string name="facet_demo_c7">Оттенок, насыщенность, светлота и плотность настраиваются под ваш камень.</string>
     <string name="facet_demo_c8">Три вида освещения: студия, солнце и мягкий свет. Изображением можно поделиться одним касанием.</string>
+    <string name="action_failed">Не удалось выполнить операцию. Проверьте свободное место на телефоне и повторите попытку.</string>
+    <string name="link_open_error">Нет приложения, которое может открыть эту ссылку.</string>
+    <string name="theme_animations_title">3D-анимация</string>
+    <string name="theme_animations_subtitle">Объёмные карточки, вращающиеся камни и поворот страниц. Отключите для более простого вида или экономии заряда.</string>
+    <string name="stock_date_placeholder">ДД/ММ/ГГГГ</string>
 </resources>

@@ -11,7 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -21,12 +20,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -36,6 +34,7 @@ import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.Supplier
 import fr.gemsofrod.encyclopedie.data.SupplierRepository
 import fr.gemsofrod.encyclopedie.data.SupplierType
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 
 /** Ajout ou édition d'une fiche fournisseur — même patron que [ClientFormScreen], avec un sélecteur de type en plus. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,22 +42,18 @@ import fr.gemsofrod.encyclopedie.data.SupplierType
 fun SupplierFormScreen(supplierId: String?, onSaveComplete: () -> Unit, onBackClick: () -> Unit) {
     val existing = remember(supplierId) { supplierId?.let { SupplierRepository.supplierById(it) } }
 
-    var nom by remember { mutableStateOf(existing?.nom ?: "") }
-    var type by remember { mutableStateOf(existing?.type ?: SupplierType.NEGOCIANT) }
-    var telephone by remember { mutableStateOf(existing?.telephone ?: "") }
-    var email by remember { mutableStateOf(existing?.email ?: "") }
-    var pays by remember { mutableStateOf(existing?.pays ?: "") }
-    var notes by remember { mutableStateOf(existing?.notes ?: "") }
+    var nom by rememberSaveable { mutableStateOf(existing?.nom ?: "") }
+    var type by rememberSaveable { mutableStateOf(existing?.type ?: SupplierType.NEGOCIANT) }
+    var telephone by rememberSaveable { mutableStateOf(existing?.telephone ?: "") }
+    var email by rememberSaveable { mutableStateOf(existing?.email ?: "") }
+    var pays by rememberSaveable { mutableStateOf(existing?.pays ?: "") }
+    var notes by rememberSaveable { mutableStateOf(existing?.notes ?: "") }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(if (existing == null) R.string.supplier_form_title_add else R.string.supplier_form_title_edit)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
+            GemTopBar(
+                title = stringResource(if (existing == null) R.string.supplier_form_title_add else R.string.supplier_form_title_edit),
+                onBackClick = onBackClick,
                 actions = {
                     IconButton(
                         enabled = nom.isNotBlank(),
@@ -79,11 +74,7 @@ fun SupplierFormScreen(supplierId: String?, onSaveComplete: () -> Unit, onBackCl
                     ) {
                         Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.supplier_save_button))
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
+                }
             )
         },
         containerColor = MaterialTheme.colorScheme.background

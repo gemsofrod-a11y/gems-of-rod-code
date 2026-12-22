@@ -1,5 +1,6 @@
 package fr.gemsofrod.encyclopedie.ui.navigation
 
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -10,12 +11,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -32,20 +34,35 @@ import fr.gemsofrod.encyclopedie.data.GemOrigins
 import fr.gemsofrod.encyclopedie.data.GemsRepository
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localizedBadgeTitle
+import fr.gemsofrod.encyclopedie.ui.localizedLabel
 import fr.gemsofrod.encyclopedie.ui.screens.AchievementsScreen
 import fr.gemsofrod.encyclopedie.ui.screens.AnalyseScreen
-import fr.gemsofrod.encyclopedie.ui.screens.FacetAtelierScreen
-import fr.gemsofrod.encyclopedie.ui.screens.CertificateScreen
-import fr.gemsofrod.encyclopedie.ui.screens.ColorListScreen
-import fr.gemsofrod.encyclopedie.ui.screens.FamillesListScreen
-import fr.gemsofrod.encyclopedie.ui.screens.FavoritesScreen
+import fr.gemsofrod.encyclopedie.ui.screens.AssociationDetailScreen
+import fr.gemsofrod.encyclopedie.ui.screens.AssociationsListScreen
+import fr.gemsofrod.encyclopedie.ui.screens.BuyingGuidesScreen
 import fr.gemsofrod.encyclopedie.ui.screens.CatalogComparisonCategory
 import fr.gemsofrod.encyclopedie.ui.screens.CatalogComparisonScreen
+import fr.gemsofrod.encyclopedie.ui.screens.CertificateScreen
+import fr.gemsofrod.encyclopedie.ui.screens.ClientDetailScreen
+import fr.gemsofrod.encyclopedie.ui.screens.ClientFormScreen
+import fr.gemsofrod.encyclopedie.ui.screens.ClientListScreen
+import fr.gemsofrod.encyclopedie.ui.screens.ColorListScreen
+import fr.gemsofrod.encyclopedie.ui.screens.CoquillageClassificationScreen
+import fr.gemsofrod.encyclopedie.ui.screens.CoquillageDetailScreen
+import fr.gemsofrod.encyclopedie.ui.screens.CoquillagesMenuScreen
+import fr.gemsofrod.encyclopedie.ui.screens.CrystalSystemsScreen
+import fr.gemsofrod.encyclopedie.ui.screens.DiamondGradingScreen
+import fr.gemsofrod.encyclopedie.ui.screens.FacetAtelierScreen
+import fr.gemsofrod.encyclopedie.ui.screens.FamillesListScreen
+import fr.gemsofrod.encyclopedie.ui.screens.FavoritesScreen
+import fr.gemsofrod.encyclopedie.ui.screens.FossileClassificationScreen
+import fr.gemsofrod.encyclopedie.ui.screens.FossileDetailScreen
+import fr.gemsofrod.encyclopedie.ui.screens.FossilesMenuScreen
 import fr.gemsofrod.encyclopedie.ui.screens.GemComparisonScreen
 import fr.gemsofrod.encyclopedie.ui.screens.GemDetailScreen
 import fr.gemsofrod.encyclopedie.ui.screens.GemmologieMenuScreen
-import fr.gemsofrod.encyclopedie.ui.screens.GlobalSearchScreen
 import fr.gemsofrod.encyclopedie.ui.screens.GemsListScreen
+import fr.gemsofrod.encyclopedie.ui.screens.GlobalSearchScreen
 import fr.gemsofrod.encyclopedie.ui.screens.GlossaryScreen
 import fr.gemsofrod.encyclopedie.ui.screens.GuidedAnalysisScreen
 import fr.gemsofrod.encyclopedie.ui.screens.HomeScreen
@@ -55,11 +72,10 @@ import fr.gemsofrod.encyclopedie.ui.screens.LabNotebookDetailScreen
 import fr.gemsofrod.encyclopedie.ui.screens.LabNotebookFormScreen
 import fr.gemsofrod.encyclopedie.ui.screens.LabNotebookScreen
 import fr.gemsofrod.encyclopedie.ui.screens.LanguageScreen
+import fr.gemsofrod.encyclopedie.ui.screens.LapidaireScreen
 import fr.gemsofrod.encyclopedie.ui.screens.LearningPathScreen
 import fr.gemsofrod.encyclopedie.ui.screens.LegendaryMapScreen
 import fr.gemsofrod.encyclopedie.ui.screens.LegendaryRiddleScreen
-import fr.gemsofrod.encyclopedie.ui.screens.AssociationDetailScreen
-import fr.gemsofrod.encyclopedie.ui.screens.AssociationsListScreen
 import fr.gemsofrod.encyclopedie.ui.screens.LithotherapieAllGemsScreen
 import fr.gemsofrod.encyclopedie.ui.screens.LithotherapieDetailScreen
 import fr.gemsofrod.encyclopedie.ui.screens.LithotherapieGemsScreen
@@ -67,45 +83,33 @@ import fr.gemsofrod.encyclopedie.ui.screens.LithotherapieInfoScreen
 import fr.gemsofrod.encyclopedie.ui.screens.LithotherapieLabelListScreen
 import fr.gemsofrod.encyclopedie.ui.screens.LithotherapieMenuScreen
 import fr.gemsofrod.encyclopedie.ui.screens.LithotherapieSchemes
-import fr.gemsofrod.encyclopedie.ui.screens.FossileClassificationScreen
-import fr.gemsofrod.encyclopedie.ui.screens.FossileDetailScreen
-import fr.gemsofrod.encyclopedie.ui.screens.FossilesMenuScreen
-import fr.gemsofrod.encyclopedie.ui.screens.CoquillageClassificationScreen
-import fr.gemsofrod.encyclopedie.ui.screens.CoquillageDetailScreen
-import fr.gemsofrod.encyclopedie.ui.screens.CoquillagesMenuScreen
 import fr.gemsofrod.encyclopedie.ui.screens.MeteoriteClassificationScreen
 import fr.gemsofrod.encyclopedie.ui.screens.MeteoriteDetailScreen
 import fr.gemsofrod.encyclopedie.ui.screens.MeteoritesMenuScreen
+import fr.gemsofrod.encyclopedie.ui.screens.MineralFormationScreen
+import fr.gemsofrod.encyclopedie.ui.screens.NuancierScreen
 import fr.gemsofrod.encyclopedie.ui.screens.PaysListScreen
 import fr.gemsofrod.encyclopedie.ui.screens.QuizScreen
-import fr.gemsofrod.encyclopedie.ui.screens.NuancierScreen
-import fr.gemsofrod.encyclopedie.ui.screens.DiamondGradingScreen
-import fr.gemsofrod.encyclopedie.ui.screens.CrystalSystemsScreen
 import fr.gemsofrod.encyclopedie.ui.screens.ReflectivityMeterScreen
+import fr.gemsofrod.encyclopedie.ui.screens.RingConfiguratorScreen
+import fr.gemsofrod.encyclopedie.ui.screens.RochesMeresScreen
 import fr.gemsofrod.encyclopedie.ui.screens.StockDashboardScreen
 import fr.gemsofrod.encyclopedie.ui.screens.StockDetailScreen
 import fr.gemsofrod.encyclopedie.ui.screens.StockFormScreen
 import fr.gemsofrod.encyclopedie.ui.screens.StockListScreen
 import fr.gemsofrod.encyclopedie.ui.screens.StockSalesHistoryScreen
-import fr.gemsofrod.encyclopedie.ui.screens.ClientDetailScreen
-import fr.gemsofrod.encyclopedie.ui.screens.ClientFormScreen
-import fr.gemsofrod.encyclopedie.ui.screens.ClientListScreen
-import fr.gemsofrod.encyclopedie.ui.screens.LapidaireScreen
-import fr.gemsofrod.encyclopedie.ui.screens.RochesMeresScreen
 import fr.gemsofrod.encyclopedie.ui.screens.SupplierDetailScreen
 import fr.gemsofrod.encyclopedie.ui.screens.SupplierFormScreen
 import fr.gemsofrod.encyclopedie.ui.screens.SupplierListScreen
 import fr.gemsofrod.encyclopedie.ui.screens.ThemeScreen
 import fr.gemsofrod.encyclopedie.ui.screens.TreatmentsScreen
-import fr.gemsofrod.encyclopedie.ui.screens.BuyingGuidesScreen
-import fr.gemsofrod.encyclopedie.ui.screens.MineralFormationScreen
-import fr.gemsofrod.encyclopedie.ui.screens.RingConfiguratorScreen
-import fr.gemsofrod.encyclopedie.ui.localizedLabel
-import kotlinx.coroutines.delay
 import java.net.URLDecoder
 import java.net.URLEncoder
+import kotlinx.coroutines.flow.filter
 
 private const val NAV_TRANSITION_MS = 360
+private const val NAV_FAR_SCALE = 0.86f
+private const val NAV_NEAR_SCALE = 1.08f
 private val NAV_TRANSITION_ORIGIN = TransformOrigin(0.82f, 0.18f)
 
 private object Routes {
@@ -230,15 +234,14 @@ private fun AchievementUnlockNotifier(snackbarHostState: SnackbarHostState) {
     val badgeTitles = Achievements.BADGES.associate { it.id to localizedBadgeTitle(it) }
     val badgeEmojis = remember { Achievements.BADGES.associate { it.id to it.emoji } }
 
-    LaunchedEffect(Unit) {
-        while (true) {
-            val badgeId = AchievementsRepository.consumePendingUnlock()
-            if (badgeId != null) {
-                val title = badgeTitles[badgeId].orEmpty()
-                val emoji = badgeEmojis[badgeId].orEmpty()
-                snackbarHostState.showSnackbar(String.format(unlockedFormat, emoji, title))
-            } else {
-                delay(250)
+    LaunchedEffect(badgeTitles, unlockedFormat) {
+        // Attend un déblocage sans réveiller l'app en boucle quand il ne se passe rien.
+        snapshotFlow { AchievementsRepository.hasPendingUnlock }.filter { it }.collect {
+            while (true) {
+                val badgeId = AchievementsRepository.consumePendingUnlock() ?: break
+                snackbarHostState.showSnackbar(
+                    String.format(unlockedFormat, badgeEmojis[badgeId].orEmpty(), badgeTitles[badgeId].orEmpty())
+                )
             }
         }
     }
@@ -253,33 +256,24 @@ fun GemsNavGraph(navController: NavHostController = rememberNavController()) {
     NavHost(
         navController = navController,
         startDestination = Routes.HOME,
-        // Effet "écrin qui s'ouvre" : l'écran entrant apparaît en zoom-fondu
-        // depuis un point ancré en haut à droite, comme un coffret qu'on
-        // entrouvre, plutôt qu'un simple glissement latéral. Pas de vrai
-        // clip circulaire (non disponible nativement dans les transitions
-        // de Navigation Compose) : le zoom-fondu ancré donne la même
-        // sensation d'ouverture.
+        // Effet « écrin qui s'ouvre », en profondeur : l'écran suivant monte
+        // du fond, depuis le haut à droite, pendant que l'écran quitté passe
+        // devant l'œil en grandissant ; le retour refait le chemin inverse.
         enterTransition = {
-            fadeIn(animationSpec = tween(NAV_TRANSITION_MS)) +
-                scaleIn(
-                    animationSpec = tween(NAV_TRANSITION_MS),
-                    initialScale = 0.86f,
-                    transformOrigin = NAV_TRANSITION_ORIGIN
-                )
+            fadeIn(tween(NAV_TRANSITION_MS)) +
+                scaleIn(tween(NAV_TRANSITION_MS, easing = FastOutSlowInEasing), NAV_FAR_SCALE, NAV_TRANSITION_ORIGIN)
         },
         exitTransition = {
-            fadeOut(animationSpec = tween(NAV_TRANSITION_MS))
+            fadeOut(tween(NAV_TRANSITION_MS / 2)) +
+                scaleOut(tween(NAV_TRANSITION_MS, easing = FastOutSlowInEasing), NAV_NEAR_SCALE, NAV_TRANSITION_ORIGIN)
         },
         popEnterTransition = {
-            fadeIn(animationSpec = tween(NAV_TRANSITION_MS))
+            fadeIn(tween(NAV_TRANSITION_MS)) +
+                scaleIn(tween(NAV_TRANSITION_MS, easing = FastOutSlowInEasing), NAV_NEAR_SCALE, NAV_TRANSITION_ORIGIN)
         },
         popExitTransition = {
-            fadeOut(animationSpec = tween(NAV_TRANSITION_MS)) +
-                scaleOut(
-                    animationSpec = tween(NAV_TRANSITION_MS),
-                    targetScale = 0.86f,
-                    transformOrigin = NAV_TRANSITION_ORIGIN
-                )
+            fadeOut(tween(NAV_TRANSITION_MS / 2)) +
+                scaleOut(tween(NAV_TRANSITION_MS, easing = FastOutSlowInEasing), NAV_FAR_SCALE, NAV_TRANSITION_ORIGIN)
         }
     ) {
         composable(Routes.HOME) {
@@ -298,7 +292,8 @@ fun GemsNavGraph(navController: NavHostController = rememberNavController()) {
                 onLabClick = { navController.navigate(Routes.LAB_MENU) },
                 onLapidaireClick = { navController.navigate(Routes.LAPIDAIRE) },
                 onFacetAtelierClick = { navController.navigate(Routes.FACET_ATELIER) },
-                onSearchClick = { navController.navigate(Routes.GLOBAL_SEARCH) }
+                onSearchClick = { navController.navigate(Routes.GLOBAL_SEARCH) },
+                onGemOfDayClick = { gemId -> navController.navigate(Routes.gemDetail(gemId)) }
             )
         }
         composable(Routes.GLOBAL_SEARCH) {

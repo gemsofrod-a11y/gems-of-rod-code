@@ -2,7 +2,6 @@ package fr.gemsofrod.encyclopedie
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.os.Looper
 import android.view.View
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
@@ -32,7 +31,6 @@ import org.junit.Assume
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -80,12 +78,12 @@ class FacetDemoVideoTest {
                 }
             }
         }
-        repeat(3) { shadowOf(Looper.getMainLooper()).idle() }
+        advance(80)
         val root: View = activity.window.decorView
         val dm = activity.resources.displayMetrics
         root.measure(View.MeasureSpec.makeMeasureSpec(dm.widthPixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(dm.heightPixels, View.MeasureSpec.EXACTLY))
         root.layout(0, 0, dm.widthPixels, dm.heightPixels)
-        shadowOf(Looper.getMainLooper()).idle()
+        advance(48)
         val bmp = Bitmap.createBitmap(dm.widthPixels, dm.heightPixels, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bmp))
         FileOutputStream(File(out, "f%04d.png".format(n++))).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -123,6 +121,7 @@ class FacetDemoVideoTest {
     @Test
     fun video() {
         Assume.assumeTrue(System.getenv("FACET_VIDEO") == "1")
+        prepareScreenCapture()
         activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         val bril = FacetPresets.brilliantRound
 

@@ -119,7 +119,6 @@
     <string name="price_calc_price_label">Preis/ct (€)</string>
     <string name="price_calc_exceeds_max">Der angegebene Preis überschreitet das Maximum des Datenblatts (%1$s/ct).</string>
     <string name="price_calc_result">Geschätzter Wert: %1$s</string>
-    <string name="price_calc_button">Berechnen</string>
 
     <!-- Mineralfamilien -->
     <string name="familles_title">Mineralfamilien</string>
@@ -1000,4 +999,9 @@
     <string name="facet_demo_c6">Wählen Sie den Stein in der Liste: Brechungsindex, Dispersion und Farbe stellen sich selbst ein.</string>
     <string name="facet_demo_c7">Farbton, Sättigung, Helligkeit und Dichte bleiben einstellbar, passend zu Ihrem Stein.</string>
     <string name="facet_demo_c8">Drei Beleuchtungen: Studio, Sonne und weiches Licht. Das Bild lässt sich mit einem Tipp teilen.</string>
+    <string name="action_failed">Der Vorgang ist fehlgeschlagen. Prüfen Sie den freien Speicher des Telefons und versuchen Sie es erneut.</string>
+    <string name="link_open_error">Keine App kann diesen Link öffnen.</string>
+    <string name="theme_animations_title">3D-Animationen</string>
+    <string name="theme_animations_subtitle">Karten im Relief, sich drehende Steine und schwenkende Seiten. Für eine schlichtere Ansicht oder zum Akkusparen ausschalten.</string>
+    <string name="stock_date_placeholder">TT/MM/JJJJ</string>
 </resources>

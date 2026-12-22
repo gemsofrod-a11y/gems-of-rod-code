@@ -2,7 +2,6 @@ package fr.gemsofrod.encyclopedie
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.os.Looper
 import android.view.View
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,7 +20,6 @@ import fr.gemsofrod.encyclopedie.ui.theme.GemsEncyclopedieTheme
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -46,17 +44,18 @@ class FacetAtelierScreenshotTest {
     private val outputDir = File("build/outputs/facet-screenshots").apply { mkdirs() }
 
     private fun capture(name: String, content: @Composable () -> Unit) {
+        prepareScreenCapture()
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         activity.setContent {
             GemsEncyclopedieTheme { Surface(modifier = Modifier.fillMaxSize(), content = content) }
         }
-        repeat(3) { shadowOf(Looper.getMainLooper()).idle() }
+        advance(1200)
         val root: View = activity.window.decorView
         val res = activity.resources.displayMetrics
         val w = res.widthPixels; val h = res.heightPixels
         root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
         root.layout(0, 0, w, h)
-        shadowOf(Looper.getMainLooper()).idle()
+        advance(200)
         val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bitmap))
         FileOutputStream(File(outputDir, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }

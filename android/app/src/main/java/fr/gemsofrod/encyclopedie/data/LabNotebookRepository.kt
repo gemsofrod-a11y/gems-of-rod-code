@@ -3,7 +3,6 @@ package fr.gemsofrod.encyclopedie.data
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.runtime.mutableStateListOf
-import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
@@ -29,9 +28,9 @@ private fun AnalysisCriteria.toJson(): JSONObject = JSONObject().apply {
     eclat?.let { put("eclat", it) }
     clivage?.let { put("clivage", it) }
     systemeCristallin?.let { put("systemeCristallin", it) }
-    durete?.let { put("durete", it) }
-    densite?.let { put("densite", it) }
-    indiceRefraction?.let { put("indiceRefraction", it) }
+    durete?.takeIf { it.isFinite() }?.let { put("durete", it) }
+    densite?.takeIf { it.isFinite() }?.let { put("densite", it) }
+    indiceRefraction?.takeIf { it.isFinite() }?.let { put("indiceRefraction", it) }
     pleochroisme?.let { put("pleochroisme", it) }
     fluorescence?.let { put("fluorescence", it) }
     typeInclusion?.let { put("typeInclusion", it) }
@@ -86,15 +85,7 @@ object LabNotebookRepository {
         if (prefs != null) return
         val sharedPrefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs = sharedPrefs
-        val raw = sharedPrefs.getString(KEY_SAMPLES, null)
-        if (raw != null) {
-            runCatching {
-                val array = JSONArray(raw)
-                for (i in 0 until array.length()) {
-                    samples.add(sampleFromJson(array.getJSONObject(i)))
-                }
-            }
-        }
+        samples.addAll(sharedPrefs.readJsonList(KEY_SAMPLES, ::sampleFromJson))
     }
 
     /** Échantillons du carnet, du plus récemment ajouté au plus ancien. */
@@ -122,8 +113,6 @@ object LabNotebookRepository {
     }
 
     private fun persist() {
-        val array = JSONArray()
-        samples.forEach { array.put(it.toJson()) }
-        prefs?.edit()?.putString(KEY_SAMPLES, array.toString())?.apply()
+        prefs?.writeJsonList(KEY_SAMPLES, samples) { it.toJson() }
     }
 }

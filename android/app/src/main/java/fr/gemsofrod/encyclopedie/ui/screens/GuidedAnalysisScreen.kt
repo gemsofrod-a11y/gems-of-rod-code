@@ -11,22 +11,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -42,8 +35,10 @@ import fr.gemsofrod.encyclopedie.data.AnalysisVocabulary
 import fr.gemsofrod.encyclopedie.data.GemAnalyzer
 import fr.gemsofrod.encyclopedie.data.GemColorCategory
 import fr.gemsofrod.encyclopedie.data.GuidedAnalysisState
+import fr.gemsofrod.encyclopedie.data.toDecimalOrNull
 import fr.gemsofrod.encyclopedie.ui.components.AnalysisResultRow
 import fr.gemsofrod.encyclopedie.ui.components.DropdownField
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localizedLabel
 
@@ -58,7 +53,6 @@ private const val TOTAL_STEPS = 11
  * les mêmes critères ([AnalysisCriteria]) que l'analyse rapide
  * ([AnalyseScreen]) : seule la présentation diffère.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GuidedAnalysisScreen(onGemClick: (String) -> Unit, onBackClick: () -> Unit) {
     var stepIndex by GuidedAnalysisState.stepIndex
@@ -77,7 +71,7 @@ fun GuidedAnalysisScreen(onGemClick: (String) -> Unit, onBackClick: () -> Unit) 
 
     val systemesCristallins = remember { GemAnalyzer.systemesCristallins() }
 
-    fun parseDecimal(input: String): Double? = input.trim().replace(',', '.').toDoubleOrNull()
+    fun parseDecimal(input: String): Double? = input.toDecimalOrNull()
 
     fun currentCriteria() = AnalysisCriteria(
         couleur = couleur,
@@ -111,18 +105,7 @@ fun GuidedAnalysisScreen(onGemClick: (String) -> Unit, onBackClick: () -> Unit) 
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.lab_guided_analysis_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = stringResource(R.string.lab_guided_analysis_title), onBackClick = onBackClick)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->

@@ -16,7 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -26,7 +25,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,8 +33,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -62,15 +58,17 @@ import fr.gemsofrod.encyclopedie.data.StockLabelPdfGenerator
 import fr.gemsofrod.encyclopedie.data.StockPhotoStorage
 import fr.gemsofrod.encyclopedie.data.StockRepository
 import fr.gemsofrod.encyclopedie.data.StockStatus
+import fr.gemsofrod.encyclopedie.ui.components.FullscreenBitmapPhoto
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.printPdfFile
 import fr.gemsofrod.encyclopedie.ui.rememberStockPhotoBitmap
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import fr.gemsofrod.encyclopedie.ui.reportingFailure
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Locale
-import fr.gemsofrod.encyclopedie.ui.components.FullscreenBitmapPhoto
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private val displayDateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.FRANCE)
 
@@ -79,7 +77,6 @@ private val displayDateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.FRANCE)
  * édition et suppression — même patron que [LabNotebookDetailScreen], pour
  * une gestion commerciale plutôt qu'un journal d'observations.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StockDetailScreen(
     itemId: String,
@@ -106,13 +103,9 @@ fun StockDetailScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(item.nom) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
+            GemTopBar(
+                title = item.nom,
+                onBackClick = onBackClick,
                 actions = {
                     IconButton(onClick = { onEditClick(item.id) }) {
                         Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.stock_edit_button))
@@ -120,11 +113,7 @@ fun StockDetailScreen(
                     IconButton(onClick = { showDeleteConfirm = true }) {
                         Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.stock_delete_button))
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
+                }
             )
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -435,11 +424,11 @@ private fun StockSaleCard(item: StockItem, onMarkSold: (String) -> Unit, onUpdat
                     onUpdateInvoiceInfo(updated)
                     isGenerating = true
                     scope.launch {
-                        val file = withContext(Dispatchers.IO) {
-                            StockInvoicePdfGenerator.generate(context, updated)
+                        context.reportingFailure {
+                            val file = withContext(Dispatchers.IO) { StockInvoicePdfGenerator.generate(context, updated) }
+                            printPdfFile(context, file, updated.nom.ifBlank { updated.id })
                         }
                         isGenerating = false
-                        printPdfFile(context, file, updated.nom.ifBlank { updated.id })
                     }
                 }) {
                     Text(stringResource(R.string.stock_invoice_edit_confirm))
@@ -537,11 +526,11 @@ private fun StockLabelCard(item: StockItem) {
                 onClick = {
                     isPrinting = true
                     scope.launch {
-                        val file = withContext(Dispatchers.IO) {
-                            StockLabelPdfGenerator.generate(context, item, codeType)
+                        context.reportingFailure {
+                            val file = withContext(Dispatchers.IO) { StockLabelPdfGenerator.generate(context, item, codeType) }
+                            printPdfFile(context, file, item.nom.ifBlank { item.id })
                         }
                         isPrinting = false
-                        printPdfFile(context, file, item.nom.ifBlank { item.id })
                     }
                 },
                 modifier = Modifier.fillMaxWidth()

@@ -182,10 +182,7 @@ class GemOfDayWidgetProvider : AppWidgetProvider() {
         }
 
         private fun updateWidgetInternal(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int) {
-            val gems = GemsRepository.gems
-            if (gems.isEmpty()) return
-
-            val gemOfDay = gems[LocalDate.now().dayOfYear % gems.size]
+            val gemOfDay = GemsRepository.gemOfDay(LocalDate.now().dayOfYear)
             val languageCode = LanguageRepository.getLanguage(context).code
             val localizedGem = GemLocalization.localize(gemOfDay, languageCode)
             val labelContext = localizedContext(context)

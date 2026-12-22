@@ -3,7 +3,6 @@ package fr.gemsofrod.encyclopedie.data
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.runtime.mutableStateListOf
-import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
@@ -49,7 +48,7 @@ data class StockItem(
 )
 
 private fun JSONObject.stringOrEmpty(key: String): String = optString(key, "")
-private fun JSONObject.doubleOrNull(key: String): Double? = if (has(key) && !isNull(key)) getDouble(key) else null
+private fun JSONObject.doubleOrNull(key: String): Double? = if (has(key) && !isNull(key)) getDouble(key).takeIf { it.isFinite() } else null
 private fun JSONObject.longOrNull(key: String): Long? = if (has(key) && !isNull(key)) getLong(key) else null
 
 private fun StockItem.toJson(): JSONObject = JSONObject().apply {
@@ -57,7 +56,7 @@ private fun StockItem.toJson(): JSONObject = JSONObject().apply {
     put("nom", nom)
     put("reference", reference)
     catalogGemId?.let { put("catalogGemId", it) }
-    poidsCarats?.let { put("poidsCarats", it) }
+    poidsCarats?.takeIf { it.isFinite() }?.let { put("poidsCarats", it) }
     put("taille", taille)
     put("couleur", couleur)
     put("purete", purete)
@@ -66,8 +65,8 @@ private fun StockItem.toJson(): JSONObject = JSONObject().apply {
     put("laboratoire", laboratoire)
     put("fournisseur", fournisseur)
     dateAchatMillis?.let { put("dateAchatMillis", it) }
-    coutAchat?.let { put("coutAchat", it) }
-    prixVente?.let { put("prixVente", it) }
+    coutAchat?.takeIf { it.isFinite() }?.let { put("coutAchat", it) }
+    prixVente?.takeIf { it.isFinite() }?.let { put("prixVente", it) }
     put("statut", statut.name)
     put("notes", notes)
     photoFileName?.let { put("photoFileName", it) }
@@ -111,21 +110,14 @@ private fun itemFromJson(obj: JSONObject): StockItem = StockItem(
  */
 object StockRepository {
     private var prefs: SharedPreferences? = null
+    private var batching = false
     private val items = mutableStateListOf<StockItem>()
 
     fun init(context: Context) {
         if (prefs != null) return
         val sharedPrefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs = sharedPrefs
-        val raw = sharedPrefs.getString(KEY_ITEMS, null)
-        if (raw != null) {
-            runCatching {
-                val array = JSONArray(raw)
-                for (i in 0 until array.length()) {
-                    items.add(itemFromJson(array.getJSONObject(i)))
-                }
-            }
-        }
+        items.addAll(sharedPrefs.readJsonList(KEY_ITEMS, ::itemFromJson))
     }
 
     /** Fiches de stock, de la plus récemment ajoutée à la plus ancienne. */
@@ -152,9 +144,23 @@ object StockRepository {
         persist()
     }
 
+    /**
+     * Regroupe plusieurs modifications (import de fichier) en une seule
+     * écriture, au lieu de réenregistrer tout le stock à chaque ligne.
+     */
+    @Synchronized
+    fun batch(block: () -> Unit) {
+        batching = true
+        try {
+            block()
+        } finally {
+            batching = false
+            persist()
+        }
+    }
+
     private fun persist() {
-        val array = JSONArray()
-        items.forEach { array.put(it.toJson()) }
-        prefs?.edit()?.putString(KEY_ITEMS, array.toString())?.apply()
+        if (batching) return
+        prefs?.writeJsonList(KEY_ITEMS, items) { it.toJson() }
     }
 }

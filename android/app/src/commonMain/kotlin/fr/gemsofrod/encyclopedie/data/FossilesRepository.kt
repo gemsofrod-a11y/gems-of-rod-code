@@ -464,7 +464,9 @@ object FossilesRepository {
 
     fun all(): List<Fossile> = fossiles
 
-    fun byId(id: String): Fossile? = fossiles.firstOrNull { it.id == id }
+    private val index: Map<String, Fossile> by lazy { fossiles.associateBy { it.id } }
+
+    fun byId(id: String): Fossile? = index[id]
 
     fun byFamille(famille: FossileFamille): List<Fossile> = fossiles.filter { it.famille == famille }
 }

@@ -10,18 +10,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -31,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.LithoInfoListItem
 import fr.gemsofrod.encyclopedie.data.LithotherapieInfo
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 
 /**
  * Écran de contenu éditorial statique pour un sujet Lithothérapie donné
@@ -38,7 +34,6 @@ import fr.gemsofrod.encyclopedie.data.LithotherapieInfo
  * chaque recomposition dans la langue d'interface courante (`LocalConfiguration`),
  * donc mis à jour automatiquement lors d'un changement de langue.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LithotherapieInfoScreen(topic: String, onBackClick: () -> Unit) {
     val languageCode = LocalConfiguration.current.locales[0].language
@@ -51,18 +46,7 @@ fun LithotherapieInfoScreen(topic: String, onBackClick: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(titleRes)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = stringResource(titleRes), onBackClick = onBackClick)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->

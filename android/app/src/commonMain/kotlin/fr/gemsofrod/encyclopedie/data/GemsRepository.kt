@@ -3781,7 +3781,12 @@ object GemsRepository {
     fun byColor(color: GemColorCategory): List<Gem> =
         minerals().filter { it.couleur == color }.sortedBy { it.nom }
 
-    fun byId(id: String): Gem? = gems.firstOrNull { it.id == id }
+    private val index: Map<String, Gem> by lazy { gems.associateBy { it.id } }
+
+    fun byId(id: String): Gem? = index[id]
+
+    /** Gemme du jour : la même sur l'accueil et sur le widget, et une autre chaque jour de l'année. */
+    fun gemOfDay(dayOfYear: Int): Gem = gems[dayOfYear % gems.size]
 
     fun countByColor(color: GemColorCategory): Int = minerals().count { it.couleur == color }
 

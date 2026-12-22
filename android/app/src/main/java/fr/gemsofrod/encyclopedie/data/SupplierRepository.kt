@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.runtime.mutableStateListOf
 import fr.gemsofrod.encyclopedie.R
-import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
@@ -74,15 +73,7 @@ object SupplierRepository {
         if (prefs != null) return
         val sharedPrefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs = sharedPrefs
-        val raw = sharedPrefs.getString(KEY_SUPPLIERS, null)
-        if (raw != null) {
-            runCatching {
-                val array = JSONArray(raw)
-                for (i in 0 until array.length()) {
-                    suppliers.add(supplierFromJson(array.getJSONObject(i)))
-                }
-            }
-        }
+        suppliers.addAll(sharedPrefs.readJsonList(KEY_SUPPLIERS, ::supplierFromJson))
     }
 
     /** Fournisseurs triés par ordre alphabétique de nom. */
@@ -110,8 +101,6 @@ object SupplierRepository {
     }
 
     private fun persist() {
-        val array = JSONArray()
-        suppliers.forEach { array.put(it.toJson()) }
-        prefs?.edit()?.putString(KEY_SUPPLIERS, array.toString())?.apply()
+        prefs?.writeJsonList(KEY_SUPPLIERS, suppliers) { it.toJson() }
     }
 }

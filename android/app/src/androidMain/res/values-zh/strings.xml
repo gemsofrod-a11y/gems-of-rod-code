@@ -119,7 +119,6 @@
     <string name="price_calc_price_label">价格/克拉（€）</string>
     <string name="price_calc_exceeds_max">所输入的价格超过了该卡片的最大值（%1$s/克拉）。</string>
     <string name="price_calc_result">估算价值：%1$s</string>
-    <string name="price_calc_button">计算</string>
 
     <!-- 矿物族 -->
     <string name="familles_title">矿物族</string>
@@ -1000,4 +999,9 @@
     <string name="facet_demo_c6">从列表中选择宝石：折射率、色散和颜色会自动设定。</string>
     <string name="facet_demo_c7">色调、饱和度、明度和浓度仍可调节，以贴近您的宝石。</string>
     <string name="facet_demo_c8">三种照明：影棚、阳光和柔光。一键即可分享图片。</string>
+    <string name="action_failed">操作失败。请检查手机的可用空间后重试。</string>
+    <string name="link_open_error">没有应用可以打开此链接。</string>
+    <string name="theme_animations_title">3D 动画</string>
+    <string name="theme_animations_subtitle">立体卡片、旋转的宝石和翻转的页面。关闭后界面更简洁，也更省电。</string>
+    <string name="stock_date_placeholder">日/月/年 (DD/MM/YYYY)</string>
 </resources>

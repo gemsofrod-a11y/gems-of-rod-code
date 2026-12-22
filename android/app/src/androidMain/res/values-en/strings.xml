@@ -119,7 +119,6 @@
     <string name="price_calc_price_label">Price/ct (€)</string>
     <string name="price_calc_exceeds_max">The price entered exceeds the sheet\'s maximum (%1$s/ct).</string>
     <string name="price_calc_result">Estimated value: %1$s</string>
-    <string name="price_calc_button">Calculate</string>
 
     <!-- Mineral families -->
     <string name="familles_title">Mineral Families</string>
@@ -1000,4 +999,9 @@
     <string name="facet_demo_c6">Pick the stone from the list: index, dispersion and colour set themselves.</string>
     <string name="facet_demo_c7">Hue, saturation, lightness and density stay adjustable to match your stone.</string>
     <string name="facet_demo_c8">Three lightings: studio, sun and soft light. Share the image in one tap.</string>
+    <string name="action_failed">The operation failed. Try again after checking the free space on your phone.</string>
+    <string name="link_open_error">No app on this phone can open this link.</string>
+    <string name="theme_animations_title">3D animations</string>
+    <string name="theme_animations_subtitle">Cards in relief, rotating gems and turning pages. Switch off for a plainer display or to save battery.</string>
+    <string name="stock_date_placeholder">DD/MM/YYYY</string>
 </resources>

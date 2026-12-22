@@ -462,5 +462,7 @@ object AssociationsRepository {
 
     fun all(): List<Association> = associations
 
-    fun byId(id: String): Association? = associations.firstOrNull { it.id == id }
+    private val index: Map<String, Association> by lazy { associations.associateBy { it.id } }
+
+    fun byId(id: String): Association? = index[id]
 }

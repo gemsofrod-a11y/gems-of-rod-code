@@ -1,7 +1,5 @@
 package fr.gemsofrod.encyclopedie.ui.screens
 
-import androidx.compose.ui.platform.LocalConfiguration
-import fr.gemsofrod.encyclopedie.data.LithoGuide
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -9,34 +7,29 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Diamond
+import androidx.compose.material.icons.filled.Hub
+import androidx.compose.material.icons.filled.SelfImprovement
+import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,7 +38,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
@@ -53,23 +48,26 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.Bienfaits
+import fr.gemsofrod.encyclopedie.data.BirthMonths
 import fr.gemsofrod.encyclopedie.data.Chakras
 import fr.gemsofrod.encyclopedie.data.Gem
-import fr.gemsofrod.encyclopedie.data.GemImageCredit
 import fr.gemsofrod.encyclopedie.data.GemImageType
 import fr.gemsofrod.encyclopedie.data.GemImages
 import fr.gemsofrod.encyclopedie.data.GemsRepository
+import fr.gemsofrod.encyclopedie.data.LithoGuide
 import fr.gemsofrod.encyclopedie.data.LithotherapieInfo
 import fr.gemsofrod.encyclopedie.data.ZodiacSigns
-import fr.gemsofrod.encyclopedie.data.BirthMonths
+import fr.gemsofrod.encyclopedie.ui.components.CatalogPhotoGallery
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.FavoriteToggleButton
+import fr.gemsofrod.encyclopedie.ui.components.GemCard
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.MenuCard
+import fr.gemsofrod.encyclopedie.ui.components.RotatingGem
 import fr.gemsofrod.encyclopedie.ui.localized
-import fr.gemsofrod.encyclopedie.ui.localizedLabel
 import fr.gemsofrod.encyclopedie.ui.localizedGemDetails
+import fr.gemsofrod.encyclopedie.ui.localizedLabel
 import fr.gemsofrod.encyclopedie.ui.rememberSampledDrawablePainter
-import androidx.compose.foundation.clickable
-import fr.gemsofrod.encyclopedie.ui.components.FullscreenDrawablePhoto
 
 /** Identifiants des sous-catégories de la section Lithothérapie. */
 object LithotherapieSchemes {
@@ -108,7 +106,6 @@ object LithotherapieSchemes {
  * Menu d'entrée de la section Lithothérapie : choix de la sous-catégorie
  * (signe astrologique, chakra, bienfait recherché, mois de naissance).
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LithotherapieMenuScreen(
     onSchemeClick: (String) -> Unit,
@@ -119,18 +116,7 @@ fun LithotherapieMenuScreen(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.home_lithotherapie_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = stringResource(R.string.home_lithotherapie_title), onBackClick = onBackClick)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
@@ -142,7 +128,8 @@ fun LithotherapieMenuScreen(
                 .padding(padding)
         ) {
             item {
-                SchemeCard(
+                MenuCard(
+                    icon = Icons.Filled.Diamond,
                     title = stringResource(R.string.litho_all_title),
                     subtitle = stringResource(R.string.litho_all_subtitle),
                     onClick = onAllGemsClick
@@ -156,21 +143,24 @@ fun LithotherapieMenuScreen(
                     LithotherapieSchemes.MOIS to R.string.litho_mois_subtitle
                 )
             ) { (scheme, subtitleRes) ->
-                SchemeCard(
+                MenuCard(
+                    icon = Icons.Filled.SelfImprovement,
                     title = LithotherapieSchemes.title(scheme),
                     subtitle = stringResource(subtitleRes),
                     onClick = { onSchemeClick(scheme) }
                 )
             }
             item {
-                SchemeCard(
+                MenuCard(
+                    icon = Icons.Filled.WaterDrop,
                     title = stringResource(R.string.litho_nettoyage_title),
                     subtitle = stringResource(R.string.litho_nettoyage_subtitle),
                     onClick = { onInfoClick(LithotherapieInfo.NETTOYAGE_RECHARGEMENT) }
                 )
             }
             item {
-                SchemeCard(
+                MenuCard(
+                    icon = Icons.Filled.Hub,
                     title = stringResource(R.string.litho_associations_title),
                     subtitle = stringResource(R.string.litho_associations_subtitle),
                     onClick = onAssociationsClick
@@ -180,45 +170,7 @@ fun LithotherapieMenuScreen(
     }
 }
 
-@Composable
-private fun SchemeCard(title: String, subtitle: String, onClick: () -> Unit) {
-    Card(
-        onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
 /** Liste des libellés (signes, chakras, bienfaits ou mois) d'une sous-catégorie. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LithotherapieLabelListScreen(
     scheme: String,
@@ -229,18 +181,7 @@ fun LithotherapieLabelListScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(LithotherapieSchemes.title(scheme)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = LithotherapieSchemes.title(scheme), onBackClick = onBackClick)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
@@ -284,7 +225,7 @@ fun LithotherapieLabelListScreen(
 
 @Composable
 private fun FamilyStyleRow(name: String, count: Int, onClick: () -> Unit) {
-    Card(
+    GemCard(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -319,7 +260,6 @@ private fun FamilyStyleRow(name: String, count: Int, onClick: () -> Unit) {
 }
 
 /** Gemmes appartenant à un libellé donné (ex. "Bélier", "Chakra racine"). */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LithotherapieGemsScreen(
     scheme: String,
@@ -331,18 +271,7 @@ fun LithotherapieGemsScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(localizedLabel(label)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = localizedLabel(label), onBackClick = onBackClick)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
@@ -393,7 +322,6 @@ fun LithotherapieGemsScreen(
 }
 
 /** Toutes les gemmes du catalogue avec leurs vertus en lithothérapie, triées par nom localisé. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LithotherapieAllGemsScreen(
     onGemClick: (Gem) -> Unit,
@@ -403,18 +331,7 @@ fun LithotherapieAllGemsScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.litho_all_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = stringResource(R.string.litho_all_title), onBackClick = onBackClick)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
@@ -454,7 +371,7 @@ fun LithotherapieAllGemsScreen(
 @Composable
 private fun LithotherapieRow(gem: Gem, onClick: () -> Unit) {
     val localizedGem = gem.localized()
-    Card(
+    GemCard(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -481,11 +398,7 @@ private fun LithotherapieRow(gem: Gem, onClick: () -> Unit) {
                         .clip(RoundedCornerShape(12.dp))
                 )
             } else {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .background(gem.couleur.swatch, CircleShape)
-                )
+                RotatingGem(category = gem.couleur, modifier = Modifier.size(48.dp))
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -506,7 +419,6 @@ private fun LithotherapieRow(gem: Gem, onClick: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LithotherapieDetailScreen(
     gemId: String,
@@ -522,13 +434,9 @@ fun LithotherapieDetailScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(gem?.nom ?: "") },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
+            GemTopBar(
+                title = gem?.nom ?: "",
+                onBackClick = onBackClick,
                 actions = {
                     if (gem != null) {
                         FavoriteToggleButton(
@@ -536,11 +444,7 @@ fun LithotherapieDetailScreen(
                             inactiveTint = MaterialTheme.colorScheme.onBackground
                         )
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
+                }
             )
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -562,13 +466,15 @@ fun LithotherapieDetailScreen(
         ) {
             if (images.isEmpty()) {
                 Box(
+                    contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(96.dp)
-                        .background(gem.couleur.swatch, RoundedCornerShape(16.dp))
-                )
+                        .background(Color(0xFF16211A), RoundedCornerShape(16.dp))
+                ) {
+                    RotatingGem(category = gem.couleur, spinning = true, modifier = Modifier.size(180.dp))
+                }
             } else {
-                LithotherapieImageGallery(images)
+                CatalogPhotoGallery(images, R.string.gem_photo_cut_or_cabochon)
             }
 
             Column {
@@ -708,45 +614,5 @@ fun LithotherapieDetailScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-    }
-}
-
-@Composable
-private fun LithotherapieImageGallery(images: List<GemImageCredit>) {
-    val ordered = images.sortedBy { if (it.type == GemImageType.BRUTE) 0 else 1 }
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        items(ordered) { credit ->
-            LithotherapieImageCard(credit)
-        }
-    }
-}
-
-@Composable
-private fun LithotherapieImageCard(credit: GemImageCredit) {
-    val imagePainter = rememberSampledDrawablePainter(credit.drawableName, 220.dp) ?: return
-
-    val caption = stringResource(if (credit.type == GemImageType.BRUTE) R.string.gem_photo_raw else R.string.gem_photo_cut_or_cabochon)
-    var showFullscreen by remember { mutableStateOf(false) }
-    if (showFullscreen) {
-        FullscreenDrawablePhoto(credit.drawableName, caption) { showFullscreen = false }
-    }
-    Column(modifier = Modifier.width(220.dp)) {
-        Image(
-            painter = imagePainter,
-            contentDescription = caption,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f)
-                .clip(RoundedCornerShape(16.dp))
-                .clickable { showFullscreen = true }
-        )
-        Text(
-            text = caption,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(top = 6.dp)
-        )
     }
 }

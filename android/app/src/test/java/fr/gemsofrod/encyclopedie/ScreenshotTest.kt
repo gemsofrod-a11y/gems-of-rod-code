@@ -1,7 +1,6 @@
 package fr.gemsofrod.encyclopedie
 
 import android.graphics.Bitmap
-import android.os.Looper
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -21,7 +20,6 @@ import fr.gemsofrod.encyclopedie.ui.theme.GemsEncyclopedieTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -48,6 +46,7 @@ class ScreenshotTest {
     private val outputDir = File("build/outputs/screenshots").apply { mkdirs() }
 
     private fun capture(name: String, content: @Composable () -> Unit) {
+        prepareScreenCapture()
         composeTestRule.setContent {
             GemsEncyclopedieTheme {
                 Surface(modifier = Modifier.fillMaxSize(), content = content)
@@ -59,7 +58,7 @@ class ScreenshotTest {
         // `setContent` a déjà réalisé la composition/mesure/dessin initiaux
         // de façon synchrone, il suffit de vider les tâches en attente
         // (ripple, focus...) via le looper Robolectric directement.
-        shadowOf(Looper.getMainLooper()).idle()
+        advance(1200)
         val bitmap = composeTestRule.onRoot().captureToImage().asAndroidBitmap()
         FileOutputStream(File(outputDir, "$name.png")).use { out ->
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
@@ -83,7 +82,8 @@ class ScreenshotTest {
             onLabClick = {},
             onLapidaireClick = {},
             onFacetAtelierClick = {},
-            onSearchClick = {}
+            onSearchClick = {},
+            onGemOfDayClick = {}
         )
     }
 
