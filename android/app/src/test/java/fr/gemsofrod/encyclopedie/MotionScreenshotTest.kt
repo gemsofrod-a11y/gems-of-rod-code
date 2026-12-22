@@ -30,7 +30,12 @@ import fr.gemsofrod.encyclopedie.ui.screens.GemDetailScreen
 import fr.gemsofrod.encyclopedie.ui.screens.GemmologieMenuScreen
 import fr.gemsofrod.encyclopedie.ui.screens.GemsListScreen
 import fr.gemsofrod.encyclopedie.ui.screens.LabMenuScreen
+import fr.gemsofrod.encyclopedie.ui.screens.LithotherapieGemsScreen
+import fr.gemsofrod.encyclopedie.ui.screens.LithotherapieLabelListScreen
 import fr.gemsofrod.encyclopedie.ui.screens.LithotherapieMenuScreen
+import fr.gemsofrod.encyclopedie.ui.screens.LithotherapieSchemes
+import fr.gemsofrod.encyclopedie.ui.screens.PaysGemsScreen
+import fr.gemsofrod.encyclopedie.ui.screens.PaysListScreen
 import fr.gemsofrod.encyclopedie.ui.screens.QuizScreen
 import fr.gemsofrod.encyclopedie.ui.screens.StockFormScreen
 import fr.gemsofrod.encyclopedie.ui.screens.ThemeScreen
@@ -128,6 +133,24 @@ class MotionScreenshotTest {
         both("16_favoris") { FavoritesScreen({}, {}, {}, {}, {}) }
     }
 
+    @Test
+    fun symbols() {
+        both("19_signes") { LithotherapieLabelListScreen(LithotherapieSchemes.ZODIAC, {}, {}) }
+        both("20_chakras") { LithotherapieLabelListScreen(LithotherapieSchemes.CHAKRA, {}, {}) }
+        both("21_bienfaits") { LithotherapieLabelListScreen(LithotherapieSchemes.BIENFAIT, {}, {}) }
+        both("22_mois") { LithotherapieLabelListScreen(LithotherapieSchemes.MOIS, {}, {}) }
+        both("23_scorpion") { LithotherapieGemsScreen(LithotherapieSchemes.ZODIAC, "Scorpion", {}, {}) }
+        both("24_coeur") { LithotherapieGemsScreen(LithotherapieSchemes.CHAKRA, "Cœur", {}, {}) }
+    }
+
+    @Test
+    fun countries() {
+        both("25_pays") { PaysListScreen({}, {}) }
+        for (country in listOf("Madagascar", "Russie", "Suisse", "Cachemire", "Polynésie française")) {
+            both("26_pays_$country") { PaysGemsScreen(country, {}, {}) }
+        }
+    }
+
     /** Petit écran et textes agrandis, comme sur le téléphone de Sébastien : aucun nom coupé. */
     @Test
     @Config(qualifiers = "w360dp-h800dp-xhdpi")
@@ -138,6 +161,8 @@ class MotionScreenshotTest {
         both("18_grands_textes_liste") {
             GemsListScreen(title = "Bleu", gems = GemsRepository.byColor(GemColorCategory.BLEU), onGemClick = {}, onBackClick = {})
         }
+        both("18_grands_textes_bienfaits") { LithotherapieLabelListScreen(LithotherapieSchemes.BIENFAIT, {}, {}) }
+        both("18_grands_textes_pays") { PaysListScreen({}, {}) }
         both("18_grands_textes_labo") { LabMenuScreen({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}) }
     }
 

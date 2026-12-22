@@ -65,33 +65,39 @@ fun GemsListScreen(
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
-        var query by remember { mutableStateOf("") }
-        val displayedGems = if (query.isBlank()) gems else gems.filter { it.localized().nom.matchesSearch(query) }
+        Box(Modifier.padding(padding)) { GemsListBody(gems, onGemClick) }
+    }
+}
 
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            CatalogSearchField(
-                query = query,
-                onQueryChange = { query = it },
-                placeholder = stringResource(R.string.catalog_search_placeholder)
-            )
-            if (query.isNotBlank() && displayedGems.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                    Text(
-                        text = stringResource(R.string.catalog_search_no_results, query),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(24.dp)
-                    )
-                }
-            } else {
-                LazyColumn(
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    items(displayedGems) { gem ->
-                        GemRow(gem = gem, onClick = { onGemClick(gem) })
-                    }
+/** Recherche et liste de gemmes, sans barre de titre (aussi une page des pays d'origine). */
+@Composable
+fun GemsListBody(gems: List<Gem>, onGemClick: (Gem) -> Unit) {
+    var query by remember { mutableStateOf("") }
+    val displayedGems = if (query.isBlank()) gems else gems.filter { it.localized().nom.matchesSearch(query) }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        CatalogSearchField(
+            query = query,
+            onQueryChange = { query = it },
+            placeholder = stringResource(R.string.catalog_search_placeholder)
+        )
+        if (query.isNotBlank() && displayedGems.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                Text(
+                    text = stringResource(R.string.catalog_search_no_results, query),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(24.dp)
+                )
+            }
+        } else {
+            LazyColumn(
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxSize()
+            ) {
+                items(displayedGems) { gem ->
+                    GemRow(gem = gem, onClick = { onGemClick(gem) })
                 }
             }
         }

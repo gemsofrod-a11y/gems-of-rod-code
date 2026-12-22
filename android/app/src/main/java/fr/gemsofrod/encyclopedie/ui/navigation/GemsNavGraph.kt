@@ -30,7 +30,6 @@ import fr.gemsofrod.encyclopedie.data.Achievements
 import fr.gemsofrod.encyclopedie.data.AchievementsRepository
 import fr.gemsofrod.encyclopedie.data.GemColorCategory
 import fr.gemsofrod.encyclopedie.data.GemFamilies
-import fr.gemsofrod.encyclopedie.data.GemOrigins
 import fr.gemsofrod.encyclopedie.data.GemsRepository
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localizedBadgeTitle
@@ -88,6 +87,7 @@ import fr.gemsofrod.encyclopedie.ui.screens.MeteoriteDetailScreen
 import fr.gemsofrod.encyclopedie.ui.screens.MeteoritesMenuScreen
 import fr.gemsofrod.encyclopedie.ui.screens.MineralFormationScreen
 import fr.gemsofrod.encyclopedie.ui.screens.NuancierScreen
+import fr.gemsofrod.encyclopedie.ui.screens.PaysGemsScreen
 import fr.gemsofrod.encyclopedie.ui.screens.PaysListScreen
 import fr.gemsofrod.encyclopedie.ui.screens.QuizScreen
 import fr.gemsofrod.encyclopedie.ui.screens.ReflectivityMeterScreen
@@ -667,9 +667,8 @@ fun GemsNavGraph(navController: NavHostController = rememberNavController()) {
         }
         composable(Routes.PAYS_DETAIL) { backStackEntry ->
             val country = Routes.decode(backStackEntry.arguments?.getString("country").orEmpty())
-            GemsListScreen(
-                title = localizedLabel(country),
-                gems = GemOrigins.gemsFor(country),
+            PaysGemsScreen(
+                country = country,
                 onGemClick = { gem -> navController.navigate(Routes.gemDetail(gem.id)) },
                 onBackClick = { navController.popBackStack() }
             )

@@ -69,6 +69,28 @@ adb shell input swipe 360 1267 360 467 700; sleep 1; shot 10_accueil_clair_defil
 adb shell input swipe 360 1267 360 200 400; sleep 1.5; shot 11_accueil_bas
 adb shell cmd uimode night yes; sleep 1
 
+# signes et pays : glisser d'une carte à la suivante
+section() { # menu, vidéo, première rubrique
+  tap_text "$1"; sleep 3; shot "$2_liste"
+  tap_text "$3"; sleep 3; shot "$2_page"
+  rec_start "$2" 9
+  adb shell input swipe 653 1133 80 1133 700; sleep 1
+  adb shell input swipe 653 1133 80 1133 700; sleep 1
+  adb shell input swipe 80 1133 653 1133 700
+  rec_stop; shot "$2_suivante"
+  adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
+}
+launch; sleep 6; touch_at 360 673; sleep 3
+section "Pays d" v5_pays "Afghanistan"
+adb shell input keyevent BACK; sleep 1
+for i in 1 2 3 4 5 6 7 8 9 10; do
+  tap_text "Lithoth" && break
+  adb shell input swipe 360 1267 360 767 500; sleep 1
+done
+sleep 3
+section "Signe" v6_signes "Taureau"
+section "Chakra" v7_chakras "Sacr"
+
 # textes agrandis dans les réglages du téléphone : aucun nom ne doit être coupé
 adb shell settings put system font_scale 1.3; sleep 1; launch; sleep 6; shot 12_grands_textes
 adb shell settings put system font_scale 1.0

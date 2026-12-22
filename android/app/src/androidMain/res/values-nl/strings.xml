@@ -34,6 +34,7 @@
     <string name="gemmologie_couleur_title">Kleur</string>
     <string name="gemmologie_couleur_subtitle">De catalogus ingedeeld per tint: rood, blauw, groen…</string>
     <string name="gemmologie_pays_title">Land van herkomst</string>
+    <string name="pays_globe_hint">Draai de wereldbol en tik op een gouden land.</string>
     <string name="gemmologie_pays_subtitle">De catalogus ingedeeld per geografische herkomst.</string>
     <plurals name="gem_count">
         <item quantity="one">%1$d edelsteen</item>

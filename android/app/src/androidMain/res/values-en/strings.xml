@@ -34,6 +34,7 @@
     <string name="gemmologie_couleur_title">Color</string>
     <string name="gemmologie_couleur_subtitle">The catalog sorted by hue: red, blue, green…</string>
     <string name="gemmologie_pays_title">Country of Origin</string>
+    <string name="pays_globe_hint">Spin the globe and tap a golden country.</string>
     <string name="gemmologie_pays_subtitle">The catalog sorted by geographic origin.</string>
     <plurals name="gem_count">
         <item quantity="one">%1$d gem</item>

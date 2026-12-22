@@ -34,6 +34,7 @@
     <string name="gemmologie_couleur_title">颜色</string>
     <string name="gemmologie_couleur_subtitle">按色调分类的目录：红色、蓝色、绿色……</string>
     <string name="gemmologie_pays_title">原产国</string>
+    <string name="pays_globe_hint">转动地球仪，点按金色的国家。</string>
     <string name="gemmologie_pays_subtitle">按地理产地分类的目录。</string>
     <plurals name="gem_count">
         <item quantity="one">%1$d 颗宝石</item>

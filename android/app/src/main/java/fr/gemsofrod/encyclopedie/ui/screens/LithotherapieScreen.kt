@@ -68,8 +68,12 @@ import fr.gemsofrod.encyclopedie.ui.components.FavoriteToggleButton
 import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.MenuCard
+import fr.gemsofrod.encyclopedie.ui.components.MedallionCarousel
 import fr.gemsofrod.encyclopedie.ui.components.RotatingGem
+import fr.gemsofrod.encyclopedie.ui.components.SectionMedallion
+import fr.gemsofrod.encyclopedie.ui.components.SectionPagerScreen
 import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
+import fr.gemsofrod.encyclopedie.ui.components.hasMedallion
 import fr.gemsofrod.encyclopedie.ui.localized
 import fr.gemsofrod.encyclopedie.ui.localizedGemDetails
 import fr.gemsofrod.encyclopedie.ui.localizedLabel
@@ -96,14 +100,6 @@ object LithotherapieSchemes {
         CHAKRA -> Chakras.groups()
         BIENFAIT -> Bienfaits.groups()
         MOIS -> BirthMonths.groups()
-        else -> emptyList()
-    }
-
-    fun gemsFor(scheme: String, label: String): List<Gem> = when (scheme) {
-        ZODIAC -> ZodiacSigns.gemsFor(label)
-        CHAKRA -> Chakras.gemsFor(label)
-        BIENFAIT -> Bienfaits.gemsFor(label)
-        MOIS -> BirthMonths.gemsFor(label)
         else -> emptyList()
     }
 }
@@ -226,7 +222,7 @@ fun LithotherapieLabelListScreen(
                     modifier = Modifier.fillMaxSize()
                 ) {
                     items(displayedGroups) { (label, localizedName, count) ->
-                        FamilyStyleRow(name = localizedName, count = count, onClick = { onLabelClick(label) })
+                        LabelRow(label = label, name = localizedName, count = count, onClick = { onLabelClick(label) })
                     }
                 }
             }
@@ -235,7 +231,7 @@ fun LithotherapieLabelListScreen(
 }
 
 @Composable
-private fun FamilyStyleRow(name: String, count: Int, onClick: () -> Unit) {
+private fun LabelRow(label: String, name: String, count: Int, onClick: () -> Unit) {
     GemCard(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
@@ -245,10 +241,11 @@ private fun FamilyStyleRow(name: String, count: Int, onClick: () -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 14.dp),
+                .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            SectionMedallion(label = label, size = 46.dp)
             WholeWordText(
                 text = name,
                 style = MaterialTheme.typography.titleMedium,
@@ -270,7 +267,10 @@ private fun FamilyStyleRow(name: String, count: Int, onClick: () -> Unit) {
     }
 }
 
-/** Gemmes appartenant à un libellé donné (ex. "Bélier", "Chakra racine"). */
+/**
+ * Gemmes d'un libellé (ex. « Bélier », « Racine »). On glisse d'un libellé au
+ * suivant ; le manège de médaillons, en haut, tourne avec les pages.
+ */
 @Composable
 fun LithotherapieGemsScreen(
     scheme: String,
@@ -278,54 +278,62 @@ fun LithotherapieGemsScreen(
     onGemClick: (Gem) -> Unit,
     onBackClick: () -> Unit
 ) {
-    val gems = LithotherapieSchemes.gemsFor(scheme, label)
+    val groups = remember(scheme) { LithotherapieSchemes.groups(scheme) }
+    val labels = remember(groups) { groups.map { it.first } }
 
-    Scaffold(
-        topBar = {
-            GemTopBar(title = localizedLabel(label), onBackClick = onBackClick)
-        },
-        containerColor = MaterialTheme.colorScheme.background
-    ) { padding ->
-        if (gems.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+    SectionPagerScreen(
+        titles = labels.map { localizedLabel(it) },
+        initialPage = labels.indexOf(label),
+        headerHeight = 112.dp,
+        arrowColor = MaterialTheme.colorScheme.primary,
+        onBackClick = onBackClick,
+        header = { state -> MedallionCarousel(labels, state, Modifier.fillMaxSize()) }
+    ) { page ->
+        LithotherapieGemsBody(groups[page].second, onGemClick)
+    }
+}
+
+@Composable
+private fun LithotherapieGemsBody(gems: List<Gem>, onGemClick: (Gem) -> Unit) {
+    if (gems.isEmpty()) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Text(
+                text = stringResource(R.string.litho_no_gems),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(24.dp)
+            )
+        }
+        return
+    }
+    var query by remember { mutableStateOf("") }
+    val displayedGems = if (query.isBlank()) gems else gems.filter { it.localized().nom.matchesSearch(query) }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        CatalogSearchField(
+            query = query,
+            onQueryChange = { query = it },
+            placeholder = stringResource(R.string.catalog_search_placeholder)
+        )
+        if (query.isNotBlank() && displayedGems.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                 Text(
-                    text = stringResource(R.string.litho_no_gems),
+                    text = stringResource(R.string.catalog_search_no_results, query),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(24.dp)
+                    modifier = Modifier.padding(24.dp)
                 )
             }
         } else {
-            var query by remember { mutableStateOf("") }
-            val displayedGems = if (query.isBlank()) gems else gems.filter { it.localized().nom.matchesSearch(query) }
-
-            Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-                CatalogSearchField(
-                    query = query,
-                    onQueryChange = { query = it },
-                    placeholder = stringResource(R.string.catalog_search_placeholder)
-                )
-                if (query.isNotBlank() && displayedGems.isEmpty()) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                        Text(
-                            text = stringResource(R.string.catalog_search_no_results, query),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(24.dp)
-                        )
-                    }
-                } else {
-                    LazyColumn(
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        items(displayedGems) { gem ->
-                            LithotherapieRow(gem = gem, onClick = { onGemClick(gem) })
-                        }
-                    }
+            LazyColumn(
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxSize()
+            ) {
+                items(displayedGems) { gem ->
+                    LithotherapieRow(gem = gem, onClick = { onGemClick(gem) })
                 }
             }
         }
@@ -581,6 +589,12 @@ fun LithotherapieDetailScreen(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
+                        val symbols = LithoGuide.entryFor(gem.id)?.let { it.chakras + it.signs }.orEmpty().filter(::hasMedallion)
+                        if (symbols.isNotEmpty()) {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(symbols) { SectionMedallion(label = it, size = 40.dp) }
+                            }
+                        }
                         guideRows.forEach { (label, value) ->
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
@@ -612,7 +626,8 @@ fun LithotherapieDetailScreen(
                         items(categories) { label ->
                             AssistChip(
                                 onClick = { onCategoryClick(label) },
-                                label = { Text(localizedLabel(label)) }
+                                label = { Text(localizedLabel(label)) },
+                                leadingIcon = { SectionMedallion(label = label, size = 24.dp) }
                             )
                         }
                     }

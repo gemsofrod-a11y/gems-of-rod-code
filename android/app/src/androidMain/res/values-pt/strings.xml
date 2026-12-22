@@ -34,6 +34,7 @@
     <string name="gemmologie_couleur_title">Cor</string>
     <string name="gemmologie_couleur_subtitle">O catálogo organizado por tonalidade: vermelho, azul, verde…</string>
     <string name="gemmologie_pays_title">País de origem</string>
+    <string name="pays_globe_hint">Rode o globo e toque num país dourado.</string>
     <string name="gemmologie_pays_subtitle">O catálogo organizado por proveniência geográfica.</string>
     <plurals name="gem_count">
         <item quantity="one">%1$d gema</item>

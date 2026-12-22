@@ -34,6 +34,7 @@
     <string name="gemmologie_couleur_title">Farbe</string>
     <string name="gemmologie_couleur_subtitle">Der Katalog nach Farbton geordnet: Rot, Blau, Grün…</string>
     <string name="gemmologie_pays_title">Herkunftsland</string>
+    <string name="pays_globe_hint">Drehen Sie den Globus und tippen Sie auf ein goldenes Land.</string>
     <string name="gemmologie_pays_subtitle">Der Katalog nach geografischer Herkunft geordnet.</string>
     <plurals name="gem_count">
         <item quantity="one">%1$d Edelstein</item>
