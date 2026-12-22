@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -254,8 +255,10 @@ private fun BirthCard(
             }
         }
         CardLabel(texts.signLabel)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            signStones.forEach { gem ->
+        // deux par rangée quand les textes sont agrandis, pour laisser la place aux noms
+        val perRow = if (LocalDensity.current.fontScale > 1.1f) 2 else 4
+        signStones.chunked(perRow).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            row.forEach { gem ->
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -270,7 +273,7 @@ private fun BirthCard(
                     )
                 }
             }
-        }
+        } }
         Text("Gems of Rod", style = MaterialTheme.typography.titleLarge, color = GorGold, modifier = Modifier.padding(top = 8.dp))
     }
 }

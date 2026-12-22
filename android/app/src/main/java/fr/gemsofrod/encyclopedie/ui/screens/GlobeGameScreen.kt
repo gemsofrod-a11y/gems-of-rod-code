@@ -75,7 +75,7 @@ fun GlobeGameScreen(onBackClick: () -> Unit, newGame: () -> GlobeGame = { GlobeG
         val finished = outcome == GlobeGuess.RIGHT || outcome == GlobeGuess.WRONG
         Column(
             verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxSize().padding(padding).padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+            modifier = Modifier.fillMaxSize().padding(padding).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp)
         ) {
             LinearProgressIndicator(
                 progress = { (game.round + if (finished) 1 else 0) / game.questions.size.toFloat() },

@@ -165,6 +165,9 @@ class MotionScreenshotTest {
         both("27_naissance_perle") { BirthStoneScreen({}, {}, initialMonth = 6, initialDay = 12) }
         both("28_jeu") { GlobeGameScreen(onBackClick = {}, newGame = { GlobeGame.create(Random(3)) }) }
         both("29_comparer") { GemComparisonScreen(onBackClick = {}, initialGemAId = "rubis", initialGemBId = "emeraude") }
+        // une première erreur : l'indice en or ; puis la bonne réponse
+        val miss = GlobeGame.create(Random(3)).apply { guess("mongolia") }
+        both("28_jeu_indice") { GlobeGameScreen(onBackClick = {}, newGame = { miss }) }
         val activity = launchForCapture()
         for ((month, day) in listOf(11 to 8, 6 to 12, 9 to 23)) {
             val sign = BirthStones.sign(month, day)

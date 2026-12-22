@@ -32,7 +32,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.ui.motion.LocalMotion3D
 import fr.gemsofrod.encyclopedie.ui.theme.GorGold
-import kotlinx.coroutines.delay
 
 private val VELVET_LIT = Color(0xFF7A2036)
 private val VELVET = Color(0xFF571627)
@@ -51,8 +50,7 @@ fun JewelBox(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> 
     val lid = remember { Animatable(if (opened || !motion) 1f else 0f) }
     LaunchedEffect(Unit) {
         if (lid.value < 1f) {
-            delay(260)
-            lid.animateTo(1f, tween(1100, easing = FastOutSlowInEasing))
+            lid.animateTo(1f, tween(1100, delayMillis = 260, easing = FastOutSlowInEasing))
         }
         opened = true
     }

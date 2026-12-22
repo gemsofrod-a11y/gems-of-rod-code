@@ -133,8 +133,8 @@ object BirthCardImage {
 
         // Pierre(s) du mois : jamais une photo du catalogue, dont la licence exige un crédit que l'image partagée perdrait.
         val front = frontGem(context)
-        val centreY = 676f
-        val radius = if (stones.size > 1) 158f else 190f
+        val centreY = 652f
+        val radius = if (stones.size > 1) 154f else 172f
         val spacing = radius * 2 + 44f
         stones.take(2).forEachIndexed { index, gem ->
             val x = middle + (index - (stones.take(2).size - 1) / 2f) * spacing
@@ -158,9 +158,9 @@ object BirthCardImage {
             paint.style = Paint.Style.FILL
         }
 
-        val monthBottom = text(texts.monthLabel, 896f, 30f, GOLD, body)
-        val stoneBottom = text(texts.monthStones, monthBottom + 2f, 62f, IVORY, display, lines = 2)
-        val labelBottom = text(texts.signLabel, stoneBottom + 22f, 30f, GOLD, body)
+        val monthBottom = text(texts.monthLabel, 858f, 30f, GOLD, body)
+        val stoneBottom = text(texts.monthStones, monthBottom + 2f, 62f, IVORY, display)
+        val labelBottom = text(texts.signLabel, stoneBottom + 18f, 30f, GOLD, body)
         text(texts.signStones, labelBottom + 4f, 36f, IVORY, body, lines = 2)
 
         paint.color = GOLD
@@ -182,7 +182,17 @@ object BirthCardImage {
             x - radius * 0.35f, y - radius * 0.4f, radius * 1.6f,
             intArrayOf(mix(base, Color.WHITE, 0.55f), base, mix(base, Color.BLACK, 0.6f)), floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP
         )
+        canvas.save()
+        // la perle est ronde, un cabochon est ovale
+        if (gem.id != "perle") canvas.scale(1.16f, 0.84f, x, y)
         canvas.drawCircle(x, y, radius, paint)
+        if (gem.id == "pierre-de-lune") {
+            // l'adularescence : une lueur bleue qui flotte sous la surface
+            paint.shader = RadialGradient(
+                x + radius * 0.15f, y + radius * 0.1f, radius * 0.75f, 0xCC5FA8FF.toInt(), 0x005FA8FF, Shader.TileMode.CLAMP
+            )
+            canvas.drawCircle(x, y, radius, paint)
+        }
         if (gem.id == "opale-noire") {
             val fire = intArrayOf(0xFF2BD9A0.toInt(), 0xFF2F7BFF.toInt(), 0xFFFF7A3C.toInt(), 0xFFE94BC0.toInt(), 0xFFB7F04A.toInt())
             val random = Random(7)
@@ -204,6 +214,7 @@ object BirthCardImage {
             x - radius * 0.38f, y - radius * 0.44f, radius * 0.42f, 0xE6FFFFFF.toInt(), 0x00FFFFFF, Shader.TileMode.CLAMP
         )
         canvas.drawCircle(x - radius * 0.38f, y - radius * 0.44f, radius * 0.42f, paint)
+        canvas.restore()
     }
 
     private fun mix(a: Int, b: Int, t: Float): Int = Color.rgb(
