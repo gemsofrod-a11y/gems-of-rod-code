@@ -522,6 +522,7 @@ internal fun FacetDesignScreen(
             var before by remember { mutableStateOf<Draft?>(null) }
             WheelRuler(
                 design.wheel, ruleTier?.indices ?: if (design.tiers.isEmpty()) listOf(firstIndex) else emptyList(), ruleTier?.name,
+                choosesStart = design.tiers.isEmpty() && draft == null,
                 onWheelClick = { dialog = "wheel" },
                 onStart = {
                     before = draft
@@ -767,7 +768,7 @@ internal fun FacetDesignScreen(
  */
 @Composable
 private fun WheelRuler(
-    wheel: Int, marked: List<Int>, name: String?, onWheelClick: () -> Unit,
+    wheel: Int, marked: List<Int>, name: String?, choosesStart: Boolean, onWheelClick: () -> Unit,
     onStart: () -> Unit, onTurn: (Int) -> Unit, onEnd: (Int) -> Unit
 ) {
     val measurer = rememberTextMeasurer()
@@ -811,7 +812,7 @@ private fun WheelRuler(
                 ) { drawRuler(measurer, wheel, slide ?: rest.toFloat(), marks, line, markColor) }
                 Text(
                     when {
-                        slide == null -> stringResource(if (name == null) R.string.facet_ruler_hint_start else R.string.facet_ruler_hint)
+                        slide == null -> stringResource(if (choosesStart) R.string.facet_ruler_hint_start else R.string.facet_ruler_hint)
                         name == null -> FacetWheels.display(slide!!.roundToInt(), wheel)
                         else -> name + " · " + marked.take(6).joinToString(" ") { FacetWheels.display(it, wheel) } + if (marked.size > 6) " …" else ""
                     },
@@ -836,6 +837,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRuler(
     val c = size.width / 2
     val a = 5.dp.toPx()
     drawPath(Path().apply { moveTo(c - a, 0f); lineTo(c + a, 0f); lineTo(c, a * 1.3f); close() }, mark)
+    // traits sous les chiffres, même quand le téléphone agrandit les textes
+    val top = 7.dp.toPx() + measurer.measure("0", TextStyle(fontSize = 9.sp)).size.height
     for (k in -span..span) {
         val idx = Math.floorMod(near + k, wheel)
         val x = c + (near + k - center) * step
@@ -844,7 +847,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRuler(
         val isMark = idx in marks
         drawLine(
             if (isMark) mark else line,
-            Offset(x, size.height), Offset(x, size.height * if (isMark) 0.35f else if (major) 0.55f else 0.72f),
+            Offset(x, size.height), Offset(x, top + (size.height - top) * if (isMark) 0f else if (major) 0.35f else 0.6f),
             strokeWidth = if (isMark) 3.5f else 1.2f
         )
         if (major && abs(k) < span - 1) {
@@ -861,9 +864,9 @@ private fun Stepper(label: String, value: String, modifier: Modifier, onMinus: (
     Card(modifier = modifier, shape = RoundedCornerShape(12.dp), colors = cardColors()) {
         Row(Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             WholeWordText(label, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
-            TextButton(onClick = onMinus, contentPadding = PaddingValues(0.dp), modifier = Modifier.width(44.dp)) { Text("−", color = accent(), fontSize = 18.sp) }
+            TextButton(onClick = onMinus, contentPadding = PaddingValues(0.dp), modifier = Modifier.width(38.dp)) { Text("−", color = accent(), fontSize = 18.sp) }
             Text(value, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-            TextButton(onClick = onPlus, contentPadding = PaddingValues(0.dp), modifier = Modifier.width(44.dp)) { Text("+", color = accent(), fontSize = 18.sp) }
+            TextButton(onClick = onPlus, contentPadding = PaddingValues(0.dp), modifier = Modifier.width(38.dp)) { Text("+", color = accent(), fontSize = 18.sp) }
         }
     }
 }
