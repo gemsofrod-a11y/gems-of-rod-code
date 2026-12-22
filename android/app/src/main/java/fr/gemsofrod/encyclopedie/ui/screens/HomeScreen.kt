@@ -98,7 +98,8 @@ fun HomeScreen(
     onLapidaireClick: () -> Unit,
     onFacetAtelierClick: () -> Unit,
     onSearchClick: () -> Unit,
-    onGemOfDayClick: (String) -> Unit
+    onGemOfDayClick: (String) -> Unit,
+    onBirthStoneClick: () -> Unit = {}
 ) {
     val tilt = rememberDeviceTilt()
 
@@ -131,6 +132,14 @@ fun HomeScreen(
                 tilt = tilt
             )
             HomeSectionCard(
+                title = stringResource(R.string.birth_title),
+                subtitle = stringResource(R.string.birth_subtitle),
+                onClick = onBirthStoneClick,
+                photo = "gem_amethyste_facette",
+                tilt = tilt,
+                badge = stringResource(R.string.home_new_badge)
+            )
+            HomeSectionCard(
                 title = stringResource(R.string.home_lapidaire_title),
                 subtitle = stringResource(R.string.home_lapidaire_subtitle),
                 onClick = onLapidaireClick,
@@ -142,8 +151,7 @@ fun HomeScreen(
                 subtitle = stringResource(R.string.home_facet_subtitle),
                 onClick = onFacetAtelierClick,
                 photo = "gem_diamant_facette",
-                tilt = tilt,
-                badge = stringResource(R.string.home_new_badge)
+                tilt = tilt
             )
             HomeSectionCard(
                 title = stringResource(R.string.home_lab_title),

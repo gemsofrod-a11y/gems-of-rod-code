@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.TravelExplore
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -73,6 +74,7 @@ fun GemmologieMenuScreen(
     onCouleurClick: () -> Unit,
     onPaysClick: () -> Unit,
     onComparerClick: () -> Unit,
+    onGlobeGameClick: () -> Unit,
     onRochesMeresClick: () -> Unit,
     onGemClick: (Gem) -> Unit,
     onBackClick: () -> Unit
@@ -139,6 +141,12 @@ fun GemmologieMenuScreen(
                         subtitle = stringResource(R.string.gemmologie_comparer_subtitle),
                         icon = Icons.AutoMirrored.Filled.CompareArrows,
                         onClick = onComparerClick
+                    )
+                    MenuCard(
+                        title = stringResource(R.string.globe_game_title),
+                        subtitle = stringResource(R.string.globe_game_subtitle),
+                        icon = Icons.Filled.TravelExplore,
+                        onClick = onGlobeGameClick
                     )
                     MenuCard(
                         title = stringResource(R.string.gemmologie_roches_meres_title),

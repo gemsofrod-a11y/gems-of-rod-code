@@ -78,6 +78,9 @@ private val ZODIAC: Map<String, Glyph> = mapOf(
     "Poissons" to Glyph(Color(0xFF235B7C), "M5.4 3.4 C10 8.4 10 15.6 5.4 20.6 M18.6 3.4 C14 8.4 14 15.6 18.6 20.6 M4.6 12 H19.4")
 )
 
+/** Tracé (grille de 24 × 24) et couleur d'un signe, pour l'image à partager. */
+internal fun zodiacGlyph(sign: String): Pair<String, Color>? = ZODIAC[sign]?.let { it.path to it.color }
+
 private class Symbol(val color: Color, val icon: ImageVector)
 
 private val WELLBEING: Map<String, Symbol> = mapOf(

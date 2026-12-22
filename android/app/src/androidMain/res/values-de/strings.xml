@@ -1005,4 +1005,24 @@
     <string name="theme_animations_title">3D-Animationen</string>
     <string name="theme_animations_subtitle">Karten im Relief, sich drehende Steine und schwenkende Seiten. Für eine schlichtere Ansicht oder zum Akkusparen ausschalten.</string>
     <string name="stock_date_placeholder">TT/MM/JJJJ</string>
+
+    <!-- Pierre de naissance et tour du monde des gemmes -->
+    <string name="birth_title">Mein Geburtsstein</string>
+    <string name="birth_subtitle">Ihr Sternzeichen, der Stein Ihres Monats und eine Karte zum Teilen.</string>
+    <string name="birth_prompt">Wählen Sie Tag und Monat Ihrer Geburt.</string>
+    <string name="birth_month_stone">Stein des Monats</string>
+    <string name="birth_sign_stones">Steine des Sternzeichens</string>
+    <string name="birth_share">Meine Karte teilen</string>
+    <string name="birth_privacy">Ihr Datum wird weder gespeichert noch gesendet. Traditionelle Zuordnungen ohne wissenschaftlichen Wert.</string>
+    <string name="globe_game_title">Edelstein-Weltreise</string>
+    <string name="globe_game_subtitle">Ein Stein, ein Globus: Finden Sie seine Herkunft.</string>
+    <string name="globe_game_question">Wo findet man diesen Stein?</string>
+    <string name="globe_game_help">Drehen Sie den Globus, zoomen Sie mit zwei Fingern und tippen Sie auf ein Land.</string>
+    <string name="globe_game_hint">Nicht ganz … Eines der goldenen Länder ist richtig.</string>
+    <string name="globe_game_right">Bravo! Man findet ihn hier: %1$s.</string>
+    <string name="globe_game_wrong">Die richtige Antwort war: %1$s.</string>
+    <string name="achievement_globe_first_title">Weltenbummler</string>
+    <string name="achievement_globe_first_desc">Beenden Sie eine Edelstein-Weltreise.</string>
+    <string name="achievement_globe_perfect_title">Geologe der Welt</string>
+    <string name="achievement_globe_perfect_desc">Finden Sie alle Länder beim ersten Versuch.</string>
 </resources>

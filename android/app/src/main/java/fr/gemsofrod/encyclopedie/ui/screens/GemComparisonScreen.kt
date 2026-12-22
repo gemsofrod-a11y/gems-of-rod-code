@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,9 +37,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.Gem
@@ -49,9 +52,15 @@ import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.ComparisonDetailRow
 import fr.gemsofrod.encyclopedie.ui.components.ComparisonRadarChart
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.RareteBadge
+import fr.gemsofrod.encyclopedie.ui.components.RotatingGem
 import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
+import fr.gemsofrod.encyclopedie.ui.components.premiumCardBorder
+import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localized
 import fr.gemsofrod.encyclopedie.ui.localizedLabel
+import fr.gemsofrod.encyclopedie.ui.motion.rememberDeviceTilt
+import fr.gemsofrod.encyclopedie.ui.theme.GorIvory
 
 /**
  * Compare deux gemmes du catalogue sur un graphique radar (dureté, indice
@@ -107,6 +116,9 @@ fun GemComparisonScreen(
 
             val currentA = gemA
             val currentB = gemB
+            if (currentA != null || currentB != null) {
+                ComparisonStage(currentA, currentB, accentA, accentB)
+            }
             if (currentA != null && currentB != null) {
                 val profileA = remember(currentA.id) { GemComparison.profile(currentA) }
                 val profileB = remember(currentB.id) { GemComparison.profile(currentB) }
@@ -134,6 +146,57 @@ fun GemComparisonScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 24.dp)
                 )
+            }
+        }
+    }
+}
+
+/** Les deux pierres taillées qui tournent côte à côte sur fond de nuit ; on les fait tourner au doigt. */
+@Composable
+private fun ComparisonStage(gemA: Gem?, gemB: Gem?, accentA: Color, accentB: Color) {
+    val tilt = rememberDeviceTilt()
+    val shape = RoundedCornerShape(24.dp)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(Color(0xFF2B4033), Color(0xFF18241C), Color(0xFF111A14))))
+            .premiumCardBorder(shape)
+            .padding(12.dp)
+    ) {
+        listOf(gemA to accentA, gemB to accentB).forEachIndexed { index, (gem, accent) ->
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                if (gem != null) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1f)
+                            .background(Brush.radialGradient(listOf(gem.couleur.swatch.copy(alpha = 0.5f), Color.Transparent)))
+                    ) {
+                        RotatingGem(
+                            category = gem.couleur,
+                            spinning = true,
+                            draggable = true,
+                            phase = index * 17f,
+                            tilt = tilt,
+                            modifier = Modifier.fillMaxSize(0.92f)
+                        )
+                    }
+                    WholeWordText(
+                        text = gem.nom,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = GorIvory,
+                        textAlign = TextAlign.Center
+                    )
+                    Box(Modifier.size(width = 36.dp, height = 3.dp).background(accent, CircleShape))
+                    RareteBadge(gem.rarete)
+                }
             }
         }
     }
@@ -258,6 +321,20 @@ private fun ComparisonDetailsCard(gemA: Gem, gemB: Gem, accentA: Color, accentB:
                 label = stringResource(R.string.fiche_durete),
                 valueA = gemA.durete,
                 valueB = gemB.durete,
+                accentA = accentA,
+                accentB = accentB
+            )
+            ComparisonDetailRow(
+                label = stringResource(R.string.fiche_eclat),
+                valueA = diagnosticA?.let { localizedLabel(it.eclat) } ?: placeholder,
+                valueB = diagnosticB?.let { localizedLabel(it.eclat) } ?: placeholder,
+                accentA = accentA,
+                accentB = accentB
+            )
+            ComparisonDetailRow(
+                label = stringResource(R.string.fiche_rarete),
+                valueA = stringResource(gemA.rarete.labelRes),
+                valueB = stringResource(gemB.rarete.labelRes),
                 accentA = accentA,
                 accentB = accentB
             )

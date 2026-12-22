@@ -38,6 +38,7 @@ import fr.gemsofrod.encyclopedie.ui.screens.AchievementsScreen
 import fr.gemsofrod.encyclopedie.ui.screens.AnalyseScreen
 import fr.gemsofrod.encyclopedie.ui.screens.AssociationDetailScreen
 import fr.gemsofrod.encyclopedie.ui.screens.AssociationsListScreen
+import fr.gemsofrod.encyclopedie.ui.screens.BirthStoneScreen
 import fr.gemsofrod.encyclopedie.ui.screens.BuyingGuidesScreen
 import fr.gemsofrod.encyclopedie.ui.screens.CatalogComparisonCategory
 import fr.gemsofrod.encyclopedie.ui.screens.CatalogComparisonScreen
@@ -62,6 +63,7 @@ import fr.gemsofrod.encyclopedie.ui.screens.GemDetailScreen
 import fr.gemsofrod.encyclopedie.ui.screens.GemmologieMenuScreen
 import fr.gemsofrod.encyclopedie.ui.screens.GemsListScreen
 import fr.gemsofrod.encyclopedie.ui.screens.GlobalSearchScreen
+import fr.gemsofrod.encyclopedie.ui.screens.GlobeGameScreen
 import fr.gemsofrod.encyclopedie.ui.screens.GlossaryScreen
 import fr.gemsofrod.encyclopedie.ui.screens.GuidedAnalysisScreen
 import fr.gemsofrod.encyclopedie.ui.screens.HomeScreen
@@ -121,6 +123,8 @@ private object Routes {
     const val PAYS_DETAIL = "pays/{country}"
     const val ANALYSE = "analyse"
     const val COMPARER = "comparer"
+    const val GLOBE_GAME = "globe_game"
+    const val BIRTH_STONE = "birth_stone"
     const val INSTRUMENTS = "instruments"
     const val GLOSSAIRE = "glossaire"
     // "color" est optionnel (query-style) : seule la liste par couleur
@@ -293,7 +297,8 @@ fun GemsNavGraph(navController: NavHostController = rememberNavController()) {
                 onLapidaireClick = { navController.navigate(Routes.LAPIDAIRE) },
                 onFacetAtelierClick = { navController.navigate(Routes.FACET_ATELIER) },
                 onSearchClick = { navController.navigate(Routes.GLOBAL_SEARCH) },
-                onGemOfDayClick = { gemId -> navController.navigate(Routes.gemDetail(gemId)) }
+                onGemOfDayClick = { gemId -> navController.navigate(Routes.gemDetail(gemId)) },
+                onBirthStoneClick = { navController.navigate(Routes.BIRTH_STONE) }
             )
         }
         composable(Routes.GLOBAL_SEARCH) {
@@ -623,8 +628,18 @@ fun GemsNavGraph(navController: NavHostController = rememberNavController()) {
                 onCouleurClick = { navController.navigate(Routes.COULEUR_LIST) },
                 onPaysClick = { navController.navigate(Routes.PAYS_LIST) },
                 onComparerClick = { navController.navigate(Routes.COMPARER) },
+                onGlobeGameClick = { navController.navigate(Routes.GLOBE_GAME) },
                 onRochesMeresClick = { navController.navigate(Routes.ROCHES_MERES) },
                 onGemClick = { gem -> navController.navigate(Routes.gemDetail(gem.id)) },
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+        composable(Routes.GLOBE_GAME) {
+            GlobeGameScreen(onBackClick = { navController.popBackStack() })
+        }
+        composable(Routes.BIRTH_STONE) {
+            BirthStoneScreen(
+                onGemClick = { gem -> navController.navigate(Routes.lithotherapieDetail(gem.id)) },
                 onBackClick = { navController.popBackStack() }
             )
         }

@@ -1,12 +1,17 @@
 package fr.gemsofrod.encyclopedie.ui.components
 
 import android.content.Context
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationState
 import androidx.compose.animation.core.animateDecay
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.exponentialDecay
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.size
@@ -40,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import fr.gemsofrod.encyclopedie.data.CountryShape
 import fr.gemsofrod.encyclopedie.data.GeoPoint
+import fr.gemsofrod.encyclopedie.data.MiningSite
 import fr.gemsofrod.encyclopedie.data.OriginPlace
 import fr.gemsofrod.encyclopedie.data.OriginPlaces
 import fr.gemsofrod.encyclopedie.data.WorldOutlines
@@ -55,6 +61,7 @@ import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -155,6 +162,7 @@ private class GlobePaths {
     val land = Path()
     val gold = Path()
     val selected = Path()
+    val wrong = Path()
 }
 
 private fun DrawScope.drawGlobe(
@@ -163,7 +171,8 @@ private fun DrawScope.drawGlobe(
     gold: Set<String>,
     selected: Set<String>,
     pins: List<GeoPoint>,
-    paths: GlobePaths
+    paths: GlobePaths,
+    wrong: Set<String> = emptySet()
 ) {
     val centre = projection.centre
     val radius = projection.radius
@@ -180,9 +189,11 @@ private fun DrawScope.drawGlobe(
     paths.land.reset()
     paths.gold.reset()
     paths.selected.reset()
+    paths.wrong.reset()
     for (shape in shapes.values) {
         val path = when (shape.key) {
             in selected -> paths.selected
+            in wrong -> paths.wrong
             in gold -> paths.gold
             else -> paths.land
         }
@@ -194,6 +205,10 @@ private fun DrawScope.drawGlobe(
     val dimmed = selected.isNotEmpty() || pins.isNotEmpty()
     drawPath(paths.gold, if (dimmed) GOLD_DEEP.copy(alpha = 0.55f) else GorGold)
     drawPath(paths.gold, LAND_EDGE, style = edge)
+    if (wrong.isNotEmpty()) {
+        drawPath(paths.wrong, Color(0xFFA8324C))
+        drawPath(paths.wrong, Color.White.copy(alpha = 0.6f), style = edge)
+    }
     if (selected.isNotEmpty()) {
         drawPath(paths.selected, GOLD_LIT.copy(alpha = 0.35f), style = Stroke(radius * 0.05f, join = StrokeJoin.Round))
         drawPath(paths.selected, Brush.linearGradient(listOf(GOLD_LIT, GorGold), light, centre + Offset(radius * 0.5f, radius * 0.5f)))
@@ -299,17 +314,36 @@ fun SpinningGlobe(labels: List<String>, onLabelClick: (String) -> Unit, modifier
     }
 }
 
-/** Globe d'en-tête : il pivote vers le pays affiché en suivant le doigt qui fait défiler les pages. */
+/**
+ * Globe d'en-tête : il pivote vers le pays affiché en suivant le doigt qui fait
+ * défiler les pages. Les gisements du pays ([sitesOf]) y sont piqués ; toucher
+ * un repère, ou choisir [site], rapproche la vue jusqu'à lui.
+ */
 @Composable
-fun PagerGlobe(labels: List<String>, state: PagerState, modifier: Modifier = Modifier) {
+fun PagerGlobe(
+    labels: List<String>,
+    state: PagerState,
+    modifier: Modifier = Modifier,
+    site: MiningSite? = null,
+    sitesOf: (Int) -> List<MiningSite> = { emptyList() },
+    onSiteClick: (MiningSite) -> Unit = {}
+) {
     val shapes by rememberWorld()
     val places = remember(labels) { labels.map { OriginPlaces.of(it) } }
     val gold = remember(places) { places.mapNotNull { it?.key }.toSet() }
     val paths = remember { GlobePaths() }
-    Canvas(modifier.clipToBounds()) {
-        drawSky()
-        if (places.isEmpty() || size.minDimension <= 0f) return@Canvas
-        val position = (state.currentPage + state.currentPageOffsetFraction).coerceIn(0f, places.lastIndex.toFloat())
+    val open by rememberUpdatedState(onSiteClick)
+    val sites by rememberUpdatedState(sitesOf)
+    // le dernier gisement choisi reste le point de départ du retour vers la vue du pays
+    var lastSite by remember { mutableStateOf(site) }
+    if (site != null) lastSite = site
+    val focus = animateFloatAsState(
+        if (site != null) 1f else 0f, if (LocalMotion3D.current) tween(700) else snap(), label = "gisement"
+    )
+
+    fun position() = (state.currentPage + state.currentPageOffsetFraction).coerceIn(0f, places.lastIndex.toFloat())
+    fun projection(size: Size): Projection {
+        val position = position()
         val from = floor(position).toInt()
         val to = min(from + 1, places.lastIndex)
         val t = position - from
@@ -318,11 +352,109 @@ fun PagerGlobe(labels: List<String>, state: PagerState, modifier: Modifier = Mod
         fun zoom(radius: Float) = (13f / radius).coerceIn(1f, 2.4f)
         // le globe recule un peu au milieu du trajet, puis se rapproche du pays suivant
         val zoom = (zoom(fromRadius) * (1 - t) + zoom(toRadius) * t) * (1f - 0.22f * sin(t * PI.toFloat()))
-        val shown = places[if (t < 0.5f) from else to]
-        drawGlobe(
-            Projection(fromCentre.towards(toCentre, t), center, size.minDimension * 0.46f * zoom),
-            shapes, gold, setOfNotNull(shown?.key), listOfNotNull(shown?.pin), paths
-        )
+        val centre = fromCentre.towards(toCentre, t)
+        val near = lastSite?.point?.let { centre.towards(it, focus.value) } ?: centre
+        return Projection(near, Offset(size.width / 2f, size.height / 2f), size.minDimension * 0.46f * zoom * (1f + 1.1f * focus.value))
+    }
+
+    Canvas(
+        modifier.clipToBounds().pointerInput(shapes, places) {
+            detectTapGestures { at ->
+                if (places.isEmpty()) return@detectTapGestures
+                val view = projection(size.toSize())
+                sites(state.currentPage)
+                    .mapNotNull { s -> view.point(s.point)?.let { s to (it - at).getDistance() } }
+                    .minByOrNull { it.second }
+                    ?.takeIf { it.second < 22.dp.toPx() }
+                    ?.let { open(it.first) }
+            }
+        }
+    ) {
+        drawSky()
+        if (places.isEmpty() || size.minDimension <= 0f) return@Canvas
+        val shown = places[position().roundToInt()]
+        val view = projection(size)
+        drawGlobe(view, shapes, gold, setOfNotNull(shown?.key), listOfNotNull(shown?.pin), paths)
+        // les gisements n'apparaissent qu'une fois le globe arrivé sur leur pays
+        val settled = 1f - (abs(state.currentPageOffsetFraction) * 5f).coerceIn(0f, 1f)
+        if (settled > 0f) {
+            for (s in sites(state.currentPage)) view.point(s.point)?.let { drawSite(it, s === site, settled) }
+        }
+    }
+}
+
+/** Petit repère de gisement, plus grand s'il est choisi. */
+private fun DrawScope.drawSite(at: Offset, chosen: Boolean, alpha: Float) {
+    val r = (if (chosen) 5.5f else 3.2f).dp.toPx()
+    if (chosen) drawCircle(GOLD_LIT, r * 2f, at, alpha * 0.35f)
+    drawCircle(Color(0xFF7A2036), r, at, alpha)
+    drawCircle(Color.White, r, at, alpha, Stroke(1.2.dp.toPx()))
+}
+
+/**
+ * Globe du jeu : on le tourne dans tous les sens, on zoome à deux doigts, et
+ * toucher un pays répond. [candidates] en or (l'indice), [right] en or vif,
+ * [wrong] en grenat ; [target] ramène le globe sur la bonne réponse.
+ */
+@Composable
+fun GuessGlobe(
+    candidates: Set<String>,
+    right: Set<String>,
+    wrong: Set<String>,
+    target: String?,
+    onCountryClick: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val shapes by rememberWorld()
+    val motion = LocalMotion3D.current
+    val answer by rememberUpdatedState(onCountryClick)
+    val paths = remember { GlobePaths() }
+    var view by remember { mutableStateOf(GeoPoint(20f, RESTING_LATITUDE)) }
+    var zoom by remember { mutableFloatStateOf(1f) }
+
+    LaunchedEffect(target, shapes) {
+        if (shapes.isEmpty()) return@LaunchedEffect
+        val shape = target?.let { shapes[it] }
+        val from = view
+        val fromZoom = zoom
+        // entre deux questions, le globe reprend du recul sans changer de face
+        val to = shape?.centre ?: from
+        val toZoom = shape?.let { (13f / it.radius).coerceIn(1f, 2.2f) } ?: 1f
+        val fly = Animatable(0f)
+        if (!motion) fly.snapTo(1f)
+        fun place(t: Float) {
+            view = from.towards(to, t)
+            zoom = fromZoom + (toZoom - fromZoom) * t
+        }
+        place(fly.value)
+        if (motion) fly.animateTo(1f, tween(900)) { place(value) }
+    }
+    fun projection(size: Size) =
+        Projection(view, Offset(size.width / 2f, size.height / 2f), size.minDimension * 0.46f * zoom)
+
+    Canvas(
+        modifier
+            .clipToBounds()
+            .pointerInput(Unit) {
+                detectTransformGestures { _, pan, pinch, _ ->
+                    zoom = (zoom * pinch).coerceIn(1f, 5f)
+                    // le point sous le doigt suit le doigt
+                    val degrees = 180f / PI.toFloat() / (min(size.width, size.height) * 0.46f * zoom)
+                    var lon = view.lon - pan.x * degrees
+                    if (lon > 180f) lon -= 360f
+                    if (lon < -180f) lon += 360f
+                    view = GeoPoint(lon, (view.lat + pan.y * degrees).coerceIn(-80f, 80f))
+                }
+            }
+            .pointerInput(shapes) {
+                detectTapGestures { at ->
+                    projection(size.toSize()).countryAt(at, shapes.values, 14.dp.toPx())?.let { answer(it.key) }
+                }
+            }
+    ) {
+        if (size.minDimension <= 0f) return@Canvas
+        drawSky()
+        drawGlobe(projection(size), shapes, candidates - right, right, emptyList(), paths, wrong)
     }
 }
 

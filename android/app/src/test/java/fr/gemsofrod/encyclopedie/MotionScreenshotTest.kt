@@ -14,21 +14,28 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import fr.gemsofrod.encyclopedie.data.BirthCardImage
+import fr.gemsofrod.encyclopedie.data.BirthCardTexts
+import fr.gemsofrod.encyclopedie.data.BirthStones
 import fr.gemsofrod.encyclopedie.data.FavoritesRepository
 import fr.gemsofrod.encyclopedie.data.GemColorCategory
 import fr.gemsofrod.encyclopedie.data.GemLocalization
 import fr.gemsofrod.encyclopedie.data.GemsRepository
+import fr.gemsofrod.encyclopedie.data.GlobeGame
 import fr.gemsofrod.encyclopedie.data.ThemeMode
 import fr.gemsofrod.encyclopedie.data.ThemeRepository
 import fr.gemsofrod.encyclopedie.ui.components.wholeWordStyle
 import fr.gemsofrod.encyclopedie.ui.navigation.GemsNavGraph
 import fr.gemsofrod.encyclopedie.ui.screens.AchievementsScreen
+import fr.gemsofrod.encyclopedie.ui.screens.BirthStoneScreen
 import fr.gemsofrod.encyclopedie.ui.screens.ColorListScreen
 import fr.gemsofrod.encyclopedie.ui.screens.FavoritesScreen
 import fr.gemsofrod.encyclopedie.ui.screens.FossilesMenuScreen
+import fr.gemsofrod.encyclopedie.ui.screens.GemComparisonScreen
 import fr.gemsofrod.encyclopedie.ui.screens.GemDetailScreen
 import fr.gemsofrod.encyclopedie.ui.screens.GemmologieMenuScreen
 import fr.gemsofrod.encyclopedie.ui.screens.GemsListScreen
+import fr.gemsofrod.encyclopedie.ui.screens.GlobeGameScreen
 import fr.gemsofrod.encyclopedie.ui.screens.LabMenuScreen
 import fr.gemsofrod.encyclopedie.ui.screens.LithotherapieGemsScreen
 import fr.gemsofrod.encyclopedie.ui.screens.LithotherapieLabelListScreen
@@ -41,6 +48,7 @@ import fr.gemsofrod.encyclopedie.ui.screens.StockFormScreen
 import fr.gemsofrod.encyclopedie.ui.screens.ThemeScreen
 import fr.gemsofrod.encyclopedie.ui.theme.GemsEncyclopedieTheme
 import java.io.File
+import kotlin.random.Random
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -94,7 +102,7 @@ class MotionScreenshotTest {
 
     @Test
     fun gemMenu() = both("06_menu_gemmologie") {
-        GemmologieMenuScreen({}, {}, {}, {}, {}, {})
+        GemmologieMenuScreen({}, {}, {}, {}, {}, {}, {})
     }
 
     @Test
@@ -129,7 +137,7 @@ class MotionScreenshotTest {
     @Test
     fun favorites() {
         open(ThemeMode.SOMBRE) { }
-        listOf("rubis", "emeraude", "saphir_bleu").filterNot { FavoritesRepository.isFavorite(it) }.forEach { FavoritesRepository.toggle(it) }
+        listOf("rubis", "emeraude", "saphir-bleu", "topaze-imperiale", "vesuvianite", "opale-noire", "aigue-marine").filterNot { FavoritesRepository.isFavorite(it) }.forEach { FavoritesRepository.toggle(it) }
         both("16_favoris") { FavoritesScreen({}, {}, {}, {}, {}) }
     }
 
@@ -151,6 +159,24 @@ class MotionScreenshotTest {
         }
     }
 
+    @Test
+    fun novelties() {
+        both("27_naissance") { BirthStoneScreen({}, {}, initialMonth = 11, initialDay = 8) }
+        both("27_naissance_perle") { BirthStoneScreen({}, {}, initialMonth = 6, initialDay = 12) }
+        both("28_jeu") { GlobeGameScreen(onBackClick = {}, newGame = { GlobeGame.create(Random(3)) }) }
+        both("29_comparer") { GemComparisonScreen(onBackClick = {}, initialGemAId = "rubis", initialGemBId = "emeraude") }
+        val activity = launchForCapture()
+        for ((month, day) in listOf(11 to 8, 6 to 12, 9 to 23)) {
+            val sign = BirthStones.sign(month, day)
+            val stones = BirthStones.monthStones(month)
+            val texts = BirthCardTexts(
+                "$day/$month", sign, "23 octobre – 21 novembre", "Pierre du mois", stones.joinToString(" · ") { it.nom },
+                "Pierres du signe", BirthStones.signStones(sign, 4).joinToString(" · ") { it.nom }
+            )
+            BirthCardImage.write(activity, sign, stones, texts).copyTo(File(out, "30_carte_partagee_$month.png"), overwrite = true)
+        }
+    }
+
     /** Petit écran et textes agrandis, comme sur le téléphone de Sébastien : aucun nom coupé. */
     @Test
     @Config(qualifiers = "w360dp-h800dp-xhdpi")
@@ -164,6 +190,10 @@ class MotionScreenshotTest {
         both("18_grands_textes_bienfaits") { LithotherapieLabelListScreen(LithotherapieSchemes.BIENFAIT, {}, {}) }
         both("18_grands_textes_pays") { PaysListScreen({}, {}) }
         both("18_grands_textes_scorpion") { LithotherapieGemsScreen(LithotherapieSchemes.ZODIAC, "Scorpion", {}, {}) }
+        both("18_grands_textes_naissance") { BirthStoneScreen({}, {}, initialMonth = 11, initialDay = 8) }
+        both("18_grands_textes_jeu") { GlobeGameScreen(onBackClick = {}, newGame = { GlobeGame.create(Random(3)) }) }
+        listOf("rubis", "emeraude", "vesuvianite").filterNot { FavoritesRepository.isFavorite(it) }.forEach { FavoritesRepository.toggle(it) }
+        both("18_grands_textes_ecrin") { FavoritesScreen({}, {}, {}, {}, {}) }
         both("18_grands_textes_labo") { LabMenuScreen({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}) }
     }
 

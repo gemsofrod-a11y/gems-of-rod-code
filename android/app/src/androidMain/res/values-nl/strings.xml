@@ -1005,4 +1005,24 @@
     <string name="theme_animations_title">3D-animaties</string>
     <string name="theme_animations_subtitle">Kaarten in reliëf, draaiende stenen en kantelende pagina\'s. Zet uit voor een soberder weergave of om de batterij te sparen.</string>
     <string name="stock_date_placeholder">DD/MM/JJJJ</string>
+
+    <!-- Pierre de naissance et tour du monde des gemmes -->
+    <string name="birth_title">Mijn geboortesteen</string>
+    <string name="birth_subtitle">Uw sterrenbeeld, de steen van uw maand en een kaart om te delen.</string>
+    <string name="birth_prompt">Kies uw geboortedag en -maand.</string>
+    <string name="birth_month_stone">Steen van de maand</string>
+    <string name="birth_sign_stones">Stenen van het sterrenbeeld</string>
+    <string name="birth_share">Mijn kaart delen</string>
+    <string name="birth_privacy">Uw datum wordt niet bewaard of verzonden. Traditionele associaties, zonder wetenschappelijke waarde.</string>
+    <string name="globe_game_title">Wereldreis van de edelstenen</string>
+    <string name="globe_game_subtitle">Eén steen, één wereldbol: ontdek waar hij vandaan komt.</string>
+    <string name="globe_game_question">Waar vindt men deze steen?</string>
+    <string name="globe_game_help">Draai de wereldbol, spreid twee vingers om in te zoomen en tik op een land.</string>
+    <string name="globe_game_hint">Net niet… Een van de gouden landen is het juiste.</string>
+    <string name="globe_game_right">Goed zo! Hij komt hier voor: %1$s.</string>
+    <string name="globe_game_wrong">Het juiste antwoord was: %1$s.</string>
+    <string name="achievement_globe_first_title">Wereldreiziger</string>
+    <string name="achievement_globe_first_desc">Voltooi een wereldreis van de edelstenen.</string>
+    <string name="achievement_globe_perfect_title">Geoloog van de wereld</string>
+    <string name="achievement_globe_perfect_desc">Vind alle landen bij de eerste poging.</string>
 </resources>

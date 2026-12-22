@@ -12,6 +12,7 @@ on:
       - "android/app/src/main/java/fr/gemsofrod/encyclopedie/ui/motion/**"
       - "android/app/src/main/java/fr/gemsofrod/encyclopedie/ui/components/Gem*"
       - "android/app/src/main/java/fr/gemsofrod/encyclopedie/ui/components/RotatingGem.kt"
+      - "android/app/src/main/java/fr/gemsofrod/encyclopedie/ui/components/WorldGlobe.kt"
       - "android/app/src/main/java/fr/gemsofrod/encyclopedie/ui/screens/HomeScreen.kt"
       - ".github/scripts/encyclopedie-screens.sh"
       - ".github/workflows/encyclopedie-emulator.yml"

@@ -8,9 +8,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -30,6 +36,8 @@ import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.Gem
 import fr.gemsofrod.encyclopedie.data.GemOrigins
 import fr.gemsofrod.encyclopedie.data.LabelLocalization
+import fr.gemsofrod.encyclopedie.data.MiningSite
+import fr.gemsofrod.encyclopedie.data.MiningSites
 import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.CountryMedallion
@@ -132,11 +140,17 @@ private fun GlobeCard(labels: List<String>, onPaysClick: (String) -> Unit) {
     }
 }
 
-/** Gemmes d'un pays. On glisse d'un pays au suivant, et le globe tourne jusqu'à lui. */
+/**
+ * Gemmes d'un pays. On glisse d'un pays au suivant, et le globe tourne jusqu'à
+ * lui ; choisir un gisement, sur le globe ou dans la liste, s'en approche et ne
+ * garde que ses pierres.
+ */
 @Composable
 fun PaysGemsScreen(country: String, onGemClick: (Gem) -> Unit, onBackClick: () -> Unit) {
     val origins = rememberOrigins()
     val labels = remember(origins) { origins.map { it.label } }
+    val sites = remember(labels) { labels.map { MiningSites.of(it) } }
+    var chosen by remember { mutableStateOf<MiningSite?>(null) }
     SectionPagerScreen(
         titles = origins.map { it.name },
         initialPage = labels.indexOf(country),
@@ -147,6 +161,10 @@ fun PaysGemsScreen(country: String, onGemClick: (Gem) -> Unit, onBackClick: () -
             PagerGlobe(
                 labels = labels,
                 state = state,
+                // un gisement choisi dans un autre pays est oublié dès qu'on change de page
+                site = chosen?.takeIf { it.country == labels.getOrNull(state.currentPage) },
+                sitesOf = { page -> sites.getOrNull(page).orEmpty().map { it.first } },
+                onSiteClick = { chosen = if (chosen === it) null else it },
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = 16.dp)
@@ -155,6 +173,32 @@ fun PaysGemsScreen(country: String, onGemClick: (Gem) -> Unit, onBackClick: () -
             )
         }
     ) { page ->
-        GemsListBody(origins[page].gems, onGemClick)
+        val site = sites[page].firstOrNull { it.first === chosen }
+        Column(Modifier.fillMaxSize()) {
+            if (sites[page].isNotEmpty()) {
+                SiteChips(sites[page], site?.first, onChoose = { chosen = if (chosen === it) null else it })
+            }
+            GemsListBody(site?.second ?: origins[page].gems, onGemClick)
+        }
+    }
+}
+
+/** Gisements connus du pays, du plus riche au plus modeste. */
+@Composable
+private fun SiteChips(sites: List<Pair<MiningSite, List<Gem>>>, chosen: MiningSite?, onChoose: (MiningSite) -> Unit) {
+    val language = LocalConfiguration.current.locales[0].language
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+    ) {
+        items(sites, key = { it.first.name("fr") }) { (site, gems) ->
+            FilterChip(
+                selected = site === chosen,
+                onClick = { onChoose(site) },
+                label = { Text("${site.name(language)} · ${gems.size}") },
+                leadingIcon = { Icon(Icons.Filled.Place, contentDescription = null, modifier = Modifier.size(18.dp)) }
+            )
+        }
     }
 }

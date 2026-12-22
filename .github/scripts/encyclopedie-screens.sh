@@ -82,6 +82,10 @@ section() { # menu, vidéo, première rubrique
 }
 launch; sleep 6; touch_at 360 673; sleep 3
 section "Pays d" v5_pays "Afghanistan"
+tap_text "Tour du monde"; sleep 4; shot 13_jeu
+touch_at 360 800; sleep 2; shot 14_jeu_reponse
+touch_at 250 900; sleep 3; shot 15_jeu_fin
+adb shell input keyevent BACK; sleep 1
 adb shell input keyevent BACK; sleep 1
 for i in 1 2 3 4 5 6 7 8 9 10; do
   tap_text "Lithoth" && break
