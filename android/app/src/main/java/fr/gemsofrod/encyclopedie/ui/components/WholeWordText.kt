@@ -18,8 +18,9 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.isSpecified
 
-// En dessous, le nom deviendrait illisible : mieux vaut alors une coupure.
-private const val SMALLEST_SCALE = 0.4f
+// Assez bas pour les plus longs noms composés (« Wassermelonenturmalin ») dans la
+// carte la plus étroite avec les plus grands textes : encore environ 11 sp à l'écran.
+private const val SMALLEST_SCALE = 0.25f
 
 /**
  * Titre ou nom dont aucun mot n'est jamais coupé en deux : quand le plus long
