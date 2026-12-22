@@ -377,7 +377,7 @@ private fun NewDesignDialog(defaultName: String, onDismiss: () -> Unit, onCreate
                 }
                 Box {
                     OutlinedButton(onClick = { pickMaterial = true }, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.facet_chip_material, materialLabel(material), num(material.ri, 3)), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.facet_chip_material, materialLabel(material), num(material.ri, 3)), modifier = Modifier.weight(1f))
                         Text("▾")
                     }
                     FacetMaterialMenu(pickMaterial, material, onDismiss = { pickMaterial = false }) { material = it; pickMaterial = false }
@@ -823,7 +823,7 @@ private fun RowScope.ToolButton(icon: androidx.compose.ui.graphics.vector.ImageV
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(icon, contentDescription = null, tint = accent(), modifier = Modifier.size(22.dp))
-        Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        WholeWordText(label, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 2.dp))
     }
 }
 
@@ -831,7 +831,7 @@ private fun RowScope.ToolButton(icon: androidx.compose.ui.graphics.vector.ImageV
 private fun Metric(label: String, value: String, modifier: Modifier) {
     Card(modifier = modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            WholeWordText(label, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
             WholeWordText(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
