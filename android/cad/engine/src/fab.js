@@ -243,7 +243,7 @@ export function confirmCuts(CSG, found, solidOf) {
   });
 }
 /** Pierres qui reposent dans le métal par construction : serti tension (le corps tient la pierre), perle collée sur sa tige. */
-export const intrusionExempt = cfg => g => g.tag === 'stone:main' && (cfg.setting === 'tension' || cfg.shankStyle === 'tension' || /^perle/.test(cfg.cut || ''));
+export const intrusionExempt = cfg => g => g.tag === 'stone:main' && (cfg.setting === 'tension' || cfg.shankStyle === 'tension' || /^perle/.test(cfg.cut || '')) || /^stone:side/.test(g.tag) && /^perle/.test(cfg.sides?.[+g.tag.slice(10).split(':')[0] - 1]?.cut || '');   // une perle repose dans sa coupelle
 const RAY = new THREE.Vector3(0.317, 0.837, 0.446).normalize();
 function insideOf(bvh, p) { return bvh.raycast(new THREE.Ray(p, RAY), THREE.DoubleSide).length % 2 === 1; }
 const IDENT = new THREE.Matrix4();

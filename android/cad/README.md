@@ -301,3 +301,15 @@ russe, italien, portugais et néerlandais, nommés `<langue>-<écran>.png`) (voi
 - La gravure en creux s'affiche dès que le moteur booléen (WASM) est chargé ; avant, elle
   apparaît comme un émail sombre affleurant. Le STL, lui, est toujours gravé.
 - La briolette se monte en pendentif : dans une bague, elle est remplacée par la poire.
+
+## Créoles (22/12/2026)
+
+`cfg.hoop` → `engine/src/hoop.js` : courbe intérieure (ronde, ovale, goutte, carrée, trombone) échantillonnée à pas
+constant, bande balayée dessus, fermoir (`huggie`, `infinie`, `dormeuse`, `tige`), rangs de pierres posés à la longueur
+vraie de la face. `ring.hoop` renvoie nombre, maximum et écart réel de chaque rang, affichés sous les curseurs (`ui/Hoop.kt`).
+
+À l'export, `ring.castPieces()` et `engine/src/cast.js` séparent les pièces qui bougent (partie avant, partie arrière,
+breloque) : logement du fil et charnons percés avec 0,08 mm de jeu ; la charnière se monte avec un fil Ø 0,7 mm.
+
+`node scripts/parts.mjs test-hoop.mjs` (créoles : liaisons, écarts, morceaux montée et à la fonte, charnière libre) et
+`KIND=hoop node scripts/fuzz.mjs 60 1` (réglages au hasard).

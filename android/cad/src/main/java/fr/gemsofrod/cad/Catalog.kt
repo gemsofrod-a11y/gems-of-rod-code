@@ -1,5 +1,8 @@
 package fr.gemsofrod.cad
 
+import fr.gemsofrod.cad.ui.hoopCfg
+import fr.gemsofrod.cad.ui.hoopRows
+import fr.gemsofrod.cad.ui.hoopTypeLabel
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -52,7 +55,9 @@ class Catalog(
         }
         "collier" -> necklaceSummary(r)
         "oreille" -> earSummary(r)
-        "libre" -> (when (r.jewel) { "jonc" -> tr("Jonc Ø {0} mm · ", fmtMm(r.num("innerD", 60.0))); "creole" -> tr("Créole Ø {0} mm (la paire : deux pièces) · ", fmtMm(r.num("innerD", 16.0))); else -> tr("Création libre · ") }) + r.elements.groupBy { it.optString("type") }.entries.joinToString(", ") { (t, l) -> tr("{0} × {1}", l.size, motif(t).label.lowercase()) }.ifEmpty { tr("anneau seul") }
+        "libre" -> if (r.hoopCfg != null) (listOf(tr("Créole Ø {0} mm (la paire : deux pièces) · ", fmtMm(r.num("innerD", 12.0))) + hoopTypeLabel(r.hoopCfg!!.optString("type", "huggie")).lowercase()) +
+            r.hoopRows().map { "${gem(it.optString("gem", "diamant")).name} ${fmtMm(it.optDouble("d", 1.5))} mm" } + r.sides.map { "${gem(it.optString("gem", "diamant")).name} ${fmtMm(it.optDouble("d", 3.5))} mm" } +
+            (if (r.at("charm.on") == true) listOf(tr("Breloque")) else emptyList())).joinToString(" · ") else (when (r.jewel) { "jonc" -> tr("Jonc Ø {0} mm · ", fmtMm(r.num("innerD", 60.0))); "creole" -> tr("Créole Ø {0} mm (la paire : deux pièces) · ", fmtMm(r.num("innerD", 16.0))); else -> tr("Création libre · ") }) + r.elements.groupBy { it.optString("type") }.entries.joinToString(", ") { (t, l) -> tr("{0} × {1}", l.size, motif(t).label.lowercase()) }.ifEmpty { tr("anneau seul") }
         else -> (if (r.jewel == "pendentif") tr("Pendentif · ") else "") + tr("{0}, {1} {2} mm · {3}", gem(r.str("gem", "diamant")).name, cut(r.str("cut", "rond")).label.lowercase(), fmtMm(r.num("center", 6.5)), label(settings, r.str("setting", "griffes")).lowercase())
     }
     /** Oreille composée : côté, nombre de trous, bijoux posés. */

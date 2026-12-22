@@ -10,6 +10,7 @@ import { GEMS } from '../src/gems.js';
 import { setCSG, MOTIFS, PLATEAUX, SIGNET_BODIES, SIGNET_DEFAULT } from '../src/motifs.js';
 import { ENGRAVINGS, FONT_STYLES } from '../src/engrave.js';
 import { gemIntrusions, intrusionExempt, confirmCuts } from '../src/fab.js';
+import { CHARM_EXCLUDE } from '../src/necklace.js';
 import { BAILS } from '../src/bail.js';
 
 const N = +(process.argv[2] || 400), STL = process.argv[4] !== '0';
@@ -81,7 +82,17 @@ function signetCase() {
     signet: { ...SIGNET_DEFAULT, body: pick(ids(SIGNET_BODIES)), shape: pick(ids(PLATEAUX)), w: range(8, 16), l: range(9, 18), h: range(1.6, 3.5), face, text: pick(['GR', 'A', 'SR', '']), font: pick(FONT_STYLES.map(f => f[0] || f.id)), textMode: pick(['creux', 'relief', 'miroir']), stoneD: range(5, 10) } }];
 }
 
-const kinds = [ringCase, ringCase, ringCase, pendantCase, pendantCase, earringCase, braceletCase, freeCase, signetCase];
+// créole portable (22/12/2026) : fermoir, forme, rangs de pierres, breloque, chaton et motifs au hasard
+const CHARMS = MOTIFS.filter(([id, , fam]) => ['Feuillages', 'Fleurs', 'Animaux', 'Ornements'].includes(fam) && !CHARM_EXCLUDE.includes(id)).map(m => m[0]);   // les breloques proposées par l'app
+function hoopCase() {
+  const row = face => { const a = range(10, 330), b = range(10, 330); return { face, from: Math.min(a, b), to: Math.max(a, b) + 20, d: range(0.9, 3), d2: range(0.9, 3), cut: pick(ids(CUTS)), gem: pick(gemIds), set: pick(['grains', 'griffes', 'rail', 'clos']), grade: pick(['milieu', 'bout']), count: pick([0, 0, 1, 7, 60]), turn: rnd() < 0.3, gap: range(0.08, 1) }; };
+  return ['creole', { mode: 'libre', jewel: 'creole', noHead: true, innerD: range(9, 45), shankStyle: 'droit', profile: pick(ids(PROFILES)), halo: 0, pave: false,
+    hoop: { type: pick(['huggie', 'infinie', 'dormeuse', 'tige']), shape: pick(['rond', 'ovale', 'goutte', 'carre', 'trombone']), ratio: range(0.9, 2), width: range(1.2, 8), thick: range(1, 3), taper: range(0.35, 1), hinge: range(190, 250), rows: pick([[], [row('dehors')], [row('dehors'), row('dedans')]]) },
+    charm: { on: rnd() < 0.5, type: pick(['pierre', 'perle', 'motif']), motif: pick(CHARMS), d: range(2, 9), cut: pick(ids(CUTS)), gem: pick(gemIds), setting: pick(['clos', 'griffes', 'demi-clos']) },
+    sides: rnd() < 0.3 ? [{ th: range(0.8, 2.4), d: range(3, 7), cut: pick(ids(CUTS)), gem: pick(gemIds) }] : [] }];
+}
+const kinds = [hoopCase, ringCase, ringCase, ringCase, pendantCase, pendantCase, earringCase, braceletCase, freeCase, signetCase];
+if (process.env.KIND) kinds.splice(0, kinds.length, { hoop: hoopCase, bague: ringCase, libre: freeCase }[process.env.KIND]);   // KIND=hoop : une seule famille
 const bad = [], slow = [];
 const t00 = Date.now();
 for (let i = 0; i < N; i++) {

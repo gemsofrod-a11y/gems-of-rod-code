@@ -381,10 +381,14 @@ fun ReportScreen(project: Project, catalog: Catalog, report: Report?, error: Str
                 lines.forEach { TableRow(it.label, tr("{0} g", fmt(it.grams)), "", "") }
                 Text(tr("Chaque métal se fond à part, puis les pièces sont assemblées par soudure."), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp))
             }
+            if (report.cast.size > 1) Card(tr("Pièces à couler")) {
+                report.cast.forEach { TableRow(it, tr("× 2 pour la paire"), "", "") }
+                Text(tr("Rangées côte à côte dans le fichier d’impression. La charnière s’assemble après la fonte avec un fil Ø 0,7 mm."), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp))
+            }
             Card(tr("Contrôles de fabrication")) {
                 Check(report.floating.isEmpty(), tr("Liaisons entre pièces"), if (report.floating.isEmpty()) tr("{0} pièces, un seul bloc (contrôle au 0,02 mm)", report.parts) else tr("Pièces flottantes : {0}", report.floating.joinToString { trName(it) }))
                 Check(true, tr("Maillage étanche pour l’impression"), tr("Métal fusionné en un seul solide · {0} triangles", report.triangles))
-                Check(report.topT >= 1.2, tr("Épaisseur du corps sous la tête"), tr("{0} mm (minimum conseillé 1,20)", fmt(report.topT)))
+                if (r.hoopCfg == null) Check(report.topT >= 1.2, tr("Épaisseur du corps sous la tête"), tr("{0} mm (minimum conseillé 1,20)", fmt(report.topT)))
                 Check(report.prongD >= 0.7, tr("Diamètre des griffes"), tr("{0} mm (minimum conseillé 0,70)", fmt(report.prongD)))
                 report.gemGap?.let { g -> Check(report.gemCollisions == 0, tr("Écart entre pierres"), if (report.gemCollisions == 0) tr("{0} mm au plus serré", fmt(g)) else tr("{0} paire(s) de pierres se touchent ({1} mm)", report.gemCollisions, fmt(g))) }
                 if (report.stones.isNotEmpty()) Check(report.gemCuts.isEmpty(), tr("Pierres et métal"), if (report.gemCuts.isEmpty()) tr("Aucune pierre ne coupe le métal") else report.gemCuts.joinToString("\n") { gemCutText(it) })
@@ -556,7 +560,7 @@ fun ExportScreen(project: Project, busy: Boolean, last: String?, cuts: List<fr.g
             }
             Toggle(tr("Sièges et trous de dégagement sous les pierres"), seats, tr("Le métal est creusé au rondiste de chaque pierre, puis percé dessous (lumière, nettoyage) — compté aussi dans le poids"), onSeats)
             Toggle(tr("Compensation du retrait de fonte"), shrink, tr("+1,5 % sur toutes les cotes (à confirmer avec le fondeur selon l’alliage)"), onShrink)
-            Toggle(tr("Ajouter une tige de coulée"), sprue, tr("Sous le corps, Ø 2,5 mm × 8 mm"), onSprue)
+            if (project.ring.hoopCfg == null) Toggle(tr("Ajouter une tige de coulée"), sprue, tr("Sous le corps, Ø 2,5 mm × 8 mm"), onSprue)
             Gap(8)
             GoldButton(if (busy) tr("Fusion du métal…") else tr("STL — tous les logiciels d’impression"), enabled = !busy) { onMesh("stl") }
             Gap(8)

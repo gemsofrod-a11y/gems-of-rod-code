@@ -50,7 +50,7 @@ class Ring(private val o: JSONObject = JSONObject()) {
     val jewel: String get() = str("jewel", "bague")
     /** Bijou dont une partie pend (chaîne, bélière, pampille) : il bouge avec la vue et le téléphone. */
     val hangs: Boolean get() = jewel in setOf("oreille", "pendentif", "collier", "creole", "boucle")
-    val stageNames: List<String> get() = when (jewel) { "collier" -> if (at("necklace.mode") == "libre") listOf(tr("Chaîne"), tr("Éléments"), tr("Finitions")) else listOf(tr("Rangs de perles"), tr("Festons et pampilles"), tr("Pièce centrale et éléments")); "pendentif" -> listOf(tr("Chaton"), tr("Bélière"), tr("Décor")); "dessin" -> listOf(tr("Dessin"), tr("Attache"), tr("Décor")); "boucle" -> listOf(tr("Chaton"), tr("Attache"), tr("Décor")); "oreille" -> listOf(tr("Trous"), tr("Bijoux"), tr("Finitions")); else -> stageNames(mode) }
+    val stageNames: List<String> get() = when (jewel) { "collier" -> if (at("necklace.mode") == "libre") listOf(tr("Chaîne"), tr("Éléments"), tr("Finitions")) else listOf(tr("Rangs de perles"), tr("Festons et pampilles"), tr("Pièce centrale et éléments")); "pendentif" -> listOf(tr("Chaton"), tr("Bélière"), tr("Décor")); "dessin" -> listOf(tr("Dessin"), tr("Attache"), tr("Décor")); "boucle" -> listOf(tr("Chaton"), tr("Attache"), tr("Décor")); "oreille" -> listOf(tr("Trous"), tr("Bijoux"), tr("Finitions")); "creole" -> listOf(tr("Créole"), tr("Éléments"), tr("Pierres et breloque")); else -> stageNames(mode) }
 
     /**
      * Taille selon le bijou (demande de Sébastien, 01/12/2026 : pas de « tour de doigt » sur un pendentif) :
@@ -124,7 +124,8 @@ class Ring(private val o: JSONObject = JSONObject()) {
         /** « Créer de A à Z » : section à part sur l'écran Projets (vignettes assets/thumbs/templates). */
         // lot 4 (d'après Drakon) : autres bijoux. Jonc et créole : diamètre intérieur au lieu du tour de doigt.
         fun bangle() = free().with("jewel", "jonc").with("innerD", 60.0).with("shankStyle", "bombe").with("bottomW", 3.0).with("topW", 2.4).with("bottomT", 2.0).with("topT", 2.2)
-        fun hoop() = free().with("jewel", "creole").with("innerD", 16.0).with("shankStyle", "droit").with("profile", "rond")
+        /** Créole portable (22/12/2026) : premier modèle de `HOOP_MODELS` ; un projet sans cfg.hoop reste l’anneau fermé d’avant. */
+        fun hoop() = fr.gemsofrod.cad.ui.HOOP_MODELS.first().third
         /** Mode Dessin (01/12/2026) : bijou à plat né des tracés au stylet ; le métal est construit par engine/src/draw.js. */
         fun drawing() = free().with("jewel", "dessin").with("noHead", true).with("drawing", JSONObject().put("strokes", JSONArray()).put("profile", "rond").put("thick", 1.0).put("use", "pendentif").put("w", 1.0))
         /** Boucles d'oreilles (phase 3, 01/12/2026) : chaton + attache (puce, dormeuse, pendante) ; vendues par paire. */

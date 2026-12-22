@@ -45,6 +45,8 @@ data class EngineState(
     val necklace: NeckInfo? = null,
     /** Oreille composée (13/12/2026) : bijoux posés et ce que le moteur mesure à chaque trou. */
     val ear: fr.gemsofrod.cad.ui.EarInfo? = null,
+    /** Créole (22/12/2026) : pierres posées, maximum et écart réel de chaque rang, cotes hors tout. */
+    val hoop: fr.gemsofrod.cad.ui.HoopInfo? = null,
 )
 
 /** Collier : lignes de nomenclature (élément, description, quantité), poids des perles, encombrement. */
@@ -77,6 +79,8 @@ data class Report(
     val pieces: Int = 1, val seats: Boolean = true,
     val necklace: NeckInfo? = null,
     val ear: fr.gemsofrod.cad.ui.EarInfo? = null,
+    /** Créole : pièces coulées séparément (partie avant, partie arrière, breloque) ; vide pour un bijou d’un seul bloc. */
+    val cast: List<String> = emptyList(),
 )
 /** Pierre qui coupe le métal d'une pièce (`left` : métal restant sous elle en mm, 0 = pièce tranchée). */
 data class GemCut(val gem: String, val into: String, val left: Double) {
@@ -136,7 +140,7 @@ class EngineBridge(private val engine: Engine) {
                 prongChoices = o.optJSONObject("prongs")?.optJSONArray("choices")?.let { a -> (0 until a.length()).map { a.getInt(it) } } ?: emptyList(),
                 gemGap = if (o.isNull("gemGap") || !o.has("gemGap")) null else o.optDouble("gemGap"), gemCollisions = o.optInt("gemCollisions"), gemCuts = GemCut.list(o.optJSONArray("gemCuts")),
                 thickMin = o.optJSONObject("thickness")?.let { t -> if (t.isNull("min")) null else t.optDouble("min") }, thickShare = o.optJSONObject("thickness")?.optDouble("thinShare") ?: 0.0,
-                hollowed = o.optInt("hollowed"), necklace = NeckInfo.parse(o.optJSONObject("necklace")), ear = fr.gemsofrod.cad.ui.EarInfo.parse(o.optJSONObject("ear")),
+                hollowed = o.optInt("hollowed"), necklace = NeckInfo.parse(o.optJSONObject("necklace")), ear = fr.gemsofrod.cad.ui.EarInfo.parse(o.optJSONObject("ear")), hoop = fr.gemsofrod.cad.ui.HoopInfo.parse(o.optJSONObject("hoop")),
             )
         }
         fun parseReport(o: JSONObject) = Report(
@@ -145,7 +149,7 @@ class EngineBridge(private val engine: Engine) {
             stones = o.getJSONArray("stones").let { a -> (0 until a.length()).map { a.getDouble(it) } }, topT = o.optDouble("topT"), prongD = o.optDouble("prongD"),
             metals = o.optJSONArray("metals")?.let { a -> (0 until a.length()).map { a.getJSONObject(it).let { j -> MetalWeight(j.getString("key"), trName(j.getString("label")), j.getDouble("grams")) } } } ?: emptyList(),
             gemGap = if (o.isNull("gemGap") || !o.has("gemGap")) null else o.optDouble("gemGap"), gemCollisions = o.optInt("gemCollisions"), gemCuts = GemCut.list(o.optJSONArray("gemCuts")),
-            pieces = o.optInt("pieces", 1), seats = o.optBoolean("seats", true), necklace = NeckInfo.parse(o.optJSONObject("necklace")), ear = fr.gemsofrod.cad.ui.EarInfo.parse(o.optJSONObject("ear")),
+            cast = o.optJSONArray("cast")?.let { a -> (0 until a.length()).map { trName(a.getString(it)) } } ?: emptyList(), pieces = o.optInt("pieces", 1), seats = o.optBoolean("seats", true), necklace = NeckInfo.parse(o.optJSONObject("necklace")), ear = fr.gemsofrod.cad.ui.EarInfo.parse(o.optJSONObject("ear")),
         )
     }
 }

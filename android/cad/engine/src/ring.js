@@ -14,6 +14,7 @@ import { bandLoop, dropLoop, heartLoop } from './bail.js';
 import { drawingMeshes, wireMesh } from './draw.js';
 import { buildNecklace } from './necklace.js';
 import { buildEar } from './piercing.js';
+import { buildHoop, hoopCharm } from './hoop.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { csg as engraveCSG } from './engrave.js';
 // réunion de solides manifold, chaque intermédiaire libéré (mémoire WASM)
@@ -434,7 +435,8 @@ export function buildRing(cfg0, mats) {
     const half = Math.min(1.2, Math.max(0.12, (Bc.gap ?? 25) / 2 / (G.rin + cfg.topT)));
     return bType === 'ouvert' ? { th0: half, th1: 2 * Math.PI - half } : { th0: -Math.PI + half, th1: Math.PI - half };
   })() : null;
-  for (const sgn of pendant || drawn || earring || bType === 'tennis' || bType === 'gourmette' ? [] : branches) {   // dessin à plat : le métal vient des tracés (plus bas)   // pendentif : pas de corps, une bélière à la place (plus bas)
+  const hooped = cfg.jewel === 'creole' && cfg.hoop;    // vraie créole (hoop.js) ; sans cfg.hoop : l'anneau fermé d'avant
+  for (const sgn of hooped || pendant || drawn || earring || bType === 'tennis' || bType === 'gourmette' ? [] : branches) {   // dessin à plat : le métal vient des tracés (plus bas)   // pendentif : pas de corps, une bélière à la place (plus bas)
     const f = (th0) => {
       const th = Math.atan2(Math.sin(th0), Math.cos(th0));   // angle ramené dans ]-π, π] (corps ouvert en tension)
       const u = 1 - Math.abs(th) / Math.PI, at = Math.abs(th);
@@ -505,6 +507,8 @@ export function buildRing(cfg0, mats) {
       }
     }
   }
+  const hoopCtx = { add, ST, metal, stones, chaton, stoneInfo, t, group, parts, setTarget: x => { target = x || group; } };
+  const hoop = hooped ? buildHoop(cfg, mats, hoopCtx) : null; if (hoop) shank.push(hoop.f);
   // métal de plusieurs pièces fondu en une seule géométrie (rang tennis : des centaines de paniers et de griffes)
   const merged = objs => {
     const gs = [];
@@ -833,7 +837,8 @@ export function buildRing(cfg0, mats) {
     target = group;
   }
   // créole ornée : breloque suspendue en bas de la créole (anneau + petite pierre en serti clos)
-  if (cfg.jewel === 'creole' && cfg.charm?.on && shank.length && cfg.stage >= ST.motif) {
+  if (hoop && cfg.charm?.on && cfg.stage >= ST.motif) hoopCharm(cfg, mats, hoopCtx, hoop);
+  else if (cfg.jewel === 'creole' && cfg.charm?.on && shank.length && cfg.stage >= ST.motif) {
     const C = cfg.charm, d = Math.max(2, C.d ?? 4), f = shank[0], p = f(Math.PI), yb = (p.dy || 0) - (p.r + p.b), rj = Math.max(1, d * 0.35);
     const jc = new THREE.Vector3(0, yb - rj + 0.2, p.z);
     add(new THREE.Mesh(new THREE.TorusGeometry(rj, 0.35, 12, 36).translate(jc.x, jc.y, jc.z), metal), ST.motif, 'metal', 'Anneau de la breloque', 'charm');
@@ -847,7 +852,7 @@ export function buildRing(cfg0, mats) {
   // barrettes du pavé restaient au-dessus du métal (flottants, ou fichier de fonte en plusieurs morceaux)
   const facetK = th => { if (style !== 'facette') return 1; const st = 2 * Math.PI / 30, k = Math.floor((th + Math.PI) / st), mid = -Math.PI + (k + 0.5) * st; return Math.cos(st / 2) / Math.cos(th - mid); };
   const topB = p => style === 'facette' ? p.b * Math.sin(Math.PI / 3) : p.b;
-  const surf = (f, th) => { const p = f(th), n = new THREE.Vector3(Math.sin(th), Math.cos(th), 0); return { p, n, top: n.clone().multiplyScalar((p.r + topB(p)) * facetK(th)).add(new THREE.Vector3(p.dx, p.dy, p.z)) }; };
+  const surf = (f, th) => { if (f.at) { const q = f.at(th); return { p: f(th), n: q.n, top: q.top }; } const p = f(th), n = new THREE.Vector3(Math.sin(th), Math.cos(th), 0); return { p, n, top: n.clone().multiplyScalar((p.r + topB(p)) * facetK(th)).add(new THREE.Vector3(p.dx, p.dy, p.z)) }; };
   // point du dessus du corps décalé de z sur la largeur : sur un profil bombé (demi-jonc, couteau, rond) le métal
   // retombe vers les bords, un grain ou une pierre posés « à plat » à côté du milieu resteraient en l'air
   const topV = (p, z) => {                            // hauteur du dessus du profil au décalage z (bornée à la largeur)
@@ -856,7 +861,8 @@ export function buildRing(cfg0, mats) {
     return [zc, best[1]];
   };
   const surfAt = (f, th, z) => {
-    const { p, n } = surf(f, th), [zc, v] = topV(p, z);
+    const { p, n, top } = surf(f, th), [zc, v] = topV(p, z);
+    if (f.at) return top.clone().addScaledVector(n, v - p.b).add(new THREE.Vector3(0, 0, zc));
     return n.clone().multiplyScalar((p.r + v) * facetK(th)).add(new THREE.Vector3(p.dx, p.dy, p.z + zc));
   };
 
@@ -935,7 +941,7 @@ export function buildRing(cfg0, mats) {
     }
     const top = onPlate ? new THREE.Vector3(E.px || 0, sg.yTop, 0).applyMatrix4(head.matrixWorld) : onPend ? new THREE.Vector3(G.off.x + pp[0], pendPlaneY, G.off.z + pp[1]) : tops.reduce((m, q) => m.add(q.top), new THREE.Vector3()).multiplyScalar(1 / tops.length);
     const p0 = shank.length ? shank[0](E.th || 0) : { dx: 0, dy: 0 }, c = new THREE.Vector3(p0.dx || 0, p0.dy || 0, 0);
-    const at = onPlate ? { R: 1e4, phi: 0, dx: E.px || 0, dy: sg.yTop - 1e4, z0: 0 } : onPend ? { R: 1e4, phi: 0, dx: top.x, dy: pendPlaneY - 1e4, z0: top.z } : { R: Math.hypot(top.x - c.x, top.y - c.y), phi: E.th || 0, dx: c.x, dy: c.y, z0: top.z };
+    const at = onPlate ? { R: 1e4, phi: 0, dx: E.px || 0, dy: sg.yTop - 1e4, z0: 0 } : onPend ? { R: 1e4, phi: 0, dx: top.x, dy: pendPlaneY - 1e4, z0: top.z } : hoop ? (q => ({ R: q.R, phi: q.phi, dx: q.c.x, dy: q.c.y, z0: top.z }))(hoop.f.at(E.th || 0)) : { R: Math.hypot(top.x - c.x, top.y - c.y), phi: E.th || 0, dx: c.x, dy: c.y, z0: top.z };
     const name = E.label || `Élément ${k + 1}`;
     // déplacement et rotation libres (flèches X, Y, Z et anneaux du gizmo), autour du point de pose
     const pivot = top.clone().add(new THREE.Vector3(0, 0, E.z || 0));
@@ -984,7 +990,7 @@ export function buildRing(cfg0, mats) {
   }
   const paved = [];                                   // centres des pierres de pavé déjà posées
   const full = style === 'eternite';                  // alliance : tout le tour
-  if (cfg.pave || full) {
+  if ((cfg.pave || full) && !hooped) {                // créole : ses rangs de pierres sont posés par hoop.js
     const micro = cfg.accent === 'micro', star = cfg.accent === 'etoile', d = micro ? 0.8 : acCut.id === 'baguette' ? cfg.paveStone * 0.6 : cfg.paveStone;
     const step = d + (acCut.id === 'rond' ? 0.1 : 0.02), arc = step / (G.rin + cfg.topT + t);
     const rows = micro ? [-0.42, 0.42] : [0];
@@ -1183,7 +1189,7 @@ export function buildRing(cfg0, mats) {
     return true;
   };
   group.updateMatrixWorld(true);
-  return { group, parts, stones, G, head, headR, mode, hollowed, redoCalque, splitGap: style === 'fendu' ? 2 * G.outline.reduce((m, q) => Math.max(m, Math.abs(q.z)), 0) * 0.82 : 0 };
+  return { group, parts, stones, G, head, headR, mode, hollowed, redoCalque, hoop: hoop && hoop.info, castPieces: hoop ? () => hoop.castPieces(parts) : null, splitGap: style === 'fendu' ? 2 * G.outline.reduce((m, q) => Math.max(m, Math.abs(q.z)), 0) * 0.82 : 0 };
 }
 // ---------- Contrôle des liaisons (sur les maillages réels) ----------
 function worldBVH(mesh) {

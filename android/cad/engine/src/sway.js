@@ -20,7 +20,7 @@ export function swayWorld(ring, cfg) {
     W.swing({ key: 'tout', objs: [...root.children], pivot, com: V(pivot.x, pivot.y, Math.max(pivot.z + 4, c.z)) }); W.centre = pivot.clone().add(V(0, -60, -40)); return W;
   }
   if (cfg.jewel === 'creole') {
-    const ps = parts.filter(p => /^charm/.test(p.tag)); if (!ps.length) return null;
+    const ps = parts.filter(p => /(^|:)charm/.test(p.tag)); if (!ps.length) return null;
     const b = boxOf(ps), W = makeWorld(null), pivot = V((b.min.x + b.max.x) / 2, b.max.y - 0.35, (b.min.z + b.max.z) / 2); W.swing({ key: 'breloque', objs: objsOf(ps), pivot, com: V(pivot.x, (b.min.y + b.max.y) / 2, pivot.z) }); W.centre = V(0, 0, -60); return W;
   }
   if (ring.necklace) {
