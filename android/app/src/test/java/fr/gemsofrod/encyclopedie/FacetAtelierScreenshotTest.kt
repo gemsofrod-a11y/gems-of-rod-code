@@ -11,17 +11,23 @@ import androidx.compose.ui.Modifier
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.gemsofrod.encyclopedie.data.FacetMaterial
 import fr.gemsofrod.encyclopedie.data.FacetPresets
+import fr.gemsofrod.encyclopedie.data.FacetPro
+import fr.gemsofrod.encyclopedie.data.FacetSheetPdf
 import fr.gemsofrod.encyclopedie.data.FacetWheels
+import fr.gemsofrod.encyclopedie.data.MachineSetup
 import fr.gemsofrod.encyclopedie.ui.screens.FacetDemoScreen
 import fr.gemsofrod.encyclopedie.ui.screens.FacetDesignScreen
 import fr.gemsofrod.encyclopedie.ui.screens.FacetLibraryScreen
+import fr.gemsofrod.encyclopedie.ui.screens.FacetProScreen
 import fr.gemsofrod.encyclopedie.ui.screens.FacetRenderScreen
+import fr.gemsofrod.encyclopedie.ui.screens.ProTab
 import fr.gemsofrod.encyclopedie.ui.theme.GemsEncyclopedieTheme
 import java.io.File
 import java.io.FileOutputStream
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -135,5 +141,41 @@ class FacetAtelierScreenshotTest {
     fun demo() = capture("atelier_11_demo") {
         // la vidéo elle-même ne se lit pas sous Robolectric : on vérifie la page et ses textes
         FacetDemoScreen {}
+    }
+
+    private val ruby = FacetPresets.brilliantRound.copy(name = "Mon rubis", material = FacetMaterial.RUBIS)
+
+    @Test
+    fun proTabs() {
+        for (tab in ProTab.entries) capture("pro_${tab.ordinal + 1}_${tab.name.lowercase()}") {
+            FacetProScreen(ruby, onBack = {}, onApply = {}, startTab = tab, allow3d = false, synchronous = true)
+        }
+        // pavillon trop plat : la fuite et l'avertissement doivent se voir
+        val flat = FacetPro.withMainAngles(ruby, 33.0, null)
+        capture("pro_5_trop_plat") { FacetProScreen(flat, onBack = {}, startTab = ProTab.ANGLES, allow3d = false, synchronous = true) }
+        capture("pro_6_aset_fuite") { FacetProScreen(flat, onBack = {}, startTab = ProTab.ASET, allow3d = false, synchronous = true) }
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h1700dp-xhdpi")
+    fun proLargeText() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        for (tab in ProTab.entries) capture("pro_grands_textes_${tab.ordinal + 1}") {
+            FacetProScreen(ruby, onBack = {}, onApply = {}, startTab = tab, allow3d = false, synchronous = true)
+        }
+    }
+
+    /** Pages de la fiche de taille, telles qu'elles partent dans le PDF. */
+    @Test
+    fun cuttingSheet() {
+        val activity = launchForCapture()
+        for ((name, design) in listOf("rubis" to ruby, "coussin" to FacetPresets.cushionGor)) {
+            val pages = mutableListOf<Bitmap>()
+            FacetSheetPdf.draw(activity, design, MachineSetup(0.3)) {
+                Bitmap.createBitmap(FacetSheetPdf.W * 2, FacetSheetPdf.H * 2, Bitmap.Config.ARGB_8888).also { pages += it }
+                    .let { b -> Canvas(b).apply { drawColor(android.graphics.Color.WHITE); scale(2f, 2f) } }
+            }
+            pages.forEachIndexed { i, b -> FileOutputStream(File(outputDir, "fiche_${name}_${i + 1}.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+        }
     }
 }

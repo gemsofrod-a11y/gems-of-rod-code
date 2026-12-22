@@ -19,6 +19,13 @@ tap_text() {
   [ -z "$b" ] && { echo "introuvable : $1"; return 1; }
   set -- $b; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
 }
+# touche un texte sur un écran qui bouge : on relit la dernière liste de positions connue
+touch_text() {
+  local b
+  b=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -F "text=\"$1" | head -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/')
+  [ -z "$b" ] && return 1
+  set -- $b; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
+}
 launch() { adb shell am force-stop $PKG; adb shell am start -W -n $PKG/.MainActivity >/dev/null; }
 
 adb wait-for-device
@@ -109,6 +116,18 @@ tap_text "Partager ma carte" || { adb shell input swipe 360 1267 360 467 500; sl
 sleep 4; shot 19_partage; adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
 launch; sleep 6; touch_at 360 340; sleep 4; touch_at 587 141; sleep 1; adb shell input keyevent BACK; sleep 2
 rec_start v9_ecrin 5; touch_at 503 141; rec_stop; shot 20_ecrin
+
+# Lapidaire → machine à facetter, puis angles, ASET et brut (WebGL dans l'émulateur)
+launch; sleep 6
+for i in 1 2 3 4 5 6 7 8; do tap_text "Lapidaire" && break; adb shell input swipe 360 1267 360 867 500; sleep 1; done
+sleep 4; shot 21_lapidaire
+tap_text "Machine à facetter"; sleep 14; shot 22_machine
+rec_start v10_machine 5; rec_stop
+for t in "Angles et lumi:23_lumiere" "Carte ASET:24_aset" "Brut:25_en_main"; do
+  touch_text "${t%%:*}" || tap_text "${t%%:*}"; sleep 12; shot "${t##*:}"
+done
+adb shell input swipe 180 560 540 640 900; sleep 3; shot 26_en_main_tournee
+adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
 
 # textes agrandis dans les réglages du téléphone : aucun nom ne doit être coupé
 adb shell settings put system font_scale 1.3; sleep 1; launch; sleep 6; shot 12_grands_textes

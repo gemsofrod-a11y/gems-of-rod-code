@@ -31,11 +31,13 @@ export function facesOf(planes) {
 }
 
 const STUDIO = /* glsl */`
-uniform mat3 uEnv; uniform float uLight, uSpin, uExposure; uniform vec3 uFloor;
+uniform int uAset; uniform mat3 uEnv; uniform float uLight, uSpin, uExposure; uniform vec3 uFloor;
 float band(float a, float b, float x) { return smoothstep(a, b, x); }
 // studio sombre, boîtes à lumière et petites lampes pour le feu
 vec3 studioAt(vec3 d, float lamps) {
   d = uEnv * d;
+  // code de couleurs ASET : fuite noire, 0-45° vert, 45-75° rouge, 75-90° bleu (tête)
+  if (uAset == 1) return d.y < 0. ? vec3(0.) : d.y < .70711 ? vec3(.10, .85, .28) : d.y < .96593 ? vec3(1.1, .10, .10) : vec3(.12, .30, 1.2);
   float t = degrees(acos(clamp(d.y, -1., 1.))), ph = atan(d.z, d.x) + uSpin;
   if (d.y < 0.) return uFloor * (1. + .7 * d.y);
   float pan = band(-.1, .5, cos(3. * ph + .6));
@@ -71,7 +73,7 @@ void main() {
   vec3 N = uP[f].xyz; float pol = polishOf(f), n = uIor, c1 = max(dot(-N, d), 0.);
   float c2 = sqrt(max(1. - (1. - c1 * c1) / (n * n), 0.)), F = fres(c1, c2, 1., n);
   vec3 body = exp(-uAbs * 1.1 * uAbsK);
-  vec3 col = .32 * F * studioAt(uRot * reflect(d, N), 0.) * pol;
+  vec3 col = (uAset == 1 ? 0. : .32) * F * studioAt(uRot * reflect(d, N), 0.) * pol;
   vec3 q = normalize(d / n + N * (c1 / n - c2)), w = vec3(1. - F), o = vP; int last = f; vec3 inside = uGlow * 0.;
   float len = 0.;
   for (int b = 0; b < 9; b++) {
@@ -91,13 +93,13 @@ void main() {
   float gr = grain(vP); vec3 wn = uRot * N; float dif = .30 + .75 * max(dot(wn, normalize(vec3(-.45, .8, .5))), 0.) + .25 * max(dot(wn, normalize(vec3(.8, .2, .3))), 0.);
   vec3 frost = mix(body, vec3(1.), .28) * uFrost * dif * (.80 + .30 * gr) + .18 * pow(max(dot(uRot * reflect(d, N), normalize(vec3(-.45, .8, .5))), 0.), 6.);
   col = mix(frost * .55 + col * .35, col, pol) + uGlow * (.35 + .65 * exp(-len * .12));
-  gl_FragColor = vec4(pow(aces(col), vec3(1. / 1.45)), uAlpha);
+  gl_FragColor = uAset == 1 ? vec4(pow(min(col, 1.), vec3(.8)), 1.) : vec4(pow(aces(col), vec3(1. / 1.45)), uAlpha);
 }`;
 
 export class Gem extends THREE.Mesh {
   constructor() {
     const u = {
-      uP: { value: Array.from({ length: MAX_PLANES }, () => new THREE.Vector4()) }, uQ: { value: Array.from({ length: MAX_PLANES / 4 }, () => new THREE.Vector4(1, 1, 1, 1)) }, uN: { value: 0 },
+      uAset: { value: 0 }, uP: { value: Array.from({ length: MAX_PLANES }, () => new THREE.Vector4()) }, uQ: { value: Array.from({ length: MAX_PLANES / 4 }, () => new THREE.Vector4(1, 1, 1, 1)) }, uN: { value: 0 },
       uCam: { value: new THREE.Vector3() }, uRot: { value: new THREE.Matrix3() }, uIor: { value: 1.76 }, uDisp: { value: 0.02 }, uAlpha: { value: 1 }, uAbsK: { value: 1 },
       uAbs: { value: new THREE.Vector3() }, uGlow: { value: new THREE.Vector3() }, uFrost: { value: new THREE.Vector3(1, 1, 1) }, uLight: { value: 1 }, uEnv: { value: new THREE.Matrix3() }, uSpin: { value: 0 }, uExposure: { value: 1 }, uFloor: { value: new THREE.Vector3(0.03, 0.045, 0.04) },
     };

@@ -8,7 +8,7 @@ export function traceRay(planes, o, d, n, max = 7) {
   for (let b = 0; b < max && w > 0.04; b++) {
     let t = 1e9, g = -1; for (let i = 0; i < planes.length; i++) { if (i === last) continue; const M = v(planes[i]), dn = M.dot(q); if (dn > 1e-6) { const u = (planes[i][3] - M.dot(p)) / dn; if (u < t) { t = u; g = i; } } }
     const h = p.clone().addScaledVector(q, t), M = v(planes[g]), a = M.dot(q), k = 1 - n * n * (1 - a * a); seg.push({ a: p, b: h, w, kind: 'inside' });
-    if (k > 0) { const s = Math.sqrt(k), r1 = (n * a - s) / (n * a + s), r2 = (n * s - a) / (n * s + a), R = (r1 * r1 + r2 * r2) / 2, out = q.clone().multiplyScalar(n).addScaledVector(M, s - n * a); seg.push({ a: h, b: h.clone().addScaledVector(out, 1.05), w: w * (1 - R), kind: out.y > 0.35 ? 'back' : 'leak' }); w *= R; }
+    if (k > 0) { const s = Math.sqrt(k), r1 = (n * a - s) / (n * a + s), r2 = (n * s - a) / (n * s + a), R = (r1 * r1 + r2 * r2) / 2, out = q.clone().multiplyScalar(n).addScaledVector(M, s - n * a); seg.push({ a: h, b: h.clone().addScaledVector(out, 0.85), w: w * (1 - R), kind: out.y > 0.35 ? 'back' : 'leak' }); w *= R; }
     q = q.clone().addScaledVector(M, -2 * a); p = h; last = g;
   }
   return seg;

@@ -75,33 +75,41 @@ internal fun createEngineWebView(
     context: Context,
     onReady: () -> Unit,
     onSheet: (Bitmap) -> Unit = {},
+    onView: (Double) -> Unit = {},
+    page: String = "viewer.html",
+    background: Int = android.graphics.Color.rgb(236, 235, 231),
     onError: (String) -> Unit
 ): WebView = WebView(context).apply {
     layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-    setBackgroundColor(android.graphics.Color.rgb(236, 235, 231))
+    setBackgroundColor(background)
     settings.javaScriptEnabled = true
     settings.allowFileAccess = false
     settings.allowContentAccess = false
     webViewClient = WebViewClient()
-    addJavascriptInterface(RingBridge(onReady, onSheet, onError), "AndroidRing")
+    addJavascriptInterface(RingBridge(onReady, onSheet, onView, onError), "AndroidRing")
     // l'objet se fait tourner au doigt : on empêche la page de défiler pendant le geste
     setOnTouchListener { v, event ->
         if (event.actionMasked == MotionEvent.ACTION_DOWN) v.parent?.requestDisallowInterceptTouchEvent(true)
         false
     }
-    loadUrl("file:///android_asset/ring3d/viewer.html")
+    loadUrl("file:///android_asset/ring3d/$page")
 }
 
 /** Pont JavaScript → app : les rappels arrivent sur un fil du moteur, on les ramène sur le fil principal. */
 private class RingBridge(
     private val onReady: () -> Unit,
     private val onSheet: (Bitmap) -> Unit,
+    private val onView: (Double) -> Unit,
     private val onError: (String) -> Unit
 ) {
     private val main = Handler(Looper.getMainLooper())
 
     @JavascriptInterface
     fun onReady() { main.post { onReady.invoke() } }
+
+    /** Pierre inclinée au doigt dans la vue ASET : son angle, en degrés. */
+    @JavascriptInterface
+    fun onView(tiltDeg: Double) { main.post { onView.invoke(tiltDeg) } }
 
     @JavascriptInterface
     fun onSheet(dataUrl: String) {

@@ -32,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.PrecisionManufacturing
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.ContentCut
@@ -104,6 +105,7 @@ import fr.gemsofrod.encyclopedie.data.FacetTier
 import fr.gemsofrod.encyclopedie.data.FacetWheels
 import fr.gemsofrod.encyclopedie.data.TierIssue
 import fr.gemsofrod.encyclopedie.data.toDecimalOrNull
+import fr.gemsofrod.encyclopedie.ui.components.MenuCard
 import fr.gemsofrod.encyclopedie.ui.components.FacetDiagram
 import fr.gemsofrod.encyclopedie.ui.components.FacetMaterialMenu
 import fr.gemsofrod.encyclopedie.ui.components.FacetStone3DView
@@ -145,7 +147,7 @@ private fun parseNumber(text: String): Double? = text.toDecimalOrNull()
 
 private fun num(v: Double, decimals: Int = 2): String = String.format(Locale.getDefault(), "%.${decimals}f", v)
 
-private fun loadDesigns(context: Context): List<FacetDesign> =
+internal fun loadDesigns(context: Context): List<FacetDesign> =
     context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_DESIGNS, null)
         ?.let { FacetDesignCodec.decodeAll(it) }.orEmpty()
 
@@ -158,7 +160,7 @@ private fun saveDesigns(context: Context, list: List<FacetDesign>) {
 private fun materialLabel(m: FacetMaterial): String = facetMaterialName(m)
 
 @Composable
-private fun roleLabel(role: FacetRole): String? = when (role) {
+internal fun roleLabel(role: FacetRole): String? = when (role) {
     FacetRole.NONE -> null
     FacetRole.PAVILION_MAIN, FacetRole.CROWN_MAIN -> stringResource(R.string.facet_role_main)
     FacetRole.PAVILION_HALF -> stringResource(R.string.facet_role_pavilion_half)
@@ -170,7 +172,7 @@ private fun roleLabel(role: FacetRole): String? = when (role) {
 
 /** Instruction de taille, écrite à partir de la règle de la passe. */
 @Composable
-private fun instruction(t: FacetTier): String = when (t.rule) {
+internal fun instruction(t: FacetTier): String = when (t.rule) {
     FacetRule.CENTER -> stringResource(R.string.facet_ins_center)
     FacetRule.WIDTH -> if (abs(t.value - 1.0) < 1e-9) stringResource(R.string.facet_ins_width) else stringResource(R.string.facet_ins_width_value, num(t.value))
     FacetRule.LEVEL -> stringResource(R.string.facet_ins_level)
@@ -447,6 +449,11 @@ internal fun FacetDesignScreen(
         FacetRenderScreen(design, onBack = { showRender = false })
         return
     }
+    var showPro by remember { mutableStateOf(false) }
+    if (showPro) {
+        FacetProScreen(design, onBack = { showPro = false }, onApply = { update(it) }, allow3d = allow3d)
+        return
+    }
     var fineDepth by remember { mutableStateOf(false) }
     // retour Android pendant une coupe : abandonner la coupe en cours
     BackHandler(enabled = draft != null) { draft = null }
@@ -563,6 +570,9 @@ internal fun FacetDesignScreen(
                     AssistChip(onClick = { dialog = "girdle" }, label = { Text(stringResource(R.string.facet_chip_girdle, num(design.girdlePercent, 1))) })
                 }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                    if (design.tiers.isNotEmpty()) Box(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
+                        MenuCard(stringResource(R.string.pro_open_title), stringResource(R.string.pro_open_subtitle), Icons.Default.PrecisionManufacturing) { showPro = true }
+                    }
                     Warnings(design, stone, metrics)
                     InstructionTable(design, stone.issues, selected) { selected = it }
                     metrics?.takeIf { it.complete }?.let { m ->
@@ -823,7 +833,7 @@ private fun Metric(label: String, value: String, modifier: Modifier) {
 }
 
 @Composable
-private fun NumberDialog(title: String, value: Double, min: Double, max: Double, onDismiss: () -> Unit, onValue: (Double) -> Unit) {
+internal fun NumberDialog(title: String, value: Double, min: Double, max: Double, onDismiss: () -> Unit, onValue: (Double) -> Unit) {
     var text by remember { mutableStateOf(num(value)) }
     val parsed = parseNumber(text)
     val valid = parsed != null && parsed in min..max
