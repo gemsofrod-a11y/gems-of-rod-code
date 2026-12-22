@@ -120,7 +120,7 @@ private fun HeaderArrow(
     onClick: () -> Unit
 ) {
     if (!enabled) return
-    IconButton(onClick = onClick, modifier = modifier.zIndex(20f)) {
+    IconButton(onClick = onClick, modifier = modifier.zIndex(20f).padding(horizontal = 14.dp)) {
         Icon(icon, contentDescription = description, tint = color, modifier = Modifier.size(30.dp))
     }
 }

@@ -18,7 +18,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Diamond
@@ -29,7 +28,6 @@ import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -44,7 +42,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -72,6 +69,7 @@ import fr.gemsofrod.encyclopedie.ui.components.MedallionCarousel
 import fr.gemsofrod.encyclopedie.ui.components.RotatingGem
 import fr.gemsofrod.encyclopedie.ui.components.SectionMedallion
 import fr.gemsofrod.encyclopedie.ui.components.SectionPagerScreen
+import fr.gemsofrod.encyclopedie.ui.components.SectionRow
 import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.components.hasMedallion
 import fr.gemsofrod.encyclopedie.ui.localized
@@ -222,47 +220,12 @@ fun LithotherapieLabelListScreen(
                     modifier = Modifier.fillMaxSize()
                 ) {
                     items(displayedGroups) { (label, localizedName, count) ->
-                        LabelRow(label = label, name = localizedName, count = count, onClick = { onLabelClick(label) })
+                        SectionRow(name = localizedName, count = count, onClick = { onLabelClick(label) }) {
+                            SectionMedallion(label = label, size = 46.dp)
+                        }
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun LabelRow(label: String, name: String, count: Int, onClick: () -> Unit) {
-    GemCard(
-        onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            SectionMedallion(label = label, size = 46.dp)
-            WholeWordText(
-                text = name,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f)
-            )
-            Text(
-                text = pluralStringResource(R.plurals.gem_count, count, count),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }

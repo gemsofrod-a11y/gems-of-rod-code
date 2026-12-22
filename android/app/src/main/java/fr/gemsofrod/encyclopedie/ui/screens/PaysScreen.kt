@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -12,10 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -28,9 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
@@ -40,12 +33,11 @@ import fr.gemsofrod.encyclopedie.data.LabelLocalization
 import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.CountryMedallion
-import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.PagerGlobe
 import fr.gemsofrod.encyclopedie.ui.components.SectionPagerScreen
+import fr.gemsofrod.encyclopedie.ui.components.SectionRow
 import fr.gemsofrod.encyclopedie.ui.components.SpinningGlobe
-import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.components.premiumCardBorder
 import fr.gemsofrod.encyclopedie.ui.theme.GorGold
 import java.text.Collator
@@ -93,7 +85,9 @@ fun PaysListScreen(onPaysClick: (String) -> Unit, onBackClick: () -> Unit) {
                         item(key = "globe") { GlobeCard(labels, onPaysClick) }
                     }
                     items(displayedGroups, key = { it.label }) { origin ->
-                        PaysRow(origin, onClick = { onPaysClick(origin.label) })
+                        SectionRow(name = origin.name, count = origin.gems.size, onClick = { onPaysClick(origin.label) }) {
+                            CountryMedallion(label = origin.label, size = 48.dp)
+                        }
                     }
                 }
             }
@@ -162,42 +156,5 @@ fun PaysGemsScreen(country: String, onGemClick: (Gem) -> Unit, onBackClick: () -
         }
     ) { page ->
         GemsListBody(origins[page].gems, onGemClick)
-    }
-}
-
-@Composable
-private fun PaysRow(origin: Origin, onClick: () -> Unit) {
-    GemCard(
-        onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            CountryMedallion(label = origin.label, size = 48.dp)
-            WholeWordText(
-                text = origin.name,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f)
-            )
-            Text(
-                text = pluralStringResource(R.plurals.gem_count, origin.gems.size, origin.gems.size),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
     }
 }

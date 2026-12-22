@@ -1,19 +1,26 @@
 """Contours des pays pour le globe des pays d'origine (WorldGlobe.kt).
 
-Part de la carte déjà embarquée pour l'énigme légendaire et l'allège : un
-fichier texte, une ligne par pays, « clé;lon;lat;rayon;anneau|anneau… », où
-lon/lat est le centre du pays, rayon son étendue en degrés, et chaque anneau
-une suite « lon,lat » en centièmes de degré.
+Part de Natural Earth 1:50 000 000 (domaine public), dans la version du paquet
+npm « world-atlas » 2.0.2, et l'allège : un fichier texte, une ligne par pays,
+« clé;lon;lat;rayon;anneau|anneau… », où lon/lat est le centre du pays, rayon
+son étendue en degrés, et chaque anneau une suite « lon,lat » en centièmes de
+degré. Les frontières communes sont allégées une seule fois : deux pays voisins
+restent jointifs.
 
-Usage : python3 android/app/scripts/world_outlines.py
+Usage : npm pack world-atlas@2.0.2 && tar xzf world-atlas-2.0.2.tgz
+        python3 android/app/scripts/world_outlines.py package/countries-50m.json
 """
 import json
 import math
 import os
+import re
+import sys
 
-ASSETS = os.path.join(os.path.dirname(__file__), "..", "src", "androidMain", "assets")
-SOURCE = os.path.join(ASSETS, "legendary_map", "leaflet", "world_data.js")
-OUTPUT = os.path.join(ASSETS, "world", "outlines.txt")
+OUTPUT = os.path.join(os.path.dirname(__file__), "..", "src", "androidMain", "assets", "world", "outlines.txt")
+NAMES = {
+    "United States of America": "usa", "Dem. Rep. Congo": "democratic_congo",
+    "Dominican Rep.": "dominican_republic",
+}
 
 
 def vector(lon, lat):
@@ -23,10 +30,13 @@ def vector(lon, lat):
 
 def area(ring):
     """Superficie approchée, en degrés carrés corrigés de la latitude."""
+    if abs(ring[-1][0] - ring[0][0]) > 180:
+        # l'Antarctique fait le tour du pôle : sa surface va jusqu'à lui
+        return math.degrees(1) * sum(abs(x2 - x1) * (1 - abs(math.sin(math.radians(y1)))) for (x1, y1), (x2, _) in zip(ring, ring[1:]))
     total = 0
     for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1]):
         total += (x2 - x1) * (math.sin(math.radians(y1)) + math.sin(math.radians(y2)))
-    return abs(math.degrees(total) / 2)
+    return math.degrees(abs(total) / 2)
 
 
 def simplify(points, tolerance):
@@ -45,60 +55,111 @@ def simplify(points, tolerance):
     return simplify(points[: index + 1], tolerance)[:-1] + simplify(points[index:], tolerance)
 
 
-def light(ring, tolerance):
-    half = max(range(len(ring)), key=lambda i: math.dist(ring[i], ring[0]))
-    return simplify(ring[: half + 1], tolerance)[:-1] + simplify(ring[half:] + ring[:1], tolerance)[:-1]
-
-
-def key_of(key, ring):
-    """Terres lointaines classées à part : le catalogue les cite sous leur propre nom."""
-    lon = sum(p[0] for p in ring) / len(ring)
-    lat = sum(p[1] for p in ring) / len(ring)
-    if key == "denmark" and lon < -15:
-        return "greenland"
-    if key == "usa" and lon < -154 and lat < 30:
-        return "hawaii"
-    if key == "italy" and 7 < lon < 10.5 and 38.5 < lat < 41.5:
-        return "sardinia"
-    return {"czech": "czechia"}.get(key, key)
-
-
-text = open(SOURCE, encoding="utf-8").read()
-world, _ = json.JSONDecoder().raw_decode(text[text.index("{"):])
-countries = {}
-for feature in world["features"]:
-    geometry = feature["geometry"]
-    polygons = geometry["coordinates"] if geometry["type"] == "MultiPolygon" else [geometry["coordinates"]]
-    for polygon in polygons:
-        ring = [tuple(p[:2]) for p in polygon[0]]
-        if ring[0] == ring[-1]:
-            ring = ring[:-1]
-        countries.setdefault(key_of(feature["properties"]["key"], ring), []).append(ring)
-
-lines, points = [], 0
-for key, rings in sorted(countries.items()):
-    rings.sort(key=area, reverse=True)
-    biggest = area(rings[0])
-    # Le cadrage suit les terres principales : ni l'Alaska ni les îles lointaines ne le décentrent.
-    main = [r for r in rings if area(r) >= 0.3 * biggest]
-    cloud = [vector(*p) for r in main for p in r]
-    # Plus petit cercle qui contient tout : le centre glisse à pas décroissants vers le point le plus loin.
+def centre_and_radius(rings):
+    """Plus petit cercle contenant les terres principales : ni l'Alaska ni les îles lointaines ne le décentrent."""
+    biggest = max(map(area, rings))
+    cloud = [vector(*p) for r in rings if area(r) >= 0.3 * biggest for p in r]
+    cloud = cloud[:: max(1, len(cloud) // 160)]
     centre = cloud[0]
-    for step in range(1, 3000):
+    # le centre glisse à pas décroissants vers le point le plus loin
+    for step in range(1, 400):
         far = min(cloud, key=lambda v: sum(a * b for a, b in zip(centre, v)))
         centre = [c + (f - c) / (step + 1) for c, f in zip(centre, far)]
     norm = math.hypot(*centre)
     centre = [c / norm for c in centre]
-    radius = max(math.degrees(math.acos(min(1, sum(a * b for a, b in zip(centre, v))))) for v in cloud)
-    tolerance = min(0.3, radius / 30)
-    kept = [light(r, tolerance) for r in rings if r is rings[0] or area(r) > max(0.25, 0.004 * biggest) or key == "hawaii"]
-    kept = [r for r in kept if len(r) >= 3]
-    # micro-États plus petits que la précision du fichier (Vatican, Monaco…)
-    if not kept or radius < 0.05:
+    return centre, max(math.degrees(math.acos(min(1, sum(a * b for a, b in zip(centre, v))))) for v in cloud)
+
+
+def key_of(key, ring):
+    """Terres que le catalogue cite sous leur propre nom, et Crimée rattachée à l'Ukraine (résolution 68/262 de l'ONU)."""
+    lon = sum(p[0] for p in ring) / len(ring)
+    lat = sum(p[1] for p in ring) / len(ring)
+    lon -= 360 * round(lon / 360)
+    if key == "usa" and lon < -154 and lat < 23:
+        return "hawaii"
+    if key == "italy" and 7 < lon < 10.5 and 38.5 < lat < 41.5:
+        return "sardinia"
+    if key == "russia" and 32 < lon < 37 and 44 < lat < 46.5:
+        return "ukraine"
+    return key
+
+
+topology = json.load(open(sys.argv[1], encoding="utf-8"))
+(kx, ky), (tx, ty) = topology["transform"]["scale"], topology["transform"]["translate"]
+arcs = []
+for arc in topology["arcs"]:
+    x = y = 0
+    line = []
+    for dx, dy in arc:
+        x, y = x + dx, y + dy
+        line.append((x * kx + tx, y * ky + ty))
+    arcs.append(line)
+
+
+def unwrap(line):
+    """Suit la ligne à travers le méridien 180° : la longitude continue (181°, 182°…) au lieu de sauter à -179°."""
+    out = line[:1]
+    for x, y in line[1:]:
+        out.append((x - 360 * round((x - out[-1][0]) / 360), y))
+    return out
+
+
+arcs = [unwrap(line) for line in arcs]
+
+
+def assemble(indices, source):
+    ring = []
+    for i in indices:
+        line = source[i] if i >= 0 else source[~i][::-1]
+        ring += line[1:] if ring else line
+    return unwrap(ring)[:-1]
+
+
+countries = {}
+for country in topology["objects"]["countries"]["geometries"]:
+    if country["type"] is None:
         continue
-    points += sum(map(len, kept))
+    polygons = country["arcs"] if country["type"] == "MultiPolygon" else [country["arcs"]]
+    name = country["properties"]["name"]
+    key = NAMES.get(name) or re.sub(r"[^a-z]+", "_", name.lower()).strip("_")
+    for polygon in polygons:
+        # l'Antarctique est décrit comme le tour du pôle moins la mer : sa côte est le second anneau
+        ring = next((r for r in polygon if any(p[1] > -89.9 for p in assemble(r, arcs))), polygon[0])
+        countries.setdefault(key_of(key, assemble(ring, arcs)), []).append(ring)
+
+frames, kept, tolerance = {}, {}, {}
+for key, rings in countries.items():
+    full = [assemble(r, arcs) for r in rings]
+    centre, radius = centre_and_radius(full)
+    if radius < 0.05:
+        continue  # micro-États plus petits que la précision du fichier
+    frames[key] = centre, radius
+    biggest = max(map(area, full))
+    kept[key] = [r for r, f in zip(rings, full) if area(f) == biggest or area(f) > max(0.25, 0.004 * biggest) or key == "hawaii"]
+    for ring in kept[key]:
+        for i in ring:
+            i = i if i >= 0 else ~i
+            tolerance[i] = min(tolerance.get(i, 9), 0.22, radius / 30)
+
+
+def lighten(i):
+    line = arcs[i]
+    if line[0] != line[-1]:
+        return simplify(line, tolerance[i])
+    half = max(range(len(line)), key=lambda j: math.dist(line[j], line[0]))
+    return simplify(line[: half + 1], tolerance[i])[:-1] + simplify(line[half:], tolerance[i])
+
+
+light = {i: lighten(i) for i in tolerance}
+lines, points = [], 0
+for key in sorted(kept):
+    rings = [r for r in (assemble(r, light) for r in kept[key]) if len(r) >= 3]
+    if not rings:
+        continue
+    points += sum(map(len, rings))
+    centre, radius = frames[key]
     lon, lat = math.degrees(math.atan2(centre[1], centre[0])), math.degrees(math.asin(centre[2]))
-    encoded = "|".join(" ".join(f"{x * 100:.0f},{y * 100:.0f}" for x, y in r) for r in kept)
+    encoded = "|".join(" ".join(f"{x * 100:.0f},{y * 100:.0f}" for x, y in r) for r in rings)
     lines.append(f"{key};{lon:.1f};{lat:.1f};{radius:.2f};{encoded}")
 
 os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)

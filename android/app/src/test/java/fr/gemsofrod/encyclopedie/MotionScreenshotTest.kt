@@ -146,7 +146,7 @@ class MotionScreenshotTest {
     @Test
     fun countries() {
         both("25_pays") { PaysListScreen({}, {}) }
-        for (country in listOf("Madagascar", "Russie", "Suisse", "Cachemire", "Polynésie française")) {
+        for (country in listOf("Madagascar", "Russie", "Suisse", "Cachemire", "Groenland")) {
             both("26_pays_$country") { PaysGemsScreen(country, {}, {}) }
         }
     }
@@ -163,6 +163,7 @@ class MotionScreenshotTest {
         }
         both("18_grands_textes_bienfaits") { LithotherapieLabelListScreen(LithotherapieSchemes.BIENFAIT, {}, {}) }
         both("18_grands_textes_pays") { PaysListScreen({}, {}) }
+        both("18_grands_textes_scorpion") { LithotherapieGemsScreen(LithotherapieSchemes.ZODIAC, "Scorpion", {}, {}) }
         both("18_grands_textes_labo") { LabMenuScreen({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}) }
     }
 
