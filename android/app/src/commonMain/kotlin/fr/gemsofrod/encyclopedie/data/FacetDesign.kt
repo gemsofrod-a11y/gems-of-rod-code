@@ -244,6 +244,9 @@ object FacetPresets {
 
     val all = listOf(brilliantRound, cushionGor)
 
+    /** Taille de départ telle quelle : rien n'a encore été réalisé, elle n'a pas sa place dans « Mes tailles ». */
+    fun isUntouched(d: FacetDesign): Boolean = all.any { it == d }
+
     /** Nom de la prochaine passe d'un côté : P3, C4… */
     fun nextName(design: FacetDesign, side: FacetSide): String {
         val prefix = when (side) { FacetSide.PAVILION -> "P"; FacetSide.GIRDLE -> "G"; FacetSide.CROWN -> "C" }

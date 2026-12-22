@@ -31,17 +31,20 @@ export function facesOf(planes) {
 }
 
 const STUDIO = /* glsl */`
-uniform int uAset; uniform mat3 uEnv; uniform float uLight, uSpin, uExposure; uniform vec3 uFloor;
+uniform int uAset, uLamp; uniform mat3 uEnv; uniform float uLight, uSpin, uExposure, uAmb; uniform vec3 uFloor;
 float band(float a, float b, float x) { return smoothstep(a, b, x); }
 // studio sombre, boîtes à lumière et petites lampes pour le feu
 vec3 studioAt(vec3 d, float lamps) {
   d = uEnv * d;
   // code de couleurs ASET : fuite noire, 0-45° vert, 45-75° rouge, 75-90° bleu (tête)
   if (uAset == 1) return d.y < 0. ? vec3(0.) : d.y < .70711 ? vec3(.10, .85, .28) : d.y < .96593 ? vec3(1.1, .10, .10) : vec3(.12, .30, 1.2);
+  // soleil franc et lumière douce : mêmes réglages que FacetRenderer.environment
+  if (uLamp == 1) { if (d.y < 0.) return uFloor; float s = dot(d, normalize(vec3(-.45, .82, .36))); return vec3(1.04, 1., .93) * (.05 + .30 * d.y + 5.5 * smoothstep(.972, .980, s) + 1.6 * smoothstep(.80, .97, s)) * (1. - .55 * smoothstep(.94, .99, d.y)) * uLight; }
+  if (uLamp == 2) { if (d.y < 0.) return uFloor * 2.; return vec3(.98, 1., 1.02) * (.30 + .75 * d.y) * (1. - .75 * smoothstep(.93, .985, d.y)) * uLight; }
   float t = degrees(acos(clamp(d.y, -1., 1.))), ph = atan(d.z, d.x) + uSpin;
   if (d.y < 0.) return uFloor * (1. + .7 * d.y);
   float pan = band(-.1, .5, cos(3. * ph + .6));
-  float v = .012 + 2.3 * pan * band(15., 23., t) * (1. - band(46., 57., t));
+  float v = .012 + uAmb * (.35 + .65 * d.y) * (1. - .7 * smoothstep(.97, .99, d.y)) + 2.3 * pan * band(15., 23., t) * (1. - band(46., 57., t));
   v += .6 * band(62., 68., t) * (1. - band(76., 86., t)) * band(0., .4, cos(5. * ph));
   vec2 g = vec2(ph / 6.2832 * 11., t / 15.); vec2 id = floor(g); vec2 f = fract(g) - .5;
   float h = fract(sin(dot(vec2(mod(id.x, 11.), id.y), vec2(127.1, 311.7))) * 43758.5);
@@ -99,9 +102,9 @@ void main() {
 export class Gem extends THREE.Mesh {
   constructor() {
     const u = {
-      uAset: { value: 0 }, uP: { value: Array.from({ length: MAX_PLANES }, () => new THREE.Vector4()) }, uQ: { value: Array.from({ length: MAX_PLANES / 4 }, () => new THREE.Vector4(1, 1, 1, 1)) }, uN: { value: 0 },
+      uAset: { value: 0 }, uLamp: { value: 0 }, uP: { value: Array.from({ length: MAX_PLANES }, () => new THREE.Vector4()) }, uQ: { value: Array.from({ length: MAX_PLANES / 4 }, () => new THREE.Vector4(1, 1, 1, 1)) }, uN: { value: 0 },
       uCam: { value: new THREE.Vector3() }, uRot: { value: new THREE.Matrix3() }, uIor: { value: 1.76 }, uDisp: { value: 0.02 }, uAlpha: { value: 1 }, uAbsK: { value: 1 },
-      uAbs: { value: new THREE.Vector3() }, uGlow: { value: new THREE.Vector3() }, uFrost: { value: new THREE.Vector3(1, 1, 1) }, uLight: { value: 1 }, uEnv: { value: new THREE.Matrix3() }, uSpin: { value: 0 }, uExposure: { value: 1 }, uFloor: { value: new THREE.Vector3(0.03, 0.045, 0.04) },
+      uAbs: { value: new THREE.Vector3() }, uGlow: { value: new THREE.Vector3() }, uFrost: { value: new THREE.Vector3(1, 1, 1) }, uLight: { value: 1 }, uAmb: { value: 0 }, uEnv: { value: new THREE.Matrix3() }, uSpin: { value: 0 }, uExposure: { value: 1 }, uFloor: { value: new THREE.Vector3(0.03, 0.045, 0.04) },
     };
     super(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG }));
     this.u = u; this.planes = []; this.frustumCulled = false;

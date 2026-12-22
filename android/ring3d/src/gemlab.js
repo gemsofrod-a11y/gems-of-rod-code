@@ -8,8 +8,12 @@ import { traceRay, rayMeshes, edges } from './optics.js';
 import { makeScene, disposeObject } from './engine.js';
 
 const bridge = window.AndroidRing || { onReady() {}, onError(m) { console.error(m); }, onView() {} };
-let R, cur = null, W = 0, H = 0, st = null, yaw = 0.5, pitch = 0.35, auto = true, touch = null, tiltX = 0, tiltY = 0, scale = 1, slow = 0, fast = 0, still = 0, dirty = true, pinch = 0;
+let R, cur = null, W = 0, H = 0, st = null, yaw = 0.5, pitch = 0.35, auto = true, vx = 0, vy = 0, home = false, lastTap = 0, lastMove = 0, moved = 0, touch = null, tiltX = 0, tiltY = 0, scale = 1, slow = 0, fast = 0, still = 0, dirty = true, pinch = 0;
 const views = {};
+// pierre en main : orientation libre, on la roule sous le doigt. Au repos, la table regarde l'œil.
+const FACE = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2), AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0), AZ = new THREE.Vector3(0, 0, 1);
+const hold = FACE.clone(), tmpQ = new THREE.Quaternion();
+const roll = (dx, dy) => { hold.premultiply(tmpQ.setFromAxisAngle(AY, dx)).premultiply(tmpQ.setFromAxisAngle(AX, dy)).normalize(); };
 const bg = { machine: '#14251e', light: '#0a1210', aset: '#f4f2ea', hand: '#0b1512' };
 
 function view(mode) {
@@ -27,8 +31,8 @@ function view(mode) {
 function show(json) {
   const s = typeof json === 'string' ? JSON.parse(json) : json, v = view(s.mode), fresh = !cur || cur !== v;
   const key = JSON.stringify(s.planes); if (v.key !== key) { v.gem.setPlanes(s.planes); v.key = key; }
-  v.gem.setLook({ rgb: s.rgb, ior: s.ior, disp: s.disp, depth: s.mode === 'light' ? 0.6 : 0.8 });
-  v.gem.u.uFrost.value.set(1.15, 1.15, 1.15); v.gem.u.uAset.value = s.mode === 'aset' ? 1 : 0; v.gem.u.uAbsK.value = s.mode === 'aset' ? 0 : 1;
+  v.gem.setLook({ rgb: s.rgb, ior: s.ior, disp: s.disp, depth: (s.mode === 'light' ? 0.6 : 0.8) * (s.depth || 1) });
+  v.gem.u.uFrost.value.set(1.15, 1.15, 1.15); v.gem.u.uLamp.value = s.lamp || 0; v.gem.u.uAmb.value = s.mode === 'hand' ? 0.16 : 0; v.gem.u.uAset.value = s.mode === 'aset' ? 1 : 0; v.gem.u.uAbsK.value = s.mode === 'aset' ? 0 : 1;
   if (s.mode === 'light') {
     v.gem.material.transparent = true; v.gem.u.uAlpha.value = 0.34; disposeObject(v.extra); v.extra.clear(); v.extra.add(edges(v.gem.faces));
     let ext = 0; for (const f of v.gem.faces) for (const p of f.points) ext = Math.max(ext, Math.abs(p.x));
@@ -36,7 +40,7 @@ function show(json) {
   }
   let r = 0; for (const f of v.gem.faces) for (const p of f.points) r = Math.max(r, Math.hypot(p.x, p.z)); v.size = Math.max(0.2, r);
   if (s.mode === 'machine') v.machine.setLap(s.lap || 'cuivre');
-  if (fresh) { yaw = s.mode === 'aset' ? 0 : s.mode === 'light' ? 0 : 0.5; pitch = s.mode === 'aset' ? 0 : 0.35; auto = s.mode === 'hand'; }
+  if (fresh) { yaw = s.mode === 'aset' ? 0 : s.mode === 'light' ? 0 : 0.5; pitch = s.mode === 'aset' ? 0 : 0.35; auto = s.mode === 'hand'; if (auto) { hold.copy(FACE); roll(0.25, -0.35); } vx = vy = 0; home = false; }
   if (s.mode === 'aset' && s.tilt != null) pitch = s.tilt * Math.PI / 180;
   st = s; cur = v; dirty = true; still = 0;
 }
@@ -44,13 +48,14 @@ function show(json) {
 function frame(t) {
   requestAnimationFrame(frame);
   const c = R.domElement, w = c.clientWidth || innerWidth, h = c.clientHeight || innerHeight; if (!cur || w < 2 || h < 2) return;
-  const moving = auto || touch || st.mode === 'machine' && st.cutting; if (moving) still = 0; else still++;
+  const moving = auto || touch || home || Math.abs(vx) + Math.abs(vy) > 0.0006 || st.mode === 'machine' && st.cutting; if (moving) still = 0; else still++;
   if (!moving && !dirty && still > 2 && w === W && h === H) return; // rien ne bouge : l'image reste, la batterie aussi
   // résolution adaptée au téléphone : baissée si l'image traîne, pleine dès que tout est au repos
   const now = performance.now(), dt = now - (frame.last || now); frame.last = now;
   if (moving && dt < 400) { if (dt > 42) slow++; else if (dt < 20) fast++; if (slow > 5) { scale = Math.max(0.4, scale * 0.8); slow = fast = 0; } if (fast > 90) { scale = Math.min(1, scale * 1.15); slow = fast = 0; } }
   const pr = Math.min(devicePixelRatio || 1, 2.5) * (moving ? scale : 1); if (w !== W || h !== H || Math.abs(R.getPixelRatio() - pr) > 0.02) { W = w; H = h; R.setPixelRatio(pr); R.setSize(w, h, false); }
-  const v = cur, cam = v.cam, asp = w / h; cam.aspect = asp; if (auto) yaw += 0.006;
+  const v = cur, cam = v.cam, asp = w / h; cam.aspect = asp; if (auto) { yaw += 0.006; tmpQ.setFromAxisAngle(AY, 0.006); hold.multiply(tmpQ); }
+  if (home) { hold.slerp(FACE, 0.16); if (hold.angleTo(FACE) < 0.004) { hold.copy(FACE); home = false; } } else if (!touch && st.mode === 'hand') { roll(vx, vy); vx *= 0.94; vy *= 0.94; } else if (st.mode !== 'hand') vx = vy = 0;
   if (v.machine) {
     v.machine.pose({ angle: st.angle, index: st.index, side: st.side, cutting: st.cutting, lift: st.lift || 0, time: st.cutting ? t / 1000 : 0, scale: 1.2 });
     const d = 17 * Math.max(1, 0.78 / asp) / v.zoom, a = yaw - 0.72, e = 0.30 + pitch * 0.4, k = v.machine.contact; cam.position.set(k.x + 0.6 + d * Math.sin(a) * Math.cos(e), 2 + d * Math.sin(e), k.z + d * Math.cos(a) * Math.cos(e)); cam.lookAt(k.x + 0.6, 2.0, 0.6);
@@ -58,7 +63,7 @@ function frame(t) {
     const d = (st.mode === 'aset' ? 20.5 : 4.75) * v.size * Math.max(1, 1 / asp) / v.zoom;
     if (st.mode === 'light') { v.gem.rotation.set(0, 0, 0); cam.position.set(d * 1.12 * Math.sin(yaw), 0.12 * d + pitch * 0.5, d * 1.12 * Math.cos(yaw)); cam.lookAt(0, 0.02 * v.size, 0); } else {
       // de face : la table regarde l'œil ; le doigt incline la pierre
-      v.gem.rotation.order = 'XYZ'; if (st.mode === 'aset') { v.gem.rotation.set(Math.PI / 2 - pitch, 0, 0); v.gem.rotateY(yaw); } else { v.gem.rotation.set(1.18 - pitch * 0.4 + tiltY * 0.35, 0, -tiltX * 0.35); v.gem.rotateY(yaw); }
+      v.gem.rotation.order = 'XYZ'; if (st.mode === 'aset') { v.gem.rotation.set(Math.PI / 2 - pitch, 0, 0); v.gem.rotateY(yaw); } else { v.gem.quaternion.copy(hold).premultiply(tmpQ.setFromAxisAngle(AX, tiltY * 0.35)).premultiply(tmpQ.setFromAxisAngle(AY, -tiltX * 0.35)); }
       v.gem.u.uSpin.value = 0; cam.position.set(0, 0, d); cam.lookAt(0, 0, 0);
     }
   }
@@ -71,15 +76,27 @@ function start() {
   R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 0.95; R.outputColorSpace = THREE.SRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   c.addEventListener('webglcontextlost', (e) => { e.preventDefault(); bridge.onError('context'); });
   const at = (e) => ({ x: e.touches[0].clientX, y: e.touches[0].clientY });
-  c.addEventListener('touchstart', (e) => { auto = false; touch = at(e); pinch = 0; }, { passive: true });
+  c.addEventListener('touchstart', (e) => { auto = false; home = false; touch = at(e); pinch = 0; vx = vy = 0; moved = 0; }, { passive: true });
   c.addEventListener('touchmove', (e) => {
     if (!cur) return;
     if (e.touches.length > 1) { const q = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (pinch) cur.zoom = Math.min(4, Math.max(0.6, cur.zoom * q / pinch)); pinch = q; touch = at(e); return; }
     if (pinch) { pinch = 0; touch = at(e); return; }
-    const p = at(e), dx = p.x - touch.x, dy = p.y - touch.y; touch = p; yaw += (cur.machine ? -1 : 1) * dx * 0.008; pitch = Math.min(st.mode === 'aset' ? 0.53 : 1.2, Math.max(st.mode === 'aset' ? -0.53 : -0.6, pitch + dy * 0.006)); if (st.mode === 'aset' && bridge.onView) bridge.onView(pitch * 180 / Math.PI);
+    const p = at(e), dx = p.x - touch.x, dy = p.y - touch.y; touch = p; moved += Math.abs(dx) + Math.abs(dy);
+    if (st.mode === 'hand') { vx = dx * 0.009; vy = dy * 0.009; roll(vx, vy); lastMove = performance.now(); return; }
+    yaw += (cur.machine ? -1 : 1) * dx * 0.008; pitch = Math.min(st.mode === 'aset' ? 0.53 : 1.2, Math.max(st.mode === 'aset' ? -0.53 : -0.6, pitch + dy * 0.006)); if (st.mode === 'aset' && bridge.onView) bridge.onView(pitch * 180 / Math.PI);
   }, { passive: true });
-  c.addEventListener('touchend', (e) => { if (!e.touches.length) touch = null; dirty = true; }, { passive: true });
+  c.addEventListener('touchend', (e) => { if (!e.touches.length) {
+    touch = null; if (performance.now() - lastMove > 70) vx = vy = 0; // doigt posé puis levé : la pierre reste où elle est
+    // deux touchers rapides : de face, taille normale
+    const now = performance.now(); if (moved < 8) { if (now - lastTap < 320) { vx = vy = 0; home = st.mode === 'hand'; if (cur) cur.zoom = 1; if (st.mode === 'aset') { pitch = 0; yaw = 0; if (bridge.onView) bridge.onView(0); } } lastTap = now; }
+  } dirty = true; }, { passive: true });
   requestAnimationFrame(frame); bridge.onReady();
 }
-window.lab = { show, tilt(x, y) { if (Math.abs(x - tiltX) + Math.abs(y - tiltY) > 0.01) { tiltX = x; tiltY = y; if (st && st.mode === 'hand') dirty = true; } }, set(y, p, z) { auto = false; yaw = y; pitch = p; if (cur && z) cur.zoom = z; still = 0; dirty = true; }, state: () => ({ mode: st && st.mode, scale, yaw, pitch }) };
+/** Image carrée de la pierre telle qu'on la voit, pour le partage. */
+function snap(size) {
+  if (!cur || cur.machine) return; const cam = cur.cam, d = cam.position.length(), keep = 4.75 * cur.size / cur.zoom;
+  R.setPixelRatio(1); R.setSize(size, size, false); cam.aspect = 1; cam.position.multiplyScalar(keep / d); cam.updateProjectionMatrix(); R.render(cur.scene, cam);
+  const url = R.domElement.toDataURL('image/png'); W = H = 0; dirty = true; still = 0; bridge.onSheet(url);
+}
+window.lab = { show, snap, roll(x, y) { auto = false; roll(x, y); dirty = true; still = 0; }, tilt(x, y) { if (Math.abs(x - tiltX) + Math.abs(y - tiltY) > 0.01) { tiltX = x; tiltY = y; if (st && st.mode === 'hand') dirty = true; } }, set(y, p, z) { auto = false; yaw = y; pitch = p; if (cur && z) cur.zoom = z; still = 0; dirty = true; }, state: () => ({ mode: st && st.mode, scale, yaw, pitch }) };
 start();

@@ -150,6 +150,16 @@ class FacetAtelierScreenshotTest {
         FacetRenderScreen(FacetPresets.brilliantRound.copy(material = FacetMaterial.RUBIS), {}, synchronous = true)
     }
 
+    /** Pilotage au doigt : palette de couleur, valeurs à toucher, textes agrandis. */
+    @Test
+    @Config(qualifiers = "w360dp-h1300dp-xhdpi")
+    fun renderLargeText() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        capture("atelier_10b_rendu_grands_textes") {
+            FacetRenderScreen(FacetPresets.brilliantRound.copy(material = FacetMaterial.TANZANITE), {}, synchronous = true)
+        }
+    }
+
     @Test
     fun demo() = capture("atelier_11_demo") {
         // la vidéo elle-même ne se lit pas sous Robolectric : on vérifie la page et ses textes

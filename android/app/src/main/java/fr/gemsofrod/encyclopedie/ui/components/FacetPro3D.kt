@@ -1,6 +1,7 @@
 package fr.gemsofrod.encyclopedie.ui.components
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -19,8 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import fr.gemsofrod.encyclopedie.data.FacetMaterial
+import fr.gemsofrod.encyclopedie.data.FacetRenderSettings
 import fr.gemsofrod.encyclopedie.data.FacetSide
-import fr.gemsofrod.encyclopedie.data.hslToRgb
 import fr.gemsofrod.encyclopedie.ui.motion.LocalMotion3D
 import org.json.JSONObject
 import java.util.Locale
@@ -38,13 +39,16 @@ fun pro3DJson(
     /** Position sur le tour, ramenée à une roue de 96 dents. */
     index96: Double = 0.0,
     cutting: Boolean = false,
-    tiltDeg: Double? = null
+    tiltDeg: Double? = null,
+    /** Réglages du rendu, s'ils s'écartent de ceux de la matière. */
+    look: FacetRenderSettings? = null
 ): String {
-    val c = hslToRgb(material.hue, material.saturation, material.lightness)
+    val v = look ?: FacetRenderSettings.forMaterial(material)
+    val c = v.transmission()
     fun n(v: Double) = String.format(Locale.US, "%.5f", v)
     return buildString {
         append("{\"mode\":\"${mode.key}\",\"planes\":$planes")
-        append(",\"rgb\":[${n(c[0])},${n(c[1])},${n(c[2])}],\"ior\":${n(material.ri)},\"disp\":${n(material.dispersion)}")
+        append(",\"rgb\":[${n(c[0])},${n(c[1])},${n(c[2])}],\"ior\":${n(v.ri)},\"disp\":${n(v.dispersion)},\"lamp\":${v.lighting.ordinal},\"depth\":${n(v.density / 0.9)}")
         append(",\"side\":\"${when (side) { FacetSide.PAVILION -> "P"; FacetSide.GIRDLE -> "G"; FacetSide.CROWN -> "C" }}\"")
         append(",\"angle\":${n(angleDeg)},\"index\":${n(index96)},\"cutting\":$cutting")
         if (tiltDeg != null) append(",\"tilt\":${n(tiltDeg)}")
@@ -57,15 +61,18 @@ fun pro3DJson(
  * doigt (vue ASET). [onUnavailable] : pas de WebGL 2 sur ce téléphone.
  */
 @Composable
-fun FacetPro3DView(json: String, modifier: Modifier = Modifier, sensors: Boolean = false, onTilt: (Double) -> Unit = {}, onUnavailable: () -> Unit = {}) {
+fun FacetPro3DView(json: String, modifier: Modifier = Modifier, sensors: Boolean = false, onTilt: (Double) -> Unit = {},
+    /** Chaque nouvelle valeur au-dessus de 0 demande une image de la pierre, rendue par [onSnapshot]. */
+    snapshot: Int = 0, onSnapshot: (Bitmap) -> Unit = {}, onUnavailable: () -> Unit = {}) {
     var ready by remember { mutableStateOf(false) }
     var web by remember { mutableStateOf<WebView?>(null) }
     val tilt by rememberUpdatedState(onTilt)
+    val picture by rememberUpdatedState(onSnapshot)
     val lost by rememberUpdatedState(onUnavailable)
     AndroidView(
         factory = { context ->
             createEngineWebView(
-                context, onReady = { ready = true }, onView = { tilt(it) }, page = "gemlab.html",
+                context, onReady = { ready = true }, onSheet = { picture(it) }, onView = { tilt(it) }, page = "gemlab.html",
                 background = android.graphics.Color.rgb(11, 21, 18), onError = { lost() }
             ).also { web = it }
         },
@@ -74,6 +81,7 @@ fun FacetPro3DView(json: String, modifier: Modifier = Modifier, sensors: Boolean
     LaunchedEffect(ready, json) {
         if (ready) web?.evaluateJavascript("window.lab.show(${JSONObject.quote(json)})", null)
     }
+    LaunchedEffect(ready, snapshot) { if (ready && snapshot > 0) web?.evaluateJavascript("window.lab.snap(1440)", null) }
     // la lumière suit l'inclinaison du téléphone, sauf si les animations 3D sont coupées
     val context = LocalContext.current
     val motion = LocalMotion3D.current

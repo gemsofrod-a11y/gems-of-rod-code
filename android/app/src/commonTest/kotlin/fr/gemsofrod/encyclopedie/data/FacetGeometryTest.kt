@@ -192,4 +192,17 @@ class FacetGeometryTest {
         val list = FacetPresets.all + FacetPresets.blank("Vierge")
         assertEquals(list, FacetDesignCodec.decodeAll(FacetDesignCodec.encodeAll(list)))
     }
+
+    /** Une taille de départ relue de la mémoire est reconnue ; la moindre retouche en fait une taille à soi. */
+    @Test
+    fun untouchedPresetsStayOutOfMyDesigns() {
+        for (p in FacetPresets.all) {
+            val read = FacetDesignCodec.decode(FacetDesignCodec.encode(p))!!
+            assertTrue(FacetPresets.isUntouched(read), p.name)
+            assertTrue(!FacetPresets.isUntouched(read.copy(cubeMm = 9.0)))
+            assertTrue(!FacetPresets.isUntouched(read.copy(name = "Ma taille")))
+            assertTrue(!FacetPresets.isUntouched(read.copy(tiers = read.tiers.dropLast(1))))
+        }
+        assertTrue(!FacetPresets.isUntouched(FacetPresets.blank("Ma taille")))
+    }
 }

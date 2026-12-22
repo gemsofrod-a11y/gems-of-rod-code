@@ -89,6 +89,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -149,11 +150,11 @@ private fun num(v: Double, decimals: Int = 2): String = String.format(Locale.get
 
 internal fun loadDesigns(context: Context): List<FacetDesign> =
     context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_DESIGNS, null)
-        ?.let { FacetDesignCodec.decodeAll(it) }.orEmpty()
+        ?.let { FacetDesignCodec.decodeAll(it) }.orEmpty().filterNot { FacetPresets.isUntouched(it) }
 
 private fun saveDesigns(context: Context, list: List<FacetDesign>) {
     context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-        .putString(KEY_DESIGNS, FacetDesignCodec.encodeAll(list)).apply()
+        .putString(KEY_DESIGNS, FacetDesignCodec.encodeAll(list.filterNot { FacetPresets.isUntouched(it) })).apply()
 }
 
 @Composable
@@ -205,17 +206,20 @@ fun FacetAtelierScreen(onBackClick: () -> Unit) {
     val designs = remember { mutableStateListOf<FacetDesign>().apply { addAll(loadDesigns(context)) } }
     var open by remember { mutableIntStateOf(-1) } // index dans « Mes tailles », -1 = bibliothèque
 
+    // une taille de départ seulement regardée n'entre pas dans « Mes tailles » (22/12/2026, demande de Sébastien)
+    fun close() { open = -1; designs.removeAll { FacetPresets.isUntouched(it) } }
+
     fun persist() = saveDesigns(context, designs.toList())
 
     // retour Android : de la conception vers la bibliothèque
-    BackHandler(enabled = open in designs.indices) { open = -1 }
+    BackHandler(enabled = open in designs.indices) { close() }
     if (open in designs.indices) {
         key(open) { FacetDesignScreen(
             initial = designs[open],
             onChange = { if (open in designs.indices) { designs[open] = it; persist() } },
             onDuplicate = { d -> designs.add(d); persist(); open = designs.lastIndex },
-            onDelete = { val i = open; open = -1; designs.removeAt(i); persist() },
-            onBack = { open = -1 }
+            onDelete = { val i = open; open = -1; designs.removeAt(i); close(); persist() },
+            onBack = { close() }
         ) }
     } else {
         FacetLibraryScreen(
@@ -330,9 +334,9 @@ private fun LibraryCard(item: LibraryItem, modifier: Modifier) {
             }
             WholeWordText(
                 d?.name ?: stringResource(R.string.facet_lib_new),
-                style = MaterialTheme.typography.titleMedium, color = accent(), maxLines = 1, overflow = TextOverflow.Ellipsis
+                style = MaterialTheme.typography.titleMedium, color = accent(), textAlign = TextAlign.Center
             )
-            Text(item.hint, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(item.hint, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
         }
     }
 }
@@ -833,8 +837,8 @@ private fun Metric(label: String, value: String, modifier: Modifier) {
 }
 
 @Composable
-internal fun NumberDialog(title: String, value: Double, min: Double, max: Double, onDismiss: () -> Unit, onValue: (Double) -> Unit) {
-    var text by remember { mutableStateOf(num(value)) }
+internal fun NumberDialog(title: String, value: Double, min: Double, max: Double, onDismiss: () -> Unit, decimals: Int = 2, onValue: (Double) -> Unit) {
+    var text by remember { mutableStateOf(num(value, decimals)) }
     val parsed = parseNumber(text)
     val valid = parsed != null && parsed in min..max
     AlertDialog(

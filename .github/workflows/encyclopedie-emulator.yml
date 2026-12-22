@@ -74,6 +74,8 @@ jobs:
       - name: Publier (branche encyclopedie-emulator)
         if: always()
         run: |
+          # émulateur jamais démarré : aucune capture, rien à publier (surtout pas le dépôt entier)
+          [ -d shots ] || { echo "Aucune capture"; exit 0; }
           cp -r shots "$RUNNER_TEMP/shots" && cd "$RUNNER_TEMP/shots"
           git init -q && git checkout -q -b encyclopedie-emulator
           git add . && git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" commit -qm "Encyclopédie dans l'émulateur ($GITHUB_SHA)"
