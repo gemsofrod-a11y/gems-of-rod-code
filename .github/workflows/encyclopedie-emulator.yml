@@ -12,8 +12,10 @@ on:
       - "android/app/src/main/java/fr/gemsofrod/encyclopedie/ui/motion/**"
       - "android/app/src/main/java/fr/gemsofrod/encyclopedie/ui/components/Gem*"
       - "android/app/src/main/java/fr/gemsofrod/encyclopedie/ui/components/RotatingGem.kt"
+      - "android/app/src/main/java/fr/gemsofrod/encyclopedie/ui/components/WorldGlobe.kt"
       - "android/app/src/main/java/fr/gemsofrod/encyclopedie/ui/screens/HomeScreen.kt"
       - ".github/scripts/encyclopedie-screens.sh"
+      - "android/app/proguard-rules.pro"
       - ".github/workflows/encyclopedie-emulator.yml"
 
 permissions:
@@ -40,7 +42,13 @@ jobs:
 
       - name: Compiler l'app
         working-directory: android
-        run: chmod +x gradlew && ./gradlew :app:assembleDebug --no-daemon && cp app/build/outputs/apk/debug/*.apk ../encyclopedie.apk
+        # La version brouillée par R8, comme sur le Play Store, signée d'une clé jetable :
+        # c'est elle qui doit tourner sans plantage.
+        run: |
+          chmod +x gradlew
+          keytool -genkeypair -keystore essai.jks -storepass essai123 -keypass essai123 -alias essai -keyalg RSA -keysize 2048 -validity 30 -dname CN=essai
+          KEYSTORE_FILE=essai.jks STORE_PASSWORD=essai123 KEY_ALIAS=essai KEY_PASSWORD=essai123 ./gradlew :app:assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/*.apk ../encyclopedie.apk
 
       - name: Activer KVM
         run: |

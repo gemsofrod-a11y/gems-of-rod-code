@@ -60,6 +60,7 @@ import fr.gemsofrod.encyclopedie.data.StockRepository
 import fr.gemsofrod.encyclopedie.data.StockStatus
 import fr.gemsofrod.encyclopedie.ui.components.FullscreenBitmapPhoto
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.printPdfFile
 import fr.gemsofrod.encyclopedie.ui.rememberStockPhotoBitmap
 import fr.gemsofrod.encyclopedie.ui.reportingFailure
@@ -316,7 +317,7 @@ private fun StockSaleCard(item: StockItem, onMarkSold: (String) -> Unit, onUpdat
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
+            WholeWordText(
                 text = stringResource(R.string.stock_sale_section_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -471,7 +472,7 @@ private fun StockLabelCard(item: StockItem) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
+            WholeWordText(
                 text = stringResource(R.string.stock_label_section_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,

@@ -66,6 +66,7 @@ import fr.gemsofrod.encyclopedie.ui.components.FicheRow
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.RareteBadge
 import fr.gemsofrod.encyclopedie.ui.components.RotatingGem
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localized
 import fr.gemsofrod.encyclopedie.ui.localizedGemDetails
@@ -189,7 +190,7 @@ private fun GemDetailBody(gem: Gem, onCertificateClick: () -> Unit) {
         }
 
         Column {
-            Text(
+            WholeWordText(
                 text = gem.nom,
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground
@@ -264,7 +265,7 @@ private fun GemDetailBody(gem: Gem, onCertificateClick: () -> Unit) {
         }
 
         Column {
-            Text(
+            WholeWordText(
                 text = stringResource(R.string.particularites_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -289,7 +290,7 @@ private fun GemDetailBody(gem: Gem, onCertificateClick: () -> Unit) {
         val inclusions = localizedInclusions(gem.id)
         if (!inclusions.isNullOrBlank()) {
             Column {
-                Text(
+                WholeWordText(
                     text = stringResource(R.string.inclusions_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -309,7 +310,7 @@ private fun GemDetailBody(gem: Gem, onCertificateClick: () -> Unit) {
         }
 
         Column {
-            Text(
+            WholeWordText(
                 text = stringResource(R.string.origins_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -340,7 +341,7 @@ private fun GemDetailBody(gem: Gem, onCertificateClick: () -> Unit) {
 @Composable
 private fun DetailTextSection(title: String, text: String) {
     Column {
-        Text(
+        WholeWordText(
             text = title,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
@@ -373,7 +374,7 @@ private fun PriceCalculatorCard(gem: Gem) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
+            WholeWordText(
                 text = stringResource(R.string.price_calc_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -418,7 +419,7 @@ private fun PriceCalculatorCard(gem: Gem) {
                     color = MaterialTheme.colorScheme.primaryContainer,
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
                 ) {
-                    Text(
+                    WholeWordText(
                         text = stringResource(R.string.price_calc_result, currency.format(carats * prixParCarat)),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,

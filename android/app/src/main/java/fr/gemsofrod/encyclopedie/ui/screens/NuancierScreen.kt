@@ -41,6 +41,7 @@ import fr.gemsofrod.encyclopedie.data.NuancierInfo
 import fr.gemsofrod.encyclopedie.data.NuancierPage
 import fr.gemsofrod.encyclopedie.ui.components.DropdownField
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 
 /** dp par centimètre à la densité de référence Android (160dp = 1 pouce). */
 private const val DP_PER_CM = 160f / 2.54f
@@ -275,7 +276,7 @@ private fun MatchedNameField(page: NuancierPage, matched: NuancierCouleur?, satu
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Text(
+        WholeWordText(
             text = text,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
@@ -331,7 +332,7 @@ private fun NuancierDisclaimer(title: String, body: String) {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text(
+            WholeWordText(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,

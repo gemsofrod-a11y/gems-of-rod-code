@@ -42,6 +42,7 @@ import fr.gemsofrod.encyclopedie.data.DiamondColorMatcher
 import fr.gemsofrod.encyclopedie.data.DiamondGradingInfo
 import fr.gemsofrod.encyclopedie.data.DiamondGradingPage
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 
 /** dp par centimètre à la densité de référence Android (160dp = 1 pouce). */
 private const val DP_PER_CM = 160f / 2.54f
@@ -101,7 +102,7 @@ fun DiamondGradingScreen(onBackClick: () -> Unit) {
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Text(
+            WholeWordText(
                 text = page.colorSectionTitle,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -173,7 +174,7 @@ fun DiamondGradingScreen(onBackClick: () -> Unit) {
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
-            Text(
+            WholeWordText(
                 text = page.claritySectionTitle,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -203,7 +204,7 @@ private fun ColorGradeResultField(page: DiamondGradingPage, matched: DiamondColo
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Text(
+        WholeWordText(
             text = matched?.let { String.format(page.colorResultFormat, it.letter, it.category) } ?: "—",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
@@ -224,7 +225,7 @@ private fun ClarityGradeCard(grade: DiamondClarityGrade) {
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Text(
+            WholeWordText(
                 text = "${grade.code} — ${grade.expansion}",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
@@ -250,7 +251,7 @@ private fun DiamondGradingDisclaimer(title: String, body: String) {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text(
+            WholeWordText(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,

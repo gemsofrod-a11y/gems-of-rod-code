@@ -43,6 +43,7 @@ import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.RotatingGem
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.components.premiumCardBorder
 import fr.gemsofrod.encyclopedie.ui.localized
 import fr.gemsofrod.encyclopedie.ui.rememberSampledDrawablePainter
@@ -64,33 +65,39 @@ fun GemsListScreen(
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
-        var query by remember { mutableStateOf("") }
-        val displayedGems = if (query.isBlank()) gems else gems.filter { it.localized().nom.matchesSearch(query) }
+        Box(Modifier.padding(padding)) { GemsListBody(gems, onGemClick) }
+    }
+}
 
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            CatalogSearchField(
-                query = query,
-                onQueryChange = { query = it },
-                placeholder = stringResource(R.string.catalog_search_placeholder)
-            )
-            if (query.isNotBlank() && displayedGems.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                    Text(
-                        text = stringResource(R.string.catalog_search_no_results, query),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(24.dp)
-                    )
-                }
-            } else {
-                LazyColumn(
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    items(displayedGems) { gem ->
-                        GemRow(gem = gem, onClick = { onGemClick(gem) })
-                    }
+/** Recherche et liste de gemmes, sans barre de titre (aussi une page des pays d'origine). */
+@Composable
+fun GemsListBody(gems: List<Gem>, onGemClick: (Gem) -> Unit) {
+    var query by remember { mutableStateOf("") }
+    val displayedGems = if (query.isBlank()) gems else gems.filter { it.localized().nom.matchesSearch(query) }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        CatalogSearchField(
+            query = query,
+            onQueryChange = { query = it },
+            placeholder = stringResource(R.string.catalog_search_placeholder)
+        )
+        if (query.isNotBlank() && displayedGems.isEmpty()) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                Text(
+                    text = stringResource(R.string.catalog_search_no_results, query),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(24.dp)
+                )
+            }
+        } else {
+            LazyColumn(
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxSize()
+            ) {
+                items(displayedGems) { gem ->
+                    GemRow(gem = gem, onClick = { onGemClick(gem) })
                 }
             }
         }
@@ -132,7 +139,7 @@ private fun GemRow(gem: Gem, onClick: () -> Unit) {
                 RotatingGem(category = gem.couleur, modifier = Modifier.size(48.dp))
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                WholeWordText(
                     text = localizedGem.nom,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -142,7 +149,7 @@ private fun GemRow(gem: Gem, onClick: () -> Unit) {
                     text = localizedGem.descriptionCourte,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis
                 )
             }

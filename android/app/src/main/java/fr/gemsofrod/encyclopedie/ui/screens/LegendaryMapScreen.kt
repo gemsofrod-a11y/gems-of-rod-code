@@ -28,6 +28,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.AchievementsRepository
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import kotlinx.coroutines.launch
 
 /** Clé du pays correct dans le GeoJSON embarqué (`legendary_map/leaflet/world_data.js`) : la Birmanie, seul gisement connu de painite au monde. */
@@ -117,7 +118,7 @@ private fun LegendarySuccess(onGemClick: (String) -> Unit, modifier: Modifier = 
             .fillMaxSize()
             .padding(24.dp)
     ) {
-        Text(
+        WholeWordText(
             text = stringResource(R.string.legendary_success_title),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.SemiBold,

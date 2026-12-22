@@ -58,6 +58,7 @@ import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.MenuCard
 import fr.gemsofrod.encyclopedie.ui.components.RareteBadge
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.components.premiumCardBorder
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localized
@@ -115,7 +116,7 @@ fun CoquillagesMenuScreen(
                     if (coquillages.isNotEmpty()) {
                         anyResults = true
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(
+                            WholeWordText(
                                 text = stringResource(famille.labelRes),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
@@ -158,7 +159,7 @@ private fun CoquillageRow(coquillage: Coquillage, onClick: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                WholeWordText(
                     text = coquillage.nom,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -168,7 +169,7 @@ private fun CoquillageRow(coquillage: Coquillage, onClick: () -> Unit) {
                     text = coquillage.descriptionCourte,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis
                 )
             }
@@ -222,7 +223,7 @@ private fun CoquillageFamilyExplainerCard(famille: CoquillageFamilyExplainer) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
+            WholeWordText(
                 text = famille.nom,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -259,7 +260,7 @@ private fun CoquillageClassificationDisclaimer(title: String, body: String) {
                 tint = MaterialTheme.colorScheme.onTertiaryContainer
             )
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
+                WholeWordText(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
@@ -339,7 +340,7 @@ private fun CoquillageDetailBody(coquillage: Coquillage) {
         }
 
         Column {
-            Text(
+            WholeWordText(
                 text = coquillage.nom,
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground

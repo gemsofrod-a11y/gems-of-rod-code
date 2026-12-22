@@ -108,6 +108,7 @@ import fr.gemsofrod.encyclopedie.ui.components.FacetDiagram
 import fr.gemsofrod.encyclopedie.ui.components.FacetMaterialMenu
 import fr.gemsofrod.encyclopedie.ui.components.FacetStone3DView
 import fr.gemsofrod.encyclopedie.ui.components.GemCard
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.components.facetMaterialName
 import java.util.Locale
 import kotlin.math.abs
@@ -325,7 +326,7 @@ private fun LibraryCard(item: LibraryItem, modifier: Modifier) {
                     else CubeIcon(Modifier.fillMaxSize(0.6f))
                 }
             }
-            Text(
+            WholeWordText(
                 d?.name ?: stringResource(R.string.facet_lib_new),
                 style = MaterialTheme.typography.titleMedium, color = accent(), maxLines = 1, overflow = TextOverflow.Ellipsis
             )
@@ -816,7 +817,7 @@ private fun Metric(label: String, value: String, modifier: Modifier) {
     Card(modifier = modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            WholeWordText(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
 }
@@ -934,7 +935,7 @@ private fun CutPanel(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Text(
+        WholeWordText(
             if (draft.index != null) stringResource(R.string.facet_cut_title, t.name) else stringResource(R.string.facet_cut_new),
             style = MaterialTheme.typography.titleLarge, color = accent()
         )

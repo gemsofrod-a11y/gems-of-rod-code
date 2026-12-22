@@ -33,6 +33,7 @@ import fr.gemsofrod.encyclopedie.data.ThemeMode
 import fr.gemsofrod.encyclopedie.data.ThemeRepository
 import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.labelRes
 
 /**
@@ -91,7 +92,7 @@ private fun ThemeRow(mode: ThemeMode, selected: Boolean, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
+            WholeWordText(
                 text = stringResource(mode.labelRes),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -126,7 +127,7 @@ private fun AnimationsRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit) 
                 .padding(16.dp)
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                WholeWordText(
                     text = stringResource(R.string.theme_animations_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface

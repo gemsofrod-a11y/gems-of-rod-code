@@ -69,6 +69,7 @@ import fr.gemsofrod.encyclopedie.data.toDecimalOrNull
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.rememberStockPhotoBitmap
 import fr.gemsofrod.encyclopedie.ui.shareGeneratedFile
 import java.text.NumberFormat
@@ -380,7 +381,7 @@ private fun StockItemRow(item: StockItem, onClick: () -> Unit) {
                 }
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                WholeWordText(
                     text = item.nom,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,

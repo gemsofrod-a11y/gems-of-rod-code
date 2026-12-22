@@ -39,6 +39,7 @@ import fr.gemsofrod.encyclopedie.data.toDecimalOrNull
 import fr.gemsofrod.encyclopedie.ui.components.AnalysisResultRow
 import fr.gemsofrod.encyclopedie.ui.components.DropdownField
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localizedLabel
 
@@ -119,7 +120,7 @@ fun GuidedAnalysisScreen(onGemClick: (String) -> Unit, onBackClick: () -> Unit) 
         ) {
             val currentResults = results
             if (currentResults != null) {
-                Text(
+                WholeWordText(
                     text = stringResource(R.string.analyse_results_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -317,7 +318,7 @@ fun GuidedAnalysisScreen(onGemClick: (String) -> Unit, onBackClick: () -> Unit) 
 
 @Composable
 private fun GuidedStep(title: String, instruction: String, content: @Composable () -> Unit) {
-    Text(
+    WholeWordText(
         text = title,
         style = MaterialTheme.typography.headlineSmall,
         fontWeight = FontWeight.SemiBold,

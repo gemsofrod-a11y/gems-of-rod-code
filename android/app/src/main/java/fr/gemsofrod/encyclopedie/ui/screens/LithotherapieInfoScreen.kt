@@ -27,6 +27,7 @@ import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.LithoInfoListItem
 import fr.gemsofrod.encyclopedie.data.LithotherapieInfo
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 
 /**
  * Écran de contenu éditorial statique pour un sujet Lithothérapie donné
@@ -66,7 +67,7 @@ fun LithotherapieInfoScreen(topic: String, onBackClick: () -> Unit) {
 
             page.sections.forEach { section ->
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
+                    WholeWordText(
                         text = section.title,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
@@ -88,7 +89,7 @@ fun LithotherapieInfoScreen(topic: String, onBackClick: () -> Unit) {
                 ) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         page.listTitle?.let {
-                            Text(
+                            WholeWordText(
                                 text = it,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
@@ -154,7 +155,7 @@ fun LithoInfoDisclaimer(title: String, body: String) {
                 tint = MaterialTheme.colorScheme.onTertiaryContainer
             )
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
+                WholeWordText(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,

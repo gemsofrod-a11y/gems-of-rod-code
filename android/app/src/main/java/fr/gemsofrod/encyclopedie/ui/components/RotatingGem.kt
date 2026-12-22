@@ -2,6 +2,7 @@ package fr.gemsofrod.encyclopedie.ui.components
 
 import android.app.ActivityManager
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.animation.core.AnimationState
 import androidx.compose.animation.core.animateDecay
@@ -215,7 +216,7 @@ private val RAINBOW = listOf(
  * Passe de l'image grise à la couleur de la pierre : les parties sombres
  * prennent la couleur très foncée, les éclats une version claire et vive.
  */
-private fun gemColorFilter(category: GemColorCategory): ColorFilter {
+internal fun gemColorFilter(category: GemColorCategory): ColorFilter {
     val (shade, light) = when (category) {
         GemColorCategory.INCOLORE -> Color(0xFF0D1217) to Triple(1.45f, 1.5f, 1.55f)
         GemColorCategory.MULTICOLORE -> Color(0xFF14101A) to Triple(1.4f, 1.4f, 1.4f)
@@ -252,6 +253,11 @@ private fun rememberGemSheet(): State<ImageBitmap?> {
         if (state.value == null) state.value = withContext(Dispatchers.IO) { loadGemSheet(context) }?.asImageBitmap()
     }
     return state
+}
+
+/** Première image de la planche : la pierre de face, en gris (à teinter par [gemColorFilter]). */
+internal fun frontGem(context: Context): Bitmap? = loadGemSheet(context)?.let {
+    Bitmap.createBitmap(it, 0, 0, it.width / SHEET_COLUMNS, it.height / SHEET_ROWS)
 }
 
 private fun loadGemSheet(context: Context) = PhotoCache.gemSheet ?: synchronized(PhotoCache) {

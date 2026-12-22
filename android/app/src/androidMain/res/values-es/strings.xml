@@ -34,6 +34,7 @@
     <string name="gemmologie_couleur_title">Color</string>
     <string name="gemmologie_couleur_subtitle">El catálogo clasificado por tono: rojo, azul, verde…</string>
     <string name="gemmologie_pays_title">País de origen</string>
+    <string name="pays_globe_hint">Haga girar el globo y toque un país dorado.</string>
     <string name="gemmologie_pays_subtitle">El catálogo clasificado por procedencia geográfica.</string>
     <plurals name="gem_count">
         <item quantity="one">%1$d gema</item>
@@ -1004,4 +1005,24 @@
     <string name="theme_animations_title">Animaciones 3D</string>
     <string name="theme_animations_subtitle">Tarjetas en relieve, piedras que giran y páginas que rotan. Desactívelas para una vista más sobria o para ahorrar batería.</string>
     <string name="stock_date_placeholder">DD/MM/AAAA</string>
+
+    <!-- Pierre de naissance et tour du monde des gemmes -->
+    <string name="birth_title">Mi piedra de nacimiento</string>
+    <string name="birth_subtitle">Su signo, la piedra de su mes y una tarjeta para compartir.</string>
+    <string name="birth_prompt">Elija el día y el mes de su nacimiento.</string>
+    <string name="birth_month_stone">Piedra del mes</string>
+    <string name="birth_sign_stones">Piedras del signo</string>
+    <string name="birth_share">Compartir mi tarjeta</string>
+    <string name="birth_privacy">Su fecha no se guarda ni se envía. Asociaciones tradicionales, sin valor científico.</string>
+    <string name="globe_game_title">La vuelta al mundo de las gemas</string>
+    <string name="globe_game_subtitle">Una piedra, un globo: descubra de dónde viene.</string>
+    <string name="globe_game_question">¿Dónde se encuentra esta piedra?</string>
+    <string name="globe_game_help">Gire el globo, separe dos dedos para ampliar y toque un país.</string>
+    <string name="globe_game_hint">Casi… Uno de los países dorados es el correcto.</string>
+    <string name="globe_game_right">¡Bravo! Se encuentra aquí: %1$s.</string>
+    <string name="globe_game_wrong">La respuesta correcta era: %1$s.</string>
+    <string name="achievement_globe_first_title">Trotamundos</string>
+    <string name="achievement_globe_first_desc">Termine una vuelta al mundo de las gemas.</string>
+    <string name="achievement_globe_perfect_title">Geólogo del mundo</string>
+    <string name="achievement_globe_perfect_desc">Encuentre todos los países a la primera.</string>
 </resources>

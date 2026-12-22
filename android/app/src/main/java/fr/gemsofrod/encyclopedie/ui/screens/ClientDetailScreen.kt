@@ -40,6 +40,7 @@ import fr.gemsofrod.encyclopedie.data.StockRepository
 import fr.gemsofrod.encyclopedie.data.StockStatus
 import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -175,7 +176,7 @@ fun ClientDetailScreen(
                 }
             }
 
-            Text(
+            WholeWordText(
                 text = stringResource(R.string.client_purchases_section_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -194,7 +195,7 @@ fun ClientDetailScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
-                Text(
+                WholeWordText(
                     text = stringResource(R.string.client_purchases_total_format, purchases.size, currencyFormat.format(totalPurchases)),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
@@ -263,7 +264,7 @@ private fun ClientPurchaseRow(item: StockItem, currencyFormat: NumberFormat, onC
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                WholeWordText(
                     text = item.nom,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -278,7 +279,7 @@ private fun ClientPurchaseRow(item: StockItem, currencyFormat: NumberFormat, onC
                 }
             }
             item.prixVente?.let { price ->
-                Text(
+                WholeWordText(
                     text = currencyFormat.format(price),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,

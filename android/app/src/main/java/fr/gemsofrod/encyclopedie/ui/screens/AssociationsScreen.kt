@@ -52,6 +52,7 @@ import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.localized
 import fr.gemsofrod.encyclopedie.ui.rememberSampledDrawablePainter
 
@@ -150,7 +151,7 @@ private fun AssociationRow(association: Association, onClick: () -> Unit) {
         ) {
             AssociationThumbnails(gemIds = association.gemIds)
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                WholeWordText(
                     text = association.titre,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -165,7 +166,7 @@ private fun AssociationRow(association: Association, onClick: () -> Unit) {
                     text = association.descriptionCourte,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis
                 )
             }
@@ -247,7 +248,7 @@ fun AssociationDetailScreen(
             )
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
+                WholeWordText(
                     text = stringResource(R.string.assoc_stones_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -280,7 +281,7 @@ fun AssociationDetailScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
+                    WholeWordText(
                         text = stringResource(R.string.assoc_advice_title),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
@@ -319,7 +320,7 @@ private fun AssociationGemRow(gem: Gem, onClick: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             GemThumbnail(gemId = gem.id, size = 48.dp)
-            Text(
+            WholeWordText(
                 text = gem.nom,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,

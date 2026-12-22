@@ -49,6 +49,7 @@ import fr.gemsofrod.encyclopedie.data.AchievementsRepository
 import fr.gemsofrod.encyclopedie.data.Badge
 import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.localizedBadgeDescription
 import fr.gemsofrod.encyclopedie.ui.localizedBadgeTitle
 import fr.gemsofrod.encyclopedie.ui.motion.LocalMotion3D
@@ -78,7 +79,7 @@ fun AchievementsScreen(onBackClick: () -> Unit) {
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
+            WholeWordText(
                 text = stringResource(R.string.achievements_progress_summary, unlockedCount, Achievements.BADGES.size),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -130,7 +131,7 @@ private fun BadgeCard(badge: Badge, stats: AchievementStats) {
         ) {
             Medal(emoji = if (isMasked) "❔" else badge.emoji, unlocked = unlocked, turns = turns)
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                WholeWordText(
                     text = if (isMasked) stringResource(R.string.achievement_secret_title) else localizedBadgeTitle(badge),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,

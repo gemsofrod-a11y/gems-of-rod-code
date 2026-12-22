@@ -2,24 +2,34 @@ package fr.gemsofrod.encyclopedie.ui.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.ui.platform.LocalDensity
+import fr.gemsofrod.encyclopedie.data.GemColorCategory
+import fr.gemsofrod.encyclopedie.ui.components.JewelBox
+import fr.gemsofrod.encyclopedie.ui.components.RotatingGem
+import fr.gemsofrod.encyclopedie.ui.components.velvetHollow
+import fr.gemsofrod.encyclopedie.ui.motion.press3D
+import fr.gemsofrod.encyclopedie.ui.theme.GorGold
+import fr.gemsofrod.encyclopedie.ui.theme.GorIvory
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.IosShare
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,7 +45,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -55,20 +64,20 @@ import fr.gemsofrod.encyclopedie.data.GemsRepository
 import fr.gemsofrod.encyclopedie.data.MeteoritesRepository
 import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
-import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localized
 import fr.gemsofrod.encyclopedie.ui.rememberSampledDrawablePainter
 import fr.gemsofrod.encyclopedie.ui.shareGeneratedFile
 import kotlinx.coroutines.launch
 
-/** Une ligne de la liste unifiée des favoris, toutes catégories confondues. */
+/** Une pièce de l'écrin, toutes catégories confondues. */
 private data class FavoriteEntry(
     val id: String,
     val title: String,
     val subtitle: String,
-    val swatchColor: Color? = null,
+    val gemColor: GemColorCategory? = null,
     val onClick: () -> Unit
 )
 
@@ -86,7 +95,7 @@ fun FavoritesScreen(
     val coquillageLabel = stringResource(R.string.home_coquillages_title)
     val meteoriteLabel = stringResource(R.string.home_meteorites_title)
     val entries = localizedGems.map { gem ->
-        FavoriteEntry(gem.id, gem.nom, stringResource(gem.couleur.labelRes), gem.couleur.swatch) { onGemClick(gem) }
+        FavoriteEntry(gem.id, gem.nom, stringResource(gem.couleur.labelRes), gem.couleur) { onGemClick(gem) }
     } + FavoritesRepository.favoriteIds(FavoriteCategory.FOSSILE).mapNotNull { FossilesRepository.byId(it) }.map { it.localized() }.map { fossile ->
         FavoriteEntry(fossile.id, fossile.nom, fossileLabel) { onFossileClick(fossile.id) }
     } + FavoritesRepository.favoriteIds(FavoriteCategory.COQUILLAGE).mapNotNull { CoquillagesRepository.byId(it) }.map { it.localized() }.map { coquillage ->
@@ -148,7 +157,7 @@ fun FavoritesScreen(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(40.dp)
                     )
-                    Text(
+                    WholeWordText(
                         text = stringResource(R.string.favorites_empty_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
@@ -182,13 +191,17 @@ fun FavoritesScreen(
                         )
                     }
                 } else {
-                    LazyColumn(
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        items(displayedEntries, key = { it.id }) { entry ->
-                            FavoriteRow(entry = entry)
+                    JewelBox(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)) {
+                        // deux par rangée quand les textes sont agrandis, pour laisser la place aux noms
+                        val cell = if (LocalDensity.current.fontScale > 1.1f) 128.dp else 98.dp
+                        LazyVerticalGrid(
+                            columns = GridCells.Adaptive(cell),
+                            contentPadding = PaddingValues(14.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            items(displayedEntries, key = { it.id }) { entry -> FavoriteCushion(entry) }
                         }
                     }
                 }
@@ -197,59 +210,50 @@ fun FavoritesScreen(
     }
 }
 
+/** Une pierre posée dans son creux de velours. */
 @Composable
-private fun FavoriteRow(entry: FavoriteEntry) {
-    GemCard(
-        onClick = entry.onClick,
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = Modifier.fillMaxWidth()
+private fun FavoriteCushion(entry: FavoriteEntry) {
+    val interaction = remember { MutableInteractionSource() }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier
+            .press3D(interaction, RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(18.dp))
+            .clickable(interaction, indication = null, onClick = entry.onClick)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            val thumbnailCredit = GemImages.creditsFor(entry.id).let { credits ->
-                credits.firstOrNull { it.type == GemImageType.FACETTEE } ?: credits.firstOrNull()
-            }
-            val imagePainter = rememberSampledDrawablePainter(thumbnailCredit?.drawableName, 48.dp)
-            if (imagePainter != null) {
-                Image(
-                    painter = imagePainter,
-                    contentDescription = entry.title,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                )
-            } else {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .background(entry.swatchColor ?: MaterialTheme.colorScheme.surfaceVariant, CircleShape)
-                )
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = entry.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = entry.subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+        val credit = GemImages.creditsFor(entry.id).let { credits ->
+            credits.firstOrNull { it.type == GemImageType.FACETTEE } ?: credits.firstOrNull()
         }
+        val photo = rememberSampledDrawablePainter(credit?.drawableName, 110.dp)
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.fillMaxWidth().aspectRatio(1f).velvetHollow()
+        ) {
+            val stone = Modifier.fillMaxSize(0.76f)
+            when {
+                photo != null -> Image(
+                    painter = photo,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = stone.clip(CircleShape).border(1.5.dp, GorGold, CircleShape)
+                )
+                entry.gemColor != null -> RotatingGem(category = entry.gemColor, modifier = stone)
+                else -> Box(stone.background(GorGold, CircleShape))
+            }
+        }
+        WholeWordText(
+            text = entry.title,
+            style = MaterialTheme.typography.titleSmall,
+            color = GorIvory,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Text(
+            text = entry.subtitle,
+            style = MaterialTheme.typography.bodySmall,
+            color = GorIvory.copy(alpha = 0.75f),
+            textAlign = TextAlign.Center
+        )
     }
 }

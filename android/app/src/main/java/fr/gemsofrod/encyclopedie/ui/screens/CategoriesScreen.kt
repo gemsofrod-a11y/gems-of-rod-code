@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.TravelExplore
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -59,6 +60,7 @@ import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.MenuCard
 import fr.gemsofrod.encyclopedie.ui.components.RotatingGem
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localized
 import fr.gemsofrod.encyclopedie.ui.motion.rememberDeviceTilt
@@ -72,6 +74,7 @@ fun GemmologieMenuScreen(
     onCouleurClick: () -> Unit,
     onPaysClick: () -> Unit,
     onComparerClick: () -> Unit,
+    onGlobeGameClick: () -> Unit,
     onRochesMeresClick: () -> Unit,
     onGemClick: (Gem) -> Unit,
     onBackClick: () -> Unit
@@ -138,6 +141,12 @@ fun GemmologieMenuScreen(
                         subtitle = stringResource(R.string.gemmologie_comparer_subtitle),
                         icon = Icons.AutoMirrored.Filled.CompareArrows,
                         onClick = onComparerClick
+                    )
+                    MenuCard(
+                        title = stringResource(R.string.globe_game_title),
+                        subtitle = stringResource(R.string.globe_game_subtitle),
+                        icon = Icons.Filled.TravelExplore,
+                        onClick = onGlobeGameClick
                     )
                     MenuCard(
                         title = stringResource(R.string.gemmologie_roches_meres_title),
@@ -222,7 +231,7 @@ private fun SearchResultRow(gem: Gem, onClick: () -> Unit) {
         ) {
             RotatingGem(category = gem.couleur, phase = gem.id.length * 5f, modifier = Modifier.size(42.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                WholeWordText(
                     text = localizedGem.nom,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -265,7 +274,7 @@ private fun CategoryCard(category: GemColorCategory, count: Int, tilt: State<Off
             )
         }
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp)) {
-            Text(
+            WholeWordText(
                 text = stringResource(category.labelRes),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,

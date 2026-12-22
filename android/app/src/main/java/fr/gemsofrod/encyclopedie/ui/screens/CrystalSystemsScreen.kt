@@ -29,6 +29,7 @@ import fr.gemsofrod.encyclopedie.data.CrystalSystemEntry
 import fr.gemsofrod.encyclopedie.data.CrystalSystemShape
 import fr.gemsofrod.encyclopedie.data.CrystalSystemsInfo
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -89,7 +90,7 @@ private fun CrystalSystemCard(entry: CrystalSystemEntry, examplesLabel: String) 
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
             )
-            Text(
+            WholeWordText(
                 text = entry.name,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -121,7 +122,7 @@ private fun CrystalSystemsDisclaimer(title: String, body: String) {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text(
+            WholeWordText(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,

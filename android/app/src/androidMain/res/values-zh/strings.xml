@@ -34,6 +34,7 @@
     <string name="gemmologie_couleur_title">颜色</string>
     <string name="gemmologie_couleur_subtitle">按色调分类的目录：红色、蓝色、绿色……</string>
     <string name="gemmologie_pays_title">原产国</string>
+    <string name="pays_globe_hint">转动地球仪，点按金色的国家。</string>
     <string name="gemmologie_pays_subtitle">按地理产地分类的目录。</string>
     <plurals name="gem_count">
         <item quantity="one">%1$d 颗宝石</item>
@@ -1004,4 +1005,24 @@
     <string name="theme_animations_title">3D 动画</string>
     <string name="theme_animations_subtitle">立体卡片、旋转的宝石和翻转的页面。关闭后界面更简洁，也更省电。</string>
     <string name="stock_date_placeholder">日/月/年 (DD/MM/YYYY)</string>
+
+    <!-- Pierre de naissance et tour du monde des gemmes -->
+    <string name="birth_title">我的诞生石</string>
+    <string name="birth_subtitle">您的星座、当月诞生石，以及可分享的卡片。</string>
+    <string name="birth_prompt">请选择您的出生日和月份。</string>
+    <string name="birth_month_stone">当月诞生石</string>
+    <string name="birth_sign_stones">星座宝石</string>
+    <string name="birth_share">分享我的卡片</string>
+    <string name="birth_privacy">您的日期不会被保存或发送。以上为传统说法，无科学依据。</string>
+    <string name="globe_game_title">宝石环球之旅</string>
+    <string name="globe_game_subtitle">一颗宝石，一个地球仪：找出它的产地。</string>
+    <string name="globe_game_question">这种宝石产自哪里？</string>
+    <string name="globe_game_help">转动地球仪，双指张开放大，然后点按一个国家。</string>
+    <string name="globe_game_hint">差一点……其中一个金色国家是正确答案。</string>
+    <string name="globe_game_right">太棒了！产地：%1$s。</string>
+    <string name="globe_game_wrong">正确答案是：%1$s。</string>
+    <string name="achievement_globe_first_title">环球旅行者</string>
+    <string name="achievement_globe_first_desc">完成一次宝石环球之旅。</string>
+    <string name="achievement_globe_perfect_title">世界地质学家</string>
+    <string name="achievement_globe_perfect_desc">每个国家都一次答对。</string>
 </resources>
