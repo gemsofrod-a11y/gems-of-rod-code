@@ -20,6 +20,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          # bibliothèques gardées d'une compilation à l'autre : plus rapide, et Maven refuse les rafales (429)
+          cache: gradle
 
       - name: Set up Android SDK
         # Voir android-build.yml : le paquet legacy "tools" (défaut de
