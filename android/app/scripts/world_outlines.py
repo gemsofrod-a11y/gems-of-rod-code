@@ -93,7 +93,8 @@ for key, rings in sorted(countries.items()):
     tolerance = min(0.3, radius / 30)
     kept = [light(r, tolerance) for r in rings if r is rings[0] or area(r) > max(0.25, 0.004 * biggest) or key == "hawaii"]
     kept = [r for r in kept if len(r) >= 3]
-    if not kept:
+    # micro-États plus petits que la précision du fichier (Vatican, Monaco…)
+    if not kept or radius < 0.05:
         continue
     points += sum(map(len, kept))
     lon, lat = math.degrees(math.atan2(centre[1], centre[0])), math.degrees(math.asin(centre[2]))
