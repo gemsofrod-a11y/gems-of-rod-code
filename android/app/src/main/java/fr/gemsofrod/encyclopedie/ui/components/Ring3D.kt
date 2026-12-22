@@ -88,10 +88,9 @@ internal fun createEngineWebView(
     settings.allowContentAccess = false
     webViewClient = object : WebViewClient() {
         // moteur arrêté par le téléphone (mémoire pleine, pilote graphique) : sans cette réponse,
-        // Android ferme toute l'app ; ici on passe à l'aperçu sans 3D
+        // Android ferme toute l'app ; ici on passe à l'aperçu sans 3D,
+        // et la vue est détruite quand Compose la retire
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
-            (view.parent as? ViewGroup)?.removeView(view)
-            view.destroy()
             onError("moteur arrêté")
             return true
         }
