@@ -88,11 +88,17 @@ fun RotatingGem(
     if (motion && spinning && !CaptureMode.active) {
         LaunchedEffect(Unit) {
             var last = 0L
+            var pending = 0f
             while (true) {
                 withFrameNanos { now ->
                     // Un long arrêt (écran éteint) ne doit pas faire sauter la pierre.
                     val seconds = if (last == 0L) 0f else min((now - last) / 1e9f, 0.1f)
-                    if (!held) angle += SPIN_DEGREES_PER_SECOND * seconds
+                    if (!held) pending += SPIN_DEGREES_PER_SECOND * seconds
+                    // Une image de la planche par degré : inutile de redessiner entre deux.
+                    if (pending >= 1f) {
+                        angle += pending
+                        pending = 0f
+                    }
                     last = now
                 }
             }
