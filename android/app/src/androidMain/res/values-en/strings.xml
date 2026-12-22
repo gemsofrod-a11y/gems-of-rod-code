@@ -34,6 +34,7 @@
     <string name="gemmologie_couleur_title">Color</string>
     <string name="gemmologie_couleur_subtitle">The catalog sorted by hue: red, blue, green…</string>
     <string name="gemmologie_pays_title">Country of Origin</string>
+    <string name="pays_globe_hint">Spin the globe and tap a golden country.</string>
     <string name="gemmologie_pays_subtitle">The catalog sorted by geographic origin.</string>
     <plurals name="gem_count">
         <item quantity="one">%1$d gem</item>
@@ -119,7 +120,6 @@
     <string name="price_calc_price_label">Price/ct (€)</string>
     <string name="price_calc_exceeds_max">The price entered exceeds the sheet\'s maximum (%1$s/ct).</string>
     <string name="price_calc_result">Estimated value: %1$s</string>
-    <string name="price_calc_button">Calculate</string>
 
     <!-- Mineral families -->
     <string name="familles_title">Mineral Families</string>
@@ -1000,4 +1000,29 @@
     <string name="facet_demo_c6">Pick the stone from the list: index, dispersion and colour set themselves.</string>
     <string name="facet_demo_c7">Hue, saturation, lightness and density stay adjustable to match your stone.</string>
     <string name="facet_demo_c8">Three lightings: studio, sun and soft light. Share the image in one tap.</string>
+    <string name="action_failed">The operation failed. Try again after checking the free space on your phone.</string>
+    <string name="link_open_error">No app on this phone can open this link.</string>
+    <string name="theme_animations_title">3D animations</string>
+    <string name="theme_animations_subtitle">Cards in relief, rotating gems and turning pages. Switch off for a plainer display or to save battery.</string>
+    <string name="stock_date_placeholder">DD/MM/YYYY</string>
+
+    <!-- Pierre de naissance et tour du monde des gemmes -->
+    <string name="birth_title">My birthstone</string>
+    <string name="birth_subtitle">Your sign, your month’s stone and a card to share.</string>
+    <string name="birth_prompt">Choose the day and month you were born.</string>
+    <string name="birth_month_stone">Stone of the month</string>
+    <string name="birth_sign_stones">Stones of the sign</string>
+    <string name="birth_share">Share my card</string>
+    <string name="birth_privacy">Your date is neither saved nor sent. Traditional associations, with no scientific value.</string>
+    <string name="globe_game_title">Around the world in gems</string>
+    <string name="globe_game_subtitle">One stone, one globe: find where it comes from.</string>
+    <string name="globe_game_question">Where is this stone found?</string>
+    <string name="globe_game_help">Spin the globe, pinch to zoom, then tap a country.</string>
+    <string name="globe_game_hint">Not quite… One of the golden countries is right.</string>
+    <string name="globe_game_right">Well done! It is found here: %1$s.</string>
+    <string name="globe_game_wrong">The right answer was: %1$s.</string>
+    <string name="achievement_globe_first_title">Globetrotter</string>
+    <string name="achievement_globe_first_desc">Finish one trip around the world in gems.</string>
+    <string name="achievement_globe_perfect_title">World geologist</string>
+    <string name="achievement_globe_perfect_desc">Find every country on the first try.</string>
 </resources>

@@ -1,41 +1,30 @@
 package fr.gemsofrod.encyclopedie.ui.screens
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,33 +33,35 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.AchievementsRepository
 import fr.gemsofrod.encyclopedie.data.FavoriteCategory
-import fr.gemsofrod.encyclopedie.data.GemImageCredit
-import fr.gemsofrod.encyclopedie.data.GemImageType
 import fr.gemsofrod.encyclopedie.data.GemImages
-import fr.gemsofrod.encyclopedie.data.GemRarete
 import fr.gemsofrod.encyclopedie.data.Meteorite
-import fr.gemsofrod.encyclopedie.ui.components.FavoriteToggleButton
 import fr.gemsofrod.encyclopedie.data.MeteoriteClassificationInfo
 import fr.gemsofrod.encyclopedie.data.MeteoriteFamille
 import fr.gemsofrod.encyclopedie.data.MeteoriteFamilyExplainer
 import fr.gemsofrod.encyclopedie.data.MeteoritesRepository
+import fr.gemsofrod.encyclopedie.data.matchesSearch
+import fr.gemsofrod.encyclopedie.ui.components.CatalogPhotoGallery
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
+import fr.gemsofrod.encyclopedie.ui.components.FavoriteToggleButton
+import fr.gemsofrod.encyclopedie.ui.components.FicheDivider
+import fr.gemsofrod.encyclopedie.ui.components.FicheRow
+import fr.gemsofrod.encyclopedie.ui.components.GemCard
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.MenuCard
+import fr.gemsofrod.encyclopedie.ui.components.RareteBadge
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.components.premiumCardBorder
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localized
-import fr.gemsofrod.encyclopedie.ui.rememberSampledDrawablePainter
-import androidx.compose.foundation.clickable
-import fr.gemsofrod.encyclopedie.ui.components.FullscreenDrawablePhoto
+import fr.gemsofrod.encyclopedie.ui.motion.cubePage
 
 /**
  * Écran d'entrée de la section Météorites, distincte du catalogue Gemmologie :
@@ -78,7 +69,6 @@ import fr.gemsofrod.encyclopedie.ui.components.FullscreenDrawablePhoto
  * regroupées par grande famille (ferreuses, pallasites, chondrites, pièces de
  * prestige scientifique, martiennes/lunaires).
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MeteoritesMenuScreen(
     onClassificationClick: () -> Unit,
@@ -88,18 +78,7 @@ fun MeteoritesMenuScreen(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.home_meteorites_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = stringResource(R.string.home_meteorites_title), onBackClick = onBackClick)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
@@ -125,18 +104,18 @@ fun MeteoritesMenuScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onBackground
                     )
-                    ClassificationCard(onClick = onClassificationClick)
-                    MeteoritesComparisonCard(onClick = onComparerClick)
+                    MenuCard(stringResource(R.string.meteorites_classification_title), stringResource(R.string.meteorites_classification_subtitle), Icons.Filled.AccountTree, onClassificationClick)
+                    MenuCard(stringResource(R.string.meteorite_comparer_title), stringResource(R.string.meteorite_comparer_subtitle), Icons.AutoMirrored.Filled.CompareArrows, onComparerClick)
                 }
 
                 MeteoriteFamille.entries.forEach { famille ->
                     val meteorites = MeteoritesRepository.byFamille(famille)
                         .map { it to it.localized() }
-                        .filter { (_, loc) -> query.isBlank() || loc.nom.contains(query, ignoreCase = true) }
+                        .filter { (_, loc) -> query.isBlank() || loc.nom.matchesSearch(query) }
                     if (meteorites.isNotEmpty()) {
                         anyResults = true
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(
+                            WholeWordText(
                                 text = stringResource(famille.labelRes),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
@@ -162,82 +141,8 @@ fun MeteoritesMenuScreen(
 }
 
 @Composable
-private fun ClassificationCard(onClick: () -> Unit) {
-    Card(
-        onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.meteorites_classification_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = stringResource(R.string.meteorites_classification_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
-private fun MeteoritesComparisonCard(onClick: () -> Unit) {
-    Card(
-        onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.meteorite_comparer_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = stringResource(R.string.meteorite_comparer_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
 private fun MeteoriteRow(meteorite: Meteorite, onClick: () -> Unit) {
-    Card(
+    GemCard(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -253,7 +158,7 @@ private fun MeteoriteRow(meteorite: Meteorite, onClick: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                WholeWordText(
                     text = meteorite.nom,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -263,7 +168,8 @@ private fun MeteoriteRow(meteorite: Meteorite, onClick: () -> Unit) {
                     text = meteorite.descriptionCourte,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             Icon(
@@ -276,7 +182,6 @@ private fun MeteoriteRow(meteorite: Meteorite, onClick: () -> Unit) {
 }
 
 /** Page éditoriale de classification générale des météorites (sidérites, sidérolithes, aérolithes). */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MeteoriteClassificationScreen(onBackClick: () -> Unit) {
     val languageCode = LocalConfiguration.current.locales[0].language
@@ -284,18 +189,7 @@ fun MeteoriteClassificationScreen(onBackClick: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.meteorites_classification_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = stringResource(R.string.meteorites_classification_title), onBackClick = onBackClick)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
@@ -328,7 +222,7 @@ private fun FamilyExplainerCard(famille: MeteoriteFamilyExplainer) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
+            WholeWordText(
                 text = famille.nom,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -365,7 +259,7 @@ private fun ClassificationDisclaimer(title: String, body: String) {
                 tint = MaterialTheme.colorScheme.onTertiaryContainer
             )
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
+                WholeWordText(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
@@ -382,7 +276,7 @@ private fun ClassificationDisclaimer(title: String, body: String) {
 }
 
 /** Fiche détaillée d'une météorite individuelle. */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MeteoriteDetailScreen(meteoriteId: String, onBackClick: () -> Unit) {
     val meteoriteIds = remember { MeteoritesRepository.all().map { it.id } }
@@ -394,24 +288,16 @@ fun MeteoriteDetailScreen(meteoriteId: String, onBackClick: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(meteorite?.nom ?: "") },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
+            GemTopBar(
+                title = meteorite?.nom ?: "",
+                onBackClick = onBackClick,
                 actions = {
                     FavoriteToggleButton(
                         gemId = currentMeteoriteId,
                         category = FavoriteCategory.METEORITE,
                         inactiveTint = MaterialTheme.colorScheme.onBackground
                     )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
+                }
             )
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -425,11 +311,13 @@ fun MeteoriteDetailScreen(meteoriteId: String, onBackClick: () -> Unit) {
             state = pagerState,
             modifier = Modifier.fillMaxSize().padding(padding)
         ) { page ->
-            val pageMeteorite = MeteoritesRepository.byId(meteoriteIds[page])?.localized()
-            if (pageMeteorite == null) {
-                Box(modifier = Modifier.fillMaxSize())
-            } else {
-                MeteoriteDetailBody(pageMeteorite)
+            Box(Modifier.fillMaxSize().cubePage(pagerState, page)) {
+                val pageMeteorite = MeteoritesRepository.byId(meteoriteIds[page])?.localized()
+                if (pageMeteorite == null) {
+                    Box(modifier = Modifier.fillMaxSize())
+                } else {
+                    MeteoriteDetailBody(pageMeteorite)
+                }
             }
         }
     }
@@ -447,11 +335,11 @@ private fun MeteoriteDetailBody(meteorite: Meteorite) {
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         if (images.isNotEmpty()) {
-            MeteoriteImageGallery(images)
+            CatalogPhotoGallery(images)
         }
 
         Column {
-            Text(
+            WholeWordText(
                 text = meteorite.nom,
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground
@@ -463,7 +351,7 @@ private fun MeteoriteDetailBody(meteorite: Meteorite) {
             )
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             RareteBadge(rarete = meteorite.rarete)
             AssistChip(onClick = {}, label = { Text(stringResource(meteorite.famille.labelRes)) })
         }
@@ -504,103 +392,4 @@ private fun MeteoriteDetailBody(meteorite: Meteorite) {
 
         CollectionDetailsSections(meteorite.id)
     }
-}
-
-@Composable
-private fun MeteoriteImageGallery(images: List<GemImageCredit>) {
-    val ordered = images.sortedBy { if (it.type == GemImageType.BRUTE) 0 else 1 }
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        items(ordered) { credit ->
-            MeteoriteImageCard(credit)
-        }
-    }
-}
-
-@Composable
-private fun MeteoriteImageCard(credit: GemImageCredit) {
-    val imagePainter = rememberSampledDrawablePainter(credit.drawableName, 220.dp) ?: return
-
-    val caption = stringResource(if (credit.type == GemImageType.BRUTE) R.string.gem_photo_raw else R.string.gem_photo_cut)
-    var showFullscreen by remember { mutableStateOf(false) }
-    if (showFullscreen) {
-        FullscreenDrawablePhoto(credit.drawableName, caption) { showFullscreen = false }
-    }
-    Column(modifier = Modifier.width(220.dp)) {
-        Image(
-            painter = imagePainter,
-            contentDescription = caption,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f)
-                .clip(RoundedCornerShape(16.dp))
-                .clickable { showFullscreen = true }
-        )
-        Text(
-            text = caption,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(top = 6.dp)
-        )
-        Text(
-            text = stringResource(
-                if (credit.sourceUrl.contains("wikimedia.org", ignoreCase = true)) {
-                    R.string.photo_credit_wikimedia
-                } else {
-                    R.string.photo_credit
-                },
-                credit.author,
-                credit.license
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            fontStyle = FontStyle.Italic,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
-private fun RareteBadge(rarete: GemRarete) {
-    val (bg, fg) = when (rarete) {
-        GemRarete.COURANTE -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
-        GemRarete.PEU_COMMUNE -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
-        GemRarete.RARE -> MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) to MaterialTheme.colorScheme.primary
-        GemRarete.EXCEPTIONNELLE -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
-    }
-    Surface(shape = RoundedCornerShape(50), color = bg) {
-        Text(
-            text = stringResource(rarete.labelRes),
-            style = MaterialTheme.typography.labelLarge,
-            color = fg,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-        )
-    }
-}
-
-@Composable
-private fun FicheRow(label: String, value: String) {
-    Row(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(0.42f)
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(0.58f)
-        )
-    }
-}
-
-@Composable
-private fun FicheDivider() {
-    HorizontalDivider(
-        modifier = Modifier.padding(vertical = 10.dp),
-        color = MaterialTheme.colorScheme.background
-    )
 }

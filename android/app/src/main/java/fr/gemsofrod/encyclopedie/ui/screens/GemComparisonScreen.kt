@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,12 +18,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,8 +29,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,19 +37,30 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.Gem
 import fr.gemsofrod.encyclopedie.data.GemComparison
 import fr.gemsofrod.encyclopedie.data.GemDiagnostics
 import fr.gemsofrod.encyclopedie.data.GemsRepository
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.ComparisonDetailRow
 import fr.gemsofrod.encyclopedie.ui.components.ComparisonRadarChart
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.RareteBadge
+import fr.gemsofrod.encyclopedie.ui.components.RotatingGem
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
+import fr.gemsofrod.encyclopedie.ui.components.premiumCardBorder
+import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localized
 import fr.gemsofrod.encyclopedie.ui.localizedLabel
+import fr.gemsofrod.encyclopedie.ui.motion.rememberDeviceTilt
+import fr.gemsofrod.encyclopedie.ui.theme.GorIvory
 
 /**
  * Compare deux gemmes du catalogue sur un graphique radar (dureté, indice
@@ -60,7 +68,6 @@ import fr.gemsofrod.encyclopedie.ui.localizedLabel
  * données que la fiche gemmologique détaillée. Voir [GemComparison] pour
  * l'extraction des valeurs numériques depuis les champs texte.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GemComparisonScreen(
     onBackClick: () -> Unit,
@@ -78,18 +85,7 @@ fun GemComparisonScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.gemmologie_comparer_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = stringResource(R.string.gemmologie_comparer_title), onBackClick = onBackClick)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
@@ -120,6 +116,9 @@ fun GemComparisonScreen(
 
             val currentA = gemA
             val currentB = gemB
+            if (currentA != null || currentB != null) {
+                ComparisonStage(currentA, currentB, accentA, accentB)
+            }
             if (currentA != null && currentB != null) {
                 val profileA = remember(currentA.id) { GemComparison.profile(currentA) }
                 val profileB = remember(currentB.id) { GemComparison.profile(currentB) }
@@ -152,6 +151,57 @@ fun GemComparisonScreen(
     }
 }
 
+/** Les deux pierres taillées qui tournent côte à côte sur fond de nuit ; on les fait tourner au doigt. */
+@Composable
+private fun ComparisonStage(gemA: Gem?, gemB: Gem?, accentA: Color, accentB: Color) {
+    val tilt = rememberDeviceTilt()
+    val shape = RoundedCornerShape(24.dp)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Brush.linearGradient(listOf(Color(0xFF2B4033), Color(0xFF18241C), Color(0xFF111A14))))
+            .premiumCardBorder(shape)
+            .padding(12.dp)
+    ) {
+        listOf(gemA to accentA, gemB to accentB).forEachIndexed { index, (gem, accent) ->
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                if (gem != null) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1f)
+                            .background(Brush.radialGradient(listOf(gem.couleur.swatch.copy(alpha = 0.5f), Color.Transparent)))
+                    ) {
+                        RotatingGem(
+                            category = gem.couleur,
+                            spinning = true,
+                            draggable = true,
+                            phase = index * 17f,
+                            tilt = tilt,
+                            modifier = Modifier.fillMaxSize(0.92f)
+                        )
+                    }
+                    WholeWordText(
+                        text = gem.nom,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = GorIvory,
+                        textAlign = TextAlign.Center
+                    )
+                    Box(Modifier.size(width = 36.dp, height = 3.dp).background(accent, CircleShape))
+                    RareteBadge(gem.rarete)
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun GemPickerField(
     label: String,
@@ -165,7 +215,7 @@ private fun GemPickerField(
     val results = if (query.isBlank()) {
         emptyList()
     } else {
-        gems.filter { it.id != excluding?.id && it.nom.contains(query, ignoreCase = true) }.take(6)
+        gems.filter { it.id != excluding?.id && it.nom.matchesSearch(query) }.take(6)
     }
 
     Column {
@@ -194,7 +244,7 @@ private fun GemPickerField(
                             .size(14.dp)
                             .background(accentColor, CircleShape)
                     )
-                    Text(
+                    WholeWordText(
                         text = selected.nom,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
@@ -260,7 +310,7 @@ private fun ComparisonDetailsCard(gemA: Gem, gemB: Gem, accentA: Color, accentB:
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(
+            WholeWordText(
                 text = stringResource(R.string.comparer_details_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -271,6 +321,20 @@ private fun ComparisonDetailsCard(gemA: Gem, gemB: Gem, accentA: Color, accentB:
                 label = stringResource(R.string.fiche_durete),
                 valueA = gemA.durete,
                 valueB = gemB.durete,
+                accentA = accentA,
+                accentB = accentB
+            )
+            ComparisonDetailRow(
+                label = stringResource(R.string.fiche_eclat),
+                valueA = diagnosticA?.let { localizedLabel(it.eclat) } ?: placeholder,
+                valueB = diagnosticB?.let { localizedLabel(it.eclat) } ?: placeholder,
+                accentA = accentA,
+                accentB = accentB
+            )
+            ComparisonDetailRow(
+                label = stringResource(R.string.fiche_rarete),
+                valueA = stringResource(gemA.rarete.labelRes),
+                valueB = stringResource(gemB.rarete.labelRes),
                 accentA = accentA,
                 accentB = accentB
             )

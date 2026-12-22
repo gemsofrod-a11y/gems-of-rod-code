@@ -16,6 +16,8 @@ private const val KEY_VIEWED_METEORITE_IDS = "viewed_meteorite_ids"
 private const val KEY_QUIZZES_COMPLETED = "quizzes_completed"
 private const val KEY_PERFECT_QUIZ_SCORE = "perfect_quiz_score"
 private const val KEY_LEGENDARY_RIDDLE_SOLVED = "legendary_riddle_solved"
+private const val KEY_GLOBE_GAMES = "globe_games_completed"
+private const val KEY_PERFECT_GLOBE_GAME = "perfect_globe_game"
 private const val KEY_UNLOCKED_BADGE_IDS = "unlocked_badge_ids"
 
 /**
@@ -33,7 +35,9 @@ data class AchievementStats(
     val fossilesViewedCount: Int,
     val coquillagesViewedCount: Int,
     val meteoritesViewedCount: Int,
-    val organiquesViewedCount: Int
+    val organiquesViewedCount: Int,
+    val globeGamesCompleted: Int,
+    val hasPerfectGlobeGame: Boolean
 )
 
 /**
@@ -50,6 +54,8 @@ object AchievementsRepository {
     private val viewedMeteoriteIds = mutableStateListOf<String>()
     private var quizzesCompleted by mutableIntStateOf(0)
     private var hasPerfectQuizScore by mutableStateOf(false)
+    private var globeGamesCompleted by mutableIntStateOf(0)
+    private var hasPerfectGlobeGame by mutableStateOf(false)
     private var hasSolvedLegendaryRiddle by mutableStateOf(false)
 
     /**
@@ -73,6 +79,8 @@ object AchievementsRepository {
         viewedMeteoriteIds.addAll(sharedPrefs.getStringSet(KEY_VIEWED_METEORITE_IDS, emptySet()).orEmpty())
         quizzesCompleted = sharedPrefs.getInt(KEY_QUIZZES_COMPLETED, 0)
         hasPerfectQuizScore = sharedPrefs.getBoolean(KEY_PERFECT_QUIZ_SCORE, false)
+        globeGamesCompleted = sharedPrefs.getInt(KEY_GLOBE_GAMES, 0)
+        hasPerfectGlobeGame = sharedPrefs.getBoolean(KEY_PERFECT_GLOBE_GAME, false)
         hasSolvedLegendaryRiddle = sharedPrefs.getBoolean(KEY_LEGENDARY_RIDDLE_SOLVED, false)
         unlockedBadgeIds.addAll(sharedPrefs.getStringSet(KEY_UNLOCKED_BADGE_IDS, emptySet()).orEmpty())
     }
@@ -120,6 +128,17 @@ object AchievementsRepository {
         checkNewlyUnlocked(before, stats())
     }
 
+    fun recordGlobeGameCompleted(score: Int, maxScore: Int) {
+        val before = stats()
+        globeGamesCompleted++
+        if (maxScore > 0 && score == maxScore) hasPerfectGlobeGame = true
+        prefs?.edit()
+            ?.putInt(KEY_GLOBE_GAMES, globeGamesCompleted)
+            ?.putBoolean(KEY_PERFECT_GLOBE_GAME, hasPerfectGlobeGame)
+            ?.apply()
+        checkNewlyUnlocked(before, stats())
+    }
+
     fun recordLegendaryRiddleSolved() {
         if (hasSolvedLegendaryRiddle) return
         val before = stats()
@@ -143,7 +162,9 @@ object AchievementsRepository {
             fossilesViewedCount = viewedFossileIds.size,
             coquillagesViewedCount = viewedCoquillageIds.size,
             meteoritesViewedCount = viewedMeteoriteIds.size,
-            organiquesViewedCount = organiquesViewed
+            organiquesViewedCount = organiquesViewed,
+            globeGamesCompleted = globeGamesCompleted,
+            hasPerfectGlobeGame = hasPerfectGlobeGame
         )
     }
 
@@ -185,6 +206,9 @@ object AchievementsRepository {
         prefs?.edit()?.putStringSet(KEY_UNLOCKED_BADGE_IDS, unlockedBadgeIds.toSet())?.apply()
         return true
     }
+
+    /** Vrai s'il reste un succès à annoncer (état observable). */
+    val hasPendingUnlock: Boolean get() = pendingUnlocks.isNotEmpty()
 
     /** Retire et renvoie le prochain succès débloqué en attente de notification, ou `null`. */
     fun consumePendingUnlock(): String? = if (pendingUnlocks.isEmpty()) null else pendingUnlocks.removeAt(0)

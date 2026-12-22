@@ -3,6 +3,9 @@ package fr.gemsofrod.encyclopedie.data
 import android.content.Context
 import android.net.Uri
 import java.io.ByteArrayInputStream
+import java.nio.ByteBuffer
+import java.nio.charset.Charset
+import java.nio.charset.CodingErrorAction
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.zip.ZipInputStream
@@ -29,28 +32,48 @@ object StockCsvImporter {
     private val ZIP_MAGIC = byteArrayOf(0x50, 0x4B) // "PK"
 
     fun import(context: Context, uri: Uri): StockCsvImportResult {
-        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        // Fichier devenu inaccessible, ou trop gros pour la mémoire : rien à importer.
+        val bytes = runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
             ?: return StockCsvImportResult(0, 0)
+        return importBytes(context, bytes)
+    }
 
-        return if (bytes.size >= 2 && bytes[0] == ZIP_MAGIC[0] && bytes[1] == ZIP_MAGIC[1]) {
+    internal fun importBytes(context: Context, bytes: ByteArray): StockCsvImportResult =
+        if (bytes.size >= 2 && bytes[0] == ZIP_MAGIC[0] && bytes[1] == ZIP_MAGIC[1]) {
             importZip(context, bytes)
         } else {
-            importRows(context, bytes.toString(Charsets.UTF_8), emptyMap())
+            importRows(context, decodeText(bytes), emptyMap())
         }
-    }
+
+    /**
+     * L'export de l'app est en UTF-8, mais Excel réenregistre souvent un CSV
+     * dans l'encodage Windows : un fichier qui n'est pas de l'UTF-8 valide est
+     * relu ainsi, sinon les accents seraient remplacés par des « ? ».
+     */
+    internal fun decodeText(bytes: ByteArray): String = runCatching {
+        Charsets.UTF_8.newDecoder()
+            .onMalformedInput(CodingErrorAction.REPORT)
+            .onUnmappableCharacter(CodingErrorAction.REPORT)
+            .decode(ByteBuffer.wrap(bytes))
+            .toString()
+    }.getOrElse { String(bytes, Charset.forName("windows-1252")) }
 
     private fun importZip(context: Context, bytes: ByteArray): StockCsvImportResult {
         var csvText: String? = null
         val photos = mutableMapOf<String, ByteArray>()
 
-        ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
-            generateSequence { zip.nextEntry }.forEach { entry ->
-                val content = zip.readBytes()
-                when {
-                    entry.name == "stock.csv" -> csvText = content.toString(Charsets.UTF_8)
-                    entry.name.startsWith("photos/") -> photos[entry.name.removePrefix("photos/")] = content
+        // Archive tronquée (téléchargement interrompu) : ce qui a déjà été lu
+        // reste utilisable, le reste est ignoré.
+        runCatching {
+            ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
+                generateSequence { zip.nextEntry }.forEach { entry ->
+                    val content = zip.readBytes()
+                    when {
+                        entry.name == "stock.csv" -> csvText = decodeText(content)
+                        entry.name.startsWith("photos/") -> photos[entry.name.removePrefix("photos/")] = content
+                    }
+                    zip.closeEntry()
                 }
-                zip.closeEntry()
             }
         }
 
@@ -68,53 +91,79 @@ object StockCsvImporter {
         var imported = 0
         var updated = 0
         var skipped = 0
-        rows.drop(1).forEach { fields -> // ignore la ligne d'en-tête
-            val item = fieldsToItem(context, fields, photos)
-            if (item == null) {
-                skipped++
-                return@forEach
-            }
-            val existing = findDuplicate(item)
-            if (existing != null) {
-                // Conserve l'identité, la date de création et le suivi de
-                // vente de la fiche existante ; seuls les champs présents
-                // dans le CSV sont écrasés par les valeurs importées.
-                StockRepository.updateItem(
-                    item.copy(
-                        id = existing.id,
-                        createdAtMillis = existing.createdAtMillis,
-                        photoFileName = item.photoFileName ?: existing.photoFileName,
-                        acheteurNom = existing.acheteurNom,
-                        venteDateMillis = existing.venteDateMillis,
-                        factureNotes = existing.factureNotes
-                    )
-                )
-                updated++
-            } else {
-                StockRepository.addItem(item)
-                imported++
+        // Fiches déjà créées ou mises à jour par ce fichier : deux lignes
+        // distinctes du même fichier ne doivent pas fusionner entre elles.
+        val touched = mutableSetOf<String>()
+        StockRepository.batch {
+            rows.drop(1).forEach { fields -> // ignore la ligne d'en-tête
+                val item = fieldsToItem(context, fields, photos)
+                if (item == null) {
+                    skipped++
+                    return@forEach
+                }
+                val existing = findDuplicate(item, StockRepository.allItems(), touched)
+                if (existing != null) {
+                    if (item.photoFileName != null) StockPhotoStorage.deletePhoto(context, existing.photoFileName)
+                    StockRepository.updateItem(mergeImported(existing, item, fields))
+                    touched += existing.id
+                    updated++
+                } else {
+                    touched += StockRepository.addItem(item)
+                    imported++
+                }
             }
         }
         return StockCsvImportResult(imported, skipped, updated)
     }
 
     /**
-     * Cherche une fiche déjà en stock correspondant à [item] : d'abord par
-     * référence (si renseignée des deux côtés), sinon par nom et poids
-     * identiques — les deux seuls champs qu'on peut raisonnablement
-     * attendre stables d'un import à l'autre pour une pierre sans
-     * référence.
+     * Fiche [existing] mise à jour par la ligne [fields] déjà lue dans [item].
+     * Identité, date de création, suivi de vente et lien vers le catalogue
+     * (absents du fichier) sont conservés, de même qu'une valeur que le
+     * fichier contient mais qu'on n'a pas su lire : seule une case vide
+     * efface réellement la valeur.
      */
-    private fun findDuplicate(item: StockItem): StockItem? {
+    internal fun mergeImported(existing: StockItem, item: StockItem, fields: List<String>): StockItem {
+        fun <T> kept(column: Int, read: T?, previous: T?): T? =
+            if (read == null && fields[column].isNotBlank()) previous else read
+        return item.copy(
+            id = existing.id,
+            createdAtMillis = existing.createdAtMillis,
+            catalogGemId = existing.catalogGemId,
+            poidsCarats = kept(2, item.poidsCarats, existing.poidsCarats),
+            dateAchatMillis = kept(10, item.dateAchatMillis, existing.dateAchatMillis),
+            coutAchat = kept(11, item.coutAchat, existing.coutAchat),
+            prixVente = kept(12, item.prixVente, existing.prixVente),
+            statut = parseStatus(fields[13]) ?: existing.statut,
+            photoFileName = item.photoFileName ?: existing.photoFileName,
+            acheteurNom = existing.acheteurNom,
+            venteDateMillis = existing.venteDateMillis,
+            factureNotes = existing.factureNotes
+        )
+    }
+
+    /**
+     * Cherche une fiche déjà en stock correspondant à [item] : d'abord par
+     * référence, sinon par nom et poids identiques — les deux seuls champs
+     * qu'on peut raisonnablement attendre stables d'un import à l'autre pour
+     * une pierre sans référence. Deux références différentes désignent deux
+     * pierres différentes, même de nom et de poids égaux.
+     */
+    internal fun findDuplicate(item: StockItem, stock: List<StockItem>, touched: Set<String> = emptySet()): StockItem? {
         val reference = item.reference.trim()
         if (reference.isNotEmpty()) {
-            StockRepository.allItems().find { it.reference.trim().equals(reference, ignoreCase = true) }?.let { return it }
+            stock.find { it.reference.trim().equals(reference, ignoreCase = true) }?.let { return it }
         }
         val nom = item.nom.trim()
-        return StockRepository.allItems().find {
-            it.nom.trim().equals(nom, ignoreCase = true) && it.poidsCarats == item.poidsCarats
+        return stock.find {
+            it.id !in touched &&
+                (reference.isEmpty() || it.reference.isBlank()) &&
+                it.nom.trim().equals(nom, ignoreCase = true) && it.poidsCarats == item.poidsCarats
         }
     }
+
+    private fun parseStatus(text: String): StockStatus? =
+        StockStatus.entries.find { it.name.equals(text.trim(), ignoreCase = true) }
 
     private fun fieldsToItem(context: Context, fields: List<String>, photos: Map<String, ByteArray>): StockItem? {
         if (fields.size < MIN_COLUMNS) return null
@@ -126,14 +175,14 @@ object StockCsvImporter {
         val photoFileName = fields.getOrNull(15)
             ?.takeIf { it.isNotBlank() }
             ?.let { key -> photos[key] }
-            ?.let { imageBytes -> StockPhotoStorage.saveImportedPhoto(context, imageBytes) }
+            ?.let { imageBytes -> runCatching { StockPhotoStorage.saveImportedPhoto(context, imageBytes) }.getOrNull() }
 
         return StockItem(
             id = "",
             nom = nom,
             reference = fields[1],
             catalogGemId = null,
-            poidsCarats = fields[2].toDoubleOrNull(),
+            poidsCarats = fields[2].toDecimalOrNull(),
             taille = fields[3],
             couleur = fields[4],
             purete = fields[5],
@@ -142,9 +191,9 @@ object StockCsvImporter {
             laboratoire = fields[8],
             fournisseur = fields[9],
             dateAchatMillis = runCatching { dateFormat.parse(fields[10])?.time }.getOrNull(),
-            coutAchat = fields[11].toDoubleOrNull(),
-            prixVente = fields[12].toDoubleOrNull(),
-            statut = runCatching { StockStatus.valueOf(fields[13]) }.getOrDefault(StockStatus.EN_STOCK),
+            coutAchat = fields[11].toDecimalOrNull(),
+            prixVente = fields[12].toDecimalOrNull(),
+            statut = parseStatus(fields[13]) ?: StockStatus.EN_STOCK,
             notes = fields[14],
             photoFileName = photoFileName,
             createdAtMillis = 0L

@@ -34,6 +34,7 @@
     <string name="gemmologie_couleur_title">Farbe</string>
     <string name="gemmologie_couleur_subtitle">Der Katalog nach Farbton geordnet: Rot, Blau, Grün…</string>
     <string name="gemmologie_pays_title">Herkunftsland</string>
+    <string name="pays_globe_hint">Drehen Sie den Globus und tippen Sie auf ein goldenes Land.</string>
     <string name="gemmologie_pays_subtitle">Der Katalog nach geografischer Herkunft geordnet.</string>
     <plurals name="gem_count">
         <item quantity="one">%1$d Edelstein</item>
@@ -119,7 +120,6 @@
     <string name="price_calc_price_label">Preis/ct (€)</string>
     <string name="price_calc_exceeds_max">Der angegebene Preis überschreitet das Maximum des Datenblatts (%1$s/ct).</string>
     <string name="price_calc_result">Geschätzter Wert: %1$s</string>
-    <string name="price_calc_button">Berechnen</string>
 
     <!-- Mineralfamilien -->
     <string name="familles_title">Mineralfamilien</string>
@@ -1000,4 +1000,29 @@
     <string name="facet_demo_c6">Wählen Sie den Stein in der Liste: Brechungsindex, Dispersion und Farbe stellen sich selbst ein.</string>
     <string name="facet_demo_c7">Farbton, Sättigung, Helligkeit und Dichte bleiben einstellbar, passend zu Ihrem Stein.</string>
     <string name="facet_demo_c8">Drei Beleuchtungen: Studio, Sonne und weiches Licht. Das Bild lässt sich mit einem Tipp teilen.</string>
+    <string name="action_failed">Der Vorgang ist fehlgeschlagen. Prüfen Sie den freien Speicher des Telefons und versuchen Sie es erneut.</string>
+    <string name="link_open_error">Keine App kann diesen Link öffnen.</string>
+    <string name="theme_animations_title">3D-Animationen</string>
+    <string name="theme_animations_subtitle">Karten im Relief, sich drehende Steine und schwenkende Seiten. Für eine schlichtere Ansicht oder zum Akkusparen ausschalten.</string>
+    <string name="stock_date_placeholder">TT/MM/JJJJ</string>
+
+    <!-- Pierre de naissance et tour du monde des gemmes -->
+    <string name="birth_title">Mein Geburtsstein</string>
+    <string name="birth_subtitle">Ihr Sternzeichen, der Stein Ihres Monats und eine Karte zum Teilen.</string>
+    <string name="birth_prompt">Wählen Sie Tag und Monat Ihrer Geburt.</string>
+    <string name="birth_month_stone">Stein des Monats</string>
+    <string name="birth_sign_stones">Steine des Sternzeichens</string>
+    <string name="birth_share">Meine Karte teilen</string>
+    <string name="birth_privacy">Ihr Datum wird weder gespeichert noch gesendet. Traditionelle Zuordnungen ohne wissenschaftlichen Wert.</string>
+    <string name="globe_game_title">Edelstein-Weltreise</string>
+    <string name="globe_game_subtitle">Ein Stein, ein Globus: Finden Sie seine Herkunft.</string>
+    <string name="globe_game_question">Wo findet man diesen Stein?</string>
+    <string name="globe_game_help">Drehen Sie den Globus, zoomen Sie mit zwei Fingern und tippen Sie auf ein Land.</string>
+    <string name="globe_game_hint">Nicht ganz … Eines der goldenen Länder ist richtig.</string>
+    <string name="globe_game_right">Bravo! Man findet ihn hier: %1$s.</string>
+    <string name="globe_game_wrong">Die richtige Antwort war: %1$s.</string>
+    <string name="achievement_globe_first_title">Weltenbummler</string>
+    <string name="achievement_globe_first_desc">Beenden Sie eine Edelstein-Weltreise.</string>
+    <string name="achievement_globe_perfect_title">Geologe der Welt</string>
+    <string name="achievement_globe_perfect_desc">Finden Sie alle Länder beim ersten Versuch.</string>
 </resources>

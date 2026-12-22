@@ -18,18 +18,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +37,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
@@ -52,7 +48,11 @@ import fr.gemsofrod.encyclopedie.data.GemImageType
 import fr.gemsofrod.encyclopedie.data.GemImages
 import fr.gemsofrod.encyclopedie.data.GemsRepository
 import fr.gemsofrod.encyclopedie.data.LithotherapieInfo
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
+import fr.gemsofrod.encyclopedie.ui.components.GemCard
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.localized
 import fr.gemsofrod.encyclopedie.ui.rememberSampledDrawablePainter
 
@@ -61,7 +61,6 @@ import fr.gemsofrod.encyclopedie.ui.rememberSampledDrawablePainter
  * en lithothérapie ([AssociationsRepository]), chacune reliée aux fiches
  * réelles des gemmes concernées.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AssociationsListScreen(
     onAssociationClick: (Association) -> Unit,
@@ -73,23 +72,12 @@ fun AssociationsListScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.litho_associations_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = stringResource(R.string.litho_associations_title), onBackClick = onBackClick)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         var query by remember { mutableStateOf("") }
-        val displayedAssociations = if (query.isBlank()) associations else associations.filter { it.titre.contains(query, ignoreCase = true) }
+        val displayedAssociations = if (query.isBlank()) associations else associations.filter { it.titre.matchesSearch(query) }
 
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             CatalogSearchField(
@@ -148,7 +136,7 @@ fun AssociationsListScreen(
 
 @Composable
 private fun AssociationRow(association: Association, onClick: () -> Unit) {
-    Card(
+    GemCard(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -163,7 +151,7 @@ private fun AssociationRow(association: Association, onClick: () -> Unit) {
         ) {
             AssociationThumbnails(gemIds = association.gemIds)
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                WholeWordText(
                     text = association.titre,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -178,7 +166,8 @@ private fun AssociationRow(association: Association, onClick: () -> Unit) {
                     text = association.descriptionCourte,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             Icon(
@@ -225,7 +214,6 @@ private fun GemThumbnail(gemId: String, size: Dp) {
 }
 
 /** Fiche détaillée d'une association de pierres : gemmes concernées, description et conseil d'utilisation. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AssociationDetailScreen(
     associationId: String,
@@ -236,18 +224,7 @@ fun AssociationDetailScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(association?.titre ?: "") },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = association?.titre ?: "", onBackClick = onBackClick)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
@@ -271,7 +248,7 @@ fun AssociationDetailScreen(
             )
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
+                WholeWordText(
                     text = stringResource(R.string.assoc_stones_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -304,7 +281,7 @@ fun AssociationDetailScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
+                    WholeWordText(
                         text = stringResource(R.string.assoc_advice_title),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
@@ -329,7 +306,7 @@ fun AssociationDetailScreen(
 
 @Composable
 private fun AssociationGemRow(gem: Gem, onClick: () -> Unit) {
-    Card(
+    GemCard(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -343,7 +320,7 @@ private fun AssociationGemRow(gem: Gem, onClick: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             GemThumbnail(gemId = gem.id, size = 48.dp)
-            Text(
+            WholeWordText(
                 text = gem.nom,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,

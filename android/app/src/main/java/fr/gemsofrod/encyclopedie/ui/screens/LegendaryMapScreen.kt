@@ -8,19 +8,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.AchievementsRepository
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import kotlinx.coroutines.launch
 
 /** Clé du pays correct dans le GeoJSON embarqué (`legendary_map/leaflet/world_data.js`) : la Birmanie, seul gisement connu de painite au monde. */
@@ -47,7 +42,6 @@ private const val LEGENDARY_ANSWER_KEY = "myanmar"
  * pour l'interaction elle-même) ; seul le fond de carte visuel (tuiles
  * OpenStreetMap) nécessite une connexion, contrairement au reste de l'app.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LegendaryMapScreen(
     onGemClick: (String) -> Unit,
@@ -60,18 +54,7 @@ fun LegendaryMapScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.legendary_map_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = stringResource(R.string.legendary_map_title), onBackClick = onBackClick)
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         containerColor = MaterialTheme.colorScheme.background
@@ -135,7 +118,7 @@ private fun LegendarySuccess(onGemClick: (String) -> Unit, modifier: Modifier = 
             .fillMaxSize()
             .padding(24.dp)
     ) {
-        Text(
+        WholeWordText(
             text = stringResource(R.string.legendary_success_title),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.SemiBold,

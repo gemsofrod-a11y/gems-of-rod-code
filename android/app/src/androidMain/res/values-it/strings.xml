@@ -34,6 +34,7 @@
     <string name="gemmologie_couleur_title">Colore</string>
     <string name="gemmologie_couleur_subtitle">Il catalogo classificato per tonalità: rosso, blu, verde…</string>
     <string name="gemmologie_pays_title">Paese di origine</string>
+    <string name="pays_globe_hint">Fai ruotare il globo e tocca un paese dorato.</string>
     <string name="gemmologie_pays_subtitle">Il catalogo classificato per provenienza geografica.</string>
     <plurals name="gem_count">
         <item quantity="one">%1$d gemma</item>
@@ -119,7 +120,6 @@
     <string name="price_calc_price_label">Prezzo/ct (€)</string>
     <string name="price_calc_exceeds_max">Il prezzo indicato supera il massimo della scheda (%1$s/ct).</string>
     <string name="price_calc_result">Valore stimato: %1$s</string>
-    <string name="price_calc_button">Calcola</string>
 
     <!-- Famiglie minerali -->
     <string name="familles_title">Famiglie minerali</string>
@@ -1000,4 +1000,29 @@
     <string name="facet_demo_c6">Scegli la pietra dall\'elenco: indice, dispersione e colore si regolano da soli.</string>
     <string name="facet_demo_c7">Tinta, saturazione, chiarezza e densità restano regolabili per somigliare alla tua pietra.</string>
     <string name="facet_demo_c8">Tre illuminazioni: studio, sole e luce morbida. L\'immagine si condivide con un gesto.</string>
+    <string name="action_failed">Operazione non riuscita. Riprovi dopo aver controllato lo spazio libero sul telefono.</string>
+    <string name="link_open_error">Nessuna app può aprire questo link.</string>
+    <string name="theme_animations_title">Animazioni 3D</string>
+    <string name="theme_animations_subtitle">Schede in rilievo, pietre che ruotano e pagine che girano. Da disattivare per una vista più sobria o per risparmiare batteria.</string>
+    <string name="stock_date_placeholder">GG/MM/AAAA</string>
+
+    <!-- Pierre de naissance et tour du monde des gemmes -->
+    <string name="birth_title">La mia pietra di nascita</string>
+    <string name="birth_subtitle">Il tuo segno, la pietra del tuo mese e una carta da condividere.</string>
+    <string name="birth_prompt">Scegli il giorno e il mese di nascita.</string>
+    <string name="birth_month_stone">Pietra del mese</string>
+    <string name="birth_sign_stones">Pietre del segno</string>
+    <string name="birth_share">Condividi la mia carta</string>
+    <string name="birth_privacy">La data non viene salvata né inviata. Associazioni tradizionali, senza valore scientifico.</string>
+    <string name="globe_game_title">Il giro del mondo delle gemme</string>
+    <string name="globe_game_subtitle">Una pietra, un globo: scopri da dove viene.</string>
+    <string name="globe_game_question">Dove si trova questa pietra?</string>
+    <string name="globe_game_help">Gira il globo, allarga due dita per ingrandire, poi tocca un paese.</string>
+    <string name="globe_game_hint">Non proprio… Uno dei paesi dorati è quello giusto.</string>
+    <string name="globe_game_right">Bravo! Si trova qui: %1$s.</string>
+    <string name="globe_game_wrong">La risposta giusta era: %1$s.</string>
+    <string name="achievement_globe_first_title">Giramondo</string>
+    <string name="achievement_globe_first_desc">Completa un giro del mondo delle gemme.</string>
+    <string name="achievement_globe_perfect_title">Geologo del mondo</string>
+    <string name="achievement_globe_perfect_desc">Trova tutti i paesi al primo tentativo.</string>
 </resources>

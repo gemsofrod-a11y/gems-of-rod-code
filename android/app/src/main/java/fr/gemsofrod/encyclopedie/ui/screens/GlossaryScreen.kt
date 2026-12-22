@@ -8,18 +8,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,7 +26,10 @@ import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.GemGlossary
 import fr.gemsofrod.encyclopedie.data.GemGlossaryTerm
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 
 /**
  * Lexique gemmologique expliquant le vocabulaire technique utilisé dans les
@@ -41,7 +37,6 @@ import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
  * accessible depuis ce dernier. Contenu relu dans la langue d'interface
  * courante à chaque recomposition, comme la page Instruments.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GlossaryScreen(onBackClick: () -> Unit) {
     val languageCode = LocalConfiguration.current.locales[0].language
@@ -49,18 +44,7 @@ fun GlossaryScreen(onBackClick: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.glossaire_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = stringResource(R.string.glossaire_title), onBackClick = onBackClick)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
@@ -68,7 +52,7 @@ fun GlossaryScreen(onBackClick: () -> Unit) {
         val displayedTermes = if (query.isBlank()) {
             page.termes
         } else {
-            page.termes.filter { it.terme.contains(query, ignoreCase = true) }
+            page.termes.filter { it.terme.matchesSearch(query) }
         }
 
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
@@ -114,7 +98,7 @@ private fun GlossaryTermCard(terme: GemGlossaryTerm) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
+            WholeWordText(
                 text = terme.terme,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,

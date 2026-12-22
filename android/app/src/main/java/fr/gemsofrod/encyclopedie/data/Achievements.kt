@@ -51,6 +51,8 @@ object Achievements {
         Badge("first_quiz", BadgeCategory.QUIZ, "🧠", threshold = 1) { it.quizzesCompleted },
         Badge("quiz_regular", BadgeCategory.QUIZ, "🏅", threshold = 10) { it.quizzesCompleted },
         Badge("perfect_score", BadgeCategory.QUIZ, "🏆", threshold = 1) { if (it.hasPerfectQuizScore) 1 else 0 },
+        Badge("globe_first", BadgeCategory.QUIZ, "🌍", threshold = 1) { it.globeGamesCompleted },
+        Badge("globe_perfect", BadgeCategory.QUIZ, "🧭", threshold = 1) { if (it.hasPerfectGlobeGame) 1 else 0 },
         Badge("legendary", BadgeCategory.LEGENDAIRE, "🗺️", threshold = 1, secret = true) {
             if (it.hasSolvedLegendaryRiddle) 1 else 0
         }

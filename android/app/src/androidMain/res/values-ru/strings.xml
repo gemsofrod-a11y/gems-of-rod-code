@@ -34,6 +34,7 @@
     <string name="gemmologie_couleur_title">Цвет</string>
     <string name="gemmologie_couleur_subtitle">Каталог по оттенкам: красный, синий, зелёный…</string>
     <string name="gemmologie_pays_title">Страна происхождения</string>
+    <string name="pays_globe_hint">Вращайте глобус и коснитесь золотой страны.</string>
     <string name="gemmologie_pays_subtitle">Каталог по географическому происхождению.</string>
     <plurals name="gem_count">
         <item quantity="one">%1$d камень</item>
@@ -119,7 +120,6 @@
     <string name="price_calc_price_label">Цена/кар (€)</string>
     <string name="price_calc_exceeds_max">Указанная цена превышает максимум карточки (%1$s/кар).</string>
     <string name="price_calc_result">Оценочная стоимость: %1$s</string>
-    <string name="price_calc_button">Рассчитать</string>
 
     <!-- Минеральные семейства -->
     <string name="familles_title">Минеральные семейства</string>
@@ -1000,4 +1000,29 @@
     <string name="facet_demo_c6">Выберите камень в списке: показатель преломления, дисперсия и цвет настроятся сами.</string>
     <string name="facet_demo_c7">Оттенок, насыщенность, светлота и плотность настраиваются под ваш камень.</string>
     <string name="facet_demo_c8">Три вида освещения: студия, солнце и мягкий свет. Изображением можно поделиться одним касанием.</string>
+    <string name="action_failed">Не удалось выполнить операцию. Проверьте свободное место на телефоне и повторите попытку.</string>
+    <string name="link_open_error">Нет приложения, которое может открыть эту ссылку.</string>
+    <string name="theme_animations_title">3D-анимация</string>
+    <string name="theme_animations_subtitle">Объёмные карточки, вращающиеся камни и поворот страниц. Отключите для более простого вида или экономии заряда.</string>
+    <string name="stock_date_placeholder">ДД/ММ/ГГГГ</string>
+
+    <!-- Pierre de naissance et tour du monde des gemmes -->
+    <string name="birth_title">Мой камень рождения</string>
+    <string name="birth_subtitle">Ваш знак, камень вашего месяца и открытка, которой можно поделиться.</string>
+    <string name="birth_prompt">Выберите день и месяц рождения.</string>
+    <string name="birth_month_stone">Камень месяца</string>
+    <string name="birth_sign_stones">Камни знака</string>
+    <string name="birth_share">Поделиться открыткой</string>
+    <string name="birth_privacy">Дата не сохраняется и не отправляется. Традиционные соответствия без научной ценности.</string>
+    <string name="globe_game_title">Кругосветное путешествие камней</string>
+    <string name="globe_game_subtitle">Один камень, один глобус: найдите, откуда он.</string>
+    <string name="globe_game_question">Где находят этот камень?</string>
+    <string name="globe_game_help">Вращайте глобус, раздвиньте два пальца для увеличения и коснитесь страны.</string>
+    <string name="globe_game_hint">Не совсем… Одна из золотых стран верная.</string>
+    <string name="globe_game_right">Браво! Его находят здесь: %1$s.</string>
+    <string name="globe_game_wrong">Правильный ответ: %1$s.</string>
+    <string name="achievement_globe_first_title">Путешественник</string>
+    <string name="achievement_globe_first_desc">Завершите одно кругосветное путешествие камней.</string>
+    <string name="achievement_globe_perfect_title">Геолог мира</string>
+    <string name="achievement_globe_perfect_desc">Найдите все страны с первой попытки.</string>
 </resources>

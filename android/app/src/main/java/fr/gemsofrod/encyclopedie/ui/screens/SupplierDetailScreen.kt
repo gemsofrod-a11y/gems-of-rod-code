@@ -10,13 +10,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -24,8 +22,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,6 +36,9 @@ import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.StockItem
 import fr.gemsofrod.encyclopedie.data.StockRepository
 import fr.gemsofrod.encyclopedie.data.SupplierRepository
+import fr.gemsofrod.encyclopedie.ui.components.GemCard
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -55,7 +54,6 @@ private val supplierDateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.FRANCE)
  * mal orthographié lors d'une entrée de stock n'apparaîtra pas ici. Voir le
  * disclaimer affiché à l'écran — même patron que [ClientDetailScreen].
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SupplierDetailScreen(
     supplierId: String,
@@ -83,13 +81,9 @@ fun SupplierDetailScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(supplier.nom) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
+            GemTopBar(
+                title = supplier.nom,
+                onBackClick = onBackClick,
                 actions = {
                     IconButton(onClick = { onEditClick(supplier.id) }) {
                         Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.supplier_edit_button))
@@ -97,11 +91,7 @@ fun SupplierDetailScreen(
                     IconButton(onClick = { showDeleteConfirm = true }) {
                         Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.supplier_delete_button))
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
+                }
             )
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -150,7 +140,7 @@ fun SupplierDetailScreen(
                 }
             }
 
-            Text(
+            WholeWordText(
                 text = stringResource(R.string.supplier_supplied_section_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -169,7 +159,7 @@ fun SupplierDetailScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
-                Text(
+                WholeWordText(
                     text = stringResource(R.string.supplier_supplied_total_format, suppliedItems.size, currencyFormat.format(totalCost)),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
@@ -225,7 +215,7 @@ private fun SupplierDetailRow(label: String, value: String) {
 
 @Composable
 private fun SupplierSuppliedRow(item: StockItem, currencyFormat: NumberFormat, onClick: () -> Unit) {
-    Card(
+    GemCard(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -238,7 +228,7 @@ private fun SupplierSuppliedRow(item: StockItem, currencyFormat: NumberFormat, o
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                WholeWordText(
                     text = item.nom,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -253,7 +243,7 @@ private fun SupplierSuppliedRow(item: StockItem, currencyFormat: NumberFormat, o
                 }
             }
             item.coutAchat?.let { cost ->
-                Text(
+                WholeWordText(
                     text = currencyFormat.format(cost),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,

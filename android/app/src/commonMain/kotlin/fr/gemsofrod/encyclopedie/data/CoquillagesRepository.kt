@@ -343,7 +343,9 @@ object CoquillagesRepository {
 
     fun all(): List<Coquillage> = coquillages
 
-    fun byId(id: String): Coquillage? = coquillages.firstOrNull { it.id == id }
+    private val index: Map<String, Coquillage> by lazy { coquillages.associateBy { it.id } }
+
+    fun byId(id: String): Coquillage? = index[id]
 
     fun byFamille(famille: CoquillageFamille): List<Coquillage> = coquillages.filter { it.famille == famille }
 }

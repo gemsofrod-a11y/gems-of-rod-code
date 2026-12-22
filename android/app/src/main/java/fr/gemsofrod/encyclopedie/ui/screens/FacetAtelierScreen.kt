@@ -80,7 +80,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextMeasurer
@@ -104,10 +103,13 @@ import fr.gemsofrod.encyclopedie.data.FacetSide
 import fr.gemsofrod.encyclopedie.data.FacetTier
 import fr.gemsofrod.encyclopedie.data.FacetWheels
 import fr.gemsofrod.encyclopedie.data.TierIssue
+import fr.gemsofrod.encyclopedie.data.toDecimalOrNull
 import fr.gemsofrod.encyclopedie.ui.components.FacetDiagram
 import fr.gemsofrod.encyclopedie.ui.components.FacetMaterialMenu
-import fr.gemsofrod.encyclopedie.ui.components.facetMaterialName
 import fr.gemsofrod.encyclopedie.ui.components.FacetStone3DView
+import fr.gemsofrod.encyclopedie.ui.components.GemCard
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
+import fr.gemsofrod.encyclopedie.ui.components.facetMaterialName
 import java.util.Locale
 import kotlin.math.abs
 
@@ -139,7 +141,7 @@ private fun chipColors() = FilterChipDefaults.filterChipColors(
     selectedLabelColor = MaterialTheme.colorScheme.onSurface
 )
 
-private fun parseNumber(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()
+private fun parseNumber(text: String): Double? = text.toDecimalOrNull()
 
 private fun num(v: Double, decimals: Int = 2): String = String.format(Locale.getDefault(), "%.${decimals}f", v)
 
@@ -307,7 +309,7 @@ private fun CardGrid(items: List<LibraryItem>) {
 @Composable
 private fun LibraryCard(item: LibraryItem, modifier: Modifier) {
     val d = item.design
-    Card(
+    GemCard(
         onClick = item.onClick,
         modifier = modifier,
         shape = RoundedCornerShape(14.dp),
@@ -324,7 +326,7 @@ private fun LibraryCard(item: LibraryItem, modifier: Modifier) {
                     else CubeIcon(Modifier.fillMaxSize(0.6f))
                 }
             }
-            Text(
+            WholeWordText(
                 d?.name ?: stringResource(R.string.facet_lib_new),
                 style = MaterialTheme.typography.titleMedium, color = accent(), maxLines = 1, overflow = TextOverflow.Ellipsis
             )
@@ -815,7 +817,7 @@ private fun Metric(label: String, value: String, modifier: Modifier) {
     Card(modifier = modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            WholeWordText(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
 }
@@ -933,7 +935,7 @@ private fun CutPanel(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Text(
+        WholeWordText(
             if (draft.index != null) stringResource(R.string.facet_cut_title, t.name) else stringResource(R.string.facet_cut_new),
             style = MaterialTheme.typography.titleLarge, color = accent()
         )

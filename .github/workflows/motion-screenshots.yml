@@ -1,0 +1,79 @@
+name: Motion screenshots
+
+# Captures des écrans et de leurs animations 3D rendues par l'app compilée (Robolectric,
+# MotionScreenshotTest), pour relire les écrans avant chaque publication.
+# Déclenchée à chaque envoi de code sur une branche (comme gestion-screenshots) :
+# le déclenchement par pull request seul n'a pas toujours suivi les nouveaux envois.
+on:
+  workflow_dispatch: {}
+  push:
+    branches-ignore:
+      - motion-screenshots
+    paths:
+      - "android/app/src/main/java/fr/gemsofrod/encyclopedie/ui/**"
+      - "android/app/src/test/java/fr/gemsofrod/encyclopedie/Motion*"
+      - "android/app/src/androidMain/res/values*/strings.xml"
+      - ".github/workflows/motion-screenshots.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: motion-screenshots-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          # bibliothèques gardées d'une compilation à l'autre : plus rapide, et Maven refuse les rafales (429)
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools"
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Run motion screenshot tests
+        run: ./gradlew :app:testDebugUnitTest --tests "fr.gemsofrod.encyclopedie.MotionScreenshotTest" --no-daemon
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          retention-days: ${{ github.event.repository.private && 2 || 90 }}
+          name: motion-screenshots
+          path: android/app/build/outputs/motion-screenshots/*.png
+          if-no-files-found: error
+
+      # Les captures sont aussi poussées (écrasées à chaque fois) sur la branche
+      # « motion-screenshots », pour les relire sans télécharger l'artifact.
+      - name: Publish screenshots to branch motion-screenshots
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SRC_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          out="$RUNNER_TEMP/motion-shots"
+          rm -rf "$out" && mkdir -p "$out" && cp app/build/outputs/motion-screenshots/*.png "$out/"
+          cd "$out"
+          git init -q && git checkout -q -b motion-screenshots
+          git add . && git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" commit -qm "Captures des animations 3D ($SRC_SHA)"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:motion-screenshots
+
+      - name: Print test failure stack traces on failure
+        if: failure()
+        run: cat app/build/test-results/testDebugUnitTest/*.xml || true

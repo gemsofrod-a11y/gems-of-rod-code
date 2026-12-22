@@ -1,6 +1,5 @@
 package fr.gemsofrod.encyclopedie.ui.screens
 
-import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -10,24 +9,24 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Diamond
-import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.IosShare
+import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,8 +39,6 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,13 +64,19 @@ import fr.gemsofrod.encyclopedie.data.StockCsvImporter
 import fr.gemsofrod.encyclopedie.data.StockItem
 import fr.gemsofrod.encyclopedie.data.StockRepository
 import fr.gemsofrod.encyclopedie.data.StockStatus
+import fr.gemsofrod.encyclopedie.data.matchesSearch
+import fr.gemsofrod.encyclopedie.data.toDecimalOrNull
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
+import fr.gemsofrod.encyclopedie.ui.components.GemCard
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.rememberStockPhotoBitmap
+import fr.gemsofrod.encyclopedie.ui.shareGeneratedFile
+import java.text.NumberFormat
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.text.NumberFormat
-import java.util.Locale
 
 /**
  * Liste du stock professionnel, de la fiche la plus récemment ajoutée à la
@@ -112,13 +115,9 @@ fun StockListScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.stock_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
+            GemTopBar(
+                title = stringResource(R.string.stock_title),
+                onBackClick = onBackClick,
                 actions = {
                     IconButton(onClick = onDashboardClick) {
                         Icon(Icons.Filled.Assessment, contentDescription = stringResource(R.string.stock_dashboard_button))
@@ -138,22 +137,11 @@ fun StockListScreen(
                             if (isExporting || items.isEmpty()) return@IconButton
                             isExporting = true
                             scope.launch {
-                                val file = withContext(Dispatchers.IO) {
+                                val shared = context.shareGeneratedFile("application/zip", exportChooserTitle) {
                                     StockCsvExporter.exportZip(context, items)
                                 }
                                 isExporting = false
-                                val uri = FileProvider.getUriForFile(
-                                    context,
-                                    "${context.packageName}.fileprovider",
-                                    file
-                                )
-                                val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "application/zip"
-                                    putExtra(Intent.EXTRA_STREAM, uri)
-                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                }
-                                context.startActivity(Intent.createChooser(sendIntent, exportChooserTitle))
-                                StockBackupPrefs.recordBackupNow(context)
+                                if (shared) StockBackupPrefs.recordBackupNow(context)
                             }
                         },
                         enabled = !isExporting && items.isNotEmpty()
@@ -167,11 +155,7 @@ fun StockListScreen(
                     IconButton(onClick = onAddClick) {
                         Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.stock_add_button))
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
+                }
             )
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -195,14 +179,14 @@ fun StockListScreen(
             var selectedStatuses by remember { mutableStateOf(setOf<StockStatus>()) }
             var minPriceText by remember { mutableStateOf("") }
             var maxPriceText by remember { mutableStateOf("") }
-            val minPrice = minPriceText.toDoubleOrNull()
-            val maxPrice = maxPriceText.toDoubleOrNull()
+            val minPrice = minPriceText.toDecimalOrNull()
+            val maxPrice = maxPriceText.toDecimalOrNull()
             val hasActiveFilters = selectedStatuses.isNotEmpty() || minPrice != null || maxPrice != null
 
             val displayedItems = items.filter { item ->
                 val matchesQuery = query.isBlank() ||
-                    item.nom.contains(query, ignoreCase = true) ||
-                    item.reference.contains(query, ignoreCase = true)
+                    item.nom.matchesSearch(query) ||
+                    item.reference.matchesSearch(query)
                 val matchesStatus = selectedStatuses.isEmpty() || item.statut in selectedStatuses
                 val matchesMinPrice = minPrice == null || (item.prixVente != null && item.prixVente >= minPrice)
                 val matchesMaxPrice = maxPrice == null || (item.prixVente != null && item.prixVente <= maxPrice)
@@ -245,14 +229,12 @@ fun StockListScreen(
                         )
                     }
                 } else {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    LazyColumn(
+                        contentPadding = PaddingValues(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxSize()
                     ) {
-                        displayedItems.forEach { item ->
+                        items(displayedItems, key = { it.id }) { item ->
                             StockItemRow(item = item, onClick = { onItemClick(item.id) })
                         }
                     }
@@ -364,7 +346,7 @@ private fun statusFilterLabelRes(status: StockStatus): Int = when (status) {
 
 @Composable
 private fun StockItemRow(item: StockItem, onClick: () -> Unit) {
-    Card(
+    GemCard(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -399,7 +381,7 @@ private fun StockItemRow(item: StockItem, onClick: () -> Unit) {
                 }
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                WholeWordText(
                     text = item.nom,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,

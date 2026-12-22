@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# Fait tourner l'encyclopédie dans l'émulateur : captures de chaque étape et
+# vidéos des animations 3D. Les écrans où une pierre tourne sans fin ne sont
+# jamais « au repos » : uiautomator n'y lit rien, on y touche des positions.
+# Usage : encyclopedie-screens.sh <apk> <dossier>
+set -u
+APK=$1; OUT=$2; PKG=fr.gemsofrod.encyclopedie
+mkdir -p "$OUT"
+
+shot() { adb exec-out screencap -p > "$OUT/$1.png"; echo "capture $1"; }
+rec_start() { adb shell screenrecord --bit-rate 12000000 --time-limit "$2" "/sdcard/$1.mp4" & REC=$!; REC_NAME=$1; sleep 1.5; }
+rec_stop() { wait $REC; adb pull -q "/sdcard/$REC_NAME.mp4" "$OUT/$REC_NAME.mp4" || true; }
+touch_at() { adb shell input tap "$1" "$2"; }
+# touche un texte d'un écran au repos
+tap_text() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  local b
+  b=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep -F "text=\"$1" | head -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/')
+  [ -z "$b" ] && { echo "introuvable : $1"; return 1; }
+  set -- $b; adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
+}
+launch() { adb shell am force-stop $PKG; adb shell am start -W -n $PKG/.MainActivity >/dev/null; }
+
+adb wait-for-device
+adb install -r -g "$APK"
+adb shell settings put secure location_mode 0
+# écran réduit d'un tiers : l'émulateur dessine sans carte graphique
+adb shell wm size 720x1600; adb shell wm density 280
+# le lanceur de l'émulateur, trop lent, afficherait « ne répond pas » par-dessus l'app
+adb shell settings put global hide_error_dialogs 1
+adb shell cmd uimode night yes
+sleep 20; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
+adb logcat -c
+
+launch; sleep 6; shot 01_accueil_sombre
+adb shell am force-stop $PKG
+rec_start v1_ouverture_defilement 14
+adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 5
+adb shell input swipe 360 1267 360 467 1200; sleep 0.6
+adb shell input swipe 360 1267 360 467 1200; sleep 0.6
+adb shell input swipe 360 467 360 1267 900
+rec_stop
+adb shell input swipe 360 1267 360 600 700; sleep 1; shot 02_accueil_defile
+adb shell input swipe 360 467 360 1400 500; adb shell input swipe 360 467 360 1400 500; sleep 1
+
+# carte tenue appuyée à droite, relâchée hors de la carte pour ne pas l'ouvrir
+adb shell input motionevent DOWN 640 673; sleep 0.7; shot 03_carte_appuyee
+adb shell input motionevent CANCEL 640 673; sleep 0.8
+
+touch_at 360 673; sleep 3; shot 04_menu_gemmologie
+rec_start v2_couleurs 9
+tap_text "Couleur"; sleep 4; shot 05_couleurs
+rec_stop
+touch_at 180 413; sleep 3; shot 06_liste
+tap_text "Rubis" || touch_at 360 467
+sleep 3; shot 07_fiche
+rec_start v3_cube 8
+adb shell input swipe 653 1133 80 1133 900; sleep 0.8
+adb shell input swipe 653 1133 80 1133 900
+rec_stop
+adb shell input motionevent DOWN 653 1133
+for x in 600 540 480 440 400 370; do adb shell input motionevent MOVE $x 1133; done
+sleep 0.5; shot 08_cube; adb shell input motionevent UP 373 1133; sleep 1
+for i in 1 2 3 4; do adb shell input keyevent BACK; sleep 1; done
+
+# thème clair
+adb shell cmd uimode night no; sleep 1; launch; sleep 6; shot 09_accueil_clair
+adb shell input swipe 360 1267 360 467 700; sleep 1; shot 10_accueil_clair_defile
+adb shell input swipe 360 1267 360 200 400; sleep 1.5; shot 11_accueil_bas
+adb shell cmd uimode night yes; sleep 1
+
+# signes et pays : glisser d'une carte à la suivante
+section() { # menu, vidéo, première rubrique
+  tap_text "$1"; sleep 3; shot "$2_liste"
+  tap_text "$3"; sleep 3; shot "$2_page"
+  rec_start "$2" 9
+  adb shell input swipe 653 1133 80 1133 700; sleep 1
+  adb shell input swipe 653 1133 80 1133 700; sleep 1
+  adb shell input swipe 80 1133 653 1133 700
+  rec_stop; shot "$2_suivante"
+  adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
+}
+launch; sleep 6; touch_at 360 673; sleep 3
+section "Pays d" v5_pays "Afghanistan"
+# gisements : la Birmanie, puis Mogok
+tap_text "Pays d"; sleep 3
+tap_text "Rechercher"; sleep 1; adb shell input text "birm"; sleep 1; adb shell input keyevent BACK; sleep 1
+tap_text "Birmanie"; sleep 3; shot 16_gisements
+rec_start v8_mogok 5; tap_text "Mogok"; rec_stop; shot 17_mogok
+adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
+tap_text "Tour du monde"; sleep 4; shot 13_jeu
+touch_at 360 800; sleep 2; shot 14_jeu_reponse
+touch_at 250 900; sleep 3; shot 15_jeu_fin
+adb shell input keyevent BACK; sleep 1
+adb shell input keyevent BACK; sleep 1
+for i in 1 2 3 4 5 6 7 8 9 10; do
+  tap_text "Lithoth" && break
+  adb shell input swipe 360 1267 360 767 500; sleep 1
+done
+sleep 3
+section "Signe" v6_signes "Taureau"
+section "Chakra" v7_chakras "Sacr"
+
+# pierre de naissance, puis l'écrin avec un favori
+launch; sleep 6
+for i in 1 2 3 4 5; do tap_text "Ma pierre" && break; adb shell input swipe 360 1267 360 867 500; sleep 1; done
+sleep 4; shot 18_naissance
+tap_text "Partager ma carte" || { adb shell input swipe 360 1267 360 467 500; sleep 1; tap_text "Partager ma carte"; }
+sleep 4; shot 19_partage; adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
+launch; sleep 6; touch_at 360 340; sleep 4; touch_at 587 141; sleep 1; adb shell input keyevent BACK; sleep 2
+rec_start v9_ecrin 5; touch_at 503 141; rec_stop; shot 20_ecrin
+
+# textes agrandis dans les réglages du téléphone : aucun nom ne doit être coupé
+adb shell settings put system font_scale 1.3; sleep 1; launch; sleep 6; shot 12_grands_textes
+adb shell settings put system font_scale 1.0
+
+adb logcat -d -b crash > "$OUT/plantages.txt"
+adb shell dumpsys gfxinfo $PKG | sed -n '1,40p' > "$OUT/fluidite.txt"
+if grep -q "$PKG" "$OUT/plantages.txt"; then echo "PLANTAGE"; cat "$OUT/plantages.txt"; exit 1; fi

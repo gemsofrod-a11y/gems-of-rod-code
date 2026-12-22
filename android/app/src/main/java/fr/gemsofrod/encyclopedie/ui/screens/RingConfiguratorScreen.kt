@@ -1,58 +1,52 @@
 package fr.gemsofrod.encyclopedie.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
-import fr.gemsofrod.encyclopedie.ui.components.Ring3DView
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.Alignment
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Button
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material.icons.filled.ViewInAr
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.ViewInAr
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.RingConfiguration
@@ -64,16 +58,20 @@ import fr.gemsofrod.encyclopedie.data.RingPricingCalculator
 import fr.gemsofrod.encyclopedie.data.RingSertissage
 import fr.gemsofrod.encyclopedie.data.RingSideStoneSelection
 import fr.gemsofrod.encyclopedie.data.RingStoneSelection
+import fr.gemsofrod.encyclopedie.data.toDecimalOrNull
 import fr.gemsofrod.encyclopedie.ui.components.ColorSwatchRow
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.RequiredDropdownField
+import fr.gemsofrod.encyclopedie.ui.components.Ring3DView
 import fr.gemsofrod.encyclopedie.ui.components.RingIllustrationCanvas
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.roundToInt
 
 /** Normalise la virgule décimale (clavier français) avant analyse — même idiome que StockFormScreen. */
-private fun parseDecimalOrNull(input: String): Double? = input.trim().replace(',', '.').toDoubleOrNull()
+private fun parseDecimalOrNull(input: String): Double? = input.toDecimalOrNull()
 
 /**
  * Compositeur de bague : un calculateur en direct (aucune sauvegarde,
@@ -170,18 +168,7 @@ fun RingConfiguratorScreen(onBackClick: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.lab_ring_configurator_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = stringResource(R.string.lab_ring_configurator_title), onBackClick = onBackClick)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
@@ -400,7 +387,7 @@ fun RingConfiguratorScreen(onBackClick: () -> Unit) {
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 val currency = remember { NumberFormat.getCurrencyInstance(Locale.FRANCE) }
-                Text(
+                WholeWordText(
                     text = "${currency.format(pricing.rangeMinRounded)} – ${currency.format(pricing.rangeMaxRounded)}",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
@@ -416,7 +403,7 @@ fun RingConfiguratorScreen(onBackClick: () -> Unit) {
             Button(onClick = { showSimulation = true }, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Filled.ViewInAr, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
-                Text(stringResource(R.string.ring_simulate_button), style = MaterialTheme.typography.titleSmall)
+                WholeWordText(stringResource(R.string.ring_simulate_button), style = MaterialTheme.typography.titleSmall)
             }
             Text(
                 text = stringResource(R.string.ring_simulate_hint),
@@ -466,7 +453,7 @@ private fun RingSectionCard(title: String, content: @Composable () -> Unit) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(text = title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            WholeWordText(text = title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             content()
         }
     }

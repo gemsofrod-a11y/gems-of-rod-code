@@ -19,6 +19,8 @@ permissions:
 
 jobs:
   test:
+    # Dépôt privé = minutes comptées : inutile de refaire sur main ce qui vient de passer sur la branche.
+    if: ${{ !github.event.repository.private || github.ref != 'refs/heads/main' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -31,6 +33,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          # bibliothèques gardées d'une compilation à l'autre : plus rapide, et Maven refuse les rafales (429)
+          cache: gradle
 
       - name: Set up Android SDK
         # Voir android-build.yml : le paquet legacy "tools" (défaut de
@@ -53,6 +57,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ github.event.repository.private && 2 || 90 }}
           name: unit-test-report
           path: android/app/build/reports/tests/testDebugUnitTest/
           if-no-files-found: warn

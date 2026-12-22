@@ -3781,7 +3781,12 @@ object GemsRepository {
     fun byColor(color: GemColorCategory): List<Gem> =
         minerals().filter { it.couleur == color }.sortedBy { it.nom }
 
-    fun byId(id: String): Gem? = gems.firstOrNull { it.id == id }
+    private val index: Map<String, Gem> by lazy { gems.associateBy { it.id } }
+
+    fun byId(id: String): Gem? = index[id]
+
+    /** Gemme du jour : la même sur l'accueil et sur le widget, et une autre chaque jour de l'année. */
+    fun gemOfDay(dayOfYear: Int): Gem = gems[dayOfYear % gems.size]
 
     fun countByColor(color: GemColorCategory): Int = minerals().count { it.couleur == color }
 
@@ -3794,18 +3799,13 @@ object GemsRepository {
      * globale ([GlobalSearchScreen]) qui couvre tout le catalogue.
      */
     fun search(query: String): List<Gem> {
-        val needle = normalizeForSearch(query)
+        val needle = query.trim().searchable()
         if (needle.isBlank()) return emptyList()
         return minerals()
-            .filter { normalizeForSearch(it.nom).contains(needle) }
+            .filter { it.nom.searchable().contains(needle) }
             .sortedWith(
-                compareByDescending<Gem> { normalizeForSearch(it.nom).startsWith(needle) }
+                compareByDescending<Gem> { it.nom.searchable().startsWith(needle) }
                     .thenBy { it.nom }
             )
-    }
-
-    private fun normalizeForSearch(text: String): String {
-        val decomposed = java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
-        return decomposed.replace(Regex("\\p{Mn}+"), "").lowercase()
     }
 }

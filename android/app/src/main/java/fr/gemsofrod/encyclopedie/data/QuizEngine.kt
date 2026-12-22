@@ -42,7 +42,15 @@ data class QuizQuestion(
     val meteoriteId: String? = null,
     val choiceKeys: List<String> = emptyList(),
     val glossaryChoiceIndices: List<Int> = emptyList()
-)
+) {
+    /** Ce sur quoi porte la question (type et sujet), sans tenir compte des mauvaises réponses proposées. */
+    val subjectKey: String
+        get() = type.name + ":" + (
+            gemId ?: fossileId ?: coquillageId ?: meteoriteId
+                ?: choiceKeys.getOrNull(correctIndex)
+                ?: glossaryChoiceIndices.getOrNull(correctIndex).toString()
+            )
+}
 
 /**
  * Génère des quiz de révision à choix multiples à partir du catalogue de
@@ -55,6 +63,7 @@ data class QuizQuestion(
  */
 object QuizEngine {
     const val QUESTION_COUNT = 10
+    private const val MAX_REDRAWS = 40
 
     /**
      * [typePool] fournit les types possibles pour chaque tirage — chaque
@@ -69,7 +78,20 @@ object QuizEngine {
         val allOrganiqueFamilies = GemsRepository.organiques().map { GemFamilies.baseName(it.famille) }.distinct()
         val glossaryTermCount = GemGlossary.page("fr").termes.size
 
-        return (0 until QUESTION_COUNT).map { generateQuestion(typePool.random(), gems, allFamilies, allOrganiqueFamilies, glossaryTermCount) }
+        // Pas deux fois la même question dans un quiz : on retire au sort
+        // tant que le sujet est déjà posé (nombre d'essais borné, un quiz
+        // ciblé sur un seul type très court pouvant épuiser ses sujets).
+        val asked = mutableSetOf<String>()
+        return List(QUESTION_COUNT) {
+            var question = generateQuestion(typePool.random(), gems, allFamilies, allOrganiqueFamilies, glossaryTermCount)
+            var attempts = 0
+            while (question.subjectKey in asked && attempts < MAX_REDRAWS) {
+                question = generateQuestion(typePool.random(), gems, allFamilies, allOrganiqueFamilies, glossaryTermCount)
+                attempts++
+            }
+            asked += question.subjectKey
+            question
+        }
     }
 
     private fun generateQuestion(
