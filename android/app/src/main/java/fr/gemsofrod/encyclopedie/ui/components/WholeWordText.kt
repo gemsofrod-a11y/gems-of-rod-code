@@ -7,18 +7,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.isSpecified
-import java.text.BreakIterator
 
 // En dessous, le nom deviendrait illisible : mieux vaut alors une coupure.
-private const val SMALLEST_SCALE = 0.45f
+private const val SMALLEST_SCALE = 0.4f
 
 /**
  * Titre ou nom dont aucun mot n'est jamais coupé en deux : quand le plus long
@@ -48,39 +49,33 @@ fun WholeWordText(
     }
 }
 
-/** [style] réduit si besoin pour que chaque mot de [text] tienne dans [maxWidth] pixels. */
+/**
+ * [style] réduit si besoin pour que [text] se dispose dans [maxWidth] pixels
+ * sans couper un mot. On s'appuie sur la mise en page réelle plutôt que sur
+ * une estimation : le découpage des lignes d'Android a ses propres arrondis.
+ */
 internal fun wholeWordStyle(text: String, style: TextStyle, maxWidth: Int, measurer: TextMeasurer): TextStyle {
     if (maxWidth == Int.MAX_VALUE || maxWidth <= 0 || !style.fontSize.isSpecified) return style
-    val words = unbreakableParts(text)
-    fun widest(candidate: TextStyle) =
-        words.maxOfOrNull { measurer.measure(it, candidate, softWrap = false, maxLines = 1).size.width } ?: 0
+    fun scaled(scale: Float) = if (scale == 1f) style else style.copy(
+        fontSize = style.fontSize * scale,
+        lineHeight = if (style.lineHeight.isSpecified) style.lineHeight * scale else style.lineHeight
+    )
+    fun fits(candidate: TextStyle) =
+        !splitsWord(text, measurer.measure(text, candidate, constraints = Constraints(maxWidth = maxWidth)))
 
-    var scale = 1f
-    var candidate = style
-    // La largeur n'est pas exactement proportionnelle à la taille : on vérifie, et on resserre au besoin.
-    repeat(6) {
-        val width = widest(candidate)
-        if (width <= maxWidth || scale <= SMALLEST_SCALE) return candidate
-        scale = (scale * maxWidth / width * 0.985f).coerceAtLeast(SMALLEST_SCALE)
-        candidate = style.copy(
-            fontSize = style.fontSize * scale,
-            lineHeight = if (style.lineHeight.isSpecified) style.lineHeight * scale else style.lineHeight
-        )
-    }
-    return candidate
+    if (fits(style)) return style
+    // Premier saut direct à la taille du plus long mot, puis réglage fin.
+    val longest = text.split(' ', '\n', '\u00A0').maxOf { measurer.measure(it, style, softWrap = false, maxLines = 1).size.width }
+    var scale = (maxWidth.toFloat() / longest.coerceAtLeast(1)).coerceIn(SMALLEST_SCALE, 1f)
+    while (scale > SMALLEST_SCALE && !fits(scaled(scale))) scale = (scale * 0.96f).coerceAtLeast(SMALLEST_SCALE)
+    return scaled(scale)
 }
 
-/** Morceaux entre lesquels un retour à la ligne est permis (espaces, traits d'union, idéogrammes chinois). */
-internal fun unbreakableParts(text: String): List<String> {
-    val breaks = BreakIterator.getLineInstance()
-    breaks.setText(text)
-    val parts = mutableListOf<String>()
-    var start = breaks.first()
-    var end = breaks.next()
-    while (end != BreakIterator.DONE) {
-        parts += text.substring(start, end).trim()
-        start = end
-        end = breaks.next()
+/** Vrai si une fin de ligne tombe au milieu d'un mot (les idéogrammes chinois peuvent, eux, se séparer). */
+internal fun splitsWord(text: String, layout: TextLayoutResult): Boolean =
+    (0 until layout.lineCount - 1).any { line ->
+        val end = layout.getLineEnd(line)
+        end in 1 until text.length && text[end - 1].joinsWord() && text[end].joinsWord()
     }
-    return parts.filter { it.isNotEmpty() }
-}
+
+private fun Char.joinsWord() = isLetterOrDigit() && !Character.isIdeographic(code)
