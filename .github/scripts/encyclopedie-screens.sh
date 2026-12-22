@@ -129,6 +129,21 @@ done
 adb shell input swipe 180 560 540 640 900; sleep 3; shot 26_en_main_tournee
 adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
 
+# atelier : une taille de départ, son rendu tourné au doigt, la palette ; puis « Mes tailles » doit rester vide
+launch; sleep 6
+for i in 1 2 3 4 5 6 7 8; do tap_text "Atelier de facettage" && break; adb shell input swipe 360 1267 360 867 500; sleep 1; done
+sleep 4; tap_text "Brillant rond"; sleep 10; shot 27_atelier
+tap_text "Rendu"; sleep 14; shot 28_rendu
+rec_start v11_rendu 7
+adb shell input swipe 200 450 520 520 900; adb shell input swipe 400 600 380 330 900
+rec_stop; shot 29_rendu_tourne
+adb shell input tap 360 450; adb shell input tap 360 450; sleep 5
+adb shell input swipe 360 1400 360 900 600; sleep 3; shot 30_rendu_palette
+adb shell input keyevent BACK; sleep 3; adb shell input keyevent BACK; sleep 3
+adb shell input swipe 360 1267 360 467 500; sleep 2; shot 31_mes_tailles
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+adb shell cat /sdcard/ui.xml | grep -q "MES TAILLES" && echo "ATTENTION : taille de départ enregistrée dans Mes tailles"
+
 # textes agrandis dans les réglages du téléphone : aucun nom ne doit être coupé
 adb shell settings put system font_scale 1.3; sleep 1; launch; sleep 6; shot 12_grands_textes
 adb shell settings put system font_scale 1.0
