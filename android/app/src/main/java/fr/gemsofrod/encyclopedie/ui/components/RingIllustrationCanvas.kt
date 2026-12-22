@@ -106,7 +106,10 @@ internal fun DrawScope.drawRingPerspective(config: RingConfiguration) {
 fun RingCutPreview(shape: RingCutShape, modifier: Modifier = Modifier) {
     val stoneColor = MaterialTheme.colorScheme.primary
     Canvas(modifier = modifier.fillMaxWidth().aspectRatio(1.4f)) {
-        val frame = StoneFrame(Offset(size.width / 2f, size.height / 2f), size.width * 0.5f, size.height * 0.62f, 0f)
+        // à ses vraies proportions : une ronde reste ronde, une marquise reste élancée
+        val ratio = RingStoneGeometry.usualRatio(shape)
+        val height = size.height * if (ratio > 1.3f) 0.86f else 0.72f
+        val frame = StoneFrame(Offset(size.width / 2f, size.height / 2f), height / ratio, height, 0f)
         drawFacetedStone(shape, frame, stoneColor)
     }
 }

@@ -6,6 +6,18 @@ import android.view.View
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import fr.gemsofrod.encyclopedie.data.RingCutShape
+import fr.gemsofrod.encyclopedie.data.RingSertissage
+import fr.gemsofrod.encyclopedie.ui.components.RingCutPreview
+import fr.gemsofrod.encyclopedie.ui.components.RingSertissagePreview
+import fr.gemsofrod.encyclopedie.ui.labelRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -177,6 +189,23 @@ class FacetAtelierScreenshotTest {
                     .let { b -> Canvas(b).apply { drawColor(android.graphics.Color.WHITE); scale(2f, 2f) } }
             }
             pages.forEachIndexed { i, b -> FileOutputStream(File(outputDir, "fiche_${name}_${i + 1}.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+        }
+    }
+
+    /** Images du quiz : chaque taille et chaque sertissage, avec son nom, pour relecture. */
+    @Test
+    fun quizPictures() {
+        capture("quiz_tailles") { Sheet(RingCutShape.entries.map { s -> stringResource(s.labelRes) to @Composable { RingCutPreview(s) } }) }
+        capture("quiz_sertissages") { Sheet(RingSertissage.entries.map { s -> stringResource(s.labelRes) to @Composable { RingSertissagePreview(s) } }) }
+    }
+
+    @Composable
+    private fun Sheet(items: List<Pair<String, @Composable () -> Unit>>) = Column {
+        items.chunked(3).forEach { row ->
+            Row {
+                row.forEach { (name, picture) -> Column(Modifier.weight(1f).padding(8.dp)) { picture(); Text(name) } }
+                repeat(3 - row.size) { Box(Modifier.weight(1f)) }
+            }
         }
     }
 }
