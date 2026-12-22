@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -752,10 +753,10 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRuler(
 private fun Stepper(label: String, value: String, modifier: Modifier, onMinus: () -> Unit, onPlus: () -> Unit) {
     Card(modifier = modifier, shape = RoundedCornerShape(12.dp), colors = cardColors()) {
         Row(Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            TextButton(onClick = onMinus) { Text("−", color = accent(), fontSize = 18.sp) }
+            WholeWordText(label, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
+            TextButton(onClick = onMinus, contentPadding = PaddingValues(0.dp), modifier = Modifier.width(44.dp)) { Text("−", color = accent(), fontSize = 18.sp) }
             Text(value, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-            TextButton(onClick = onPlus) { Text("+", color = accent(), fontSize = 18.sp) }
+            TextButton(onClick = onPlus, contentPadding = PaddingValues(0.dp), modifier = Modifier.width(44.dp)) { Text("+", color = accent(), fontSize = 18.sp) }
         }
     }
 }
