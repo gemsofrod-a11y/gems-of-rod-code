@@ -107,8 +107,8 @@ for i in 1 2 3 4 5; do tap_text "Ma pierre" && break; adb shell input swipe 360 
 sleep 4; shot 18_naissance
 tap_text "Partager ma carte" || { adb shell input swipe 360 1267 360 467 500; sleep 1; tap_text "Partager ma carte"; }
 sleep 4; shot 19_partage; adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
-launch; sleep 6; touch_at 360 340; sleep 4; touch_at 670 88; sleep 1; adb shell input keyevent BACK; sleep 2
-rec_start v9_ecrin 5; touch_at 470 88; rec_stop; shot 20_ecrin
+launch; sleep 6; touch_at 360 340; sleep 4; touch_at 587 141; sleep 1; adb shell input keyevent BACK; sleep 2
+rec_start v9_ecrin 5; touch_at 503 141; rec_stop; shot 20_ecrin
 
 # textes agrandis dans les réglages du téléphone : aucun nom ne doit être coupé
 adb shell settings put system font_scale 1.3; sleep 1; launch; sleep 6; shot 12_grands_textes
