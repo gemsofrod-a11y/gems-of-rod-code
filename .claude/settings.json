@@ -11,5 +11,67 @@
       "Read(agent/**)",
       "Read(.claude/**)"
     ]
+  },
+  "extraKnownMarketplaces": {
+    "omc": {
+      "source": {
+        "source": "github",
+        "repo": "Yeachan-Heo/oh-my-claudecode",
+        "ref": "f4b71cba07a4265be68f762125b4614cb93f5f62"
+      }
+    },
+    "claude-code-skills": {
+      "source": {
+        "source": "github",
+        "repo": "alirezarezvani/claude-skills",
+        "ref": "40b19f35dbeb989f87fae219f700cbc7af635a61"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "oh-my-claudecode@omc": true,
+    "marketing-skills@claude-code-skills": true,
+    "landing@claude-code-skills": true,
+    "linkedin@claude-code-skills": true,
+    "video-content-strategist@claude-code-skills": true,
+    "c-level-skills@claude-code-skills": true,
+    "c-level-agents@claude-code-skills": true,
+    "general-counsel-advisor@claude-code-skills": true,
+    "arquiteto-de-empresa@claude-code-skills": true,
+    "chief-data-officer-advisor@claude-code-skills": true,
+    "vpe-advisor@claude-code-skills": true,
+    "chief-customer-officer-advisor@claude-code-skills": true,
+    "chief-ai-officer-advisor@claude-code-skills": true,
+    "executive-mentor@claude-code-skills": true,
+    "business-growth-skills@claude-code-skills": true,
+    "support-ops@claude-code-skills": true,
+    "business-operations-skills@claude-code-skills": true,
+    "commercial-skills@claude-code-skills": true,
+    "finance-skills@claude-code-skills": true,
+    "business-investment-advisor@claude-code-skills": true,
+    "month-end-close@claude-code-skills": true,
+    "pm-skills@claude-code-skills": true,
+    "capture-skill@claude-code-skills": true,
+    "email-pair@claude-code-skills": true,
+    "reflect-skill@claude-code-skills": true,
+    "handoff-productivity@claude-code-skills": true,
+    "andreessen@claude-code-skills": true,
+    "roast@claude-code-skills": true,
+    "fable-goal@claude-code-skills": true,
+    "weekly-review@claude-code-skills": true,
+    "deep-work@claude-code-skills": true,
+    "meetings@claude-code-skills": true,
+    "swedish-mentor@claude-code-skills": true,
+    "monetize@claude-code-skills": true,
+    "pulse@claude-code-skills": true,
+    "meta-research@claude-code-skills": true,
+    "litreview@claude-code-skills": true,
+    "grants@claude-code-skills": true,
+    "dossier@claude-code-skills": true,
+    "patent@claude-code-skills": true,
+    "syllabus@claude-code-skills": true,
+    "notebooklm@claude-code-skills": true,
+    "research-orchestrator@claude-code-skills": true,
+    "deepread@claude-code-skills": true
   }
 }

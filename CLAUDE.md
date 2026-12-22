@@ -663,3 +663,30 @@ de la maison (section « Voix de marque » ci-dessus). Les fichiers qu'elles
 créent (`about-me.md`, `voice.md`, `newsletter-voice.md`, `outputs/…`) sont
 exclus par `.gitignore` : ne jamais les versionner, le dépôt est public. Le
 système privé payant « AI OS for LinkedIn » de Charlie Hills n'est pas inclus.
+
+---
+
+## Skills et plugins tiers installés le 21/12/2026
+
+Demande de Sébastien (5 dépôts GitHub publics, licence MIT, relus avant installation) :
+
+- **Zubair Trabzada** — `ai-marketing-claude` (`e5aa0ea`), `ai-sales-team-claude` (`efef8b8`),
+  `ai-agency-claude` (`172a6c2`) : 37 skills copiées dans `.claude/skills/` (`market`, `market-*`,
+  `sales`, `sales-*`, `agency`, `agency-*`) et 15 agents dans `.claude/agents/`. Les scripts Python
+  (`.claude/skills/{market,sales,agency}/scripts/`) ne lisent que les URL qu'on leur donne et font
+  des PDF (`reportlab`). Les chemins `~/.claude/...` ont été remplacés par `.claude/...` (projet).
+  Pensés pour des agences anglophones : pour Gems of Rod, rédiger en français dans la voix de la
+  maison. Leurs rapports (`MARKETING-AUDIT.md`, `PROSPECT-ANALYSIS.md`, `*-REPORT.pdf`…) sont
+  exclus par `.gitignore` : ne jamais les versionner (données clients, dépôt public).
+- **oh-my-claudecode** (Yeachan Heo, v5.29.0, `f4b71cb`) : plugin complet, choisi en connaissance
+  de cause par Sébastien malgré ses automatismes (hooks à chaque prompt, outil, fin de tour et
+  session ; serveur MCP local ; état dans `.omc/`, ignoré par git). Ne pas laisser
+  `omc-setup` réécrire ce CLAUDE.md. Ses notifications Telegram/Discord/Slack restent inactives
+  tant qu'aucun jeton n'est configuré.
+- **claude-skills d'Alireza Rezvani** (`40b19f3`) : catégories marketing, business et finance,
+  direction (c-level), productivité et recherche — 43 plugins de la place de marché
+  `claude-code-skills`. `pm-skills` déclare un connecteur Atlassian (inutilisé).
+
+Les deux places de marché sont déclarées dans `.claude/settings.json`
+(`extraKnownMarketplaces`, `enabledPlugins`) et **épinglées au commit relu** (`ref` = SHA complet) :
+pour mettre à jour, relire le nouveau commit puis changer le SHA.
