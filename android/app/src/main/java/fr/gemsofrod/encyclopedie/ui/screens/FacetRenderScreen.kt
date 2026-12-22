@@ -143,11 +143,10 @@ internal fun FacetRenderScreen(
     design: FacetDesign,
     onBack: () -> Unit,
     synchronous: Boolean = false,
-    // réglages de départ, taille de l'image et défilement imposés : vidéo de démonstration
+    // réglages de départ, et taille de l'image imposés : vidéo de démonstration
     initial: FacetRenderSettings? = null,
     syncSize: Int = 320,
-    syncSamples: Int = 1,
-    initialScroll: Int = 0
+    syncSamples: Int = 1
 ) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
@@ -204,7 +203,7 @@ internal fun FacetRenderScreen(
             )
         }
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState(initialScroll))) {
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
             Card(
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFF141D17)),
