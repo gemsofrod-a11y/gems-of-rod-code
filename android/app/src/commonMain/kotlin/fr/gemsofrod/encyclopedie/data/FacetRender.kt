@@ -4,6 +4,8 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -35,21 +37,34 @@ data class FacetRenderSettings(
     val tiltX: Double = 0.0,
     val tiltY: Double = 0.0,
     val lighting: FacetLighting = FacetLighting.STUDIO,
-    val bounces: Int = 8
+    val bounces: Int = 8,
+    /** Plusieurs couleurs dans la même pierre ; absent : pierre d'une seule couleur. */
+    val zones: ColorZones? = null
 ) {
     companion object {
         /** Réglages de départ d'une matière (couleur typique de la gemme). */
         fun forMaterial(m: FacetMaterial): FacetRenderSettings {
-            return FacetRenderSettings(ri = m.ri, dispersion = m.dispersion, hue = m.hue, saturation = m.saturation, lightness = m.lightness, density = 0.9)
+            return FacetRenderSettings(ri = m.ri, dispersion = m.dispersion, hue = m.hue, saturation = m.saturation, lightness = m.lightness, density = 0.9, zones = ColorZones.of(m))
         }
     }
 
     /** Transmission (0..1) par unité de trajet, pour le rouge, le vert et le bleu. */
-    fun transmission(): DoubleArray {
-        if (saturation <= 1e-6) return doubleArrayOf(1.0, 1.0, 1.0)
-        val c = hslToRgb(hue, saturation, lightness)
-        // une couleur très sombre n'éteint pas tout : on garde un minimum de passage
-        return DoubleArray(3) { (0.04 + 0.96 * c[it]).coerceIn(0.04, 1.0) }
+    fun transmission(): DoubleArray = StoneColor(hue, saturation, lightness).transmission()
+
+    /** Toutes les couleurs de la pierre, dans l'ordre des zones. */
+    val colors: List<StoneColor> get() = listOf(StoneColor(hue, saturation, lightness)) + zones?.others.orEmpty()
+
+    /** Couleur [i] remplacée. */
+    fun withColor(i: Int, c: StoneColor): FacetRenderSettings =
+        if (i == 0) copy(hue = c.hue, saturation = c.saturation, lightness = c.lightness)
+        else copy(zones = zones?.let { z -> z.copy(others = z.others.mapIndexed { k, o -> if (k == i - 1) c else o }) })
+
+    /** Pierre à [n] couleurs (1 à 3) : on garde celles déjà choisies, [extra] complète. */
+    fun withColorCount(n: Int, extra: List<StoneColor>): FacetRenderSettings {
+        if (n <= 1) return copy(zones = null)
+        val others = (zones?.others.orEmpty() + extra).take(n - 1)
+        val layout = zones?.layout ?: ZoneLayout.BANDS
+        return copy(zones = (zones ?: ColorZones(others.take(1), listOf(0.0), width = 0.18)).copy(others = others, cuts = ColorZones.evenCuts(n, layout)))
     }
 }
 
@@ -182,7 +197,11 @@ object FacetRenderer {
         }
         val radius = all.maxOf { sqrt((it.x - cx).let { a -> a * a } + (it.y - cy).let { a -> a * a } + (it.z - cz).let { a -> a * a }) }
         val ext = radius * 1.08
-        val trans = s.transmission()
+        val absorb = s.colors.map { c -> c.transmission().let { t -> DoubleArray(3) { ch -> -ln(t[ch]) } } }
+        val field = s.zones?.let { z ->
+            fun turned(v: Vec3) = rot(v.x, v.y, v.z).let { Vec3(it[0], it[1], it[2]) }
+            ZoneField(z, all.map { turned(Vec3(it.x - cx, it.y - cy, it.z - cz)) }, turned(ZoneField.axisOf(z)), turned(Vec3(0.0, 1.0, 0.0)))
+        }
         val ris = doubleArrayOf(s.ri - s.dispersion / 2, s.ri, s.ri + s.dispersion / 2)
         val env: (Double, Double, Double) -> Double = envOverride ?: { x, y, z -> environment(s.lighting, x, y, z) }
         var returned = 0.0; var entered = 0
@@ -217,7 +236,7 @@ object FacetRenderer {
                     var dir = refract(0.0, -1.0, 0.0, hit.nx, hit.ny, hit.nz, 1 / eta)
                     var px0 = p0x; var py0 = p0y; var pz0 = p0z
                     var k = 1 - f
-                    var path = 0.0
+                    var depth = 0.0 // absorption cumulée, zone par zone
                     var b = 0
                     while (dir != null && b < s.bounces) {
                         val dx = dir[0]; val dy = dir[1]; val dz = dir[2]
@@ -230,10 +249,15 @@ object FacetRenderer {
                             }
                         }
                         if (pl == null) break
-                        px0 += dx * tMin; py0 += dy * tMin; pz0 += dz * tMin; path += tMin
+                        var a = absorb[0][ch]
+                        if (field != null) {
+                            val from = Vec3(px0, py0, pz0); val to = Vec3(px0 + dx * tMin, py0 + dy * tMin, pz0 + dz * tMin)
+                            for (i in 1 until absorb.size) a += (absorb[i][ch] - absorb[i - 1][ch]) * field.share(i - 1, from, to)
+                        }
+                        px0 += dx * tMin; py0 += dy * tMin; pz0 += dz * tMin; depth += a * tMin
                         val ci = pl.nx * dx + pl.ny * dy + pl.nz * dz // cos incidence (normale sortante)
                         val ex = refract(dx, dy, dz, -pl.nx, -pl.ny, -pl.nz, eta)
-                        val att = trans[ch].pow(path * s.density / radius)
+                        val att = exp(-depth * s.density / radius)
                         if (ex != null) {
                             val fo = fresnel(ci, 1 / eta)
                             col += k * (1 - fo) * att * env(ex[0], ex[1], ex[2])

@@ -26,8 +26,6 @@ class QuizEngineTest {
                 QuizQuestionType.COULEUR -> assertEquals(gem!!.couleur.name, answer)
                 QuizQuestionType.RARETE -> assertEquals(gem!!.rarete.name, answer)
                 QuizQuestionType.FAMILLE, QuizQuestionType.ORGANIQUE_FAMILLE -> assertEquals(GemFamilies.baseName(gem!!.famille), answer)
-                QuizQuestionType.RING_SERTISSAGE ->
-                    assertTrue("$answer / $wrong", q.choiceKeys.count { RingSertissage.valueOf(it) in QuizEngine.BEAD_SETTINGS } <= 1)
                 else -> Unit
             }
         }
@@ -47,6 +45,8 @@ class QuizEngineTest {
                     val gem = GemsRepository.byId(q.gemId!!)!!
                     assertTrue("${gem.nom} : $wrong", wrong.all { GemColorCategory.valueOf(it) in QuizEngine.wrongColors(gem) })
                 }
+                QuizQuestionType.RING_SERTISSAGE ->
+                    assertTrue("$answer / $wrong", q.choiceKeys.count { RingSertissage.valueOf(it) in QuizEngine.BEAD_SETTINGS } <= 1)
                 else -> Unit
             }
         }

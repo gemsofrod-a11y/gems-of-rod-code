@@ -1088,4 +1088,20 @@
     <string name="pro_col_index">Index</string>
     <string name="pro_col_cut">Jusqu\'où couper</string>
     <string name="pro_across">%1$s mm entre plats</string>
+    <!-- Pierres à plusieurs couleurs (22/12/2026) -->
+    <string name="facet_mat_ametrine">Amétrine (quartz bicolore)</string>
+    <string name="facet_mat_tourmaline_bicolore">Tourmaline bicolore</string>
+    <string name="facet_mat_tourmaline_tricolore">Tourmaline tricolore</string>
+    <string name="facet_mat_tourmaline_melon">Tourmaline melon d\'eau</string>
+    <string name="facet_mat_saphir_bicolore">Saphir bicolore</string>
+    <string name="facet_zone_count">Nombre de couleurs dans la pierre</string>
+    <string name="facet_zone_bands">Côte à côte</string>
+    <string name="facet_zone_core">Cœur et écorce</string>
+    <string name="facet_zone_layers">De la table à la pointe</string>
+    <string name="facet_zone_sharp">Limite nette</string>
+    <string name="facet_zone_soft">Limite fondue</string>
+    <string name="facet_zone_hint">Glissez une limite pour la déplacer, tournez autour de la pierre pour changer le sens, touchez une couleur pour la modifier.</string>
+    <string name="facet_zone_tip">À savoir : une taille ronde fait traverser toutes les couleurs à la lumière et les mélange ; une taille allongée à degrés les garde bien séparées.</string>
+    <string name="facet_render_keep">Garder ces couleurs avec ma taille</string>
+    <string name="facet_render_kept">Couleurs gardées avec la taille</string>
 </resources>

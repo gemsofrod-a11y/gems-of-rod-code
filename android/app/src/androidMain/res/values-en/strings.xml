@@ -1088,4 +1088,20 @@
     <string name="pro_col_index">Index</string>
     <string name="pro_col_cut">How far to cut</string>
     <string name="pro_across">%1$s mm across flats</string>
+    <!-- Pierres à plusieurs couleurs (22/12/2026) -->
+    <string name="facet_mat_ametrine">Ametrine (bicolour quartz)</string>
+    <string name="facet_mat_tourmaline_bicolore">Bicolour tourmaline</string>
+    <string name="facet_mat_tourmaline_tricolore">Tricolour tourmaline</string>
+    <string name="facet_mat_tourmaline_melon">Watermelon tourmaline</string>
+    <string name="facet_mat_saphir_bicolore">Bicolour sapphire</string>
+    <string name="facet_zone_count">Number of colours in the stone</string>
+    <string name="facet_zone_bands">Side by side</string>
+    <string name="facet_zone_core">Core and rim</string>
+    <string name="facet_zone_layers">From table to culet</string>
+    <string name="facet_zone_sharp">Sharp boundary</string>
+    <string name="facet_zone_soft">Soft boundary</string>
+    <string name="facet_zone_hint">Drag a boundary to move it, turn around the stone to change the direction, touch a colour to edit it.</string>
+    <string name="facet_zone_tip">Good to know: a round cut sends light through every colour and blends them; an elongated step cut keeps them clearly apart.</string>
+    <string name="facet_render_keep">Keep these colours with my cut</string>
+    <string name="facet_render_kept">Colours kept with the cut</string>
 </resources>

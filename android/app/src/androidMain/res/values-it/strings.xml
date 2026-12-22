@@ -1088,4 +1088,20 @@
     <string name="pro_col_index">Indice</string>
     <string name="pro_col_cut">Fin dove tagliare</string>
     <string name="pro_across">%1$s mm tra facce opposte</string>
+    <!-- Pierres à plusieurs couleurs (22/12/2026) -->
+    <string name="facet_mat_ametrine">Ametrino (quarzo bicolore)</string>
+    <string name="facet_mat_tourmaline_bicolore">Tormalina bicolore</string>
+    <string name="facet_mat_tourmaline_tricolore">Tormalina tricolore</string>
+    <string name="facet_mat_tourmaline_melon">Tormalina anguria</string>
+    <string name="facet_mat_saphir_bicolore">Zaffiro bicolore</string>
+    <string name="facet_zone_count">Numero di colori nella pietra</string>
+    <string name="facet_zone_bands">Fianco a fianco</string>
+    <string name="facet_zone_core">Cuore e scorza</string>
+    <string name="facet_zone_layers">Dalla tavola alla punta</string>
+    <string name="facet_zone_sharp">Confine netto</string>
+    <string name="facet_zone_soft">Confine sfumato</string>
+    <string name="facet_zone_hint">Trascina un confine per spostarlo, ruota intorno alla pietra per cambiare il verso, tocca un colore per modificarlo.</string>
+    <string name="facet_zone_tip">Da sapere: un taglio rotondo fa attraversare alla luce tutti i colori e li mescola; un taglio allungato a gradini li tiene ben separati.</string>
+    <string name="facet_render_keep">Conserva questi colori con il mio taglio</string>
+    <string name="facet_render_kept">Colori conservati con il taglio</string>
 </resources>

@@ -450,7 +450,7 @@ internal fun FacetDesignScreen(
     var view3dUnavailable by remember { mutableStateOf(!allow3d) }
     var showRender by remember { mutableStateOf(false) }
     if (showRender) {
-        FacetRenderScreen(design, onBack = { showRender = false })
+        FacetRenderScreen(design, onBack = { showRender = false }, onKeep = { update(it) })
         return
     }
     var showPro by remember { mutableStateOf(false) }
@@ -568,7 +568,7 @@ internal fun FacetDesignScreen(
                             label = { Text(materialLabel(design.material) + " · IR " + num(design.material.ri, 3)) },
                             trailingIcon = { Text("▾") }
                         )
-                        FacetMaterialMenu(dialog == "material", design.material, onDismiss = { dialog = null }) { update(design.copy(material = it)); dialog = null }
+                        FacetMaterialMenu(dialog == "material", design.material, onDismiss = { dialog = null }) { update(design.withMaterial(it)); dialog = null }
                     }
                     AssistChip(onClick = { dialog = "cube" }, label = { Text(stringResource(R.string.facet_chip_cube, num(design.cubeMm))) })
                     AssistChip(onClick = { dialog = "girdle" }, label = { Text(stringResource(R.string.facet_chip_girdle, num(design.girdlePercent, 1))) })

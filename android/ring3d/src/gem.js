@@ -60,6 +60,8 @@ precision highp float; precision highp int;
 varying vec3 vP;
 uniform vec4 uP[MAXP]; uniform vec4 uQ[${MAX_PLANES / 4}]; uniform int uN;
 uniform vec3 uCam; uniform mat3 uRot; uniform float uIor, uDisp, uAlpha, uAbsK; uniform vec3 uAbs, uGlow, uFrost;
+// zones de couleur : même calcul que ZoneField.kt
+uniform int uZones; uniform bool uCore; uniform vec3 uAbs1, uAbs2, uZAxis, uZMid; uniform vec4 uZ; // uZ : limite 1, limite 2, largeur du passage, étendue
 ${STUDIO}
 float polishOf(int i) { return uQ[i / 4][i % 4]; }
 float fres(float c1, float c2, float n1, float n2) { float a = (n1 * c1 - n2 * c2) / (n1 * c1 + n2 * c2), b = (n1 * c2 - n2 * c1) / (n1 * c2 + n2 * c1); return .5 * (a * a + b * b); }
@@ -68,6 +70,17 @@ void leave(vec3 o, vec3 d, int skip, out float t, out int f) {
   for (int i = 0; i < MAXP; i++) { if (i >= uN) break; if (i == skip) continue; vec4 p = uP[i]; float dn = dot(p.xyz, d); if (dn > 1e-5) { float u = (p.w - dot(p.xyz, o)) / dn; if (u < t) { t = u; f = i; } } }
   t = max(t, 0.);
 }
+float zpos(vec3 p) { p -= uZMid; return (uCore ? length(p.xz) : dot(p, uZAxis)) / uZ.w; }
+float zarea(float u, float cut) { float t = (u - cut) / uZ.z + .5; return uZ.z * (t <= 0. ? 0. : t >= 1. ? t - .5 : t * t * .5); }
+float beyond(float cut, float a, float b) { return abs(b - a) < 1e-4 ? clamp(((a + b) * .5 - cut) / uZ.z + .5, 0., 1.) : (zarea(b, cut) - zarea(a, cut)) / (b - a); }
+// absorption moyenne entre deux points de la pierre
+vec3 absorb(vec3 p, vec3 q) {
+  if (uZones < 2) return uAbs;
+  float h1 = 0., h2 = 0., a = zpos(p);
+  if (uCore) { for (int k = 1; k <= 6; k++) { float b = zpos(mix(p, q, float(k) / 6.)); h1 += beyond(uZ.x, a, b) / 6.; h2 += beyond(uZ.y, a, b) / 6.; a = b; } }
+  else { float b = zpos(q); h1 = beyond(uZ.x, a, b); h2 = beyond(uZ.y, a, b); }
+  return uAbs + (uAbs1 - uAbs) * h1 + (uZones > 2 ? (uAbs2 - uAbs1) * h2 : vec3(0.));
+}
 vec3 aces(vec3 x) { x *= uExposure; return 1. - exp(-1.3 * x); }
 float grain(vec3 p) { return fract(sin(dot(floor(p * 90.), vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
 void main() {
@@ -75,12 +88,12 @@ void main() {
   for (int i = 0; i < MAXP; i++) { if (i >= uN) break; float e = abs(dot(uP[i].xyz, vP) - uP[i].w) + (dot(uP[i].xyz, d) > 0. ? 1e3 : 0.); if (e < best) { best = e; f = i; } }
   vec3 N = uP[f].xyz; float pol = polishOf(f), n = uIor, c1 = max(dot(-N, d), 0.);
   float c2 = sqrt(max(1. - (1. - c1 * c1) / (n * n), 0.)), F = fres(c1, c2, 1., n);
-  vec3 body = exp(-uAbs * 1.1 * uAbsK);
+  vec3 body = exp(-absorb(vP, vP) * 1.1 * uAbsK);
   vec3 col = (uAset == 1 ? 0. : .32) * F * studioAt(uRot * reflect(d, N), 0.) * pol;
   vec3 q = normalize(d / n + N * (c1 / n - c2)), w = vec3(1. - F), o = vP; int last = f; vec3 inside = uGlow * 0.;
   float len = 0.;
   for (int b = 0; b < 9; b++) {
-    float t; int g; leave(o, q, last, t, g); w *= exp(-uAbs * t * uAbsK); len += t; o += q * t;
+    float t; int g; leave(o, q, last, t, g); vec3 o2 = o + q * t; w *= exp(-absorb(o, o2) * t * uAbsK); len += t; o = o2;
     vec3 G = uP[g].xyz; float a = dot(G, q), k = 1. - n * n * (1. - a * a), pg = polishOf(g);
     if (pg < .99) { vec3 lit = studio(uRot * G); col += w * (1. - pg) * (.10 + .22 * lit); w *= mix(.45, 1., pg); }
     if (k > 0.) {
@@ -104,7 +117,7 @@ export class Gem extends THREE.Mesh {
     const u = {
       uAset: { value: 0 }, uLamp: { value: 0 }, uP: { value: Array.from({ length: MAX_PLANES }, () => new THREE.Vector4()) }, uQ: { value: Array.from({ length: MAX_PLANES / 4 }, () => new THREE.Vector4(1, 1, 1, 1)) }, uN: { value: 0 },
       uCam: { value: new THREE.Vector3() }, uRot: { value: new THREE.Matrix3() }, uIor: { value: 1.76 }, uDisp: { value: 0.02 }, uAlpha: { value: 1 }, uAbsK: { value: 1 },
-      uAbs: { value: new THREE.Vector3() }, uGlow: { value: new THREE.Vector3() }, uFrost: { value: new THREE.Vector3(1, 1, 1) }, uLight: { value: 1 }, uAmb: { value: 0 }, uEnv: { value: new THREE.Matrix3() }, uSpin: { value: 0 }, uExposure: { value: 1 }, uFloor: { value: new THREE.Vector3(0.03, 0.045, 0.04) },
+      uAbs: { value: new THREE.Vector3() }, uAbs1: { value: new THREE.Vector3() }, uAbs2: { value: new THREE.Vector3() }, uZones: { value: 1 }, uCore: { value: false }, uZAxis: { value: new THREE.Vector3(1, 0, 0) }, uZMid: { value: new THREE.Vector3() }, uZ: { value: new THREE.Vector4(0, 9, 0.1, 1) }, uGlow: { value: new THREE.Vector3() }, uFrost: { value: new THREE.Vector3(1, 1, 1) }, uLight: { value: 1 }, uAmb: { value: 0 }, uEnv: { value: new THREE.Matrix3() }, uSpin: { value: 0 }, uExposure: { value: 1 }, uFloor: { value: new THREE.Vector3(0.03, 0.045, 0.04) },
     };
     super(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG }));
     this.u = u; this.planes = []; this.frustumCulled = false;
@@ -123,8 +136,15 @@ export class Gem extends THREE.Mesh {
     this.planes = used.map((k) => all[k]); this.faces = faces; this.allPlanes = all;
   }
   /** Couleur au travers de 1 cm de pierre (r, v, b de 0 à 1), indice et dispersion. */
-  setLook({ rgb = [1, 1, 1], ior = 1.76, disp = 0.018, depth = 1 }) {
-    this.u.uAbs.value.set(...rgb.map((c) => -Math.log(Math.min(0.995, Math.max(0.004, c))) * 0.62 * depth)); this.u.uIor.value = ior; this.u.uDisp.value = disp;
+  setLook({ rgb = [1, 1, 1], ior = 1.76, disp = 0.018, depth = 1, zones = null }) {
+    const abs = (v, c) => v.set(...c.map((x) => -Math.log(Math.min(0.995, Math.max(0.004, x))) * 0.62 * depth));
+    this.u.uZones.value = zones ? zones.rgb.length + 1 : 1;
+    if (zones) {
+      const pts = this.faces.flatMap((f) => f.points), box = new THREE.Box3().setFromPoints(pts), m = box.getCenter(this.u.uZMid.value), ax = this.u.uZAxis.value.set(...zones.axis);
+      let e = 1e-6; for (const p of pts) e = Math.max(e, zones.core ? Math.hypot(p.x - m.x, p.z - m.z) : Math.abs((p.x - m.x) * ax.x + (p.y - m.y) * ax.y + (p.z - m.z) * ax.z));
+      this.u.uCore.value = !!zones.core; this.u.uZ.value.set(zones.cuts[0], zones.cuts[1] ?? 9, zones.width, e); abs(this.u.uAbs1.value, zones.rgb[0]); abs(this.u.uAbs2.value, zones.rgb[1] || zones.rgb[0]);
+    }
+    abs(this.u.uAbs.value, rgb); this.u.uIor.value = ior; this.u.uDisp.value = disp;
   }
 }
 

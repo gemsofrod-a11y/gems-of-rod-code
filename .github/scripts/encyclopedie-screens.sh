@@ -144,6 +144,13 @@ adb shell input swipe 360 1267 360 467 500; sleep 2; shot 31_mes_tailles
 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
 adb shell cat /sdcard/ui.xml | grep -q "MES TAILLES" && echo "ATTENTION : taille de départ enregistrée dans Mes tailles"
 
+# pierre à deux couleurs : amétrine dans le rectangle à degrés, limite déplacée au doigt
+adb shell input swipe 360 467 360 1267 500; adb shell input swipe 360 467 360 1267 500; sleep 2
+tap_text "Rectangle"; sleep 10; tap_text "Rendu"; sleep 14; shot 32_ametrine
+adb shell input swipe 360 1400 360 700 700; sleep 3; shot 33_plan_couleurs
+adb shell input swipe 360 1400 360 700 700; sleep 3; shot 34_palette_garder
+adb shell input keyevent BACK; sleep 2; adb shell input keyevent BACK; sleep 2
+
 # textes agrandis dans les réglages du téléphone : aucun nom ne doit être coupé
 adb shell settings put system font_scale 1.3; sleep 1; launch; sleep 6; shot 12_grands_textes
 adb shell settings put system font_scale 1.0

@@ -106,7 +106,13 @@ enum class FacetMaterial(
     CASSITERITE(2.00, 6.95, 0.071, 30.0, 0.50, 0.45),
     YAG(1.833, 4.55, 0.028),
     GGG(1.97, 7.05, 0.045),
-    VERRE(1.52, 2.50, 0.010);
+    VERRE(1.52, 2.50, 0.010),
+    // pierres à plusieurs couleurs : la première ici, les autres dans ColorZones.of
+    AMETRINE(1.544, 2.65, 0.013, 272.0, 0.65, 0.45),
+    TOURMALINE_BICOLORE(1.624, 3.06, 0.017, 338.0, 0.80, 0.52),
+    TOURMALINE_TRICOLORE(1.624, 3.06, 0.017, 338.0, 0.80, 0.52),
+    TOURMALINE_MELON(1.624, 3.06, 0.017, 338.0, 0.80, 0.52),
+    SAPHIR_BICOLORE(1.762, 4.00, 0.018, 222.0, 0.80, 0.48);
 
     /** Angle critique (degrés) : sous cet angle d'incidence, la lumière sort de la pierre. */
     val criticalAngleDeg: Double get() = asin(1.0 / ri) * 180.0 / PI
@@ -135,8 +141,13 @@ data class FacetDesign(
     val girdlePercent: Double = 1.5,
     val material: FacetMaterial = FacetMaterial.DIAMANT,
     /** Côté du cube brut de départ, en mm (donne l'échelle réelle : poids, dimensions). */
-    val cubeMm: Double = 8.0
-)
+    val cubeMm: Double = 8.0,
+    /** Couleurs gardées depuis l'écran « Rendu réaliste » ; absent : celles de la matière. */
+    val look: FacetRenderSettings? = null
+) {
+    /** Une autre matière reprend ses propres couleurs. */
+    fun withMaterial(m: FacetMaterial): FacetDesign = if (m == material) this else copy(material = m, look = null)
+}
 
 object FacetWheels {
     val sizes = listOf(64, 72, 80, 96, 120)
@@ -242,7 +253,35 @@ object FacetPresets {
     fun blank(name: String, wheel: Int = 96, material: FacetMaterial = FacetMaterial.DIAMANT) =
         FacetDesign(name = name, wheel = wheel, tiers = emptyList(), material = material)
 
-    val all = listOf(brilliantRound, cushionGor)
+    /**
+     * Rectangle à degrés, allongé 1,5 : la taille des pierres bicolores. La lumière s'y
+     * réfléchit d'un grand côté à l'autre et reste dans sa zone de couleur, alors qu'une
+     * taille ronde la fait traverser toute la pierre et mélange les teintes.
+     */
+    val stepRectangle = FacetDesign(
+        name = "Rectangle à degrés",
+        wheel = 96,
+        girdlePercent = 2.0,
+        material = FacetMaterial.AMETRINE,
+        cubeMm = 12.0,
+        tiers = listOf(
+            FacetTier("P1", FacetSide.PAVILION, 43.0, listOf(24, 72), FacetRule.CENTER, role = FacetRole.PAVILION_MAIN),
+            FacetTier("G1", FacetSide.GIRDLE, 90.0, listOf(24, 72), FacetRule.WIDTH, 0.76, role = FacetRole.GIRDLE),
+            FacetTier("G2", FacetSide.GIRDLE, 90.0, listOf(48, 96), FacetRule.WIDTH, 1.14, role = FacetRole.GIRDLE),
+            FacetTier("G3", FacetSide.GIRDLE, 90.0, listOf(12, 36, 60, 84), FacetRule.WIDTH, 1.1856, role = FacetRole.GIRDLE),
+            FacetTier("P2", FacetSide.PAVILION, 46.0, listOf(48, 96), FacetRule.LEVEL),
+            FacetTier("P3", FacetSide.PAVILION, 45.0, listOf(12, 36, 60, 84), FacetRule.LEVEL),
+            FacetTier("C1", FacetSide.CROWN, 42.0, listOf(24, 72), FacetRule.GIRDLE_TOP, role = FacetRole.CROWN_MAIN),
+            FacetTier("C2", FacetSide.CROWN, 42.0, listOf(48, 96), FacetRule.LEVEL),
+            FacetTier("C3", FacetSide.CROWN, 42.0, listOf(12, 36, 60, 84), FacetRule.LEVEL),
+            FacetTier("C4", FacetSide.CROWN, 28.0, listOf(24, 72), FacetRule.VALUE, 1.0488),
+            FacetTier("C5", FacetSide.CROWN, 28.0, listOf(48, 96), FacetRule.VALUE, 1.2274),
+            FacetTier("C6", FacetSide.CROWN, 28.0, listOf(12, 36, 60, 84), FacetRule.VALUE, 1.2487),
+            FacetTier("T", FacetSide.CROWN, 0.0, listOf(96), FacetRule.TABLE, 0.60, role = FacetRole.TABLE)
+        )
+    )
+
+    val all = listOf(brilliantRound, cushionGor, stepRectangle)
 
     /** Taille de départ telle quelle : rien n'a encore été réalisé, elle n'a pas sa place dans « Mes tailles ». */
     fun isUntouched(d: FacetDesign): Boolean = all.any { it == d }
@@ -354,6 +393,7 @@ object FacetGeometry {
     /** Découpe le cube passe après passe. [upTo] : ne couper que les passes d'indice < upTo (aperçu étape par étape). */
     fun build(design: FacetDesign, upTo: Int = design.tiers.size): FacetStone {
         var faces = cube()
+        var girdleHalf = 1.0
         var yBottom: Double? = null
         var yTop: Double? = null
         val depths = HashMap<Int, Double>()
@@ -385,7 +425,7 @@ object FacetGeometry {
                             }
                         }
                         FacetSide.PAVILION -> yBottom?.let { y -> girdleRadius(faces, dir)?.let { r -> n dot Vec3(dir.x * r, y, dir.z * r) } }
-                        FacetSide.CROWN -> (yTop ?: yBottom?.let { it + girdleThickness(design) })?.let { y ->
+                        FacetSide.CROWN -> (yTop ?: yBottom?.let { it + girdleThickness(design, girdleHalf) })?.let { y ->
                             girdleRadius(faces, dir)?.let { r -> n dot Vec3(dir.x * r, y, dir.z * r) }
                         }
                     }
@@ -396,7 +436,7 @@ object FacetGeometry {
                             // épaisseur prise depuis la référence du rondiste (la même que pour « niveler »),
                             // pour un rondiste régulier tout autour de la pierre
                             val yb = yBottom ?: yBottomAt(faces, q).takeIf { it.isFinite() } ?: 0.0
-                            val top = yb + girdleThickness(design)
+                            val top = yb + girdleThickness(design, girdleHalf)
                             if (yTop == null) yTop = top
                             n dot Vec3(q.x, yTop!!, q.z)
                         }
@@ -422,6 +462,7 @@ object FacetGeometry {
                 val pl = planes.first()
                 val y = yBottomAt(faces, pl.n * pl.d)
                 yBottom = if (y.isFinite()) y else 0.0
+                girdleHalf = pl.d
             }
         }
         faces = faces.filter { it.points.size >= 3 && polygonArea(it.points) > 1e-12 }
@@ -437,7 +478,8 @@ object FacetGeometry {
         return FacetStone(faces, depths, issues, visible, yBottom, yTop)
     }
 
-    private fun girdleThickness(design: FacetDesign) = design.girdlePercent / 100.0 * 2.0
+    /** Épaisseur du rondiste, en % de la largeur donnée par sa première passe ([half] : la demi-largeur). */
+    private fun girdleThickness(design: FacetDesign, half: Double) = design.girdlePercent / 100.0 * 2.0 * half
 
     /** Coupe [faces] par le plan ; null si le plan ne retire rien. */
     private fun clip(faces: List<StoneFace>, pl: FacetPlane): List<StoneFace>? {
@@ -486,6 +528,9 @@ object FacetGeometry {
             val pl = f.plane ?: continue
             if (abs(pl.n.y) > 1e-6) continue
             val k = pl.n dot dir
+            // une facette du rondiste regarde exactement par là : c'est elle qu'on nivelle, même si le
+            // rayon tiré du centre rencontre un grand côté avant elle (coins d'une pierre allongée)
+            if (k > 1 - 1e-9) return pl.d
             if (k > 1e-6) r = min(r, pl.d / k)
         }
         return if (r.isFinite()) r else null
@@ -646,6 +691,7 @@ object FacetDesignCodec {
     fun encode(d: FacetDesign): String = buildString {
         append("v2|").append(clean(d.name)).append('|').append(d.wheel).append('|')
             .append(d.girdlePercent).append('|').append(d.material.name).append('|').append(d.cubeMm)
+        d.look?.let { append('|').append(FacetLookCodec.encode(it)) }
         for (t in d.tiers) {
             append('\n').append(clean(t.name)).append(';').append(t.side.name).append(';').append(t.role.name).append(';')
                 .append(t.angleDeg).append(';').append(t.rule.name).append(';').append(t.value).append(';')
@@ -671,7 +717,8 @@ object FacetDesignCodec {
         }
         FacetDesign(
             name = h[1], wheel = h[2].toInt(), girdlePercent = h[3].toDouble(),
-            material = FacetMaterial.valueOf(h[4]), cubeMm = h[5].toDouble(), tiers = tiers
+            material = FacetMaterial.valueOf(h[4]), cubeMm = h[5].toDouble(), tiers = tiers,
+            look = h.getOrNull(6)?.let { FacetLookCodec.decode(it) }
         )
     }.getOrNull()
 

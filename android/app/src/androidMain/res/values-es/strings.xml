@@ -1088,4 +1088,20 @@
     <string name="pro_col_index">Índice</string>
     <string name="pro_col_cut">Hasta dónde cortar</string>
     <string name="pro_across">%1$s mm entre caras opuestas</string>
+    <!-- Pierres à plusieurs couleurs (22/12/2026) -->
+    <string name="facet_mat_ametrine">Ametrino (cuarzo bicolor)</string>
+    <string name="facet_mat_tourmaline_bicolore">Turmalina bicolor</string>
+    <string name="facet_mat_tourmaline_tricolore">Turmalina tricolor</string>
+    <string name="facet_mat_tourmaline_melon">Turmalina sandía</string>
+    <string name="facet_mat_saphir_bicolore">Zafiro bicolor</string>
+    <string name="facet_zone_count">Número de colores en la piedra</string>
+    <string name="facet_zone_bands">Lado a lado</string>
+    <string name="facet_zone_core">Núcleo y corteza</string>
+    <string name="facet_zone_layers">De la tabla a la punta</string>
+    <string name="facet_zone_sharp">Límite nítido</string>
+    <string name="facet_zone_soft">Límite difuminado</string>
+    <string name="facet_zone_hint">Deslice un límite para moverlo, gire alrededor de la piedra para cambiar el sentido, toque un color para modificarlo.</string>
+    <string name="facet_zone_tip">Bueno saberlo: una talla redonda hace que la luz atraviese todos los colores y los mezcla; una talla alargada escalonada los mantiene bien separados.</string>
+    <string name="facet_render_keep">Guardar estos colores con mi talla</string>
+    <string name="facet_render_kept">Colores guardados con la talla</string>
 </resources>

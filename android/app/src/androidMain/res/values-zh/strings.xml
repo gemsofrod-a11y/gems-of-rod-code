@@ -1088,4 +1088,20 @@
     <string name="pro_col_index">分度</string>
     <string name="pro_col_cut">切到何处</string>
     <string name="pro_across">对边距离 %1$s 毫米</string>
+    <!-- Pierres à plusieurs couleurs (22/12/2026) -->
+    <string name="facet_mat_ametrine">紫黄晶（双色石英）</string>
+    <string name="facet_mat_tourmaline_bicolore">双色碧玺</string>
+    <string name="facet_mat_tourmaline_tricolore">三色碧玺</string>
+    <string name="facet_mat_tourmaline_melon">西瓜碧玺</string>
+    <string name="facet_mat_saphir_bicolore">双色蓝宝石</string>
+    <string name="facet_zone_count">宝石中的颜色数量</string>
+    <string name="facet_zone_bands">并排</string>
+    <string name="facet_zone_core">内芯与外圈</string>
+    <string name="facet_zone_layers">从台面到底尖</string>
+    <string name="facet_zone_sharp">清晰分界</string>
+    <string name="facet_zone_soft">柔和过渡</string>
+    <string name="facet_zone_hint">拖动分界线即可移动，绕宝石旋转可改变方向，点按颜色即可修改。</string>
+    <string name="facet_zone_tip">须知：圆形切工会让光线穿过所有颜色并将其混合；长方形阶梯切工则能让颜色清晰分开。</string>
+    <string name="facet_render_keep">将这些颜色与我的切工一起保存</string>
+    <string name="facet_render_kept">颜色已与切工一起保存</string>
 </resources>

@@ -194,7 +194,7 @@ fun FacetProScreen(
                     FacetPro3DView(
                         pro3DJson(
                             tab.view, planes, design.material, current?.side ?: FacetSide.PAVILION, current?.angleDeg ?: 0.0, turn,
-                            cutting = tab == ProTab.MACHINE && current != null, tiltDeg = tilt.takeIf { tab == ProTab.ASET }
+                            cutting = tab == ProTab.MACHINE && current != null, tiltDeg = tilt.takeIf { tab == ProTab.ASET }, look = design.look
                         ),
                         sensors = tab == ProTab.ROUGH, onTilt = { tilt = it.coerceIn(-30.0, 30.0) }, onUnavailable = { no3d = true }
                     )
@@ -211,7 +211,7 @@ fun FacetProScreen(
                             choices.forEach { d -> DropdownMenuItem(text = { Text(d.name) }, onClick = { chooser = false; base = d; design = d }) }
                         }
                     }
-                    MaterialChip(design) { design = design.copy(material = it) }
+                    MaterialChip(design) { design = design.withMaterial(it) }
                 }
                 if (design.tiers.isEmpty()) {
                     Note(stringResource(R.string.pro_empty))
@@ -374,7 +374,7 @@ private fun AnglesPanel(base: FacetDesign, design: FacetDesign, stone: FacetSton
     }
     val angle = design.tiers[pav].angleDeg
     // on repart toujours de la taille d'origine : pas d'arrondis qui s'accumulent
-    fun change(p: Double, c: Double?) = onDesign(FacetPro.withMainAngles(base.copy(material = material, cubeMm = design.cubeMm), p, c))
+    fun change(p: Double, c: Double?) = onDesign(FacetPro.withMainAngles(base.copy(material = material, cubeMm = design.cubeMm, look = design.look), p, c))
     Panel {
         ExactSlider(stringResource(R.string.pro_pavilion_angle, design.tiers[pav].name), angle, 30.0, 50.0, 0.1, 1, "°") { change(it, crownAngle) }
         if (crown != null && crownAngle != null) ExactSlider(stringResource(R.string.pro_crown_angle, design.tiers[crown].name), crownAngle, 15.0, 50.0, 0.1, 1, "°") { change(angle, it) }

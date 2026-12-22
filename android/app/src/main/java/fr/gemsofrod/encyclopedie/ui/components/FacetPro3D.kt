@@ -22,6 +22,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import fr.gemsofrod.encyclopedie.data.FacetMaterial
 import fr.gemsofrod.encyclopedie.data.FacetRenderSettings
 import fr.gemsofrod.encyclopedie.data.FacetSide
+import fr.gemsofrod.encyclopedie.data.ZoneField
+import fr.gemsofrod.encyclopedie.data.ZoneLayout
 import fr.gemsofrod.encyclopedie.ui.motion.LocalMotion3D
 import org.json.JSONObject
 import java.util.Locale
@@ -49,6 +51,12 @@ fun pro3DJson(
     return buildString {
         append("{\"mode\":\"${mode.key}\",\"planes\":$planes")
         append(",\"rgb\":[${n(c[0])},${n(c[1])},${n(c[2])}],\"ior\":${n(v.ri)},\"disp\":${n(v.dispersion)},\"lamp\":${v.lighting.ordinal},\"depth\":${n(v.density / 0.9)}")
+        v.zones?.let { z ->
+            val a = ZoneField.axisOf(z)
+            append(",\"zones\":{\"core\":${z.layout == ZoneLayout.CORE},\"axis\":[${n(a.x)},${n(a.y)},${n(a.z)}],\"width\":${n(z.width)}")
+            append(",\"cuts\":[${z.cuts.joinToString(",") { n(it) }}]")
+            append(",\"rgb\":[${z.others.joinToString(",") { o -> o.transmission().joinToString(",", "[", "]") { n(it) } }}]}")
+        }
         append(",\"side\":\"${when (side) { FacetSide.PAVILION -> "P"; FacetSide.GIRDLE -> "G"; FacetSide.CROWN -> "C" }}\"")
         append(",\"angle\":${n(angleDeg)},\"index\":${n(index96)},\"cutting\":$cutting")
         if (tiltDeg != null) append(",\"tilt\":${n(tiltDeg)}")

@@ -1088,4 +1088,20 @@
     <string name="pro_col_index">Índice</string>
     <string name="pro_col_cut">Até onde cortar</string>
     <string name="pro_across">%1$s mm entre faces opostas</string>
+    <!-- Pierres à plusieurs couleurs (22/12/2026) -->
+    <string name="facet_mat_ametrine">Ametrino (quartzo bicolor)</string>
+    <string name="facet_mat_tourmaline_bicolore">Turmalina bicolor</string>
+    <string name="facet_mat_tourmaline_tricolore">Turmalina tricolor</string>
+    <string name="facet_mat_tourmaline_melon">Turmalina melancia</string>
+    <string name="facet_mat_saphir_bicolore">Safira bicolor</string>
+    <string name="facet_zone_count">Número de cores na pedra</string>
+    <string name="facet_zone_bands">Lado a lado</string>
+    <string name="facet_zone_core">Núcleo e casca</string>
+    <string name="facet_zone_layers">Da mesa à ponta</string>
+    <string name="facet_zone_sharp">Limite nítido</string>
+    <string name="facet_zone_soft">Limite esbatido</string>
+    <string name="facet_zone_hint">Deslize um limite para o mover, rode à volta da pedra para mudar o sentido, toque numa cor para a alterar.</string>
+    <string name="facet_zone_tip">Bom saber: uma lapidação redonda faz a luz atravessar todas as cores e mistura-as; uma lapidação alongada em degraus mantém-nas bem separadas.</string>
+    <string name="facet_render_keep">Guardar estas cores com a minha lapidação</string>
+    <string name="facet_render_kept">Cores guardadas com a lapidação</string>
 </resources>

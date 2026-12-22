@@ -1088,4 +1088,20 @@
     <string name="pro_col_index">Index</string>
     <string name="pro_col_cut">Hoe ver slijpen</string>
     <string name="pro_across">%1$s mm tussen tegenoverliggende vlakken</string>
+    <!-- Pierres à plusieurs couleurs (22/12/2026) -->
+    <string name="facet_mat_ametrine">Ametrien (tweekleurige kwarts)</string>
+    <string name="facet_mat_tourmaline_bicolore">Tweekleurige toermalijn</string>
+    <string name="facet_mat_tourmaline_tricolore">Driekleurige toermalijn</string>
+    <string name="facet_mat_tourmaline_melon">Watermeloentoermalijn</string>
+    <string name="facet_mat_saphir_bicolore">Tweekleurige saffier</string>
+    <string name="facet_zone_count">Aantal kleuren in de steen</string>
+    <string name="facet_zone_bands">Naast elkaar</string>
+    <string name="facet_zone_core">Kern en rand</string>
+    <string name="facet_zone_layers">Van tafel tot punt</string>
+    <string name="facet_zone_sharp">Scherpe grens</string>
+    <string name="facet_zone_soft">Zachte grens</string>
+    <string name="facet_zone_hint">Sleep een grens om die te verplaatsen, draai om de steen om de richting te wijzigen, tik op een kleur om die aan te passen.</string>
+    <string name="facet_zone_tip">Goed om te weten: een ronde slijpvorm laat het licht door alle kleuren gaan en mengt ze; een langwerpige trapslijpvorm houdt ze duidelijk gescheiden.</string>
+    <string name="facet_render_keep">Deze kleuren bij mijn slijpvorm bewaren</string>
+    <string name="facet_render_kept">Kleuren bewaard bij de slijpvorm</string>
 </resources>

@@ -109,7 +109,7 @@ class FacetDemoVideoTest {
 
     // repères mesurés sur les captures (dp) : la pierre qu'on roule au doigt et la palette de couleur
     private fun onStone(tiltX: Double, tiltY: Double) = Finger((206 + tiltY * 6).toFloat(), (258 - tiltX * 6).toFloat(), 1f)
-    private fun onPad(s: FacetRenderSettings) = Finger((24 + 364 * s.hue / 360).toFloat(), (658 + 150 * padHeight(s)).toFloat(), 1f)
+    private fun onPad(s: FacetRenderSettings) = Finger((24 + 364 * s.hue / 360).toFloat(), (658 + 150 * padHeight(s.colors[0])).toFloat(), 1f)
     private val depthY = 432f
     private fun depthX(cut: Double, span: Double) = (74 + 213 * cut / span).toFloat()
     private val toolY = 887f

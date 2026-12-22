@@ -33,6 +33,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -73,13 +74,16 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import fr.gemsofrod.encyclopedie.R
+import fr.gemsofrod.encyclopedie.ui.components.FacetMaterialDot
 import fr.gemsofrod.encyclopedie.ui.components.FacetMaterialMenu
+import fr.gemsofrod.encyclopedie.ui.components.FacetZoneMap
 import fr.gemsofrod.encyclopedie.ui.components.FacetPro3DView
 import fr.gemsofrod.encyclopedie.ui.components.Pro3DMode
 import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.components.pro3DJson
 import fr.gemsofrod.encyclopedie.ui.components.facetMaterialName
-import fr.gemsofrod.encyclopedie.ui.components.facetMaterialSwatch
+import fr.gemsofrod.encyclopedie.ui.components.toColor
+import fr.gemsofrod.encyclopedie.data.ColorZones
 import fr.gemsofrod.encyclopedie.data.FacetDesign
 import fr.gemsofrod.encyclopedie.data.FacetGeometry
 import fr.gemsofrod.encyclopedie.data.FacetLighting
@@ -87,6 +91,9 @@ import fr.gemsofrod.encyclopedie.data.FacetMaterial
 import fr.gemsofrod.encyclopedie.data.FacetRenderResult
 import fr.gemsofrod.encyclopedie.data.FacetRenderSettings
 import fr.gemsofrod.encyclopedie.data.FacetRenderer
+import fr.gemsofrod.encyclopedie.data.FacetStone
+import fr.gemsofrod.encyclopedie.data.StoneColor
+import fr.gemsofrod.encyclopedie.data.ZoneLayout
 import fr.gemsofrod.encyclopedie.data.enginePlanes
 import fr.gemsofrod.encyclopedie.data.hslToRgb
 import kotlinx.coroutines.Dispatchers
@@ -142,6 +149,8 @@ private fun toBitmap(r: FacetRenderResult): Bitmap = Bitmap.createBitmap(r.pixel
 internal fun FacetRenderScreen(
     design: FacetDesign,
     onBack: () -> Unit,
+    /** Garder les couleurs choisies avec la taille ; absent : rien à garder (captures). */
+    onKeep: ((FacetDesign) -> Unit)? = null,
     synchronous: Boolean = false,
     // réglages de départ, et taille de l'image imposés : vidéo de démonstration
     initial: FacetRenderSettings? = null,
@@ -150,7 +159,9 @@ internal fun FacetRenderScreen(
 ) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
-    var settings by remember(design.material) { mutableStateOf(initial ?: FacetRenderSettings.forMaterial(design.material)) }
+    val saved = design.look ?: FacetRenderSettings.forMaterial(design.material)
+    var settings by remember { mutableStateOf(initial ?: saved) }
+    var selected by remember { mutableIntStateOf(0) } // couleur réglée sur la palette
     var material by remember { mutableStateOf(design.material) }
     // [synchronous] : image calculée tout de suite (captures de test, sans attendre les cœurs)
     val first = remember { if (synchronous) FacetRenderer.render(FacetGeometry.build(design), settings, syncSize, syncSamples, RenderBackground) else null }
@@ -257,13 +268,13 @@ internal fun FacetRenderScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(stringResource(R.string.facet_material_title), style = MaterialTheme.typography.labelMedium, modifier = Modifier.width(110.dp))
-                            Box(Modifier.padding(end = 8.dp).size(14.dp).clip(CircleShape).background(facetMaterialSwatch(material)))
+                            FacetMaterialDot(material, Modifier.padding(end = 8.dp))
                             Text(facetMaterialName(material), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text("▾", color = accentColor)
                         }
                         FacetMaterialMenu(pickMaterial, material, onDismiss = { pickMaterial = false }) { m ->
                             // la pierre choisie règle d'elle-même indice, dispersion et couleur
-                            material = m
+                            material = m; selected = 0
                             settings = FacetRenderSettings.forMaterial(m).copy(tiltX = settings.tiltX, tiltY = settings.tiltY, lighting = settings.lighting)
                             pickMaterial = false
                         }
@@ -274,7 +285,14 @@ internal fun FacetRenderScreen(
                         ValueButton(stringResource(R.string.facet_render_dispersion), fmt(settings.dispersion, 3), accentColor, Modifier.weight(1f)) { typing = "dispersion" }
                     }
                     Text(stringResource(R.string.facet_render_color), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp))
-                    ColorPad(settings) { h, sat, l -> settings = settings.copy(hue = h, saturation = sat, lightness = l) }
+                    ZonePanel(stone, settings, selected, accentColor, onSettings = { settings = it }, onSelect = { selected = it })
+                    ColorPad(settings.colors[selected]) { settings = settings.withColor(selected, it) }
+                    if (settings.zones?.layout == ZoneLayout.BANDS) {
+                        Text(
+                            stringResource(R.string.facet_zone_tip), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp)
+                        )
+                    }
                     Text(stringResource(R.string.facet_render_lighting), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 6.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(FacetLighting.STUDIO to R.string.facet_light_studio, FacetLighting.SUN to R.string.facet_light_sun, FacetLighting.SOFT to R.string.facet_light_soft).forEach { (l, label) ->
@@ -287,8 +305,16 @@ internal fun FacetRenderScreen(
                     }
                 }
             }
+            if (onKeep != null) {
+                val look = settings.copy(tiltX = 0.0, tiltY = 0.0)
+                val kept = material == design.material && look == saved
+                Button(
+                    onClick = { onKeep(design.copy(material = material, look = look)) }, enabled = !kept,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(top = 8.dp)
+                ) { Text(stringResource(if (kept) R.string.facet_render_kept else R.string.facet_render_keep), textAlign = TextAlign.Center) }
+            }
             OutlinedButton(
-                onClick = { settings = FacetRenderSettings.forMaterial(material) },
+                onClick = { settings = FacetRenderSettings.forMaterial(material); selected = 0 },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
             ) { Text(stringResource(R.string.facet_render_reset), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface) }
             Spacer(Modifier.height(16.dp))
@@ -324,15 +350,64 @@ private fun ValueButton(label: String, value: String, accent: Color, modifier: M
     }
 }
 
+/** Couleurs ajoutées par défaut quand on passe à deux ou trois couleurs. */
+private val EXTRA_COLORS = listOf(StoneColor(145.0, 0.70, 0.40), StoneColor(42.0, 0.90, 0.52))
+
+/** Une, deux ou trois couleurs dans la pierre : leur nombre, leur disposition et leur plan à piloter au doigt. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ZonePanel(
+    stone: FacetStone, settings: FacetRenderSettings, selected: Int, accent: Color,
+    onSettings: (FacetRenderSettings) -> Unit, onSelect: (Int) -> Unit
+) {
+    val zones = settings.zones
+    val colors = settings.colors
+    @Composable
+    fun Choice(on: Boolean, label: String, onClick: () -> Unit) = FilterChip(
+        selected = on, onClick = onClick, label = { Text(label) },
+        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = RenderGold.copy(alpha = 0.35f), selectedLabelColor = MaterialTheme.colorScheme.onSurface)
+    )
+    Text(stringResource(R.string.facet_zone_count), style = MaterialTheme.typography.bodySmall)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (n in 1..3) Choice(colors.size == n, "$n") {
+            if (n != colors.size) { onSelect(selected.coerceAtMost(n - 1)); onSettings(settings.withColorCount(n, EXTRA_COLORS)) }
+        }
+    }
+    if (zones == null) return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        listOf(ZoneLayout.BANDS to R.string.facet_zone_bands, ZoneLayout.CORE to R.string.facet_zone_core, ZoneLayout.LAYERS to R.string.facet_zone_layers).forEach { (l, label) ->
+            Choice(zones.layout == l, stringResource(label)) { if (zones.layout != l) onSettings(settings.copy(zones = zones.withLayout(l))) }
+        }
+    }
+    FacetZoneMap(stone, zones, colors, selected, accent, onZones = { onSettings(settings.copy(zones = it)) }, onSelect = onSelect, modifier = Modifier.padding(vertical = 6.dp))
+    Text(stringResource(R.string.facet_zone_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        val soft = zones.width > 0.3
+        Choice(!soft, stringResource(R.string.facet_zone_sharp)) { onSettings(settings.copy(zones = zones.copy(width = ColorZones.SHARP))) }
+        Choice(soft, stringResource(R.string.facet_zone_soft)) { onSettings(settings.copy(zones = zones.copy(width = ColorZones.SOFT))) }
+    }
+    // couleur à régler sur la palette juste dessous
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(vertical = 8.dp)) {
+        colors.forEachIndexed { i, c ->
+            Box(
+                Modifier.size(44.dp).clip(CircleShape).background(c.toColor())
+                    .border(if (i == selected) 3.dp else 1.dp, if (i == selected) accent else MaterialTheme.colorScheme.outline, CircleShape)
+                    .clickable { onSelect(i) },
+                contentAlignment = Alignment.Center
+            ) { Text("${i + 1}", fontWeight = FontWeight.Bold, color = if (c.toColor().luminance() > 0.4f) Color.Black else Color.White) }
+        }
+    }
+}
+
 /** Palette : la teinte de gauche à droite, du plus pâle (incolore) en haut au plus foncé en bas. */
 @Composable
-private fun ColorPad(settings: FacetRenderSettings, onPick: (hue: Double, saturation: Double, lightness: Double) -> Unit) {
+private fun ColorPad(color: StoneColor, onPick: (StoneColor) -> Unit) {
     val pick by rememberUpdatedState(onPick)
     fun choose(at: Offset, size: IntSize) {
         val x = (at.x / size.width).coerceIn(0f, 1f).toDouble()
         val y = (at.y / size.height).coerceIn(0f, 1f).toDouble()
         val (saturation, lightness) = padTone(y)
-        pick(x * 360, saturation, lightness)
+        pick(StoneColor(x * 360, saturation, lightness))
     }
     Canvas(
         Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(14.dp))
@@ -357,13 +432,12 @@ private fun ColorPad(settings: FacetRenderSettings, onPick: (hue: Double, satura
             }
             drawRect(Brush.verticalGradient(tones, 0f, size.height), Offset(i * w, 0f), Size(w + 1, size.height))
         }
-        val at = Offset((settings.hue / 360 * size.width).toFloat(), (padHeight(settings) * size.height).toFloat())
-        val mark = hslToRgb(settings.hue, settings.saturation, settings.lightness)
+        val at = Offset((color.hue / 360 * size.width).toFloat(), (padHeight(color) * size.height).toFloat())
         val room = 13.dp.toPx()
         val c = Offset(at.x.coerceIn(room, size.width - room), at.y.coerceIn(room, size.height - room))
         drawCircle(Color.Black.copy(alpha = 0.35f), 13.dp.toPx(), c)
         drawCircle(Color.White, 11.5.dp.toPx(), c)
-        drawCircle(Color(mark[0].toFloat(), mark[1].toFloat(), mark[2].toFloat()), 9.dp.toPx(), c)
+        drawCircle(color.toColor(), 9.dp.toPx(), c)
     }
 }
 
@@ -375,7 +449,7 @@ internal fun padTone(y: Double): Pair<Double, Double> = when {
 }
 
 /** Hauteur du repère pour une couleur : l'inverse de [padTone], d'après la clarté. */
-internal fun padHeight(s: FacetRenderSettings): Double = when {
+internal fun padHeight(s: StoneColor): Double = when {
     s.saturation < 0.05 -> 0.0
     s.lightness >= 0.60 -> 0.06 + (0.92 - s.lightness).coerceAtLeast(0.0) / 0.32 * 0.44
     else -> (0.5 + (0.60 - s.lightness) / 0.38 * 0.5).coerceAtMost(1.0)

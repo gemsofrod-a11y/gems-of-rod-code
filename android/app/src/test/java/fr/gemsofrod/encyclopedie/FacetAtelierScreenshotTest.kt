@@ -24,6 +24,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.gemsofrod.encyclopedie.data.FacetMaterial
 import fr.gemsofrod.encyclopedie.data.FacetPresets
 import fr.gemsofrod.encyclopedie.data.FacetPro
+import fr.gemsofrod.encyclopedie.data.FacetRenderSettings
+import fr.gemsofrod.encyclopedie.data.ZoneLayout
 import fr.gemsofrod.encyclopedie.data.FacetSheetPdf
 import fr.gemsofrod.encyclopedie.data.FacetWheels
 import fr.gemsofrod.encyclopedie.data.MachineSetup
@@ -148,6 +150,25 @@ class FacetAtelierScreenshotTest {
     @Test
     fun renderRuby() = capture("atelier_10_rendu_rubis") {
         FacetRenderScreen(FacetPresets.brilliantRound.copy(material = FacetMaterial.RUBIS), {}, synchronous = true)
+    }
+
+    /** Pierres à plusieurs couleurs : plan des zones et rendu. */
+    @Test
+    fun renderZones() {
+        for (m in listOf(FacetMaterial.AMETRINE, FacetMaterial.TOURMALINE_TRICOLORE)) capture("atelier_12_${m.name.lowercase()}") {
+            FacetRenderScreen(FacetPresets.stepRectangle.copy(material = m), {}, onKeep = {}, synchronous = true)
+        }
+        capture("atelier_12_melon") { FacetRenderScreen(FacetPresets.cushionGor.copy(material = FacetMaterial.TOURMALINE_MELON), {}, onKeep = {}, synchronous = true) }
+        val layers = FacetRenderSettings.forMaterial(FacetMaterial.SAPHIR_BICOLORE).let { it.copy(zones = it.zones!!.withLayout(ZoneLayout.LAYERS)) }
+        capture("atelier_12_couches") { FacetRenderScreen(FacetPresets.brilliantRound.copy(material = FacetMaterial.SAPHIR_BICOLORE, look = layers), {}, onKeep = {}, synchronous = true) }
+        capture("atelier_13_rectangle") { FacetDesignScreen(FacetPresets.stepRectangle, {}, {}, {}, {}, allow3d = false) }
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h2000dp-xhdpi")
+    fun renderZonesLargeText() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        capture("atelier_12_grands_textes") { FacetRenderScreen(FacetPresets.stepRectangle, {}, onKeep = {}, synchronous = true) }
     }
 
     /** Pilotage au doigt : palette de couleur, valeurs à toucher, textes agrandis. */

@@ -1088,4 +1088,20 @@
     <string name="pro_col_index">Index</string>
     <string name="pro_col_cut">Wie weit schleifen</string>
     <string name="pro_across">%1$s mm zwischen gegenüberliegenden Flächen</string>
+    <!-- Pierres à plusieurs couleurs (22/12/2026) -->
+    <string name="facet_mat_ametrine">Ametrin (zweifarbiger Quarz)</string>
+    <string name="facet_mat_tourmaline_bicolore">Zweifarbiger Turmalin</string>
+    <string name="facet_mat_tourmaline_tricolore">Dreifarbiger Turmalin</string>
+    <string name="facet_mat_tourmaline_melon">Wassermelonen-Turmalin</string>
+    <string name="facet_mat_saphir_bicolore">Zweifarbiger Saphir</string>
+    <string name="facet_zone_count">Anzahl der Farben im Stein</string>
+    <string name="facet_zone_bands">Nebeneinander</string>
+    <string name="facet_zone_core">Kern und Rand</string>
+    <string name="facet_zone_layers">Von der Tafel zur Spitze</string>
+    <string name="facet_zone_sharp">Scharfe Grenze</string>
+    <string name="facet_zone_soft">Weiche Grenze</string>
+    <string name="facet_zone_hint">Ziehen Sie eine Grenze, um sie zu verschieben, drehen Sie um den Stein, um die Richtung zu ändern, tippen Sie auf eine Farbe, um sie zu bearbeiten.</string>
+    <string name="facet_zone_tip">Gut zu wissen: Ein runder Schliff führt das Licht durch alle Farben und mischt sie; ein länglicher Treppenschliff hält sie klar getrennt.</string>
+    <string name="facet_render_keep">Diese Farben mit meinem Schliff behalten</string>
+    <string name="facet_render_kept">Farben mit dem Schliff gespeichert</string>
 </resources>

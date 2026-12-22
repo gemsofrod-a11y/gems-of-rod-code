@@ -31,7 +31,7 @@ function view(mode) {
 function show(json) {
   const s = typeof json === 'string' ? JSON.parse(json) : json, v = view(s.mode), fresh = !cur || cur !== v;
   const key = JSON.stringify(s.planes); if (v.key !== key) { v.gem.setPlanes(s.planes); v.key = key; }
-  v.gem.setLook({ rgb: s.rgb, ior: s.ior, disp: s.disp, depth: (s.mode === 'light' ? 0.6 : 0.8) * (s.depth || 1) });
+  v.gem.setLook({ rgb: s.rgb, ior: s.ior, disp: s.disp, depth: (s.mode === 'light' ? 0.6 : 0.8) * (s.depth || 1), zones: s.zones });
   v.gem.u.uFrost.value.set(1.15, 1.15, 1.15); v.gem.u.uLamp.value = s.lamp || 0; v.gem.u.uAmb.value = s.mode === 'hand' ? 0.16 : 0; v.gem.u.uAset.value = s.mode === 'aset' ? 1 : 0; v.gem.u.uAbsK.value = s.mode === 'aset' ? 0 : 1;
   if (s.mode === 'light') {
     v.gem.material.transparent = true; v.gem.u.uAlpha.value = 0.34; disposeObject(v.extra); v.extra.clear(); v.extra.add(edges(v.gem.faces));
