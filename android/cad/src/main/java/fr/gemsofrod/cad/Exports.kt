@@ -11,6 +11,10 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import androidx.core.content.FileProvider
+import fr.gemsofrod.cad.ui.dropBackLabel
+import fr.gemsofrod.cad.ui.dropCfg
+import fr.gemsofrod.cad.ui.dropTierText
+import fr.gemsofrod.cad.ui.dropTiers
 import fr.gemsofrod.cad.ui.hoopCfg
 import fr.gemsofrod.cad.ui.hoopRows
 import fr.gemsofrod.cad.ui.hoopTypeLabel
@@ -75,8 +79,8 @@ object Exports {
         ) else listOf(
             (if (r.mode == "bague") tr("Pierre") to tr("{0}, {1} {2} mm", catalog.gem(r.str("gem", "diamant")).name, catalog.cut(r.str("cut", "rond")).label.lowercase(), fmtFr(r.num("center", 6.5)))
             else tr("Pièce") to catalog.summary(r)),
-            (if (r.mode == "bague") tr("Serti") to catalog.label(catalog.settings, r.str("setting", "griffes")) else tr("Éléments") to tr("{0} motif(s) · {1} chaton(s) ajouté(s)", r.elements.size, r.sides.size)), if (r.jewel == "pendentif") tr("Bélière") to bailLabel(r) else if (r.jewel == "boucle") tr("Attache") to earringLabel(r) else tr("Corps") to "${catalog.label(catalog.shanks, r.str("shankStyle", "fendu"))} · ${catalog.label(catalog.profiles, r.str("profile", "confort")).lowercase()}",
-            tr("Métal") to catalog.metal(r.str("metal", "jaune")).label, (r.sizeInfo?.let { it.first to it.third.replaceFirstChar { c -> c.uppercase() } } ?: (tr("Bijou") to tr("Pendentif"))),
+            (if (r.mode == "bague") tr("Serti") to catalog.label(catalog.settings, r.str("setting", "griffes")) else if (r.dropCfg != null) tr("Étages") to "${r.dropTiers().size}" else tr("Éléments") to tr("{0} motif(s) · {1} chaton(s) ajouté(s)", r.elements.size, r.sides.size)), if (r.jewel == "pendentif") tr("Bélière") to bailLabel(r) else if (r.jewel == "boucle") tr("Attache") to earringLabel(r) else tr("Corps") to "${catalog.label(catalog.shanks, r.str("shankStyle", "fendu"))} · ${catalog.label(catalog.profiles, r.str("profile", "confort")).lowercase()}",
+            tr("Métal") to catalog.metal(r.str("metal", "jaune")).label, (r.sizeInfo?.let { it.first to it.third.replaceFirstChar { c -> c.uppercase() } } ?: (tr("Bijou") to if (r.jewel == "boucle") tr("Boucles d’oreilles") else tr("Pendentif"))),
             tr("Date") to SimpleDateFormat(tr("d MMMM yyyy"), I18n.locale).format(Date()),
         )
         info.forEachIndexed { i, (a, b) -> val x = 36f + (i % 3) * 260f; val y = 88f + (i / 3) * 16f; gold.textSize = 8.5f; gold.letterSpacing = 0.05f; c.drawText(a.uppercase(), x, y, gold); c.drawText(b, x + 74f, y, ink) }
@@ -121,7 +125,11 @@ object Exports {
         } else {
         rows += Triple(tr("Métal"), catalog.metal(r.str("metal", "jaune")).label + if (catalog.otherMetals(r)) tr(" (corps) · autres métaux indiqués ci-dessous") else "", "")
         fun own(m: String?) = m?.takeIf { it.isNotBlank() && it != r.str("metal", "jaune") }?.let { " · ${catalog.metal(it).label}" } ?: ""
-        if (r.jewel == "boucle") rows += Triple(tr("Attache"), earringLabel(r), "2")
+        if (r.dropCfg != null) {                         // pendante : attache, puis chaque étage (par paire)
+            rows += Triple(tr("Attache"), earringLabel(r), "2"); var n = 1
+            r.dropTiers().forEachIndexed { i, t -> rows += Triple(tr("Étage {0}", i + 1), dropTierText(t, catalog), "${2 * n}"); if (n == 1 && t.optString("type") in listOf("barrette", "lustre") && i < r.dropTiers().lastIndex) n = t.optInt("n", 3).coerceIn(1, 9) }
+        }
+        else if (r.jewel == "boucle") rows += Triple(tr("Attache"), earringLabel(r), "2")
         else if (r.jewel == "pendentif") rows += Triple(tr("Bélière"), tr("{0} · ouverture {1} mm · épaisseur {2} mm", bailLabel(r), fmtFr(r.numAt("bail.size", 4.4)), fmtFr(r.numAt("bail.thick", 1.2))), "1")
         else if (r.hoopCfg != null) {                    // créole : fermoir, cotes, rangs de pierres, breloque (par paire)
             val h = r.hoopCfg!!
@@ -190,7 +198,7 @@ object Exports {
 internal fun bailLabel(r: Ring): String = fr.gemsofrod.cad.ui.BAILS.firstOrNull { it.first == ((r.at("bail.type") as? String) ?: "anneau") }?.second ?: tr("Anneau")
 
 /** Attache d'une boucle d'oreille lisible (PDF). */
-internal fun earringLabel(r: Ring): String = when ((r.at("earring.type") as? String) ?: "puce") { "dormeuse" -> tr("Dormeuse (crochet)"); "pendante" -> tr("Pendante (tête + pierre suspendue)"); else -> tr("Puce (tige et poussette)") } + tr(" · la paire")
+internal fun earringLabel(r: Ring): String = if (r.dropCfg != null) dropBackLabel((r.at("drop.back") as? String) ?: "puce") + tr(" · la paire") else when ((r.at("earring.type") as? String) ?: "puce") { "dormeuse" -> tr("Dormeuse (crochet)"); "pendante" -> tr("Pendante (tête + pierre suspendue)"); else -> tr("Puce (tige et poussette)") } + tr(" · la paire")
 
 /** Modèle de bracelet lisible (PDF). */
 internal fun braceletLabel(r: Ring): String = when ((r.at("bracelet.type") as? String) ?: "jonc") {

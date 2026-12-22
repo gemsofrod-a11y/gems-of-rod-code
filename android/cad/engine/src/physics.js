@@ -50,9 +50,9 @@ export function makeWorld(field = null, down = DOWN) {
     bodies.push(B); return B;
   }
   /** Pièce déjà posée à sa place (pendentif, breloque de collier…) qui balance autour de `pivot` ; `out` : côté libre (ne rentre jamais dans la peau ou le buste). */
-  function swing({ key, objs, pivot, com, out = null, mass = 1 }) {
+  function swing({ key, objs, pivot, com, out = null, mass = 1, on = null }) {   // on : pièce au-dessus (boucle articulée), son point d'accroche suit
     const dir = com.clone().sub(pivot), h = Math.max(2, dir.length()); dir.normalize();
-    const B = { kind: 'swing', key, objs: objs.map(o => { o.updateMatrix(); return { o, m: o.matrix.clone(), auto: o.matrixAutoUpdate }; }), pivot: pivot.clone(), dir, h, out: out && out.clone().normalize(), w: 1 / mass, mass, a: { fix: pivot.clone() }, c: Float64Array.from([com.x, com.y, com.z]), p: new Float64Array(3), v: new Float64Array(3), th: 0, om: 0, q: new THREE.Quaternion(), at: pivot.clone(), feel: [], pts: [] };
+    const B = { kind: 'swing', key, objs: objs.map(o => { o.updateMatrix(); return { o, m: o.matrix.clone(), auto: o.matrixAutoUpdate }; }), pivot: pivot.clone(), dir, h, out: out && out.clone().normalize(), w: 1 / mass, mass, a: on ? { body: on, local: pivot.clone().sub(on.pivot) } : { fix: pivot.clone() }, c: Float64Array.from([com.x, com.y, com.z]), p: new Float64Array(3), v: new Float64Array(3), th: 0, om: 0, q: new THREE.Quaternion(), at: pivot.clone(), feel: [], pts: [] };
     bodies.push(B); return B;
   }
   /** Pièce enfilée ou sertie sur la chaîne (repère : y le long de la chaîne, z vers soi) ; half : demi-épaisseur vers la peau, len : longueur raide. */
@@ -174,7 +174,7 @@ export function makeWorld(field = null, down = DOWN) {
       }
       if (last) for (const B of bodies) if (!B.tail) hang(B, true);
     }
-    for (const B of bodies) { point(B.a, B.at);
+    for (const B of bodies) { point(B.a, B.at); if (B.kind === 'swing') orient(B);
       if (B.out) { const o = B.out, s = (B.c[0] - B.at.x) * o.x + (B.c[1] - B.at.y) * o.y + (B.c[2] - B.at.z) * o.z, lim = B.dir.dot(o) * B.h; if (s < lim) { B.c[0] += (lim - s) * o.x; B.c[1] += (lim - s) * o.y; B.c[2] += (lim - s) * o.z; } }
     }
     // chaînes voisines (pompon, cascade) : elles ne se traversent pas
@@ -222,7 +222,7 @@ export function makeWorld(field = null, down = DOWN) {
   function settle(maxT = 2.2) {
     if (home) { grab = null; put(home); stop(); awake = false; calm = 0; pose(); return; }   // position de repos déjà connue : toujours la même
     const saveG = G.clone(); G.copy(D0).multiplyScalar(GRAVITY); grab = null;
-    bodies.forEach(B => { if (B.kind === 'swing') { v0.copy(B.dir).multiplyScalar(B.h).add(B.pivot); B.c[0] = v0.x; B.c[1] = v0.y; B.c[2] = v0.z; B.th = 0; } });
+    bodies.forEach(B => { if (B.kind === 'swing') { B.at.copy(B.pivot); B.q.identity(); v0.copy(B.dir).multiplyScalar(B.h).add(B.pivot); B.c[0] = v0.x; B.c[1] = v0.y; B.c[2] = v0.z; B.th = 0; } });
     if (ropes.length || bodies.some(B => B.kind === 'body')) for (let round = 0; round < 4; round++) {
       let still = 0; for (let t = 0; t < maxT / H / (round ? 4 : 1); t++) { const s = sub(t * H < 0.5 ? 9 : 5); still = s < SLEEP * 3 ? still + 1 : 0; if (still > 24) break; }
       let deep = false; if (field) for (const B of bodies) if (B.pts.length) { orient(B); let d = 0; for (const f of B.pts) { v3.copy(f).applyQuaternion(B.q).add(B.at); const s = field(v3.x, v3.y); if (s.inside) d = Math.max(d, s.front - v3.z); } if (d > 0.02) { B.extra += d + 0.08; deep = true; } }
@@ -234,7 +234,7 @@ export function makeWorld(field = null, down = DOWN) {
   const put = k => { ropes.forEach((R, i) => { R.x.set(k[0][i][0]); R.v.set(k[0][i][1]); }); bodies.forEach((B, i) => { B.c.set(k[1][i][0]); B.v.set(k[1][i][1]); B.th = k[1][i][2]; B.om = k[1][i][3]; }); };
   function pose() {
     for (const B of bodies) { point(B.a, B.at); orient(B);
-      if (B.kind === 'swing') { v1.copy(B.pivot).applyQuaternion(B.q); v2.copy(B.pivot).sub(v1); M1.makeRotationFromQuaternion(B.q).setPosition(v2); B.objs.forEach(({ o, m }) => { M2.multiplyMatrices(M1, m); if (o.matrixAutoUpdate) M2.decompose(o.position, o.quaternion, o.scale); o.matrix.copy(M2); o.matrixWorldNeedsUpdate = true; }); }
+      if (B.kind === 'swing') { v1.copy(B.pivot).applyQuaternion(B.q); v2.copy(B.at).sub(v1); M1.makeRotationFromQuaternion(B.q).setPosition(v2); B.objs.forEach(({ o, m }) => { M2.multiplyMatrices(M1, m); if (o.matrixAutoUpdate) M2.decompose(o.position, o.quaternion, o.scale); o.matrix.copy(M2); o.matrixWorldNeedsUpdate = true; }); }
       else { B.obj.position.copy(B.at); B.obj.quaternion.copy(B.q); } }
     for (const R of ropes) R.pose && R.pose(R);
     for (const r of riders) { at(r.rope, r.i, r.f, r.obj.position); frameAt(r.rope, r.i, r.f, r.obj.quaternion); }

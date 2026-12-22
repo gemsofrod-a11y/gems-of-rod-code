@@ -12,7 +12,7 @@ export function gemSeats(parts) {
   const out = [];
   for (const p of parts) {
     if (p.kind !== 'gem') continue;
-    const u = p.mesh.geometry.userData || {}; if (!u.w) continue;
+    const u = p.mesh.geometry.userData || {}; if (!u.w || /^perle:d/.test(p.tag)) continue;   // perle d'une pendante : enfilée sur son clou, pas de siège
     p.mesh.updateWorldMatrix(true, false);
     const M = p.mesh.matrixWorld.clone(), c = new THREE.Vector3().setFromMatrixPosition(M);
     const ax = new THREE.Vector3().setFromMatrixColumn(M, 0).normalize(), az = new THREE.Vector3().setFromMatrixColumn(M, 2).normalize();

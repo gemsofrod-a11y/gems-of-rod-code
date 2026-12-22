@@ -362,6 +362,7 @@ class EditorModel(start: Project) {
         selTag.startsWith("chaton:main") -> "chaton"
         selTag.startsWith("chaton:") -> "side"
         selTag == "gravure" || selTag.endsWith(":signet") -> "face"
+        dropIndex != null -> "drop"                            // étage d'une boucle pendante
         selTag.startsWith("hoop") -> "hoop"                    // rang de pierres de la créole
         ring.hoopCfg != null && selTag.contains("charm") -> "charm"
         selTag.startsWith("prong:") -> "prong"                // griffe du chaton central ou d'un chaton ajouté
@@ -376,6 +377,8 @@ class EditorModel(start: Project) {
         selTag == "plateau" -> "plateau"
         else -> "other"
     }
+    /** Étage touché d'une boucle pendante (« …:d2c0… »), ou null. */
+    val dropIndex: Int? get() = if (ring.dropCfg == null) null else Regex(":d(\\d+)c\\d").find(selTag)?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it < ring.dropTiers().size }
     val elemIndex: Int get() = if (selTag.startsWith("elem:")) (selTag.removePrefix("elem:").substringBefore(':').toIntOrNull() ?: 0) - 1 else -1
     val sideIndex: Int get() = (Regex("side(\\d+)").find(selTag)?.groupValues?.get(1)?.toIntOrNull() ?: 0) - 1
     /** Décalage X/Y/Z (mm) et rotation X/Y/Z (degrés, null si l'élément ne tourne pas) de la cible du gizmo. */
@@ -819,6 +822,7 @@ private fun ThickPanel(m: EditorModel) {
         m.selKind == "low" -> { SelBar(m, tr("Épaisseur du rail bas")); ValueSlider(tr("Diamètre du rail bas"), 2 * m.hNum("lowRailR", 0.32), 0.4..1.6, tr("mm Ø")) { m.hSet("lowRailR", it / 2) }; return }
         m.selKind == "elem" -> { SelBar(m, tr("Épaisseur du métal du motif")); ElementThick(m, m.elemIndex); return }
         m.selKind == "side" -> { SelBar(m, tr("Épaisseur du chaton ajouté")); ValueSlider(tr("Diamètre des griffes"), 2 * m.hNum("prongR", 0.36), 0.6..1.4, tr("mm Ø")) { m.hSet("prongR", it / 2) }; ChatonParts(m, top = true, low = true); return }
+        r.dropCfg != null -> { SelBar(m, tr("Boucles pendantes")); DropTiersNote(); return }
         r.hoopCfg != null -> { SelBar(m, tr("Épaisseur de la créole")); ValueSlider(tr("Épaisseur"), r.numAt("hoop.thick", 1.7), 1.0..6.0, "mm", 1, step = 0.1) { m.edit(r.hoopSet("thick", it)) }; return }
         m.selKind == "shank" -> {
             SelBar(m, tr("Épaisseur du corps"))
@@ -842,6 +846,7 @@ private fun BendPanel(m: EditorModel) {
         m.selKind == "elem" -> { SelBar(m, tr("Inclinaison du motif")); ElementTilt(m, m.elemIndex); return }
         m.selKind == "side" -> { SelBar(m, tr("Courbure des griffes du chaton ajouté")); ValueSlider(tr("Courbure des griffes (pétale)"), m.hNum("bend", 0.0), 0.0..0.8, "mm") { m.hSet("bend", it) }; return }
     }
+    if (r.dropCfg != null) { SelBar(m, tr("Boucles pendantes")); DropTiersNote(); return }
     if (r.hoopCfg != null) { SelBar(m, tr("Forme de la créole")); ValueSlider(tr("Allongement"), r.numAt("hoop.ratio", 1.0), 0.8..2.4, "×", step = 0.05) { v -> m.edit(r.hoopSet("ratio", v).let { if (r.at("hoop.shape") == "rond") it.hoopSet("shape", "ovale") else it }) }; return }
     SelBar(m, if (m.selKind == "shank") tr("Courbure du corps") else tr("Touchez une griffe ou un motif pour le courber seul"))
     ValueSlider(tr("Courbure du corps (en S)"), r.num("shankBend", 0.0), -3.0..3.0, "mm", hint = tr("Courbe douce sur tout le tour, le sommet reste sous la tête")) { m.edit(r.with("shankBend", it)) }
@@ -852,7 +857,7 @@ private fun BendPanel(m: EditorModel) {
 private fun MeasurePanel(m: EditorModel, s: EngineState, onPicker: (String) -> Unit) {
     val size = m.ring.num("size", 54.0); val rr = m.ring
     val sizeRows = when (rr.jewel) {
-        "pendentif" -> emptyList()
+        "pendentif", "boucle" -> emptyList()
         "jonc", "creole" -> listOf(tr("Diamètre intérieur") to tr("{0} mm", fmt(rr.num("innerD", 60.0), 1))) + (if (rr.jewel == "jonc") listOf(tr("Tour de poignet") to tr("≈ {0} mm", fmt(rr.num("innerD", 60.0) * Math.PI, 0))) else emptyList())
         else -> listOf(tr("Diamètre intérieur") to tr("{0} mm", fmt(RingSizes.diameterMm(size))), tr("Tour de doigt") to tr("{0} mm (FR {1} · US {2} · UK {3})", fmt(size, 1), fmt(size, 1), RingSizes.usLabel(size), RingSizes.uk(size)))
     }

@@ -5,6 +5,7 @@
 // Chaque pièce est rangée dans `parts` ; checkLinks() vérifie ensuite sur les maillages réels
 // que tout se touche. Unités mm. Axe du doigt = Z, sommet de la bague = +Y.
 import * as THREE from 'three';
+import { buildDrop } from './drop.js';
 import { MeshBVH } from 'three-mesh-bvh';
 import { cutById, gemGeometry, byAngle, supportPoint, centered } from './cuts.js';
 import { gemById, gemMaterial, gemObject } from './gems.js';
@@ -338,7 +339,7 @@ function chaton(P, mats, add) {
 export function headGroup(o, mats) {
   const t = o.t || 0, setting = o.setting || 'griffes', inv = setting === 'invisible';
   const S = stoneInfo(inv ? 'princesse' : (o.cut || 'rond'), o.w || 3), pd = inv ? S.pav / 3 : S.pav, d = (S.w + S.L) / 2;
-  const lowRr = 0.32 + t / 2, lowY = lowRr, girdleY = lowY + pd + 0.15;   // profil bas (boucles d’oreilles) : pointe du pavillon dans le rail bas
+  const lowRr = 0.32 + t / 2, lowY = lowRr, flat = pd < 0.15 * d && S.cut.style !== 'pearl', girdleY = lowY + pd + (flat ? 1.2 : 0.15);   // fond plat (cabochon) : les griffes montent dehors, jamais à travers la pierre
   const outline = byAngle(S.poly, 64).map(p => new THREE.Vector3(p[0] * S.w / 2, 0, p[1] * S.L / 2));
   const bezel = ['clos', 'clos-ras', 'invisible'].includes(setting), e = Math.max(0.4, 0.06 * d) * (setting === 'clos-ras' ? 1.6 : 1);
   const hd = o.haloStone || Math.max(0.8, Math.min(1.6, d * 0.22)), haloTube = 0.45 * hd + t / 2, halos = [];
@@ -349,7 +350,7 @@ export function headGroup(o, mats) {
   const group = new THREE.Group(), stones = [];
   const add = (obj, stage, kind, name, tag) => { obj.traverse(m => { if (m.isMesh) { m.userData.kind = kind; m.userData.name = name; m.userData.tag = tag; } }); group.add(obj); };
   const P = { id: o.id || 'el', stage: 1, label: o.label || 'Chaton', S, gem: o.gem || 'diamant', setting, prongs: o.prongs || 4, girdleY, lowY,
-    lowR: Math.max(0.35, Math.min(S.w, S.L) * 0.22 * ((o.H || {}).bottom || 1)), railY: girdleY - 0.45 * pd, outline, halos, haloTube, t, H: o.H || {}, top: 0, e };
+    lowR: Math.max(0.35, Math.min(S.w, S.L) * (flat ? 0.42 : 0.22) * ((o.H || {}).bottom || 1)), railY: girdleY - (flat ? 0.75 : 0.45 * pd), outline, halos, haloTube, t, H: flat ? { ...(o.H || {}), top: 1.24 * ((o.H || {}).top || 1) } : o.H || {}, top: 0, e };
   stones.push(...chaton(P, mats, add));
   // halo : petites pierres sur chaque siège, grain entre deux pierres (comme sur la bague)
   if (halos.length) {
@@ -792,7 +793,8 @@ export function buildRing(cfg0, mats) {
   // ---------- Boucles d'oreilles (phase 3, 01/12/2026 : puces, dormeuses, pendantes ; créole ornée plus bas) ----------
   // Repère du pendentif : face vers +Y, haut vers −Z. Le chaton (pierre au choix) est la pièce principale ; l'attache se soude
   // au cadre (rail bas pour la tige d'une puce, haut du cadre pour un crochet ou une pendante). Une paire : quantité 2.
-  if (earring && cfg.stage >= ST.shank) {
+  const dropped = earring && cfg.drop && cfg.stage >= ST.shank ? buildDrop(cfg, mats, hoopCtx) : null;   // pendante à étages articulés (drop.js)
+  if (earring && !cfg.drop && cfg.stage >= ST.shank) {
     const Eo = cfg.earring || {}, type = Eo.type || 'puce', wr = Math.max(0.35, (Eo.wire || 0.8) / 2);
     target = head;
     const L = v => v.clone().sub(G.off), fit = (mesh, name) => add(mesh, ST.shank, 'metal', name, 'shank:attache');
@@ -1189,7 +1191,7 @@ export function buildRing(cfg0, mats) {
     return true;
   };
   group.updateMatrixWorld(true);
-  return { group, parts, stones, G, head, headR, mode, hollowed, redoCalque, hoop: hoop && hoop.info, castPieces: hoop ? () => hoop.castPieces(parts) : null, splitGap: style === 'fendu' ? 2 * G.outline.reduce((m, q) => Math.max(m, Math.abs(q.z)), 0) * 0.82 : 0 };
+  return { group, parts, stones, G, head, headR, mode, hollowed, redoCalque, hoop: hoop && hoop.info, castPieces: hoop ? () => hoop.castPieces(parts) : dropped ? dropped.castPieces : null, drop: dropped && dropped.info, dropUnits: dropped && dropped.units, splitGap: style === 'fendu' ? 2 * G.outline.reduce((m, q) => Math.max(m, Math.abs(q.z)), 0) * 0.82 : 0 };
 }
 // ---------- Contrôle des liaisons (sur les maillages réels) ----------
 function worldBVH(mesh) {

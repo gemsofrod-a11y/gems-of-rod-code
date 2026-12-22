@@ -34,5 +34,9 @@ for (const kind of ['gland', 'medaille', 'cadenas', 'cabochon', 'grappe', 'pampi
 shake('pierre pendante', ear([{ at: 'lobe1', type: 'pendant', gem: 'saphir', cut: 'poire', size: 5 }]));
 shake('pendentif', { jewel: 'pendentif' }); shake('boucle pendante', { jewel: 'boucle', earring: { type: 'pendante' } }); shake('dormeuse', { jewel: 'boucle', earring: { type: 'dormeuse' } });
 shake('créole à breloque', { jewel: 'creole', noHead: true, innerD: 16, shankStyle: 'droit', profile: 'rond', charm: { on: true, d: 4 } });
+const drop = (back, ...tiers) => ({ mode: 'libre', jewel: 'boucle', noHead: true, drop: { back, tiers } });
+for (const back of ['puce', 'crochet', 'dormeuse']) shake(`pendante ${back} trois pierres`, drop(back, { type: 'pierre', d: 4 }, { type: 'pierre', d: 5 }, { type: 'pierre', d: 7, cut: 'poire', link: 'chaine', len: 8 }));
+shake('pendante lustre', drop('puce', { type: 'pierre', d: 5 }, { type: 'lustre', n: 5, w: 18, node: 2 }, { type: 'pierre', d: 4, cut: 'poire', link: 'chaine', len: 4, pattern: 'v', step: 3 }));
+shake('pendante cadre', drop('dormeuse', { type: 'cadre', shape: 'goutte', d: 20, w: 0.7, inner: 5, cut: 'poire' }, { type: 'perle', d: 7, link: 'tige', len: 9 }));
 shake('collier', { jewel: 'collier', necklace: { dangles: { count: 5 }, swags: {}, items: [{ type: 'medaille', row: 0, s: 20, len: 0 }, { type: 'gland', row: 0, s: 40, len: 5 }] } });
 bad.forEach(b => console.log('✗', b)); console.log(`${n} bijoux secoués, ${bad.length} anomalie(s)`); process.exit(bad.length ? 1 : 0);

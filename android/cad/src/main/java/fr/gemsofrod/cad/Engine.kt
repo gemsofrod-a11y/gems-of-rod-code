@@ -47,6 +47,7 @@ data class EngineState(
     val ear: fr.gemsofrod.cad.ui.EarInfo? = null,
     /** Créole (22/12/2026) : pierres posées, maximum et écart réel de chaque rang, cotes hors tout. */
     val hoop: fr.gemsofrod.cad.ui.HoopInfo? = null,
+    val drop: fr.gemsofrod.cad.ui.DropInfo? = null,
 )
 
 /** Collier : lignes de nomenclature (élément, description, quantité), poids des perles, encombrement. */
@@ -140,7 +141,7 @@ class EngineBridge(private val engine: Engine) {
                 prongChoices = o.optJSONObject("prongs")?.optJSONArray("choices")?.let { a -> (0 until a.length()).map { a.getInt(it) } } ?: emptyList(),
                 gemGap = if (o.isNull("gemGap") || !o.has("gemGap")) null else o.optDouble("gemGap"), gemCollisions = o.optInt("gemCollisions"), gemCuts = GemCut.list(o.optJSONArray("gemCuts")),
                 thickMin = o.optJSONObject("thickness")?.let { t -> if (t.isNull("min")) null else t.optDouble("min") }, thickShare = o.optJSONObject("thickness")?.optDouble("thinShare") ?: 0.0,
-                hollowed = o.optInt("hollowed"), necklace = NeckInfo.parse(o.optJSONObject("necklace")), ear = fr.gemsofrod.cad.ui.EarInfo.parse(o.optJSONObject("ear")), hoop = fr.gemsofrod.cad.ui.HoopInfo.parse(o.optJSONObject("hoop")),
+                hollowed = o.optInt("hollowed"), necklace = NeckInfo.parse(o.optJSONObject("necklace")), ear = fr.gemsofrod.cad.ui.EarInfo.parse(o.optJSONObject("ear")), hoop = fr.gemsofrod.cad.ui.HoopInfo.parse(o.optJSONObject("hoop")), drop = fr.gemsofrod.cad.ui.DropInfo.parse(o.optJSONObject("drop")),
             )
         }
         fun parseReport(o: JSONObject) = Report(

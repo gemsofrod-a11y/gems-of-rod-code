@@ -302,6 +302,14 @@ russe, italien, portugais et néerlandais, nommés `<langue>-<écran>.png`) (voi
   apparaît comme un émail sombre affleurant. Le STL, lui, est toujours gravé.
 - La briolette se monte en pendentif : dans une bague, elle est remplacée par la poire.
 
+## Boucles pendantes (22/12/2026)
+
+`cfg.drop = { back, hook, wire, tiers: [...] }`, construit par `engine/src/drop.js`, réglé dans `ui/Drop.kt`.
+Un étage : `type` (pierre, perle, bille, motif, cadre, barrette, lustre), `d`, `cut`, `gem`, `setting`, `halo`,
+`link` (anneau, chaine, tige) et `len` ; sous une barrette ou un lustre, `pattern` et `step` règlent les longueurs.
+Le moteur renvoie `drop.tiers[]` (nombre, écart réel, largeur, hauteur) et `castPieces()` : une pièce à couler par étage.
+Contrôles : `node scripts/parts.mjs test-drop.mjs` et `KIND=drop node scripts/fuzz.mjs 40 <graine>`.
+
 ## Créoles (22/12/2026)
 
 `cfg.hoop` → `engine/src/hoop.js` : courbe intérieure (ronde, ovale, goutte, carrée, trombone) échantillonnée à pas

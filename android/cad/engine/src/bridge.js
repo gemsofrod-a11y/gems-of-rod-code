@@ -69,6 +69,7 @@ function rebuild({ check = true } = {}) {
     size: [sz.x, sz.y, sz.z], headWidth: cfg.noHead ? 0 : 2 * G.outerR, headHeight: box.max.y - G.rin,
     prongs: prongPlan(G.S.cut.id, cfg.setting, cfg.prongs), hollowed: ring.hollowed || 0 };
   if (ring.necklace) { const R = ring.report(); Object.assign(state, { headWidth: R.width, headHeight: R.drop, necklace: { lines: R.lines, lengths: R.lengths, width: R.width, drop: R.drop, beads: R.beads, rows: R.rows } }); }
+  if (ring.drop) Object.assign(state, { drop: ring.drop, headWidth: 0, headHeight: ring.drop.length });
   if (ring.hoop) Object.assign(state, { hoop: ring.hoop, headWidth: 0, headHeight: sz.y });
   if (ring.ear) { const R = ring.report(); Object.assign(state, { headWidth: sz.x, headHeight: sz.y, ear: { lines: R.lines, holes: R.holes, chains: R.chains } }); }
   controls.maxDistance = ring.necklace ? 900 : ring.ear ? 320 : 140; camera.far = ring.necklace ? 4000 : 500; camera.updateProjectionMatrix();
@@ -494,7 +495,8 @@ function castMetal(o = {}) {
   const list = castSolids(manifold, ring, ps => metalSolid({ only: ps }), seats ? (u, src) => cutSeats(manifold, u, gemSeats(ring.parts), pred => { const ps = src.filter(q => q.kind === 'metal' && pred(q.tag)); return ps.length ? metalSolid({ only: ps }) : null; }) : null);
   const cast = list.map(c => c.name); let u = castLayout(manifold, list);
   if (o.shrink) { const k = 1 + o.shrink, v = u.scale([k, k, k]); free(u); u = v; }
-  return { u, extra: cast.length - 1, cast };
+  const by = new Map(); cast.forEach(n => by.set(n, (by.get(n) || 0) + 1));   // pièces identiques regroupées : « Étage 3 × 5 »
+  return { u, extra: cast.length - 1, cast: [...by].map(([n, k]) => k > 1 ? `${n} × ${k}` : n) };
 }
 function solidToStl(u) {
   const mesh = u.getMesh(), vp = mesh.vertProperties, tv = mesh.triVerts, nt = tv.length / 3, np = mesh.numProp;

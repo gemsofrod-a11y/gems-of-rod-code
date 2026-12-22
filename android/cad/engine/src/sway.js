@@ -13,6 +13,13 @@ export function swayWorld(ring, cfg) {
   const boxOf = ps => { const b = new THREE.Box3(); ps.forEach(p => b.expandByObject(p.mesh)); return b; };
   const objsOf = ps => [...new Set(ps.map(p => top(p.mesh)).filter(Boolean))];
   const flat = cfg.jewel === 'pendentif' || cfg.jewel === 'dessin' || cfg.jewel === 'boucle';
+  if (ring.dropUnits) {                              // pendante articulée : chaque étage balance sous celui du dessus
+    if (!ring.dropUnits.length) return null;
+    const W = makeWorld(null, V(0, 0, 1)), U = ring.dropUnits, own = new Map(U.map(u => [u, new THREE.Box3().setFromObject(u.h)])), sub = new Map(U.map(u => [u, own.get(u).clone()])), B = new Map();
+    for (let i = U.length - 1; i >= 0; i--) if (U[i].parent) sub.get(U[i].parent).union(sub.get(U[i]));
+    for (const u of U) { const b = sub.get(u); B.set(u, W.swing({ key: u.key, objs: [u.h], pivot: u.pivot, com: V(u.pivot.x, u.pivot.y, Math.max(u.pivot.z + 2, (b.min.z + 2 * b.max.z) / 3)), on: u.parent ? B.get(u.parent) : null })); }
+    W.centre = V(0, -60, -40); return W;
+  }
   if (flat) {                                        // face vers +Y, haut vers −Z
     const hook = parts.filter(p => p.tag === (cfg.jewel === 'boucle' ? 'shank:attache' : 'shank:bail'));
     if (!hook.length || (cfg.jewel === 'boucle' && !['pendante', 'dormeuse'].includes(cfg.earring?.type))) return null;

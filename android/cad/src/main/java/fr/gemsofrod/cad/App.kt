@@ -29,7 +29,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
+import fr.gemsofrod.cad.ui.dropTiers
 import fr.gemsofrod.cad.ui.hoopRows
+import fr.gemsofrod.cad.ui.withDropTiers
 import fr.gemsofrod.cad.ui.withHoopRows
 import fr.gemsofrod.cad.ui.C
 import fr.gemsofrod.cad.ui.earChains
@@ -295,6 +297,15 @@ fun StudioCaoApp(engine: Engine, store: ProjectStore, catalog: Catalog, demo: St
                         m.edit(if (i == null) m.ring.with("charm", n) else m.ring.withHoopRows(m.ring.hoopRows().mapIndexed { k, x -> if (k == i) n else x })); picker = null
                     }
                 }
+                picker?.startsWith("drop:") == true && m != null -> {
+                    // boucle pendante : « drop:<gem|cut|motif>:<étage>:<clé> »
+                    val (kind, target, key) = picker!!.removePrefix("drop:").split(':'); val i = target.toIntOrNull() ?: 0; val o = m.ring.dropTiers().getOrNull(i)
+                    PickerScreen(if (kind == "motif") "breloque" else kind, catalog, o?.optString(key, "") ?: "", onBack = { picker = null }) { id ->
+                        val n = org.json.JSONObject(o?.toString() ?: "{}").put(key, id)
+                        if (kind == "gem" && key == "gem") { val g = catalog.gem(id); if (g.look != "facet" && catalog.cut(n.optString("cut", "rond")).style !in listOf("cabochon", "pearl")) n.put("cut", g.cut) }
+                        m.edit(m.ring.withDropTiers(m.ring.dropTiers().mapIndexed { k, x -> if (k == i) n else x })); picker = null
+                    }
+                }
                 picker?.startsWith("ear:") == true && m != null -> {
                     // oreille : « ear:<gem|cut>:<trou>.<chemin dans le bijou> » (pierre ou taille d'un bijou, ou d'un élément de création libre)
                     val kind = picker!!.removePrefix("ear:").substringBefore(':'); val path = picker!!.substringAfter("ear:").substringAfter(':')
@@ -446,6 +457,8 @@ private fun demoProject(d: String): Project {
         // phase 3 (01/12/2026) : boucles d'oreilles pendantes, créole ornée d'une breloque
         "boucle" -> Ring.earring().with("halo", 1).with("cut", "poire").with("gem", "emeraude").with("center", 6.0).with("earring", org.json.JSONObject().put("type", "pendante").put("len", 8.0))
         "creole-ornee", "creole-rapport" -> fr.gemsofrod.cad.ui.HOOP_MODELS.first { it.first == "breloque" }.third
+        "pendante", "pendante-etages", "pendante-rapport" -> fr.gemsofrod.cad.ui.DROP_MODELS.first { it.first == "lustre" }.third
+        "pendante-goutte" -> fr.gemsofrod.cad.ui.DROP_MODELS.first().third
         "creole", "creole-pierres" -> Ring.hoop()
         "creole-goutte", "creole-dormeuse", "creole-devant", "creole-dedans" -> fr.gemsofrod.cad.ui.HOOP_MODELS.first { it.first == d.removePrefix("creole-") }.third
         // phase 4 (01/12/2026) : bracelets
@@ -573,7 +586,7 @@ private fun demoProject(d: String): Project {
     }
     val name = when { d.startsWith("oreille") -> tr("Oreille constellation"); d.startsWith("collier-libre") || d == "collier-deplacer" || d == "collier-pont" -> tr("Collier Bohème"); d.startsWith("collier") -> tr("Collier Chapelet"); d.startsWith("chevaliere") || d.startsWith("gravure") || d == "epaisseurs" || d == "image-gravee" || d == "pave-plateau" -> tr("Chevalière Monogramme"); d.startsWith("libre") -> tr("Jardin d’or"); d == "marquise" || d == "metaux" -> tr("Création libre"); else -> tr("Halo Céleste") }
     return Project(name = name, client = if (d.startsWith("chevaliere") || d.startsWith("gravure")) tr("M. R.") else tr("Mme L."), ring = ring, stage = when (d) {
-        "creole", "chaton", "couronne", "interactions", "selection", "chevaliere-plateau", "tulipe" -> 1; "corps", "courbure", "libre", "libre-catalogue", "libre-motif", "chaton-ajoute", "chaton-railbas", "marquise", "metaux", "chevaliere-corps", "epaisseurs", "pendentif", "belieres", "tresse", "dessin", "dessin-metal", "dessin-metal-rendu", "boucle", "cadre-coeur", "collier-festons", "collier-libre", "collier-deplacer", "collier-pont", "oreille-bijoux", "oreille-industriel", "oreille-anneaux", "oreille-libre", "oreille-chaines", "oreille-cascade", "oreille-manchette", "oreille-creation", "oreille-chaines-libres", "oreille-deplacer", "oreille-chaine-arriere", "oreille-pieces", "oreille-ajouter", "metal-coupe" -> 2; "collier", "collier-perles", "collier-nombre", "oreille", "oreille-percer" -> 1; else -> 3 })
+        "pendante", "creole", "chaton", "couronne", "interactions", "selection", "chevaliere-plateau", "tulipe" -> 1; "corps", "courbure", "libre", "libre-catalogue", "libre-motif", "chaton-ajoute", "chaton-railbas", "marquise", "metaux", "chevaliere-corps", "epaisseurs", "pendante-etages", "pendante-goutte", "pendentif", "belieres", "tresse", "dessin", "dessin-metal", "dessin-metal-rendu", "boucle", "cadre-coeur", "collier-festons", "collier-libre", "collier-deplacer", "collier-pont", "oreille-bijoux", "oreille-industriel", "oreille-anneaux", "oreille-libre", "oreille-chaines", "oreille-cascade", "oreille-manchette", "oreille-creation", "oreille-chaines-libres", "oreille-deplacer", "oreille-chaine-arriere", "oreille-pieces", "oreille-ajouter", "metal-coupe" -> 2; "collier", "collier-perles", "collier-nombre", "oreille", "oreille-percer" -> 1; else -> 3 })
 }
 private fun demoSetup(m: EditorModel, d: String) {
     when (d) {

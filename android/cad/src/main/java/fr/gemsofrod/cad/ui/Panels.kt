@@ -66,9 +66,9 @@ internal fun StagePanel(m: EditorModel, cat: Catalog, state: EngineState, onPick
         "chevaliere" to 1 -> PlateauPanel(m, cat)
         "chevaliere" to 2 -> { SignetBody(m, cat); CorpsPanel(m, cat, onPicker, withSides = false, state = state) }
         "chevaliere" to 3 -> { FacePanel(m, cat, onPicker); EngravePanel(m, cat, onPicker); OrnamentStones(m, cat, onPicker); ElementsPanel(m, cat, withChatons = false, onPicker) }
-        "libre" to 1 -> if (m.ring.jewel == "creole") HoopPanel(m, cat, state, onPicker) else if (m.ring.jewel == "jonc") BraceletPanel(m, cat, onPicker, state) else { Text(tr("Commencez par l’anneau : style, profil, tour de doigt. Les éléments se posent dessus à l’étape suivante."), color = C.text2, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp)); CorpsPanel(m, cat, onPicker, withSides = false, state = state) }
-        "libre" to 2 -> ElementsPanel(m, cat, withChatons = true, onPicker)
-        "libre" to 3 -> if (m.ring.jewel == "creole" && m.ring.hoopCfg != null) { HoopRowsPanel(m, cat, state, onPicker); HoopCharmPanel(m, cat, onPicker); OrnamentStones(m, cat, onPicker); EngravePanel(m, cat, onPicker) }
+        "libre" to 1 -> if (m.ring.dropCfg != null) DropPanel(m, cat, state) else if (m.ring.jewel == "creole") HoopPanel(m, cat, state, onPicker) else if (m.ring.jewel == "jonc") BraceletPanel(m, cat, onPicker, state) else { Text(tr("Commencez par l’anneau : style, profil, tour de doigt. Les éléments se posent dessus à l’étape suivante."), color = C.text2, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp)); CorpsPanel(m, cat, onPicker, withSides = false, state = state) }
+        "libre" to 2 -> if (m.ring.dropCfg != null) DropTiersPanel(m, cat, state, onPicker) else ElementsPanel(m, cat, withChatons = true, onPicker)
+        "libre" to 3 -> if (m.ring.dropCfg != null) EngravePanel(m, cat, onPicker) else if (m.ring.jewel == "creole" && m.ring.hoopCfg != null) { HoopRowsPanel(m, cat, state, onPicker); HoopCharmPanel(m, cat, onPicker); OrnamentStones(m, cat, onPicker); EngravePanel(m, cat, onPicker) }
             else { if (m.ring.jewel == "creole") CharmPanel(m, cat); OrnamentStones(m, cat, onPicker); EngravePanel(m, cat, onPicker); Label(tr("Pavé automatique (facultatif)")); DecorPanel(m, cat, onPicker) }
         "bague" to 1 -> if (m.ring.jewel == "pendentif") PendantMainPanel(m, cat, state, onPicker) else ChatonPanel(m, cat, state, onPicker)
         "bague" to 2 -> if (m.ring.jewel == "pendentif") { BailPanel(m); if (m.ring.at("medal.on") != true) FramePanel(m) } else if (m.ring.jewel == "boucle") EarringPanel(m, cat) else CorpsPanel(m, cat, onPicker, state = state)
@@ -90,7 +90,7 @@ internal fun SelectionPanel(m: EditorModel, cat: Catalog, state: EngineState, on
         "side" -> tr("Chaton ajouté sur le corps")
         else -> tr("Élément sélectionné")
     })
-    if (m.chatonOfSelection != null) Row(Modifier.padding(bottom = 6.dp)) { Chip(tr("Sélectionner tout le chaton"), false) { m.widen() } }
+    if (m.chatonOfSelection != null && m.selKind != "drop") Row(Modifier.padding(bottom = 6.dp)) { Chip(tr("Sélectionner tout le chaton"), false) { m.widen() } }
     when (m.selKind) {
         "prong" -> {
             val p = m.prong ?: return
@@ -107,8 +107,9 @@ internal fun SelectionPanel(m: EditorModel, cat: Catalog, state: EngineState, on
             ValueSlider(tr("Ø pierres de halo"), r.num("haloStone", 1.3), 0.8..2.2, "mm") { m.edit(r.with("haloStone", it)) }
         }
         "hoop" -> HoopRowsPanel(m, cat, state, onPicker)
+        "drop" -> DropTiersPanel(m, cat, state, onPicker, m.dropIndex)
         "charm" -> HoopCharmPanel(m, cat, onPicker)
-        "shank" -> if (r.hoopCfg != null) HoopPanel(m, cat, state, onPicker) else {
+        "shank" -> if (r.dropCfg != null) DropPanel(m, cat, state) else if (r.hoopCfg != null) HoopPanel(m, cat, state, onPicker) else {
             Label(tr("Profil")); Chips(cat.profiles.map { it.id to it.label }, r.str("profile", "confort")) { m.edit(r.with("profile", it)) }
             ValueSlider(tr("Largeur dessous"), r.num("bottomW", 2.2), 1.4..4.5, "mm") { m.edit(r.with("bottomW", it)) }
             ValueSlider(tr("Largeur sous la tête"), r.num("topW", 1.7), 1.2..4.5, "mm") { m.edit(r.with("topW", it)) }
@@ -497,7 +498,7 @@ internal fun EarringPanel(m: EditorModel, cat: Catalog) {
     val r = m.ring; val e = r.json().optJSONObject("earring") ?: JSONObject(); val type = e.optString("type", "puce")
     fun set(key: String, v: Any?) = m.edit(r.with("earring", JSONObject(e.toString()).also { if (v == null) it.remove(key) else it.put(key, v) }))
     Label(tr("Attache"))
-    Chips(listOf("puce" to tr("Puce"), "dormeuse" to tr("Dormeuse"), "pendante" to tr("Pendante")), type) { set("type", it) }
+    Chips(listOf("puce" to tr("Puce"), "dormeuse" to tr("Dormeuse"), "pendante" to tr("Pendante")), type) { if (it == "pendante") { m.pick("", ""); m.edit(dropFrom(r)) } else set("type", it) }   // pendante : étages articulés (Drop.kt)
     Text(when (type) {
         "puce" -> tr("Tige Ø 0,8 × 11 mm soudée sur une pastille sous le chaton ; la poussette est un apprêt du commerce.")
         "dormeuse" -> tr("Crochet qui passe dans l’oreille et redescend derrière ; fermoir à levier en option.")
