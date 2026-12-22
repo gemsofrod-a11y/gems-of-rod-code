@@ -20,12 +20,20 @@ import java.time.Duration
  */
 fun prepareScreenCapture() {
     ShadowChoreographer.setPaused(true)
-    ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
+    ShadowChoreographer.setFrameDelay(Duration.ofMillis(FRAME_MS))
     PhotoCache.decodeSynchronously = true
 }
 
-/** Laisse passer [millis] millisecondes d'animation. */
-fun advance(millis: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(millis))
+private const val FRAME_MS = 16L
+
+/**
+ * Laisse passer [millis] millisecondes d'animation, image par image : une
+ * avance d'un seul bloc ne produirait qu'une image, donc aucune animation.
+ */
+fun advance(millis: Long) {
+    val looper = shadowOf(Looper.getMainLooper())
+    repeat(((millis + FRAME_MS - 1) / FRAME_MS).toInt()) { looper.idleFor(Duration.ofMillis(FRAME_MS)) }
+}
 
 /** Met l'écran à la taille du téléphone simulé puis l'enregistre en PNG. */
 fun View.layoutToScreen() {
