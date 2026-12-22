@@ -1104,4 +1104,7 @@
     <string name="facet_zone_tip">Bom saber: uma lapidação redonda faz a luz atravessar todas as cores e mistura-as; uma lapidação alongada em degraus mantém-nas bem separadas.</string>
     <string name="facet_render_keep">Guardar estas cores com a minha lapidação</string>
     <string name="facet_render_kept">Cores guardadas com a lapidação</string>
+    <!-- Barre d'index au doigt (22/12/2026) -->
+    <string name="facet_ruler_hint">Deslize a barra: as facetas rodam</string>
+    <string name="facet_ruler_hint_start">Deslize a barra: índice inicial</string>
 </resources>

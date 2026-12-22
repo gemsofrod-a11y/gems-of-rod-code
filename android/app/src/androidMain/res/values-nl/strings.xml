@@ -1104,4 +1104,7 @@
     <string name="facet_zone_tip">Goed om te weten: een ronde slijpvorm laat het licht door alle kleuren gaan en mengt ze; een langwerpige trapslijpvorm houdt ze duidelijk gescheiden.</string>
     <string name="facet_render_keep">Deze kleuren bij mijn slijpvorm bewaren</string>
     <string name="facet_render_kept">Kleuren bewaard bij de slijpvorm</string>
+    <!-- Barre d'index au doigt (22/12/2026) -->
+    <string name="facet_ruler_hint">Verschuif de balk: de facetten draaien</string>
+    <string name="facet_ruler_hint_start">Verschuif de balk: beginindex</string>
 </resources>

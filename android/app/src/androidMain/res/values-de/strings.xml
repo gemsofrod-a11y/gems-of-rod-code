@@ -1104,4 +1104,7 @@
     <string name="facet_zone_tip">Gut zu wissen: Ein runder Schliff führt das Licht durch alle Farben und mischt sie; ein länglicher Treppenschliff hält sie klar getrennt.</string>
     <string name="facet_render_keep">Diese Farben mit meinem Schliff behalten</string>
     <string name="facet_render_kept">Farben mit dem Schliff gespeichert</string>
+    <!-- Barre d'index au doigt (22/12/2026) -->
+    <string name="facet_ruler_hint">Leiste ziehen: Die Facetten drehen sich</string>
+    <string name="facet_ruler_hint_start">Leiste ziehen: Startindex</string>
 </resources>

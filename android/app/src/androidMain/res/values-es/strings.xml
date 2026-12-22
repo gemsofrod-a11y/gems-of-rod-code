@@ -1104,4 +1104,7 @@
     <string name="facet_zone_tip">Bueno saberlo: una talla redonda hace que la luz atraviese todos los colores y los mezcla; una talla alargada escalonada los mantiene bien separados.</string>
     <string name="facet_render_keep">Guardar estos colores con mi talla</string>
     <string name="facet_render_kept">Colores guardados con la talla</string>
+    <!-- Barre d'index au doigt (22/12/2026) -->
+    <string name="facet_ruler_hint">Deslice la barra: las facetas giran</string>
+    <string name="facet_ruler_hint_start">Deslice la barra: índice inicial</string>
 </resources>

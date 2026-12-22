@@ -137,6 +137,8 @@ adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
 launch; sleep 6
 for i in 1 2 3 4 5 6 7 8; do tap_text "Atelier de facettage" && break; adb shell input swipe 360 1267 360 867 500; sleep 1; done
 sleep 5; tap_text "Brillant rond"; sleep 10; shot 27_atelier
+# barre d'index glissée au doigt : la dernière passe tourne, la pierre change
+rec_start v12_index 6; adb shell input swipe 560 215 330 215 1500; rec_stop; sleep 2; shot 27b_index_glisse
 tap_text "Rendu"; sleep 14; shot 28_rendu
 rec_start v11_rendu 7
 adb shell input swipe 200 450 520 520 900; adb shell input swipe 400 600 380 330 900

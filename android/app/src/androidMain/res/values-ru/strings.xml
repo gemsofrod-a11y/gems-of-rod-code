@@ -1104,4 +1104,7 @@
     <string name="facet_zone_tip">Полезно знать: в круглой огранке свет проходит через все цвета и смешивает их; удлинённая ступенчатая огранка сохраняет их раздельными.</string>
     <string name="facet_render_keep">Сохранить эти цвета с моей огранкой</string>
     <string name="facet_render_kept">Цвета сохранены с огранкой</string>
+    <!-- Barre d'index au doigt (22/12/2026) -->
+    <string name="facet_ruler_hint">Сдвиньте шкалу: грани повернутся</string>
+    <string name="facet_ruler_hint_start">Сдвиньте шкалу: начальный индекс</string>
 </resources>

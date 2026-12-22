@@ -1104,4 +1104,7 @@
     <string name="facet_zone_tip">须知：圆形切工会让光线穿过所有颜色并将其混合；长方形阶梯切工则能让颜色清晰分开。</string>
     <string name="facet_render_keep">将这些颜色与我的切工一起保存</string>
     <string name="facet_render_kept">颜色已与切工一起保存</string>
+    <!-- Barre d'index au doigt (22/12/2026) -->
+    <string name="facet_ruler_hint">滑动刻度条：刻面随之转动</string>
+    <string name="facet_ruler_hint_start">滑动刻度条：选择起始分度</string>
 </resources>

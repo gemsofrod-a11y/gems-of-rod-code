@@ -1104,4 +1104,7 @@
     <string name="facet_zone_tip">Da sapere: un taglio rotondo fa attraversare alla luce tutti i colori e li mescola; un taglio allungato a gradini li tiene ben separati.</string>
     <string name="facet_render_keep">Conserva questi colori con il mio taglio</string>
     <string name="facet_render_kept">Colori conservati con il taglio</string>
+    <!-- Barre d'index au doigt (22/12/2026) -->
+    <string name="facet_ruler_hint">Scorri la barra: le faccette girano</string>
+    <string name="facet_ruler_hint_start">Scorri la barra: indice di partenza</string>
 </resources>

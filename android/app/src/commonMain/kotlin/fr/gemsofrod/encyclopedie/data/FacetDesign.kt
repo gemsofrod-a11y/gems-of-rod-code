@@ -180,6 +180,10 @@ object FacetWheels {
         return out.sortedBy { it % wheel }
     }
 
+    /** La passe entière tournée de [teeth] dents de la roue. */
+    fun shift(indices: List<Int>, teeth: Int, wheel: Int): List<Int> =
+        indices.map { normalize(it + teeth, wheel) }.sortedBy { it % wheel }
+
     /** Symétries qui tombent juste sur la roue donnée. */
     fun symmetriesFor(wheel: Int): List<Int> =
         listOf(1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24, 32).filter { wheel % it == 0 }

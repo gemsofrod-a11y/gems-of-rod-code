@@ -1104,4 +1104,7 @@
     <string name="facet_zone_tip">Good to know: a round cut sends light through every colour and blends them; an elongated step cut keeps them clearly apart.</string>
     <string name="facet_render_keep">Keep these colours with my cut</string>
     <string name="facet_render_kept">Colours kept with the cut</string>
+    <!-- Barre d'index au doigt (22/12/2026) -->
+    <string name="facet_ruler_hint">Slide the bar: the facets turn</string>
+    <string name="facet_ruler_hint_start">Slide the bar: starting index</string>
 </resources>

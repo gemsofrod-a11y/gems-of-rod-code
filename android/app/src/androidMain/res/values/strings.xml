@@ -1104,4 +1104,7 @@
     <string name="facet_zone_tip">À savoir : une taille ronde fait traverser toutes les couleurs à la lumière et les mélange ; une taille allongée à degrés les garde bien séparées.</string>
     <string name="facet_render_keep">Garder ces couleurs avec ma taille</string>
     <string name="facet_render_kept">Couleurs gardées avec la taille</string>
+    <!-- Barre d'index au doigt (22/12/2026) -->
+    <string name="facet_ruler_hint">Glissez la barre : les facettes tournent</string>
+    <string name="facet_ruler_hint_start">Glissez la barre : index de départ</string>
 </resources>

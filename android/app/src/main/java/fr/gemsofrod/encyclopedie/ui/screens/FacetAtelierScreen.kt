@@ -14,6 +14,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import kotlin.math.roundToInt
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.graphics.Path
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -464,7 +471,10 @@ internal fun FacetDesignScreen(
     BackHandler(enabled = draft != null) { draft = null }
 
     // ce qu'on montre : la taille, ou l'aperçu de la passe en cours de coupe
-    val shown = remember(design, draft) {
+    var turning by remember { mutableStateOf<Pair<Int, FacetTier>?>(null) } // passe tournée au doigt sur la barre d'index
+    var firstIndex by remember { mutableIntStateOf(0) } // index de la première passe, choisi sur la barre avant de couper
+    val shown = remember(design, draft, turning) {
+        turning?.let { (i, t) -> return@remember design.copy(tiers = design.tiers.mapIndexed { k, old -> if (k == i) t else old }) }
         val d = draft ?: return@remember design
         val tiers = design.tiers.toMutableList()
         if (d.index != null) tiers[d.index] = d.tier else tiers.add(d.tier)
@@ -507,8 +517,37 @@ internal fun FacetDesignScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             // règle d'index, symétrie, miroir
-            val ruleTier = draft?.tier ?: design.tiers.getOrNull(selected)
-            WheelRuler(design.wheel, ruleTier?.indices.orEmpty(), onWheelClick = { dialog = "wheel" })
+            val ruleTier = draft?.tier ?: turning?.second ?: design.tiers.getOrNull(selected)
+            var before by remember { mutableStateOf<Draft?>(null) }
+            WheelRuler(
+                design.wheel, ruleTier?.indices ?: if (design.tiers.isEmpty()) listOf(firstIndex) else emptyList(), ruleTier?.name,
+                onWheelClick = { dialog = "wheel" },
+                onStart = {
+                    before = draft
+                    if (draft == null && design.tiers.isNotEmpty()) {
+                        // sans passe choisie, la dernière qui dépend d'un index (la table n'en a pas)
+                        val i = selected.takeIf { it in design.tiers.indices && design.tiers[it].angleDeg > 0 }
+                            ?: design.tiers.indexOfLast { it.angleDeg > 0 && !it.hidden }
+                        if (i >= 0) { selected = i; turning = i to design.tiers[i] }
+                    }
+                },
+                onTurn = { teeth ->
+                    val d = before
+                    val now = turning
+                    when {
+                        d != null -> draft = draft?.copy(
+                            tier = d.tier.copy(indices = FacetWheels.shift(d.tier.indices, teeth, design.wheel)),
+                            start = d.symmetry?.let { n -> Math.floorMod(d.start + teeth, design.wheel / n) } ?: d.start
+                        )
+                        now != null -> turning = now.first to design.tiers[now.first].let { it.copy(indices = FacetWheels.shift(it.indices, teeth, design.wheel)) }
+                    }
+                },
+                onEnd = { needle ->
+                    turning?.let { (i, t) -> update(design.copy(tiers = design.tiers.mapIndexed { k, old -> if (k == i) t else old })) }
+                    turning = null; before = null
+                    if (design.tiers.isEmpty()) firstIndex = needle
+                }
+            )
             Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Stepper(stringResource(R.string.facet_symmetry), symmetry.toString(), Modifier.weight(1f),
                     onMinus = { FacetWheels.symmetriesFor(design.wheel).lastOrNull { it < symmetry }?.let { symmetry = it } },
@@ -620,14 +659,15 @@ internal fun FacetDesignScreen(
                             design.tiers.isEmpty() -> FacetSide.PAVILION
                             else -> design.tiers.last().side
                         }
+                        val start = if (design.tiers.isEmpty()) firstIndex % (design.wheel / symmetry) else 0
                         val tier = FacetTier(
                             name = FacetPresets.nextName(design, side), side = side,
                             angleDeg = when (side) { FacetSide.PAVILION -> 41.0; FacetSide.GIRDLE -> 90.0; FacetSide.CROWN -> 35.0 },
-                            indices = FacetWheels.indicesFor(0, symmetry, design.wheel, mirror),
+                            indices = FacetWheels.indicesFor(start, symmetry, design.wheel, mirror),
                             rule = if (design.tiers.isEmpty()) FacetRule.CENTER else FacetRule.VALUE,
                             value = when (side) { FacetSide.GIRDLE -> 1.0; FacetSide.PAVILION -> 0.5; FacetSide.CROWN -> 2.0 }
                         )
-                        draft = Draft(null, tier, symmetry, 0, mirror)
+                        draft = Draft(null, tier, symmetry, start, mirror)
                     }
                 }
             } else {
@@ -704,11 +744,28 @@ internal fun FacetDesignScreen(
     }
 }
 
-/** Règle d'index : la roue déroulée autour des facettes de la passe, ses index en or. */
+/**
+ * Règle d'index : la roue déroulée autour des facettes de la passe, ses index en or.
+ * On la glisse du doigt comme on tourne la roue de la machine : la passe [name] suit, dent
+ * par dent ([onTurn] : dents depuis le début du geste), et la pierre change en direct.
+ */
 @Composable
-private fun WheelRuler(wheel: Int, marked: List<Int>, onWheelClick: () -> Unit) {
+private fun WheelRuler(
+    wheel: Int, marked: List<Int>, name: String?, onWheelClick: () -> Unit,
+    onStart: () -> Unit, onTurn: (Int) -> Unit, onEnd: (Int) -> Unit
+) {
     val measurer = rememberTextMeasurer()
     val line = MaterialTheme.colorScheme.onSurfaceVariant
+    val haptic = LocalHapticFeedback.current
+    val start by rememberUpdatedState(onStart)
+    val turn by rememberUpdatedState(onTurn)
+    val end by rememberUpdatedState(onEnd)
+    val marks = marked.map { it % wheel }.toSet()
+    // index sous l'aiguille : celui qu'on vient d'amener s'il fait partie de la passe, sinon son premier
+    var needle by remember(wheel) { mutableIntStateOf(marked.firstOrNull()?.rem(wheel) ?: 0) }
+    var slide by remember { mutableStateOf<Float?>(null) } // position pendant le geste, en dents
+    val rest = if (marks.isEmpty() || needle in marks) needle else marked.first() % wheel
+    val restNow by rememberUpdatedState(rest)
     Card(shape = RoundedCornerShape(14.dp), colors = cardColors(), modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
         Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -716,24 +773,57 @@ private fun WheelRuler(wheel: Int, marked: List<Int>, onWheelClick: () -> Unit) 
                 contentAlignment = Alignment.Center
             ) { Text(wheel.toString(), color = accent(), fontWeight = FontWeight.Bold) }
             Spacer(Modifier.width(10.dp))
-            val center = marked.firstOrNull()?.let { it % wheel } ?: 0
-            val markSet = marked.map { it % wheel }.toSet()
             val markColor = accent()
-            Canvas(Modifier.weight(1f).height(40.dp)) {
-                drawRuler(measurer, wheel, center, markSet, line, markColor)
+            Column(Modifier.weight(1f)) {
+                Canvas(
+                    Modifier.fillMaxWidth().height(48.dp).pointerInput(wheel) {
+                        var from = 0
+                        var teeth = 0
+                        fun finish() { needle = Math.floorMod(from + teeth, wheel); slide = null; end(needle) }
+                        detectHorizontalDragGestures(
+                            onDragStart = { from = restNow; teeth = 0; needle = from; slide = from.toFloat(); start() },
+                            onDragEnd = { finish() }, onDragCancel = { finish() }
+                        ) { change, dx ->
+                            change.consume()
+                            // la règle glisse avec le doigt : vers la gauche, on avance dans les index
+                            val at = (slide ?: from.toFloat()) - dx / (size.width / (2f * RULER_SPAN))
+                            slide = at
+                            val now = (at - from).roundToInt()
+                            if (now != teeth) { teeth = now; haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); turn(now) }
+                        }
+                    }
+                ) { drawRuler(measurer, wheel, slide ?: rest.toFloat(), marks, line, markColor) }
+                Text(
+                    when {
+                        slide == null -> stringResource(if (name == null) R.string.facet_ruler_hint_start else R.string.facet_ruler_hint)
+                        name == null -> FacetWheels.display(slide!!.roundToInt(), wheel)
+                        else -> name + " · " + marked.take(6).joinToString(" ") { FacetWheels.display(it, wheel) } + if (marked.size > 6) " …" else ""
+                    },
+                    style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center,
+                    color = if (slide == null) line else markColor, modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     }
 }
 
+/** Dents visibles de chaque côté de l'aiguille. */
+private const val RULER_SPAN = 28
+
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRuler(
-    measurer: TextMeasurer, wheel: Int, center: Int, marks: Set<Int>, line: Color, mark: Color
+    measurer: TextMeasurer, wheel: Int, center: Float, marks: Set<Int>, line: Color, mark: Color
 ) {
-    val span = 28 // dents visibles de chaque côté
+    val span = RULER_SPAN
     val step = size.width / (2 * span)
+    val near = center.roundToInt()
+    // aiguille : le repère de la machine, sous lequel la règle défile
+    val c = size.width / 2
+    val a = 5.dp.toPx()
+    drawPath(Path().apply { moveTo(c - a, 0f); lineTo(c + a, 0f); lineTo(c, a * 1.3f); close() }, mark)
     for (k in -span..span) {
-        val idx = ((center + k) % wheel + wheel) % wheel
-        val x = size.width / 2 + k * step
+        val idx = Math.floorMod(near + k, wheel)
+        val x = c + (near + k - center) * step
+        if (x < 0 || x > size.width) continue
         val major = idx % 4 == 0
         val isMark = idx in marks
         drawLine(
@@ -744,7 +834,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRuler(
         if (major && abs(k) < span - 1) {
             val label = FacetWheels.normalize(idx, wheel).toString()
             val r = measurer.measure(label, TextStyle(fontSize = 9.sp, color = if (isMark) mark else line))
-            drawText(r, topLeft = Offset(x - r.size.width / 2f, 0f))
+            val left = x - r.size.width / 2f
+            if (left >= 0 && left + r.size.width <= size.width) drawText(r, topLeft = Offset(left, 7.dp.toPx()))
         }
     }
 }
@@ -930,6 +1021,10 @@ private fun CutPanel(
     val wheel = design.wheel
     var angleText by remember(draft.index, t.side) { mutableStateOf(num(t.angleDeg)) }
     var indicesText by remember(draft.index) { mutableStateOf(t.indices.joinToString(" ") { FacetWheels.display(it, wheel) }) }
+    // index changés par la barre du haut : le champ suit (jamais pendant la frappe, où il dit déjà la même chose)
+    LaunchedEffect(t.indices) {
+        if (FacetWheels.parse(indicesText, wheel) != t.indices) indicesText = t.indices.joinToString(" ") { FacetWheels.display(it, wheel) }
+    }
     fun valueTextFor(rule: FacetRule, v: Double) = when (rule) {
         FacetRule.TABLE -> num(v * 100, 1)
         FacetRule.VALUE -> num(v, 3)
