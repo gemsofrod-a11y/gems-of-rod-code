@@ -116,7 +116,7 @@ function motion(dt) {
 }
 /** Ombres portées du bijou sur la peau (oreille). */
 function shadows() {
-  const on = !!ring.ear; v.scene.environmentRotation.set(on ? (globalThis.__envx ?? 1.0) : 0, on ? (globalThis.__envy ?? 0) : 0, 0);   // un bijou d'oreille se regarde de face : les boîtes à lumière du studio passent devant lui
+  const on = !!ring.ear; v.scene.environmentRotation.set(on ? (globalThis.__envx ?? 1.15) : 0, on ? (globalThis.__envy ?? 0) : 0, 0);   // un bijou d'oreille se regarde de face : les boîtes à lumière du studio passent devant lui
   const key = v.scene.children.find(c => c.isDirectionalLight); if (!key) return;
   if (v.r.shadowMap.enabled !== on) { v.r.shadowMap.enabled = on; v.r.shadowMap.type = THREE.PCFSoftShadowMap; v.scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); }
   key.castShadow = on; if (!on) { key.position.set(-6, 14, 10); key.intensity = 1.2; return; }
