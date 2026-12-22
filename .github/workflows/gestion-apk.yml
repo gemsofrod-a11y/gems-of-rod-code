@@ -55,8 +55,6 @@ jobs:
           GH_TOKEN: ${{ github.repository == 'gemsofrod-a11y/gems-of-rod' && secrets.GITHUB_TOKEN || secrets.PUBLIC_REPO_TOKEN }}
           GH_REPO: gemsofrod-a11y/gems-of-rod
         run: |
-          gh release delete gestion-latest --yes --cleanup-tag || true
-          gh release create gestion-latest gems-of-rod-gestion.apk \
-            --prerelease $([ "$GITHUB_REPOSITORY" = "$GH_REPO" ] && echo "--target $GITHUB_SHA") \
-            --title "Gems of Rod Gestion (dernière version)" \
-            --notes "APK de l'app Gestion, branche ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}. Télécharger gems-of-rod-gestion.apk et l'ouvrir sur le téléphone."
+          bash .github/scripts/publish-release.sh gestion-latest gems-of-rod-gestion.apk \
+            "Gems of Rod Gestion (dernière version)" \
+            "APK de l'app Gestion, branche ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}. Télécharger gems-of-rod-gestion.apk et l'ouvrir sur le téléphone."
