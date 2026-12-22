@@ -96,6 +96,9 @@ object QuizEngine {
 
     private const val GENERIC_ORGANIC = "Gemme organique"
 
+    /** Sertis tenus par des grains de métal : un pavé est aussi un serti à grains, on ne les oppose jamais. */
+    internal val BEAD_SETTINGS = setOf(RingSertissage.PAVE, RingSertissage.GRAIN, RingSertissage.BRIGHT_CUT)
+
     /** Familles dont l'une contient l'autre, ou du même groupe : les proposer ensemble donnerait deux bonnes réponses. */
     private val RELATED_FAMILIES = listOf(
         setOf("Quartz", "Calcédoine"),
@@ -226,7 +229,7 @@ object QuizEngine {
         }
         QuizQuestionType.RING_SERTISSAGE -> {
             val sertissage = RingSertissage.entries.random()
-            val choices = (RingSertissage.entries.filter { it != sertissage }.shuffled().take(3) + sertissage).shuffled()
+            val choices = (RingSertissage.entries.filter { it != sertissage && !(it in BEAD_SETTINGS && sertissage in BEAD_SETTINGS) }.shuffled().take(3) + sertissage).shuffled()
             QuizQuestion(
                 type = QuizQuestionType.RING_SERTISSAGE,
                 correctIndex = choices.indexOf(sertissage),

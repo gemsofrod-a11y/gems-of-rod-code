@@ -58,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.luminance
@@ -66,6 +67,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -289,7 +291,7 @@ internal fun FacetRenderScreen(
             OutlinedButton(
                 onClick = { settings = FacetRenderSettings.forMaterial(material) },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
-            ) { Text(stringResource(R.string.facet_render_reset), color = MaterialTheme.colorScheme.onSurface) }
+            ) { Text(stringResource(R.string.facet_render_reset), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface) }
             Spacer(Modifier.height(16.dp))
         }
     }
@@ -345,14 +347,16 @@ private fun ColorPad(settings: FacetRenderSettings, onPick: (hue: Double, satura
                 }
             }
     ) {
-        val columns = 72
-        val rows = 30
+        // une colonne fine par teinte, en dégradé continu du pâle au foncé
+        val columns = 240
         val w = size.width / columns
-        val h = size.height / rows
-        for (i in 0 until columns) for (j in 0 until rows) {
-            val (sat, l) = padTone((j + 0.5) / rows)
-            val c = hslToRgb((i + 0.5) / columns * 360, sat, l)
-            drawRect(Color(c[0].toFloat(), c[1].toFloat(), c[2].toFloat()), Offset(i * w, j * h), Size(w + 1, h + 1))
+        for (i in 0 until columns) {
+            val tones = List(17) { j ->
+                val (sat, l) = padTone(j / 16.0)
+                val c = hslToRgb((i + 0.5) / columns * 360, sat, l)
+                Color(c[0].toFloat(), c[1].toFloat(), c[2].toFloat())
+            }
+            drawRect(Brush.verticalGradient(tones, 0f, size.height), Offset(i * w, 0f), Size(w + 1, size.height))
         }
         val at = Offset((settings.hue / 360 * size.width).toFloat(), (padHeight(settings) * size.height).toFloat())
         val mark = hslToRgb(settings.hue, settings.saturation, settings.lightness)
