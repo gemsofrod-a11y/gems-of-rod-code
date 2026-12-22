@@ -103,13 +103,13 @@ class FacetDemoVideoTest {
         FacetDesignScreen(d, {}, {}, {}, {}, allow3d = false, startEditing = startEditing)
     }
 
-    private fun render(d: FacetDesign, s: FacetRenderSettings, f: Finger? = null) = frame(f) {
-        FacetRenderScreen(d, {}, synchronous = true, initial = s, syncSize = 400, syncSamples = 2)
+    private fun render(d: FacetDesign, s: FacetRenderSettings, f: Finger? = null, scroll: Int = 0) = frame(f) {
+        FacetRenderScreen(d, {}, synchronous = true, initial = s, syncSize = 400, syncSamples = 2, initialScroll = scroll)
     }
 
     // repères mesurés sur les captures (dp) : la pierre qu'on roule au doigt et la palette de couleur
-    private fun onStone(tiltX: Double, tiltY: Double) = Finger((206 + tiltY * 6).toFloat(), (258 - tiltX * 6).toFloat(), 1f)
-    private fun onPad(s: FacetRenderSettings) = Finger((24 + 364 * s.hue / 360).toFloat(), (658 + 150 * padHeight(s.colors[0])).toFloat(), 1f)
+    private fun onStone(tiltX: Double, tiltY: Double) = Finger((206 + tiltY * 6).toFloat(), (247 - tiltX * 6).toFloat(), 1f)
+    private fun onPad(s: FacetRenderSettings) = Finger((24 + 364 * s.hue / 360).toFloat(), (700 + 150 * padHeight(s.colors[0])).toFloat(), 1f)
     private val depthY = 432f
     private fun depthX(cut: Double, span: Double) = (74 + 213 * cut / span).toFloat()
     private val toolY = 887f
@@ -159,7 +159,7 @@ class FacetDemoVideoTest {
         for (m in listOf(FacetMaterial.RUBIS, FacetMaterial.CORINDON, FacetMaterial.EMERAUDE, FacetMaterial.TANZANITE)) {
             val s = FacetRenderSettings.forMaterial(m).copy(tiltX = -10.0)
             for (i in 0 until 14) {
-                val f = if (i < 4) Finger(300f, 541f, (i + 1) / 4f) else null
+                val f = if (i < 4) Finger(300f, 519f, (i + 1) / 4f) else null
                 render(bril.copy(material = m), s, f)
             }
         }
@@ -175,16 +175,16 @@ class FacetDemoVideoTest {
         }
         // 8. éclairages : soleil, lumière douce, studio (56)
         val emerald = base.copy(hue = 140.0)
-        for (i in 0 until 8) render(saphir, emerald)
-        val chipsY = 855f
+        for (i in 0 until 8) render(saphir, emerald, scroll = (ease(i / 7.0) * 90 * 2).toInt())
+        val chipsY = 806f
         for ((light, x) in listOf(FacetLighting.SUN to 141f, FacetLighting.SOFT to 247f, FacetLighting.STUDIO to 62f)) {
             for (i in 0 until 16) {
                 val f = if (i < 4) Finger(x, chipsY, (i + 1) / 4f) else null
-                render(saphir, emerald.copy(lighting = light), f)
+                render(saphir, emerald.copy(lighting = light), f, scroll = 180)
             }
         }
         // fin (12)
-        for (i in 0 until 12) render(saphir, emerald)
+        for (i in 0 until 12) render(saphir, emerald, scroll = 180)
         File(out, "frames.txt").writeText("$n\n")
     }
 }

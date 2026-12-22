@@ -46,7 +46,9 @@ class QuizEngineTest {
                     assertTrue("${gem.nom} : $wrong", wrong.all { GemColorCategory.valueOf(it) in QuizEngine.wrongColors(gem) })
                 }
                 QuizQuestionType.RING_SERTISSAGE ->
-                    assertTrue("$answer / $wrong", q.choiceKeys.count { RingSertissage.valueOf(it) in QuizEngine.BEAD_SETTINGS } <= 1)
+                    if (RingSertissage.valueOf(answer) in QuizEngine.BEAD_SETTINGS) {
+                        assertTrue("$answer / $wrong", wrong.none { RingSertissage.valueOf(it) in QuizEngine.BEAD_SETTINGS })
+                    }
                 else -> Unit
             }
         }

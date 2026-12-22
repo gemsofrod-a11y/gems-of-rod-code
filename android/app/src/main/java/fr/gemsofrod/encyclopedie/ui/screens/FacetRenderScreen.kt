@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -65,6 +64,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -155,7 +155,8 @@ internal fun FacetRenderScreen(
     // réglages de départ, et taille de l'image imposés : vidéo de démonstration
     initial: FacetRenderSettings? = null,
     syncSize: Int = 320,
-    syncSamples: Int = 1
+    syncSamples: Int = 1,
+    initialScroll: Int = 0
 ) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
@@ -214,11 +215,12 @@ internal fun FacetRenderScreen(
             )
         }
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+        // la pierre reste en haut, toujours visible pendant qu'on règle ses couleurs plus bas
+        Column(Modifier.fillMaxSize().padding(padding)) {
             Card(
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xFF141D17)),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).aspectRatio(1f)
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).height((LocalConfiguration.current.screenHeightDp * 0.40f).dp.coerceAtMost(420.dp))
             ) {
                 Box(Modifier.fillMaxSize()) {
                     if (live) {
@@ -245,6 +247,7 @@ internal fun FacetRenderScreen(
                     )
                 }
             }
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState(initialScroll))) {
             if (!closed) {
                 Text(
                     stringResource(R.string.facet_render_unfinished), color = MaterialTheme.colorScheme.error,
@@ -269,7 +272,7 @@ internal fun FacetRenderScreen(
                         ) {
                             Text(stringResource(R.string.facet_material_title), style = MaterialTheme.typography.labelMedium, modifier = Modifier.width(110.dp))
                             FacetMaterialDot(material, Modifier.padding(end = 8.dp))
-                            Text(facetMaterialName(material), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            WholeWordText(facetMaterialName(material), modifier = Modifier.weight(1f))
                             Text("▾", color = accentColor)
                         }
                         FacetMaterialMenu(pickMaterial, material, onDismiss = { pickMaterial = false }) { m ->
@@ -305,9 +308,10 @@ internal fun FacetRenderScreen(
                     }
                 }
             }
-            if (onKeep != null) {
-                val look = settings.copy(tiltX = 0.0, tiltY = 0.0)
-                val kept = material == design.material && look == saved
+            val look = settings.copy(tiltX = 0.0, tiltY = 0.0)
+            val kept = material == design.material && look == saved
+            // rien de changé et rien de gardé : pas de bouton
+            if (onKeep != null && (!kept || design.look != null)) {
                 Button(
                     onClick = { onKeep(design.copy(material = material, look = look)) }, enabled = !kept,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(top = 8.dp)
@@ -318,6 +322,7 @@ internal fun FacetRenderScreen(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
             ) { Text(stringResource(R.string.facet_render_reset), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface) }
             Spacer(Modifier.height(16.dp))
+            }
         }
     }
     when (typing) {

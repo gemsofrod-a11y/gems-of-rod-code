@@ -160,8 +160,18 @@ class FacetAtelierScreenshotTest {
         }
         capture("atelier_12_melon") { FacetRenderScreen(FacetPresets.cushionGor.copy(material = FacetMaterial.TOURMALINE_MELON), {}, onKeep = {}, synchronous = true) }
         val layers = FacetRenderSettings.forMaterial(FacetMaterial.SAPHIR_BICOLORE).let { it.copy(zones = it.zones!!.withLayout(ZoneLayout.LAYERS)) }
-        capture("atelier_12_couches") { FacetRenderScreen(FacetPresets.brilliantRound.copy(material = FacetMaterial.SAPHIR_BICOLORE, look = layers), {}, onKeep = {}, synchronous = true) }
+        capture("atelier_12_couches") { FacetRenderScreen(FacetPresets.brilliantRound.copy(material = FacetMaterial.SAPHIR_BICOLORE, look = layers), {}, onKeep = {}, synchronous = true, initial = layers.copy(density = 0.8)) }
         capture("atelier_13_rectangle") { FacetDesignScreen(FacetPresets.stepRectangle, {}, {}, {}, {}, allow3d = false) }
+    }
+
+    /** À la taille d'un vrai téléphone : la pierre reste visible quand on descend jusqu'à la palette. */
+    @Test
+    @Config(qualifiers = "w412dp-h915dp-xhdpi")
+    fun renderPhone() {
+        val a = FacetPresets.stepRectangle
+        capture("atelier_14_telephone_haut") { FacetRenderScreen(a, {}, onKeep = {}, synchronous = true) }
+        capture("atelier_14_telephone_bas") { FacetRenderScreen(a, {}, onKeep = {}, synchronous = true, initialScroll = 900) }
+        capture("atelier_14_une_couleur") { FacetRenderScreen(FacetPresets.brilliantRound, {}, onKeep = {}, synchronous = true) }
     }
 
     @Test
