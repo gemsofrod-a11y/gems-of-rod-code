@@ -1105,4 +1105,7 @@
     <!-- Barre d'index au doigt (22/12/2026) -->
     <string name="facet_ruler_hint">Сдвиньте шкалу: грани повернутся</string>
     <string name="facet_ruler_hint_start">Сдвиньте шкалу: начальный индекс</string>
+    <!-- Index libres (22/12/2026) -->
+    <string name="facet_free_indices">Свободно: ввести индексы из схемы</string>
+    <string name="facet_clear">Очистить</string>
 </resources>

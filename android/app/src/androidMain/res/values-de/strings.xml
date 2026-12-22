@@ -1105,4 +1105,7 @@
     <!-- Barre d'index au doigt (22/12/2026) -->
     <string name="facet_ruler_hint">Leiste ziehen: Die Facetten drehen sich</string>
     <string name="facet_ruler_hint_start">Leiste ziehen: Startindex</string>
+    <!-- Index libres (22/12/2026) -->
+    <string name="facet_free_indices">Frei: Indizes eines Diagramms übernehmen</string>
+    <string name="facet_clear">Löschen</string>
 </resources>

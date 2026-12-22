@@ -1105,4 +1105,7 @@
     <!-- Barre d'index au doigt (22/12/2026) -->
     <string name="facet_ruler_hint">Deslize a barra: as facetas rodam</string>
     <string name="facet_ruler_hint_start">Deslize a barra: índice inicial</string>
+    <!-- Index libres (22/12/2026) -->
+    <string name="facet_free_indices">Livre: copiar os índices de um diagrama</string>
+    <string name="facet_clear">Apagar</string>
 </resources>

@@ -188,9 +188,9 @@ object FacetWheels {
     fun symmetriesFor(wheel: Int): List<Int> =
         listOf(1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24, 32).filter { wheel % it == 0 }
 
-    /** Lit une liste d'index tapée à la main (« 06 18 30 », « 6-18-30 », « 6,18,30 »…). */
+    /** Lit une liste d'index tapée ou collée d'un diagramme, quels que soient les séparateurs (« 06 18 30 », « 6-18-30 », « 6 – 18 – 30 »…). */
     fun parse(text: String, wheel: Int): List<Int> =
-        text.split(' ', ',', ';', '-', '·', '/', '\n', '\t')
+        text.split(Regex("[^0-9]+"))
             .mapNotNull { it.trim().toIntOrNull() }
             .filter { it in 0..wheel }
             .map { normalize(it, wheel) }

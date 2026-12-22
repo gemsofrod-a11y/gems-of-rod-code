@@ -1105,4 +1105,7 @@
     <!-- Barre d'index au doigt (22/12/2026) -->
     <string name="facet_ruler_hint">Slide the bar: the facets turn</string>
     <string name="facet_ruler_hint_start">Slide the bar: starting index</string>
+    <!-- Index libres (22/12/2026) -->
+    <string name="facet_free_indices">Free: copy the indexes of a diagram</string>
+    <string name="facet_clear">Clear</string>
 </resources>

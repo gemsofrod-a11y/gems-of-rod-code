@@ -187,6 +187,9 @@ class FacetAtelierScreenshotTest {
     fun designLargeText() {
         RuntimeEnvironment.setFontScale(1.3f)
         capture("atelier_02c_couper_grands_textes") { FacetDesignScreen(FacetPresets.brilliantRound, {}, {}, {}, {}, allow3d = false, startEditing = 4) }
+        // index irréguliers : le mode libre s'ouvre tout seul
+        val odd = FacetPresets.brilliantRound.let { b -> b.copy(tiers = b.tiers.mapIndexed { i, t -> if (i == 4) t.copy(indices = listOf(3, 21, 27, 45, 51, 70, 75, 93)) else t }) }
+        capture("atelier_02d_libre") { FacetDesignScreen(odd, {}, {}, {}, {}, allow3d = false, startEditing = 4) }
         capture("atelier_02b_grands_textes") { FacetDesignScreen(FacetPresets.blank("Ma taille"), {}, {}, {}, {}, allow3d = false) }
     }
 

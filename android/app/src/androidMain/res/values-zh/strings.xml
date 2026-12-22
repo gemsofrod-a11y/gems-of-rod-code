@@ -1105,4 +1105,7 @@
     <!-- Barre d'index au doigt (22/12/2026) -->
     <string name="facet_ruler_hint">滑动刻度条：刻面随之转动</string>
     <string name="facet_ruler_hint_start">滑动刻度条：选择起始分度</string>
+    <!-- Index libres (22/12/2026) -->
+    <string name="facet_free_indices">自由：输入图纸上的分度</string>
+    <string name="facet_clear">清除</string>
 </resources>

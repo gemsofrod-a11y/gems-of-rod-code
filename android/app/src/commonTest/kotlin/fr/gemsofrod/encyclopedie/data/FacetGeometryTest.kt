@@ -225,4 +225,14 @@ class FacetGeometryTest {
         assertEquals(a.faces.size, b.faces.size)
         assertTrue(abs(FacetGeometry.metrics(d, a)!!.carats - FacetGeometry.metrics(d, b)!!.carats) < 0.02)
     }
+
+    /** Index recopiés d'un diagramme trouvé sur internet, avec les écritures qu'on y rencontre. */
+    @Test
+    fun indexListsFromDiagramsAreRead() {
+        val expected = listOf(96, 12, 24, 36)
+        for (text in listOf("96-12-24-36", "96 12 24 36", "96, 12, 24, 36", "96 – 12 – 24 – 36", "0.12.24.36", " 96;12 ;24/36 ", "96\n12\t24|36"))
+            assertEquals(expected, FacetWheels.parse(text, 96), text)
+        assertEquals(listOf(3, 21, 27), FacetWheels.parse("03-21-27-200-21", 96))
+        assertEquals(emptyList(), FacetWheels.parse("", 96))
+    }
 }

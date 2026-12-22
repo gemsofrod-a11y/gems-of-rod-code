@@ -43,6 +43,7 @@ import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.PrecisionManufacturing
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -1040,6 +1041,7 @@ private fun CutPanel(
     LaunchedEffect(t.indices) {
         if (FacetWheels.parse(indicesText, wheel) != t.indices) indicesText = t.indices.joinToString(" ") { FacetWheels.display(it, wheel) }
     }
+    var free by remember(draft.index) { mutableStateOf(draft.symmetry == null) }
     fun valueTextFor(rule: FacetRule, v: Double) = when (rule) {
         FacetRule.TABLE -> num(v * 100, 1)
         FacetRule.VALUE -> num(v, 3)
@@ -1094,9 +1096,22 @@ private fun CutPanel(
             )
         }
 
-        // index
-        OutlinedTextField(
+        // index tapés un à un, pour recopier un diagramme existant : seulement en mode libre
+        FilterChip(
+            selected = free, colors = chipColors(), label = { Text(stringResource(R.string.facet_free_indices)) },
+            onClick = {
+                free = !free
+                // on quitte le mode libre sans rien perdre : une répartition régulière est reconnue, une autre reste telle quelle
+                onDraft(if (free) draft.copy(symmetry = null) else draftFor(design, draft.index, t))
+            }
+        )
+        if (free) OutlinedTextField(
             value = indicesText,
+            trailingIcon = {
+                if (indicesText.isNotEmpty()) IconButton(onClick = { indicesText = ""; onDraft(draft.copy(symmetry = null, tier = t.copy(indices = emptyList()))) }) {
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.facet_clear))
+                }
+            },
             onValueChange = { indicesText = it; onDraft(draft.copy(symmetry = null, tier = t.copy(indices = FacetWheels.parse(it, wheel)))) },
             isError = t.indices.isEmpty(),
             label = { Text(stringResource(R.string.facet_field_indices)) },
