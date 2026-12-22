@@ -349,7 +349,7 @@ private fun FossileDetailBody(fossile: Fossile) {
             )
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             RareteBadge(rarete = fossile.rarete)
             AssistChip(onClick = {}, label = { Text(stringResource(fossile.famille.labelRes)) })
         }

@@ -7,8 +7,11 @@ import android.view.View
 import androidx.compose.runtime.snapshots.Snapshot
 import fr.gemsofrod.encyclopedie.ui.CaptureMode
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.Robolectric
+import org.robolectric.android.controller.ActivityController
 import java.io.File
 import java.io.FileOutputStream
+import java.time.Duration
 
 /**
  * À appeler avant d'ouvrir l'activité dans un test de capture : les photos
@@ -19,12 +22,32 @@ fun prepareScreenCapture() {
     CaptureMode.active = true
 }
 
-/** Laisse les animations en cours aller jusqu'au bout. */
-fun settle() = repeat(3) {
-    // D'un test à l'autre, Compose peut perdre son abonnement aux
-    // changements d'état faits hors composition : on les annonce nous-mêmes.
+/** Laisse les animations en cours aller jusqu'au bout, image par image. */
+fun settle(millis: Long = 1600) = repeat((millis / 16).toInt()) {
     Snapshot.sendApplyNotifications()
-    shadowOf(Looper.getMainLooper()).idle()
+    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
+}
+
+private var opened: ActivityController<MainActivity>? = null
+
+/**
+ * Ouvre l'app pour une capture, après avoir refermé la précédente. Une image
+ * encore attendue par une activité abandonnée bloquerait l'horloge d'affichage
+ * de tous les tests suivants : [closeCapture] est à appeler en fin de test.
+ */
+fun launchForCapture(): MainActivity {
+    closeCapture()
+    prepareScreenCapture()
+    val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+    opened = controller
+    return controller.get()
+}
+
+fun closeCapture() {
+    val controller = opened ?: return
+    opened = null
+    controller.pause().stop().destroy()
+    settle(320)
 }
 
 /** Met l'écran à la taille du téléphone simulé puis l'enregistre en PNG. */

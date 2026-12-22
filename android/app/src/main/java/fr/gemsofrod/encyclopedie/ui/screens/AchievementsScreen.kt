@@ -88,6 +88,8 @@ fun AchievementsScreen(onBackClick: () -> Unit) {
                 progress = { unlockedCount.toFloat() / Achievements.BADGES.size },
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                gapSize = 0.dp,
+                drawStopIndicator = {},
                 modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape)
             )
             Achievements.BADGES.forEach { badge -> BadgeCard(badge, stats) }
@@ -148,6 +150,8 @@ private fun BadgeCard(badge: Badge, stats: AchievementStats) {
                         progress = { progress.toFloat() / badge.threshold.coerceAtLeast(1) },
                         color = MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                        gapSize = 0.dp,
+                        drawStopIndicator = {},
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp).height(5.dp).clip(CircleShape)
                     )
                     Text(

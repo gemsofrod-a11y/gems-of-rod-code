@@ -37,26 +37,26 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.gemsofrod.encyclopedie.data.FacetMaterial
 import fr.gemsofrod.encyclopedie.data.FacetPresets
 import fr.gemsofrod.encyclopedie.data.FacetRenderSettings
+import fr.gemsofrod.encyclopedie.data.GemColorCategory
+import fr.gemsofrod.encyclopedie.data.GemsRepository
 import fr.gemsofrod.encyclopedie.ui.screens.AnalyseScreen
 import fr.gemsofrod.encyclopedie.ui.screens.FacetDesignScreen
 import fr.gemsofrod.encyclopedie.ui.screens.FacetRenderScreen
 import fr.gemsofrod.encyclopedie.ui.screens.GemComparisonScreen
 import fr.gemsofrod.encyclopedie.ui.screens.GemDetailScreen
+import fr.gemsofrod.encyclopedie.ui.screens.GemsListScreen
 import fr.gemsofrod.encyclopedie.ui.screens.GlossaryScreen
 import fr.gemsofrod.encyclopedie.ui.screens.HomeScreen
-import fr.gemsofrod.encyclopedie.ui.screens.GemsListScreen
-import fr.gemsofrod.encyclopedie.data.GemsRepository
-import fr.gemsofrod.encyclopedie.data.GemColorCategory
 import fr.gemsofrod.encyclopedie.ui.theme.GemsEncyclopedieTheme
 import fr.gemsofrod.encyclopedie.ui.theme.GorBodyFont
 import fr.gemsofrod.encyclopedie.ui.theme.GorDisplayFont
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.io.FileOutputStream
+import org.junit.After
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * Captures « vitrine » pour la fiche Play Store : l'écran réel de l'app, rendu
@@ -103,8 +103,7 @@ class StoreScreenshotTest {
     }
 
     private fun shot(name: String, title: String, subtitle: String, content: @Composable () -> Unit) {
-        prepareScreenCapture()
-        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        val activity = launchForCapture()
         activity.setContent {
             key(name) {
                 Column(
@@ -144,6 +143,9 @@ class StoreScreenshotTest {
         root.draw(Canvas(bmp))
         FileOutputStream(File(out, "$name.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+
+    @After
+    fun close() = closeCapture()
 
     @Test
     fun s1_home() = shot("01_accueil", "L'encyclopédie\ndes pierres précieuses", "Gemmes, minéraux, météorites, fossiles : tout l'univers des pierres, hors ligne.") {

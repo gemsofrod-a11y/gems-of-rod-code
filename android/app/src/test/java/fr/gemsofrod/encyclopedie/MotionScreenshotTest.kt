@@ -26,12 +26,12 @@ import fr.gemsofrod.encyclopedie.ui.screens.QuizScreen
 import fr.gemsofrod.encyclopedie.ui.screens.StockFormScreen
 import fr.gemsofrod.encyclopedie.ui.screens.ThemeScreen
 import fr.gemsofrod.encyclopedie.ui.theme.GemsEncyclopedieTheme
+import java.io.File
+import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
 
 /**
  * Captures des écrans au repos, en thème sombre et clair (branche
@@ -50,8 +50,7 @@ class MotionScreenshotTest {
     }
 
     private fun open(mode: ThemeMode, content: @Composable () -> Unit): Screen {
-        prepareScreenCapture()
-        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        val activity = launchForCapture()
         ThemeRepository.setMode(activity, mode)
         activity.setContent {
             key("capture") { GemsEncyclopedieTheme { Surface(Modifier.fillMaxSize()) { content() } } }
@@ -67,6 +66,9 @@ class MotionScreenshotTest {
         open(ThemeMode.SOMBRE, content = content).shot("${name}_sombre")
         open(ThemeMode.CLAIR, content = content).shot("${name}_clair")
     }
+
+    @After
+    fun close() = closeCapture()
 
     @Test
     fun home() = both("01_accueil") { GemsNavGraph() }

@@ -348,7 +348,7 @@ private fun MeteoriteDetailBody(meteorite: Meteorite) {
             )
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             RareteBadge(rarete = meteorite.rarete)
             AssistChip(onClick = {}, label = { Text(stringResource(meteorite.famille.labelRes)) })
         }

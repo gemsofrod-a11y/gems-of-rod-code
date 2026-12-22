@@ -201,7 +201,7 @@ private fun GemDetailBody(gem: Gem, onCertificateClick: () -> Unit) {
             )
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             RareteBadge(rarete = gem.rarete)
             AssistChip(onClick = {}, label = { Text(gem.famille) })
         }

@@ -30,7 +30,6 @@ import fr.gemsofrod.encyclopedie.ui.theme.GemsEncyclopedieTheme
 import org.junit.Assume
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -78,12 +77,12 @@ class FacetDemoVideoTest {
                 }
             }
         }
-        settle()
+        settle(48)
         val root: View = activity.window.decorView
         val dm = activity.resources.displayMetrics
         root.measure(View.MeasureSpec.makeMeasureSpec(dm.widthPixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(dm.heightPixels, View.MeasureSpec.EXACTLY))
         root.layout(0, 0, dm.widthPixels, dm.heightPixels)
-        settle()
+        settle(48)
         val bmp = Bitmap.createBitmap(dm.widthPixels, dm.heightPixels, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bmp))
         FileOutputStream(File(out, "f%04d.png".format(n++))).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -121,8 +120,7 @@ class FacetDemoVideoTest {
     @Test
     fun video() {
         Assume.assumeTrue(System.getenv("FACET_VIDEO") == "1")
-        prepareScreenCapture()
-        activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        activity = launchForCapture()
         val bril = FacetPresets.brilliantRound
 
         // 1. bibliothèque → « Nouvelle taille » (36)

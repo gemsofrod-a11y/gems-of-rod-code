@@ -350,7 +350,7 @@ private fun CoquillageDetailBody(coquillage: Coquillage) {
             )
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             RareteBadge(rarete = coquillage.rarete)
             AssistChip(onClick = {}, label = { Text(stringResource(coquillage.famille.labelRes)) })
         }

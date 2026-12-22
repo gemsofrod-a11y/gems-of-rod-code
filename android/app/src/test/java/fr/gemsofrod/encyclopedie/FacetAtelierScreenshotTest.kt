@@ -9,21 +9,21 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import fr.gemsofrod.encyclopedie.data.FacetMaterial
 import fr.gemsofrod.encyclopedie.data.FacetPresets
 import fr.gemsofrod.encyclopedie.data.FacetWheels
+import fr.gemsofrod.encyclopedie.ui.screens.FacetDemoScreen
 import fr.gemsofrod.encyclopedie.ui.screens.FacetDesignScreen
 import fr.gemsofrod.encyclopedie.ui.screens.FacetLibraryScreen
 import fr.gemsofrod.encyclopedie.ui.screens.FacetRenderScreen
-import fr.gemsofrod.encyclopedie.ui.screens.FacetDemoScreen
-import fr.gemsofrod.encyclopedie.data.FacetMaterial
 import fr.gemsofrod.encyclopedie.ui.theme.GemsEncyclopedieTheme
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.io.FileOutputStream
+import org.junit.After
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * Captures de l'Atelier de facettage rendues par l'app compilée (Robolectric),
@@ -44,8 +44,7 @@ class FacetAtelierScreenshotTest {
     private val outputDir = File("build/outputs/facet-screenshots").apply { mkdirs() }
 
     private fun capture(name: String, content: @Composable () -> Unit) {
-        prepareScreenCapture()
-        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        val activity = launchForCapture()
         activity.setContent {
             GemsEncyclopedieTheme { Surface(modifier = Modifier.fillMaxSize(), content = content) }
         }
@@ -60,6 +59,9 @@ class FacetAtelierScreenshotTest {
         root.draw(Canvas(bitmap))
         FileOutputStream(File(outputDir, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+
+    @After
+    fun close() = closeCapture()
 
     @Test
     fun library() = capture("atelier_01_bibliotheque") {
