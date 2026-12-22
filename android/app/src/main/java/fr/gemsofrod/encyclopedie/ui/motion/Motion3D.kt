@@ -8,6 +8,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,11 +33,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.data.ThemeRepository
+import kotlin.math.max
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
-import kotlin.math.max
 
 /**
  * Animations 3D autorisées ? Faux si elles sont coupées dans l'écran Thème ou
@@ -127,6 +130,8 @@ fun Modifier.scroll3D(): Modifier {
     var top by remember { mutableFloatStateOf(Float.NaN) }
     var height by remember { mutableFloatStateOf(0f) }
     var viewport by remember { mutableFloatStateOf(0f) }
+    val density = LocalDensity.current
+    val barBottom = WindowInsets.statusBars.getTop(density) + with(density) { 64.dp.toPx() }
     LaunchedEffect(Unit) {
         if (played) return@LaunchedEffect
         val firstTop = snapshotFlow { top }.first { !it.isNaN() }
@@ -151,9 +156,10 @@ fun Modifier.scroll3D(): Modifier {
             if (!top.isNaN() && viewport > 0f && height < viewport * 0.4f) {
                 val center = top + height / 2f
                 val edge = 90.dp.toPx()
-                val bar = 90.dp.toPx() // barre de titre, sous laquelle les cartes disparaissent
                 val low = 1f - ((viewport - center) / edge).coerceIn(0f, 1f)
-                val high = 1f - ((center - bar) / edge).coerceIn(0f, 1f)
+                // En haut, seulement quand la carte passe sous la barre de titre :
+                // au repos, la première d'une liste reste bien à plat.
+                val high = 1f - ((center - barBottom + 30.dp.toPx()) / 50.dp.toPx()).coerceIn(0f, 1f)
                 tilt += (high - low) * EDGE_DEGREES
                 val shrink = 1f - 0.06f * max(low, high)
                 scaleX = shrink

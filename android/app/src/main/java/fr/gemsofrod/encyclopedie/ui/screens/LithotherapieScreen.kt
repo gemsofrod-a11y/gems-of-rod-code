@@ -19,9 +19,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Diamond
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.SelfImprovement
+import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
@@ -45,6 +48,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.Bienfaits
@@ -145,7 +149,12 @@ fun LithotherapieMenuScreen(
                 )
             ) { (scheme, subtitleRes) ->
                 MenuCard(
-                    icon = Icons.Filled.SelfImprovement,
+                    icon = when (scheme) {
+                        LithotherapieSchemes.ZODIAC -> Icons.Filled.AutoAwesome
+                        LithotherapieSchemes.CHAKRA -> Icons.Filled.SelfImprovement
+                        LithotherapieSchemes.MOIS -> Icons.Filled.CalendarMonth
+                        else -> Icons.Filled.Spa
+                    },
                     title = LithotherapieSchemes.title(scheme),
                     subtitle = stringResource(subtitleRes),
                     onClick = { onSchemeClick(scheme) }
@@ -412,7 +421,8 @@ private fun LithotherapieRow(gem: Gem, onClick: () -> Unit) {
                     text = localizedGem.lithotherapie,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             FavoriteToggleButton(gemId = gem.id)
