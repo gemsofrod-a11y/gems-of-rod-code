@@ -169,7 +169,7 @@ private fun CoquillageRow(coquillage: Coquillage, onClick: () -> Unit) {
                     text = coquillage.descriptionCourte,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis
                 )
             }

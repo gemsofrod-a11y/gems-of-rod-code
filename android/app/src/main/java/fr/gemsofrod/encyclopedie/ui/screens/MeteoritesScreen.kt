@@ -168,7 +168,7 @@ private fun MeteoriteRow(meteorite: Meteorite, onClick: () -> Unit) {
                     text = meteorite.descriptionCourte,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis
                 )
             }

@@ -275,6 +275,8 @@ private fun GemOfDayCard(tilt: State<Offset>, onClick: (String) -> Unit) {
     val today = LocalDate.now().dayOfYear
     val gem = remember(today) { GemsRepository.gemOfDay(today) }
     val shape = RoundedCornerShape(24.dp)
+    // Textes agrandis : la pierre cède de la place au nom, qui reste le plus grand texte de la carte.
+    val stone = if (LocalDensity.current.fontScale > 1.05f) 126.dp else 164.dp
     GemCard(
         onClick = { onClick(gem.id) },
         shape = shape,
@@ -305,7 +307,8 @@ private fun GemOfDayCard(tilt: State<Offset>, onClick: (String) -> Unit) {
                     color = GorIvory
                 )
                 Text(
-                    text = stringResource(gem.couleur.labelRes) + " · " + stringResource(gem.rarete.labelRes),
+                    // une information par ligne : pas de « · » orphelin quand les textes sont agrandis
+                    text = stringResource(gem.couleur.labelRes) + "\n" + stringResource(gem.rarete.labelRes),
                     style = MaterialTheme.typography.bodyMedium,
                     color = GorSage
                 )
@@ -313,7 +316,7 @@ private fun GemOfDayCard(tilt: State<Offset>, onClick: (String) -> Unit) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(168.dp)
+                    .size(stone)
                     .background(
                         Brush.radialGradient(
                             listOf(gem.couleur.swatch.copy(alpha = 0.5f), Color.Transparent)
@@ -325,7 +328,7 @@ private fun GemOfDayCard(tilt: State<Offset>, onClick: (String) -> Unit) {
                     spinning = true,
                     draggable = true,
                     tilt = tilt,
-                    modifier = Modifier.size(150.dp)
+                    modifier = Modifier.size(stone * 0.9f)
                 )
             }
         }
@@ -361,6 +364,17 @@ private fun HomeSectionCard(
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
+                if (badge != null) {
+                    Text(
+                        text = badge,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = GorInk,
+                        modifier = Modifier
+                            .background(GorGold, RoundedCornerShape(10.dp))
+                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                    )
+                }
                 WholeWordText(text = title, style = MaterialTheme.typography.headlineSmall, color = Color.White)
                 Text(
                     text = subtitle,
@@ -369,19 +383,6 @@ private fun HomeSectionCard(
                 )
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Color.White)
-        }
-        if (badge != null) {
-            Text(
-                text = badge,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = GorInk,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(10.dp)
-                    .background(GorGold, RoundedCornerShape(10.dp))
-                    .padding(horizontal = 8.dp, vertical = 3.dp)
-            )
         }
     }
 }

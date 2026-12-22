@@ -422,7 +422,7 @@ private fun LithotherapieRow(gem: Gem, onClick: () -> Unit) {
                     text = localizedGem.lithotherapie,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis
                 )
             }
