@@ -7,11 +7,11 @@ on:
   workflow_dispatch:
     inputs:
       parcours:
-        description: "tout, ou atelier (lapidaire, atelier et rendu seulement)"
+        description: "tout, atelier, couleurs, ou comparer (diamant, amétrine, amétrine sans les services Google)"
         default: tout
   push:
     branches-ignore:
-      - encyclopedie-emulator
+      - "encyclopedie-emulator*"
     paths:
       - "android/app/src/main/java/fr/gemsofrod/encyclopedie/ui/motion/**"
       - "android/app/src/main/java/fr/gemsofrod/encyclopedie/ui/components/Gem*"
@@ -32,6 +32,10 @@ concurrency:
 jobs:
   emulator:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        essai: ${{ fromJSON(inputs.parcours == 'comparer' && '["diamant","couleurs","calme"]' || format('["{0}"]', inputs.parcours || 'tout')) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -80,7 +84,7 @@ jobs:
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -camera-back none
           disable-animations: false
-          script: bash .github/scripts/encyclopedie-screens.sh encyclopedie.apk shots ${{ inputs.parcours || 'tout' }}
+          script: bash .github/scripts/encyclopedie-screens.sh encyclopedie.apk shots ${{ matrix.essai }}
 
       - name: Pourquoi le simulateur s'est arrêté
         if: failure()
@@ -91,10 +95,12 @@ jobs:
 
       - name: Publier (branche encyclopedie-emulator)
         if: always()
+        env:
+          BRANCHE: encyclopedie-emulator${{ inputs.parcours == 'comparer' && format('-{0}', matrix.essai) || '' }}
         run: |
           # émulateur jamais démarré : aucune capture, rien à publier (surtout pas le dépôt entier)
           [ -d shots ] || { echo "Aucune capture"; exit 0; }
           cp -r shots "$RUNNER_TEMP/shots" && cd "$RUNNER_TEMP/shots"
-          git init -q && git checkout -q -b encyclopedie-emulator
+          git init -q && git checkout -q -b "$BRANCHE"
           git add . && git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" commit -qm "Encyclopédie dans l'émulateur ($GITHUB_SHA)"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:encyclopedie-emulator
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:$BRANCHE

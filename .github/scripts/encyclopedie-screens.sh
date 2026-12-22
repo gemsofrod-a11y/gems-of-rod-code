@@ -2,7 +2,7 @@
 # Fait tourner l'encyclopédie dans l'émulateur : captures de chaque étape et
 # vidéos des animations 3D. Les écrans où une pierre tourne sans fin ne sont
 # jamais « au repos » : uiautomator n'y lit rien, on y touche des positions.
-# Usage : encyclopedie-screens.sh <apk> <dossier> [tout|atelier|couleurs]
+# Usage : encyclopedie-screens.sh <apk> <dossier> [tout|atelier|couleurs|diamant|calme]
 set -u
 APK=$1; OUT=$2; PARCOURS=${3:-tout}; PKG=fr.gemsofrod.encyclopedie
 # un simulateur qui ne répond plus ne doit pas bloquer jusqu'à la fin du temps imparti
@@ -46,7 +46,7 @@ adb shell cmd uimode night yes
 sleep 20; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
 adb logcat -c; adb logcat -G 16M
 # journal copié au fur et à mesure : il survit à l'arrêt du simulateur
-"$(which adb)" logcat -v time '*:W' > "$OUT/journal_complet.txt" 2>/dev/null &
+"$(which adb)" logcat -v time '*:I' > "$OUT/journal_complet.txt" 2>/dev/null &
 JOURNAL=$!; trap 'kill $JOURNAL 2>/dev/null' EXIT
 
 if [ "$PARCOURS" = tout ]; then
@@ -131,7 +131,7 @@ launch; sleep 6; touch_at 360 340; sleep 4; touch_at 587 141; sleep 1; adb shell
 rec_start v9_ecrin 5; touch_at 503 141; rec_stop; shot 20_ecrin
 fi
 
-if [ "$PARCOURS" != couleurs ]; then
+if [ "$PARCOURS" = tout ] || [ "$PARCOURS" = atelier ]; then
 # Lapidaire → machine à facetter, puis angles, ASET et brut (WebGL dans l'émulateur)
 launch; sleep 6
 for i in 1 2 3 4 5 6 7 8; do tap_text "Lapidaire" && break; adb shell input swipe 360 1267 360 867 500; sleep 1; done
@@ -163,14 +163,18 @@ adb shell input swipe 360 1267 360 467 500; sleep 2; shot 31_mes_tailles
 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
 adb shell cat /sdcard/ui.xml | grep -q "MES TAILLES" && echo "ATTENTION : taille de départ enregistrée dans Mes tailles"
 else
-  launch; sleep 6
+  # simulateur au calme : sans les services Google qui saturent ses deux cœurs au premier démarrage
+  if [ "$PARCOURS" = calme ]; then
+    for g in com.google.android.gms com.google.android.googlequicksearchbox com.android.vending com.google.android.apps.messaging; do adb shell pm disable-user --user 0 $g >/dev/null; done; sleep 20
+  fi
+  launch; sleep 8
   for i in 1 2 3 4 5 6 7 8; do tap_text "Atelier de facettage" && break; adb shell input swipe 360 1267 360 867 500; sleep 1; done
   sleep 4
 fi
 
 # pierre à deux couleurs : amétrine dans le rectangle à degrés, limite déplacée au doigt
 adb shell input swipe 360 467 360 1267 500; adb shell input swipe 360 467 360 1267 500; sleep 2
-tap_text "Rectangle"; sleep 10; tap_text "Rendu"; sleep 14; shot 32_ametrine
+if [ "$PARCOURS" = diamant ]; then tap_text "Brillant rond"; else tap_text "Rectangle"; fi; sleep 10; tap_text "Rendu"; sleep 14; shot 32_ametrine
 adb shell input swipe 360 1300 360 850 700; sleep 3; shot 33_plan_couleurs
 adb shell input swipe 360 1300 360 850 700; sleep 3; shot 34_palette_garder
 adb shell input swipe 360 1000 420 1000 400; sleep 2; shot 35_couleur_choisie
