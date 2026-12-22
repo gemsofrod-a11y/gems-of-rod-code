@@ -52,6 +52,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ github.event.repository.private && 2 || 90 }}
           name: motion-screenshots
           path: android/app/build/outputs/motion-screenshots/*.png
           if-no-files-found: error

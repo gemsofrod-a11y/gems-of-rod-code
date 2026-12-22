@@ -50,6 +50,7 @@ jobs:
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ github.event.repository.private && 2 || 90 }}
           name: gestion-screenshots
           path: android/gestion/build/outputs/screenshots/*.png
           if-no-files-found: error

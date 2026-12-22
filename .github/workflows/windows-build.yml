@@ -21,6 +21,8 @@ permissions:
 
 jobs:
   build:
+    # Dépôt privé = minutes comptées : la version Windows ne se compile alors qu'à la demande.
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
     runs-on: windows-latest
     defaults:
       run:

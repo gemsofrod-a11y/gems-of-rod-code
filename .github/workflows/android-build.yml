@@ -14,6 +14,8 @@ permissions:
 
 jobs:
   build:
+    # Dépôt privé = minutes comptées : inutile de refaire sur main ce qui vient de passer sur la branche.
+    if: ${{ !github.event.repository.private || github.ref != 'refs/heads/main' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -45,17 +47,20 @@ jobs:
       - name: Upload APK encyclopédie
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ github.event.repository.private && 2 || 90 }}
           name: gems-of-rod-encyclopedie-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload APK assistant vocal
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ github.event.repository.private && 2 || 90 }}
           name: gems-of-rod-assistant-debug-apk
           path: android/assistant/build/outputs/apk/debug/assistant-debug.apk
 
       - name: Upload APK gestion
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ github.event.repository.private && 2 || 90 }}
           name: gems-of-rod-gestion-debug-apk
           path: android/gestion/build/outputs/apk/debug/gestion-debug.apk
