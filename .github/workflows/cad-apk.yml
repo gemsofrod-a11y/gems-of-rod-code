@@ -85,26 +85,30 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ github.event.repository.private && 2 || 90 }}
           name: studio-play-aab
           path: gems-of-rod-studio-play.aab
 
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ github.event.repository.private && 2 || 90 }}
           name: studio-cao-apk
           path: gems-of-rod-studio-cao.apk
 
       - name: Publish release cad-latest
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # les téléchargements restent dans le dépôt public, même quand le code est dans un dépôt privé
+          GH_TOKEN: ${{ github.repository == 'gemsofrod-a11y/gems-of-rod' && secrets.GITHUB_TOKEN || secrets.PUBLIC_REPO_TOKEN }}
+          GH_REPO: gemsofrod-a11y/gems-of-rod
         run: |
-          gh release delete cad-latest --yes --cleanup-tag || true
-          gh release create cad-latest gems-of-rod-studio-cao.apk \
-            --target "$GITHUB_SHA" --prerelease \
-            --title "Gems of Rod Studio CAO (dernière version)" \
-            --notes "APK de Studio CAO, branche ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}. Télécharger gems-of-rod-studio-cao.apk et l'ouvrir sur le téléphone."
+          bash .github/scripts/publish-release.sh cad-latest gems-of-rod-studio-cao.apk \
+            "Gems of Rod Studio CAO (dernière version)" \
+            "APK de Studio CAO, branche ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}. Télécharger gems-of-rod-studio-cao.apk et l'ouvrir sur le téléphone."
 
   captures:
     needs: apk
+    # Dépôt privé = minutes comptées : les captures (90 min) ne tournent alors qu'à la demande.
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -136,6 +140,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: ${{ github.event.repository.private && 2 || 90 }}
           name: studio-cao-captures
           path: shots
 

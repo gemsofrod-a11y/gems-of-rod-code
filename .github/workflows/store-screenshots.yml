@@ -25,6 +25,8 @@ concurrency:
 
 jobs:
   screenshots:
+    # Dépôt privé = minutes comptées : un envoi sur la branche suffit, sans doublon pour la pull request.
+    if: ${{ !github.event.repository.private || github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -37,6 +39,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          # bibliothèques gardées d'une compilation à l'autre : plus rapide, et Maven refuse les rafales (429)
+          cache: gradle
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
@@ -52,6 +56,7 @@ jobs:
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ github.event.repository.private && 2 || 90 }}
           name: store-screenshots
           path: android/app/build/outputs/store-screenshots/*.png
           if-no-files-found: error

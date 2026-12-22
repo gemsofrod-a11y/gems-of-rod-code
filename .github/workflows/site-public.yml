@@ -1,0 +1,80 @@
+name: Site et téléchargements publics
+
+# Quand le code vit dans un dépôt privé (voir DEPOT_PRIVE.md), ses parties
+# publiques restent dans le dépôt public « gemsofrod-a11y/gems-of-rod », donc aux
+# mêmes adresses : politique de confidentialité exigée par le Play Store, Budget
+# Clair, Risque Clair, et APK de Gestion et de Studio CAO.
+# Ne fait rien tant que le code est encore dans le dépôt public.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - ".github/workflows/site-public.yml"
+  workflow_dispatch:
+    inputs:
+      telechargements:
+        description: "Copier aussi les téléchargements (première fois)"
+        type: boolean
+        default: false
+      menage:
+        description: "Supprimer les vieux fichiers de compilation (plus de 2 jours)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write
+
+env:
+  PUBLIC: gemsofrod-a11y/gems-of-rod
+
+jobs:
+  site:
+    if: ${{ github.repository != 'gemsofrod-a11y/gems-of-rod' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Recopier les pages publiques
+        env:
+          TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
+        run: |
+          [ -n "$TOKEN" ] || { echo "::error::Le secret PUBLIC_REPO_TOKEN manque : voir DEPOT_PRIVE.md, étape 3."; exit 1; }
+          git clone -q "https://x-access-token:${TOKEN}@github.com/${PUBLIC}.git" ../public
+          bash .github/scripts/site-public.sh docs ../public
+          cd ../public
+          git config user.name "Gems of Rod"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && { echo "Rien de nouveau."; exit 0; }
+          git commit -qm "Mise à jour des pages"
+          git push -q origin HEAD:main
+
+      - name: Copier les téléchargements
+        if: ${{ inputs.telechargements }}
+        env:
+          PUBLIC_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
+          OWN_TOKEN: ${{ github.token }}
+        run: |
+          for tag in gestion-latest cad-latest stl-latest cad-tuto; do
+            rm -rf "/tmp/$tag"; mkdir -p "/tmp/$tag"
+            GH_TOKEN="$OWN_TOKEN" gh release download "$tag" -R "$GITHUB_REPOSITORY" -D "/tmp/$tag" || { echo "$tag : absent"; continue; }
+            title=$(GH_TOKEN="$OWN_TOKEN" gh release view "$tag" -R "$GITHUB_REPOSITORY" --json name -q .name)
+            # ni journaux ni fichiers de mise au point dans le dépôt public
+            files=$(find "/tmp/$tag" -type f -size +0 \( -name '*.apk' -o -name '*.mp4' -o -name '*-apercu.png' \))
+            export GH_TOKEN="$PUBLIC_TOKEN"
+            gh release view "$tag" -R "$PUBLIC" >/dev/null 2>&1 || gh release create "$tag" -R "$PUBLIC" --prerelease --title "$title" --notes ""
+            gh release upload "$tag" $files --clobber -R "$PUBLIC"
+          done
+
+      - name: Ménage des fichiers de compilation
+        if: ${{ inputs.menage }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          limit=$(date -u -d '2 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" \
+            --jq ".artifacts[] | select(.created_at < \"$limit\") | .id" > ids.txt
+          echo "$(wc -l < ids.txt) fichiers à supprimer"
+          xargs -r -P 4 -I{} gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/{}" --silent < ids.txt || true
