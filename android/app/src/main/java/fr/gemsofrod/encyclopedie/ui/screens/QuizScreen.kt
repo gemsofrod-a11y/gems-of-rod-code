@@ -1,34 +1,38 @@
 package fr.gemsofrod.encyclopedie.ui.screens
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -51,11 +55,18 @@ import fr.gemsofrod.encyclopedie.data.QuizQuestionType
 import fr.gemsofrod.encyclopedie.data.QuizStatsRepository
 import fr.gemsofrod.encyclopedie.data.RingCutShape
 import fr.gemsofrod.encyclopedie.data.RingSertissage
+import fr.gemsofrod.encyclopedie.ui.components.GemCard
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.RingCutPreview
 import fr.gemsofrod.encyclopedie.ui.components.RingSertissagePreview
+import fr.gemsofrod.encyclopedie.ui.components.RotatingGem
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localized
 import fr.gemsofrod.encyclopedie.ui.localizedLabel
+import fr.gemsofrod.encyclopedie.ui.motion.LocalMotion3D
+import fr.gemsofrod.encyclopedie.ui.motion.flipIn
+import kotlin.math.PI
+import kotlin.math.sin
 
 /**
  * Quiz de révision gemmologique à choix multiples : couleur, famille
@@ -64,7 +75,6 @@ import fr.gemsofrod.encyclopedie.ui.localizedLabel
  * questions est généré à chaque partie ; le score n'est pas persisté, le
  * quiz sert à réviser dans l'instant plutôt qu'à suivre une progression.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuizScreen(onBackClick: () -> Unit) {
     var quiz by remember { mutableStateOf<List<QuizQuestion>?>(null) }
@@ -83,18 +93,7 @@ fun QuizScreen(onBackClick: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.quiz_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = stringResource(R.string.quiz_title), onBackClick = onBackClick)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
@@ -118,28 +117,36 @@ fun QuizScreen(onBackClick: () -> Unit) {
                     total = currentQuiz.size,
                     onRestartClick = { startQuiz() }
                 )
-                else -> QuizQuestionContent(
-                    question = currentQuiz[currentIndex],
-                    index = currentIndex,
-                    total = currentQuiz.size,
-                    selectedChoice = selectedChoice,
-                    onChoiceSelected = { choiceIndex ->
-                        if (selectedChoice == null) {
-                            selectedChoice = choiceIndex
-                            val correct = choiceIndex == currentQuiz[currentIndex].correctIndex
-                            if (correct) score++
-                            QuizStatsRepository.recordAnswer(currentQuiz[currentIndex].type, correct)
-                        }
-                    },
-                    onNextClick = {
-                        val nextIndex = currentIndex + 1
-                        if (nextIndex >= currentQuiz.size) {
-                            AchievementsRepository.recordQuizCompleted(score, currentQuiz.size)
-                        }
-                        currentIndex = nextIndex
-                        selectedChoice = null
+                // Chaque question arrive en se retournant, comme une carte à jouer.
+                else -> key(currentIndex) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        modifier = Modifier.fillMaxWidth().flipIn(currentIndex)
+                    ) {
+                        QuizQuestionContent(
+                            question = currentQuiz[currentIndex],
+                            index = currentIndex,
+                            total = currentQuiz.size,
+                            selectedChoice = selectedChoice,
+                            onChoiceSelected = { choiceIndex ->
+                                if (selectedChoice == null) {
+                                    selectedChoice = choiceIndex
+                                    val correct = choiceIndex == currentQuiz[currentIndex].correctIndex
+                                    if (correct) score++
+                                    QuizStatsRepository.recordAnswer(currentQuiz[currentIndex].type, correct)
+                                }
+                            },
+                            onNextClick = {
+                                val nextIndex = currentIndex + 1
+                                if (nextIndex >= currentQuiz.size) {
+                                    AchievementsRepository.recordQuizCompleted(score, currentQuiz.size)
+                                }
+                                currentIndex = nextIndex
+                                selectedChoice = null
+                            }
+                        )
                     }
-                )
+                }
             }
         }
     }
@@ -265,7 +272,15 @@ private fun QuizChoiceRow(label: String, state: QuizChoiceState, onClick: () -> 
         QuizChoiceState.CORRECT -> MaterialTheme.colorScheme.onPrimaryContainer
         QuizChoiceState.INCORRECT -> MaterialTheme.colorScheme.onErrorContainer
     }
-    Card(
+    val motion = LocalMotion3D.current
+    val reaction = remember { Animatable(0f) }
+    LaunchedEffect(state) {
+        if (motion && state != QuizChoiceState.NEUTRAL) {
+            reaction.snapTo(1f)
+            reaction.animateTo(0f, tween(650, easing = FastOutSlowInEasing))
+        }
+    }
+    GemCard(
         onClick = onClick,
         enabled = state == QuizChoiceState.NEUTRAL,
         shape = RoundedCornerShape(14.dp),
@@ -273,7 +288,20 @@ private fun QuizChoiceRow(label: String, state: QuizChoiceState, onClick: () -> 
             containerColor = containerColor,
             disabledContainerColor = containerColor
         ),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            // La bonne réponse fait un tour complet, la mauvaise secoue la tête.
+            .graphicsLayer {
+                val r = reaction.value
+                if (r > 0f) {
+                    if (state == QuizChoiceState.CORRECT) {
+                        rotationX = 360f * r
+                        cameraDistance = 16f
+                    } else {
+                        translationX = sin(r * 6f * PI.toFloat()) * 12.dp.toPx() * r
+                    }
+                }
+            }
     ) {
         Text(
             text = label,
@@ -286,6 +314,21 @@ private fun QuizChoiceRow(label: String, state: QuizChoiceState, onClick: () -> 
 
 @Composable
 private fun QuizResult(score: Int, total: Int, onRestartClick: () -> Unit) {
+    // La pierre gagnée suit le score : diamant pour un quiz presque parfait.
+    val prize = when {
+        score >= total * 0.9f -> GemColorCategory.INCOLORE
+        score >= total * 0.6f -> GemColorCategory.BLEU
+        else -> GemColorCategory.VERT
+    }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .flipIn("prize")
+            .background(Color(0xFF16211A), RoundedCornerShape(20.dp))
+    ) {
+        RotatingGem(category = prize, spinning = true, draggable = true, modifier = Modifier.size(200.dp))
+    }
     Text(
         text = stringResource(R.string.quiz_score_title, score, total),
         style = MaterialTheme.typography.headlineSmall,

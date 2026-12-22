@@ -9,14 +9,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -24,8 +22,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,6 +38,7 @@ import fr.gemsofrod.encyclopedie.data.AnalysisMatch
 import fr.gemsofrod.encyclopedie.data.GemAnalyzer
 import fr.gemsofrod.encyclopedie.data.LabNotebookRepository
 import fr.gemsofrod.encyclopedie.ui.components.AnalysisResultRow
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localizedLabel
 import java.text.DateFormat
@@ -53,7 +50,6 @@ import java.util.Date
  * moteur que l'analyse rapide/guidée, [GemAnalyzer]), sans jamais comparer
  * automatiquement pour laisser l'utilisateur consulter ses notes brutes.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LabNotebookDetailScreen(
     sampleId: String,
@@ -75,13 +71,9 @@ fun LabNotebookDetailScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(sample.label) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
+            GemTopBar(
+                title = sample.label,
+                onBackClick = onBackClick,
                 actions = {
                     IconButton(onClick = { onEditClick(sample.id) }) {
                         Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.notebook_edit_button))
@@ -89,11 +81,7 @@ fun LabNotebookDetailScreen(
                     IconButton(onClick = { showDeleteConfirm = true }) {
                         Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.notebook_delete_button))
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
+                }
             )
         },
         containerColor = MaterialTheme.colorScheme.background

@@ -11,6 +11,8 @@ val GorBottleGreenSurfaceVariant = Color(0xFF2C4234)
 val GorParchment = Color(0xFFEAE2CE)
 val GorParchmentVariant = Color(0xFFF1EBDA)
 val GorGold = Color(0xFFD6B872)
+// Or assombri, lisible en texte sur les fonds clairs (thème clair, atelier de facettage).
+val GorBronze = Color(0xFF7E5F1A)
 val GorVerdigris = Color(0xFF6E8F79)
 val GorGarnet = Color(0xFF7A2036)
 val GorInk = Color(0xFF241C1A)

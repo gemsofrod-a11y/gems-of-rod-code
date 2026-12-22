@@ -119,7 +119,6 @@
     <string name="price_calc_price_label">Precio/ct (€)</string>
     <string name="price_calc_exceeds_max">El precio indicado supera el máximo de la ficha (%1$s/ct).</string>
     <string name="price_calc_result">Valor estimado: %1$s</string>
-    <string name="price_calc_button">Calcular</string>
 
     <!-- Familias minerales -->
     <string name="familles_title">Familias minerales</string>
@@ -1000,4 +999,9 @@
     <string name="facet_demo_c6">Elija la piedra en la lista: índice, dispersión y color se ajustan solos.</string>
     <string name="facet_demo_c7">Tono, saturación, claridad y densidad siguen siendo ajustables para parecerse a su piedra.</string>
     <string name="facet_demo_c8">Tres iluminaciones: estudio, sol y luz suave. La imagen se comparte con un gesto.</string>
+    <string name="action_failed">La operación ha fallado. Inténtelo de nuevo y compruebe el espacio libre del teléfono.</string>
+    <string name="link_open_error">Ninguna aplicación puede abrir este enlace.</string>
+    <string name="theme_animations_title">Animaciones 3D</string>
+    <string name="theme_animations_subtitle">Tarjetas en relieve, piedras que giran y páginas que rotan. Desactívelas para una vista más sobria o para ahorrar batería.</string>
+    <string name="stock_date_placeholder">DD/MM/AAAA</string>
 </resources>

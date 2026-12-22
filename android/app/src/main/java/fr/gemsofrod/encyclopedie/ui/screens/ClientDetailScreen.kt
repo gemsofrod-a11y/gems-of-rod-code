@@ -10,13 +10,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -24,8 +22,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,6 +38,8 @@ import fr.gemsofrod.encyclopedie.data.ClientRepository
 import fr.gemsofrod.encyclopedie.data.StockItem
 import fr.gemsofrod.encyclopedie.data.StockRepository
 import fr.gemsofrod.encyclopedie.data.StockStatus
+import fr.gemsofrod.encyclopedie.ui.components.GemCard
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -57,7 +55,6 @@ private val clientDateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.FRANCE)
  * orthographié lors d'une vente n'apparaîtra pas ici. Voir le disclaimer
  * affiché à l'écran.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ClientDetailScreen(
     clientId: String,
@@ -86,13 +83,9 @@ fun ClientDetailScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(client.nom) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
+            GemTopBar(
+                title = client.nom,
+                onBackClick = onBackClick,
                 actions = {
                     IconButton(onClick = { onEditClick(client.id) }) {
                         Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.client_edit_button))
@@ -100,11 +93,7 @@ fun ClientDetailScreen(
                     IconButton(onClick = { showDeleteConfirm = true }) {
                         Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.client_delete_button))
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
+                }
             )
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -261,7 +250,7 @@ private fun ClientDetailRow(label: String, value: String) {
 
 @Composable
 private fun ClientPurchaseRow(item: StockItem, currencyFormat: NumberFormat, onClick: () -> Unit) {
-    Card(
+    GemCard(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),

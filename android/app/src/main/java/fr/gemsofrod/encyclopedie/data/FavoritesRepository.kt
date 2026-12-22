@@ -10,6 +10,20 @@ private const val KEY_FOSSILE_IDS = "fossile_ids"
 private const val KEY_COQUILLAGE_IDS = "coquillage_ids"
 private const val KEY_METEORITE_IDS = "meteorite_ids"
 
+// Les anciens ensembles (StringSet) ne gardent pas l'ordre d'ajout : la liste
+// ordonnée est enregistrée à côté, une fiche par ligne.
+private const val ORDER_SUFFIX = "_ordre"
+
+/**
+ * Remet les favoris enregistrés ([stored], sans ordre) dans l'ordre d'ajout
+ * [order] : ceux dont l'ordre n'est pas connu (enregistrés par une ancienne
+ * version) passent d'abord, donc pour plus anciens.
+ */
+internal fun orderedFavorites(stored: Set<String>, order: List<String>): List<String> {
+    val known = order.filter { it in stored }.distinct()
+    return (stored - known.toSet()).sorted() + known
+}
+
 /** Catégorie d'une fiche pouvant être mise en favori. */
 enum class FavoriteCategory { GEM, FOSSILE, COQUILLAGE, METEORITE }
 
@@ -46,7 +60,9 @@ object FavoritesRepository {
         val sharedPrefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs = sharedPrefs
         FavoriteCategory.entries.forEach { category ->
-            listFor(category).addAll(sharedPrefs.getStringSet(keyFor(category), emptySet()).orEmpty())
+            val stored = sharedPrefs.getStringSet(keyFor(category), emptySet()).orEmpty()
+            val order = sharedPrefs.getString(keyFor(category) + ORDER_SUFFIX, null).orEmpty().lines()
+            listFor(category).addAll(orderedFavorites(stored, order))
         }
     }
 
@@ -68,6 +84,10 @@ object FavoritesRepository {
     }
 
     private fun persist(category: FavoriteCategory) {
-        prefs?.edit()?.putStringSet(keyFor(category), listFor(category).toSet())?.apply()
+        val ids = listFor(category)
+        prefs?.edit()
+            ?.putStringSet(keyFor(category), ids.toSet())
+            ?.putString(keyFor(category) + ORDER_SUFFIX, ids.joinToString("\n"))
+            ?.apply()
     }
 }

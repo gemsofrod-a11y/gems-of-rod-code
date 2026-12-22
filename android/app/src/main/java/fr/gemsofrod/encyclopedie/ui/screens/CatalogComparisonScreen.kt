@@ -17,12 +17,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,8 +28,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,10 +46,12 @@ import fr.gemsofrod.encyclopedie.data.CoquillagesRepository
 import fr.gemsofrod.encyclopedie.data.FossilesRepository
 import fr.gemsofrod.encyclopedie.data.GemRarete
 import fr.gemsofrod.encyclopedie.data.MeteoritesRepository
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.ComparisonDetailRow
 import fr.gemsofrod.encyclopedie.ui.components.ComparisonRadarChart
-import fr.gemsofrod.encyclopedie.ui.localized
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.labelRes
+import fr.gemsofrod.encyclopedie.ui.localized
 
 /** Catégorie du catalogue (hors gemmes) comparable sur le graphique radar. */
 enum class CatalogComparisonCategory { FOSSILE, COQUILLAGE, METEORITE }
@@ -85,7 +83,6 @@ private fun itemsFor(category: CatalogComparisonCategory): List<ComparableItem> 
  * (voir [GemComparisonScreen]). Même patron d'écran, réutilise
  * [ComparisonRadarChart] et [ComparisonDetailRow].
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CatalogComparisonScreen(
     category: CatalogComparisonCategory,
@@ -107,18 +104,7 @@ fun CatalogComparisonScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(screenTitle) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = screenTitle, onBackClick = onBackClick)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
@@ -192,7 +178,7 @@ private fun ComparableItemPickerField(
     val results = if (query.isBlank()) {
         emptyList()
     } else {
-        items.filter { it.id != excluding?.id && it.nom.contains(query, ignoreCase = true) }.take(6)
+        items.filter { it.id != excluding?.id && it.nom.matchesSearch(query) }.take(6)
     }
 
     Column {

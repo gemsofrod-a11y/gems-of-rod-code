@@ -119,7 +119,6 @@
     <string name="price_calc_price_label">Prijs/ct (€)</string>
     <string name="price_calc_exceeds_max">De opgegeven prijs overschrijdt het maximum van de fiche (%1$s/ct).</string>
     <string name="price_calc_result">Geschatte waarde: %1$s</string>
-    <string name="price_calc_button">Berekenen</string>
 
     <!-- Mineraalfamilies -->
     <string name="familles_title">Mineraalfamilies</string>
@@ -1000,4 +999,9 @@
     <string name="facet_demo_c6">Kies de steen in de lijst: index, dispersie en kleur stellen zich vanzelf in.</string>
     <string name="facet_demo_c7">Tint, verzadiging, helderheid en dichtheid blijven instelbaar, passend bij uw steen.</string>
     <string name="facet_demo_c8">Drie verlichtingen: studio, zon en zacht licht. De afbeelding deel je met één tik.</string>
+    <string name="action_failed">De bewerking is mislukt. Controleer de vrije ruimte op uw telefoon en probeer het opnieuw.</string>
+    <string name="link_open_error">Geen enkele app kan deze link openen.</string>
+    <string name="theme_animations_title">3D-animaties</string>
+    <string name="theme_animations_subtitle">Kaarten in reliëf, draaiende stenen en kantelende pagina\'s. Zet uit voor een soberder weergave of om de batterij te sparen.</string>
+    <string name="stock_date_placeholder">DD/MM/JJJJ</string>
 </resources>

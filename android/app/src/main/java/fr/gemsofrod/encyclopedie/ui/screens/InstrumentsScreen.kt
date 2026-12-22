@@ -10,18 +10,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,7 +30,9 @@ import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.GemInstrument
 import fr.gemsofrod.encyclopedie.data.GemInstrumentsInfo
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 
 /**
  * Section éditoriale présentant les instruments de base d'un laboratoire de
@@ -43,7 +40,6 @@ import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
  * depuis l'outil "Analyse de pierre". Contenu relu dans la langue d'interface
  * courante à chaque recomposition, comme les pages d'info Lithothérapie.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun InstrumentsScreen(onBackClick: () -> Unit) {
     val languageCode = LocalConfiguration.current.locales[0].language
@@ -51,18 +47,7 @@ fun InstrumentsScreen(onBackClick: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.instruments_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = stringResource(R.string.instruments_title), onBackClick = onBackClick)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
@@ -70,7 +55,7 @@ fun InstrumentsScreen(onBackClick: () -> Unit) {
         val displayedInstruments = if (query.isBlank()) {
             page.instruments
         } else {
-            page.instruments.filter { it.nom.contains(query, ignoreCase = true) }
+            page.instruments.filter { it.nom.matchesSearch(query) }
         }
 
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {

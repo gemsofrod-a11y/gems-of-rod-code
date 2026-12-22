@@ -186,6 +186,9 @@ object AchievementsRepository {
         return true
     }
 
+    /** Vrai s'il reste un succès à annoncer (état observable). */
+    val hasPendingUnlock: Boolean get() = pendingUnlocks.isNotEmpty()
+
     /** Retire et renvoie le prochain succès débloqué en attente de notification, ou `null`. */
     fun consumePendingUnlock(): String? = if (pendingUnlocks.isEmpty()) null else pendingUnlocks.removeAt(0)
 }

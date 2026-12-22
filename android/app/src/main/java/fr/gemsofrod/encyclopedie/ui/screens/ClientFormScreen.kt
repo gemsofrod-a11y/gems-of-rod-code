@@ -10,9 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -20,12 +18,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,29 +32,25 @@ import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.Client
 import fr.gemsofrod.encyclopedie.data.ClientRepository
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 
 /** Ajout ou édition d'une fiche client — même patron que [StockFormScreen], en plus simple (pas de photo). */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ClientFormScreen(clientId: String?, onSaveComplete: () -> Unit, onBackClick: () -> Unit) {
     val existing = remember(clientId) { clientId?.let { ClientRepository.clientById(it) } }
 
-    var nom by remember { mutableStateOf(existing?.nom ?: "") }
-    var telephone by remember { mutableStateOf(existing?.telephone ?: "") }
-    var email by remember { mutableStateOf(existing?.email ?: "") }
-    var adresse by remember { mutableStateOf(existing?.adresse ?: "") }
-    var notes by remember { mutableStateOf(existing?.notes ?: "") }
-    var estVip by remember { mutableStateOf(existing?.estVip ?: false) }
+    var nom by rememberSaveable { mutableStateOf(existing?.nom ?: "") }
+    var telephone by rememberSaveable { mutableStateOf(existing?.telephone ?: "") }
+    var email by rememberSaveable { mutableStateOf(existing?.email ?: "") }
+    var adresse by rememberSaveable { mutableStateOf(existing?.adresse ?: "") }
+    var notes by rememberSaveable { mutableStateOf(existing?.notes ?: "") }
+    var estVip by rememberSaveable { mutableStateOf(existing?.estVip ?: false) }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(if (existing == null) R.string.client_form_title_add else R.string.client_form_title_edit)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
+            GemTopBar(
+                title = stringResource(if (existing == null) R.string.client_form_title_add else R.string.client_form_title_edit),
+                onBackClick = onBackClick,
                 actions = {
                     IconButton(
                         enabled = nom.isNotBlank(),
@@ -79,11 +72,7 @@ fun ClientFormScreen(clientId: String?, onSaveComplete: () -> Unit, onBackClick:
                     ) {
                         Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.client_save_button))
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
+                }
             )
         },
         containerColor = MaterialTheme.colorScheme.background

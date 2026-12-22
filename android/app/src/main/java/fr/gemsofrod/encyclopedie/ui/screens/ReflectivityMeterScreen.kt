@@ -5,6 +5,8 @@ import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.hardware.camera2.CaptureRequest
 import android.view.ViewGroup
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.camera2.interop.Camera2CameraControl
 import androidx.camera.camera2.interop.CaptureRequestOptions
 import androidx.camera.core.CameraSelector
@@ -27,23 +29,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -60,18 +57,18 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.CalibrationPoint
 import fr.gemsofrod.encyclopedie.data.ReflectivityCalibrationRepository
 import fr.gemsofrod.encyclopedie.data.ReflectivityEstimate
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
+import fr.gemsofrod.encyclopedie.data.toDecimalOrNull
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import java.io.File
 import java.util.concurrent.Executor
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 // Valeurs de départ pour le verrouillage manuel de l'exposition — à ajuster
 // lors de la validation sur device réel (Phase F du plan), aucun moyen de
@@ -85,7 +82,7 @@ private const val FIXED_ISO = 100
 // le bouton de capture restait désactivé indéfiniment (toDoubleOrNull()
 // renvoyait null sur toute saisie contenant une virgule).
 private fun parseRefractiveIndex(input: String): Double? =
-    input.trim().replace(',', '.').toDoubleOrNull()
+    input.toDecimalOrNull()
 
 /**
  * Mode réflectivité (voir ReflectivityMeter.kt) : mesure de l'indice de
@@ -99,7 +96,6 @@ private fun parseRefractiveIndex(input: String): Double? =
  * sans capot sombre pour bloquer la lumière ambiante, la mesure reste peu
  * fiable (voir l'avertissement affiché à l'écran).
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReflectivityMeterScreen(onBackClick: () -> Unit) {
     val context = LocalContext.current
@@ -134,18 +130,7 @@ fun ReflectivityMeterScreen(onBackClick: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.reflectivity_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = stringResource(R.string.reflectivity_title), onBackClick = onBackClick)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->

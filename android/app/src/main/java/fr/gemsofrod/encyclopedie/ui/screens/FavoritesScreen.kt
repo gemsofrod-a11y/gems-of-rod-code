@@ -1,6 +1,5 @@
 package fr.gemsofrod.encyclopedie.ui.screens
 
-import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -17,21 +16,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.IosShare
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,7 +42,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.CoquillagesRepository
 import fr.gemsofrod.encyclopedie.data.FavoriteCategory
@@ -60,13 +53,15 @@ import fr.gemsofrod.encyclopedie.data.GemImageType
 import fr.gemsofrod.encyclopedie.data.GemImages
 import fr.gemsofrod.encyclopedie.data.GemsRepository
 import fr.gemsofrod.encyclopedie.data.MeteoritesRepository
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
+import fr.gemsofrod.encyclopedie.ui.components.GemCard
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localized
 import fr.gemsofrod.encyclopedie.ui.rememberSampledDrawablePainter
-import kotlinx.coroutines.Dispatchers
+import fr.gemsofrod.encyclopedie.ui.shareGeneratedFile
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /** Une ligne de la liste unifiée des favoris, toutes catégories confondues. */
 private data class FavoriteEntry(
@@ -77,7 +72,6 @@ private data class FavoriteEntry(
     val onClick: () -> Unit
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FavoritesScreen(
     onGemClick: (Gem) -> Unit,
@@ -107,34 +101,19 @@ fun FavoritesScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.favorites_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
+            GemTopBar(
+                title = stringResource(R.string.favorites_title),
+                onBackClick = onBackClick,
                 actions = {
                     IconButton(
                         onClick = {
                             if (isExporting || localizedGems.isEmpty()) return@IconButton
                             isExporting = true
                             scope.launch {
-                                val file = withContext(Dispatchers.IO) {
+                                context.shareGeneratedFile("application/pdf", exportChooserTitle) {
                                     FavoritesPdfGenerator.generate(context, localizedGems)
                                 }
                                 isExporting = false
-                                val uri = FileProvider.getUriForFile(
-                                    context,
-                                    "${context.packageName}.fileprovider",
-                                    file
-                                )
-                                val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "application/pdf"
-                                    putExtra(Intent.EXTRA_STREAM, uri)
-                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                }
-                                context.startActivity(Intent.createChooser(sendIntent, exportChooserTitle))
                             }
                         },
                         enabled = !isExporting && localizedGems.isNotEmpty()
@@ -145,11 +124,7 @@ fun FavoritesScreen(
                             Icon(Icons.Filled.IosShare, contentDescription = stringResource(R.string.favorites_export_button))
                         }
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
+                }
             )
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -189,7 +164,7 @@ fun FavoritesScreen(
             }
         } else {
             var query by remember { mutableStateOf("") }
-            val displayedEntries = if (query.isBlank()) entries else entries.filter { it.title.contains(query, ignoreCase = true) }
+            val displayedEntries = if (query.isBlank()) entries else entries.filter { it.title.matchesSearch(query) }
 
             Column(modifier = Modifier.fillMaxSize().padding(padding)) {
                 CatalogSearchField(
@@ -224,7 +199,7 @@ fun FavoritesScreen(
 
 @Composable
 private fun FavoriteRow(entry: FavoriteEntry) {
-    Card(
+    GemCard(
         onClick = entry.onClick,
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),

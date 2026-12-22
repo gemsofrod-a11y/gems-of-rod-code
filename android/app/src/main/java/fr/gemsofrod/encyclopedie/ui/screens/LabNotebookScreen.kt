@@ -11,18 +11,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,7 +32,10 @@ import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.LabNotebookRepository
 import fr.gemsofrod.encyclopedie.data.LabSample
+import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
+import fr.gemsofrod.encyclopedie.ui.components.GemCard
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import java.text.DateFormat
 import java.util.Date
 
@@ -48,7 +46,6 @@ import java.util.Date
  * persistant des mesures prises par l'utilisateur avec ses propres
  * instruments.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LabNotebookScreen(
     onSampleClick: (String) -> Unit,
@@ -59,22 +56,14 @@ fun LabNotebookScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.lab_notebook_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
+            GemTopBar(
+                title = stringResource(R.string.lab_notebook_title),
+                onBackClick = onBackClick,
                 actions = {
                     IconButton(onClick = onAddClick) {
                         Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.notebook_add_button))
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
+                }
             )
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -95,7 +84,7 @@ fun LabNotebookScreen(
             }
         } else {
             var query by remember { mutableStateOf("") }
-            val displayedSamples = if (query.isBlank()) samples else samples.filter { it.label.contains(query, ignoreCase = true) }
+            val displayedSamples = if (query.isBlank()) samples else samples.filter { it.label.matchesSearch(query) }
 
             Column(modifier = Modifier.fillMaxSize().padding(padding)) {
                 CatalogSearchField(
@@ -133,7 +122,7 @@ fun LabNotebookScreen(
 @Composable
 private fun SampleRow(sample: LabSample, onClick: () -> Unit) {
     val dateFormat = remember(sample.timestamp) { DateFormat.getDateInstance(DateFormat.MEDIUM) }
-    Card(
+    GemCard(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),

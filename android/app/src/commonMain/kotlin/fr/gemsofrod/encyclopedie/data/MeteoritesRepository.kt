@@ -419,7 +419,9 @@ object MeteoritesRepository {
 
     fun all(): List<Meteorite> = meteorites
 
-    fun byId(id: String): Meteorite? = meteorites.firstOrNull { it.id == id }
+    private val index: Map<String, Meteorite> by lazy { meteorites.associateBy { it.id } }
+
+    fun byId(id: String): Meteorite? = index[id]
 
     fun byFamille(famille: MeteoriteFamille): List<Meteorite> = meteorites.filter { it.famille == famille }
 }

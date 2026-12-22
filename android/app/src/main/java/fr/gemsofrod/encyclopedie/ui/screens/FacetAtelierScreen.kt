@@ -80,7 +80,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextMeasurer
@@ -104,10 +103,12 @@ import fr.gemsofrod.encyclopedie.data.FacetSide
 import fr.gemsofrod.encyclopedie.data.FacetTier
 import fr.gemsofrod.encyclopedie.data.FacetWheels
 import fr.gemsofrod.encyclopedie.data.TierIssue
+import fr.gemsofrod.encyclopedie.data.toDecimalOrNull
 import fr.gemsofrod.encyclopedie.ui.components.FacetDiagram
 import fr.gemsofrod.encyclopedie.ui.components.FacetMaterialMenu
-import fr.gemsofrod.encyclopedie.ui.components.facetMaterialName
 import fr.gemsofrod.encyclopedie.ui.components.FacetStone3DView
+import fr.gemsofrod.encyclopedie.ui.components.GemCard
+import fr.gemsofrod.encyclopedie.ui.components.facetMaterialName
 import java.util.Locale
 import kotlin.math.abs
 
@@ -139,7 +140,7 @@ private fun chipColors() = FilterChipDefaults.filterChipColors(
     selectedLabelColor = MaterialTheme.colorScheme.onSurface
 )
 
-private fun parseNumber(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()
+private fun parseNumber(text: String): Double? = text.toDecimalOrNull()
 
 private fun num(v: Double, decimals: Int = 2): String = String.format(Locale.getDefault(), "%.${decimals}f", v)
 
@@ -307,7 +308,7 @@ private fun CardGrid(items: List<LibraryItem>) {
 @Composable
 private fun LibraryCard(item: LibraryItem, modifier: Modifier) {
     val d = item.design
-    Card(
+    GemCard(
         onClick = item.onClick,
         modifier = modifier,
         shape = RoundedCornerShape(14.dp),

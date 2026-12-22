@@ -10,18 +10,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -30,13 +23,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.CrystalSystemEntry
 import fr.gemsofrod.encyclopedie.data.CrystalSystemShape
 import fr.gemsofrod.encyclopedie.data.CrystalSystemsInfo
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -46,7 +38,6 @@ import kotlin.math.sin
  * simplifiée : traits pleins pour les arêtes visibles, pointillés pour les
  * arêtes cachées — la convention usuelle des schémas de cristallographie.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CrystalSystemsScreen(onBackClick: () -> Unit) {
     val languageCode = LocalConfiguration.current.locales[0].language
@@ -54,18 +45,7 @@ fun CrystalSystemsScreen(onBackClick: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(page.title) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = page.title, onBackClick = onBackClick)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
