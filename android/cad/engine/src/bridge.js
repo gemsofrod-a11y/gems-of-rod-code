@@ -69,7 +69,7 @@ function rebuild({ check = true } = {}) {
     size: [sz.x, sz.y, sz.z], headWidth: cfg.noHead ? 0 : 2 * G.outerR, headHeight: box.max.y - G.rin,
     prongs: prongPlan(G.S.cut.id, cfg.setting, cfg.prongs), hollowed: ring.hollowed || 0 };
   if (ring.necklace) { const R = ring.report(); Object.assign(state, { headWidth: R.width, headHeight: R.drop, necklace: { lines: R.lines, lengths: R.lengths, width: R.width, drop: R.drop, beads: R.beads, rows: R.rows } }); }
-  if (ring.drop) Object.assign(state, { drop: ring.drop, headWidth: 0, headHeight: ring.drop.length });
+  if (ring.drop) Object.assign(state, { [ring.climb ? 'climb' : 'drop']: ring.drop, headWidth: 0, headHeight: ring.drop.length });
   if (ring.hoop) Object.assign(state, { hoop: ring.hoop, headWidth: 0, headHeight: sz.y });
   if (ring.ear) { const R = ring.report(); Object.assign(state, { headWidth: sz.x, headHeight: sz.y, ear: { lines: R.lines, holes: R.holes, chains: R.chains } }); }
   controls.maxDistance = ring.necklace ? 900 : ring.ear ? 320 : 140; camera.far = ring.necklace ? 4000 : 500; camera.updateProjectionMatrix();
@@ -596,7 +596,7 @@ window.cad = {
   camera(preset) {
     if (pendingLoad) flushLoad();
     // Direction de la vue, puis cadrage sur ce qui est réellement construit (à l'étape Chaton, la tête seule).
-    const D = { iso: [42, 26, 32], face: [0, 4, 62], profil: [62, 4, 0], dessus: [0, 64, 0.01], tete: [16, 20, 18], dos: [0, 4, -62] }[preset] || [42, 26, 32];
+    const D = { iso: [42, 26, 32], face: [0, 4, 62], profil: [62, 4, 0], dessus: [0, 64, 0.01], tete: [16, 20, 18], dos: [0, 4, -62], ...(flatJewel() ? { iso: [17, 46, 24], face: [0, 64, 0.01], dessus: [0, 6, -62], profil: [62, 4, 0.01], dos: [0, -64, 0.01] } : {}) }[preset] || [42, 26, 32];   // bijou qui pend : toujours présenté de face, jamais couché
     const box = jewelBox(), c = box.getCenter(new THREE.Vector3());
     const r = Math.max(2, box.getSize(new THREE.Vector3()).length() / 2);
     const half = Math.min(camera.fov, 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * (camera.aspect > 0 ? camera.aspect : 0.6)) * 180 / Math.PI) * Math.PI / 360;

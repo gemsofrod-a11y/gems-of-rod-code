@@ -55,6 +55,8 @@ for (const shape of S) for (const type of ['huggie', 'dormeuse']) {
   run(`sertie devant ${shape} ${type}`, { type, shape, width: 2.4, thick: 1.6, rows: [] }, { innerD: 14, sides: [{ th: 1.9, d: 5, cut: 'ovale', gem: 'saphir', label: 'Pierre' }] });
   run(`motif ${shape} ${type}`, { type, shape, width: 2.4, thick: 1.6, rows: [] }, { innerD: 18, elements: [{ type: 'feuille', th: 1.6 }, { type: 'fleur', th: 2.4 }] });
 }
+for (const set of P) for (const type of T) run(`trois rangs ${set} ${type}`, { type, shape: 'rond', width: 4, thick: 1.6, rows: [-1.6, 0, 1.6].map(off => row({ set, off, d: 1.2, d2: 1.2 })) }, { innerD: 14 });
+for (const open of [2, 4, 7]) for (const innerD of [8, 11, 15]) run(`manchette Ø ${innerD} ouverte ${open}`, { type: 'manchette', shape: 'rond', open, width: 5, thick: 1.4, rows: [] }, { innerD });
 // pierres d'ornement et gravures posées sur la créole
 for (const type of T) for (const el of ['pierre-grains', 'pierre-clos', 'pierre-griffes', 'pierre-etoile', 'pierre-rang-onde', 'pierre-cluster', 'etoile', 'coeur', 'papillon', 'volute']) run(`ornement ${el} ${type}`, { type, shape: 'ovale', width: 3.4, thick: 2.2, rows: [] }, { innerD: 18, elements: [{ type: el, th: 1.7 }] });
 console.log(bad.map(b => '✗ ' + b).join('\n')); console.log(`${n} créoles testées, ${bad.length} anomalie(s)`);

@@ -12,7 +12,7 @@ import { motifParts, placeMotif } from './motifs.js';
 import { hoopCut } from './hoop.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-export const DROP_BACKS = [['puce', 'Tige et poussette'], ['crochet', 'Crochet'], ['dormeuse', 'Dormeuse']];
+export const DROP_BACKS = [['puce', 'Tige et poussette'], ['crochet', 'Crochet'], ['dormeuse', 'Dormeuse'], ['traversante', 'Chaîne traversante']];
 export const DROP_TYPES = [['pierre', 'Pierre sertie'], ['perle', 'Perle'], ['bille', 'Bille'], ['motif', 'Motif'], ['cadre', 'Cadre ajouré'], ['barrette', 'Barrette'], ['lustre', 'Lustre']];
 export const DROP_SHAPES = [['cercle', 'Cercle', 1], ['ovale', 'Ovale', 0.74], ['goutte', 'Goutte', 0.72], ['losange', 'Losange', 0.78], ['marquise', 'Marquise', 0.52]];
 export const DROP_LINKS = [['anneau', 'Anneau'], ['chaine', 'Chaîne'], ['tige', 'Tige articulée']];
@@ -148,8 +148,12 @@ export function buildDrop(cfg, mats, ctx) {
     rows[sup] = [support(tiers[sup], sup, cols(sup + 1), w + 0.6, sup > 0 || hung)];
   }
   // ---------- 2. attache à l'oreille ----------
-  let hookLoop = null;
-  if (hung) {
+  let hookLoop = null, rear = null;
+  if (back === 'traversante') {                                       // un petit U passe dans le lobe ; derrière, une chaîne et sa barrette qu'on enfile
+    newGroup(); const R = 2.6, zt = -LR - 2.2, P = []; hookLoop = V(0, 0, 0); rear = V(0, -2 * R, 0);
+    for (const c of [hookLoop, rear]) put(ringAt(LR, LW, 'y', c), 'Œillet du U', 'shank:attache', null);
+    P.push(V(0, 0, -LR)); for (let k = 0; k <= 24; k++) { const a = k / 24 * Math.PI; P.push(V(0, -R * (1 - Math.cos(a)), zt - R * 0.8 * Math.sin(a))); } P.push(V(0, -2 * R, -LR)); put(tube(P, wr * 0.9, metal), 'U du lobe', 'shank:attache', null);
+  } else if (hung) {
     const h = newGroup(), H = num(D.hook, 12, 7, 25), R = Math.min(3.2, H * 0.3), c = V(0, 0, 0), z0 = -LR, zt = -H + R, P = []; hookLoop = c;
     put(ringAt(LR, LW, 'y', c), 'Œillet du crochet', 'shank:attache', null); put(ball(V(0, 0, z0 - 0.35), 0.75, metal), 'Perle du crochet', 'shank:attache', null);
     for (let k = 0; k <= 8; k++) P.push(V(0, 0, z0 + (zt - z0) * k / 8)); for (let k = 1; k <= 24; k++) { const a = k / 24 * Math.PI; P.push(V(0, -R * (1 - Math.cos(a)), zt - R * Math.sin(a))); }
@@ -179,6 +183,10 @@ export function buildDrop(cfg, mats, ctx) {
       z = z2 + LR; wA = LW; p0 = piv(); h = jump();
     }
     up = unit(`${tag}:a2`, h, p0, up); return { x, y, z: z - wA - LW + KISS + LR, up, pivot: piv() };
+  }
+  if (rear) {
+    const l = link({ link: 'chaine', len: num(D.rear, 25, 4, 80) }, 'r', 0, rear, 0, null), L = num(D.stick, 18, 8, 30), h = newGroup(); unit('barrette', h, l.pivot, l.up);
+    put(ringAt(LR, LW, 'y', V(l.x, l.y, l.z)), 'Œillet de la barrette', 'shank:barrette', null); put(rod(V(l.x, l.y, l.z + LR), V(l.x, l.y, l.z + LR + L), 0.4, metal), 'Barrette à enfiler', 'shank:barrette', null);
   }
   const inner = (p, u) => { const q = p.h.userData.inner; if (!q) return; q.g.position.add(p.h.position); q.g.updateMatrixWorld(true); unit(p.tag + ':i', q.g, V(p.h.position.x, p.h.position.y, p.h.position.z + q.z), u); };
   const place = (p, x, y, z) => { p.h.position.set(x - p.top.x, y - p.top.y, z - p.top.z); p.h.updateMatrixWorld(true); };

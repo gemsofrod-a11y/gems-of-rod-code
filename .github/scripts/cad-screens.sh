@@ -26,6 +26,12 @@ if [ -n "${DEMOS:-}" ]; then
     adb shell am force-stop fr.gemsofrod.cad
     adb shell am start -W -n fr.gemsofrod.cad/.MainActivity --es demo "$d" --es lang fr > /dev/null
     sleep 40; dismiss_anr
+    # app absente du premier plan : la cause est écrite ici (plantage de l'app ou lanceur relancé), puis une seconde tentative
+    if ! adb shell dumpsys activity activities | grep -m1 'ResumedActivity' | grep -q gemsofrod; then
+      echo "$d : app absente du premier plan · processus : $(adb shell pidof fr.gemsofrod.cad || echo aucun)" | tee -a "$OUT/captures.txt"
+      adb logcat -d -b crash | tail -40; adb logcat -d | grep -aE "has died|Killing|Force removing|Render process|FATAL|lowmemorykiller" | tail -25
+      adb shell am start -W -n fr.gemsofrod.cad/.MainActivity --es demo "$d" --es lang fr > /dev/null; sleep 40; dismiss_anr
+    fi
     adb exec-out screencap -p > "$OUT/$d.png"
     echo "capture $d : $(stat -c %s "$OUT/$d.png") octets · $(adb shell dumpsys activity activities | grep -m1 -o 'ResumedActivity.*' | cut -c1-90)" | tee -a "$OUT/captures.txt"
   done

@@ -42,7 +42,7 @@ internal fun Ring.hoopSet(key: String, v: Any?): Ring = with("hoop", (hoopCfg ?:
 internal fun Ring.withHoopRows(l: List<JSONObject>): Ring = hoopSet("rows", JSONArray(l))
 internal fun Ring.charmSet(key: String, v: Any?): Ring = with("charm", (json().optJSONObject("charm") ?: JSONObject()).also { if (v == null) it.remove(key) else it.put(key, v) })
 
-internal val HOOP_TYPES get() = listOf("huggie" to tr("Charnière à clip"), "infinie" to tr("Fil continu"), "dormeuse" to tr("Dormeuse"), "tige" to tr("Tige et poussette"))
+internal val HOOP_TYPES get() = listOf("huggie" to tr("Charnière à clip"), "infinie" to tr("Fil continu"), "dormeuse" to tr("Dormeuse"), "tige" to tr("Tige et poussette"), "manchette" to tr("Manchette sans trou"))
 internal val HOOP_SHAPES get() = listOf("rond" to tr("Ronde"), "ovale" to tr("Ovale"), "goutte" to tr("Goutte"), "carre" to tr("Carrée"), "trombone" to tr("Trombone"))
 private val HOOP_SETS get() = listOf("grains" to tr("Grains partagés"), "griffes" to tr("Griffes partagées"), "rail" to tr("Rail"), "clos" to tr("Serti clos"))
 internal fun hoopTypeLabel(id: String) = HOOP_TYPES.firstOrNull { it.first == id }?.second ?: id
@@ -53,6 +53,9 @@ private fun hoopRow(from: Int, to: Int, d: Double, d2: Double = d, set: String =
     .put("d", d).put("d2", d2).put("graded", d != d2).put("cut", "rond").put("gem", "diamant").put("set", set).put("gap", 0.12)
 private fun hoopModel(innerD: Double, type: String, shape: String, width: Double, thick: Double, vararg rows: JSONObject) = Ring.free().with("jewel", "creole").with("innerD", innerD).with("profile", "confort").with("shankStyle", "droit")
     .with("hoop", JSONObject().put("type", type).put("shape", shape).put("width", width).put("thick", thick).put("rows", JSONArray(rows.toList())))
+
+/** Manchette d'oreille : bande ouverte qui serre le cartilage, trois rangs de pierres côte à côte. */
+internal val HOOP_CUFF get() = hoopModel(11.0, "manchette", "ovale", 4.6, 1.5, *listOf(-1.6, 0.0, 1.6).map { hoopRow(35, 325, 1.3).put("off", it) }.toTypedArray()).with("hoop.ratio", 1.15).with("hoop.open", 3.5)
 
 /** Modèles de départ : tout reste modifiable ensuite. */
 val HOOP_MODELS: List<Triple<String, String, Ring>> get() = listOf(
@@ -85,6 +88,7 @@ internal fun HoopPanel(m: EditorModel, cat: Catalog, state: EngineState, onPicke
         "infinie" -> tr("Un fil fin sort devant, traverse le lobe et se cache dans le bout arrière : aucun fermoir visible.")
         "dormeuse" -> tr("L’anse s’articule devant, passe dans le lobe et se clipse derrière.")
         "tige" -> tr("Tige droite Ø 0,9 mm avec son cran ; la poussette est un apprêt du commerce. La créole reste ouverte derrière.")
+        "manchette" -> tr("Aucun trou : la bande ouverte se glisse sur le bord de l’oreille et le serre doucement.")
         else -> tr("Charnière à trois charnons en bas : le bras arrière s’ouvre, le fil traverse le lobe et se clipse dedans.")
     }, color = C.text2, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
     Label(tr("Forme"))
@@ -94,6 +98,7 @@ internal fun HoopPanel(m: EditorModel, cat: Catalog, state: EngineState, onPicke
     ValueSlider(tr("Largeur de la bande"), h.optDouble("width", 2.2), 1.2..14.0, "mm", 1, state.hoop?.takeIf { it.band > h.optDouble("width", 2.2) + 0.05 }?.let { tr("élargie à {0} mm sous les pierres", fmt(it.band, 1)) }, step = 0.1) { m.edit(r.hoopSet("width", it)) }
     ValueSlider(tr("Épaisseur"), h.optDouble("thick", 1.7), 1.0..6.0, "mm", 1, state.hoop?.takeIf { it.thick > h.optDouble("thick", 1.7) + 0.05 }?.let { tr("portée à {0} mm pour loger les pierres", fmt(it.thick, 1)) }, step = 0.1) { m.edit(r.hoopSet("thick", it)) }
     ValueSlider(tr("Finesse des bouts"), h.optDouble("taper", 1.0) * 100, 35.0..100.0, "%", 0, tr("100 % = même largeur partout"), step = 5.0) { m.edit(r.hoopSet("taper", it / 100)) }
+    if (type == "manchette") ValueSlider(tr("Ouverture"), h.optDouble("open", 3.5), 2.0..(d * 0.8).coerceAtLeast(3.0), "mm", 1, tr("2 à 4 mm pour le bord de l’oreille"), step = 0.1) { m.edit(r.hoopSet("open", it)) }
     if (type == "huggie") ValueSlider(tr("Place de la charnière"), h.optDouble("hinge", 212.0), 190.0..250.0, "°", 0, tr("180° = tout en bas, 270° = derrière"), step = 1.0) { m.edit(r.hoopSet("hinge", it)) }
     Label(tr("Profil")); Chips(cat.profiles.map { it.id to it.label }, r.str("profile", "confort")) { m.edit(r.with("profile", it)) }
     Label(tr("Métal")); Chips(cat.metals.map { it.id to it.label }, r.str("metal", "jaune")) { m.edit(r.with("metal", it)) }
@@ -120,6 +125,7 @@ internal fun HoopRowsPanel(m: EditorModel, cat: Catalog, state: EngineState, onP
             Label(tr("Côté")); Chips(listOf("dehors" to tr("Dehors"), "dedans" to tr("Dedans")), if (inside) "dedans" else "dehors") { if (it == "dedans") put("face" to it, "from" to 200, "to" to 330) else put("face" to it, "from" to 25, "to" to 200) }
             ValueSlider(tr("Début"), o.optDouble("from", 25.0), 0.0..355.0, "°", 0, tr("0° = haut, 90° = devant, 180° = bas"), step = 1.0) { put("from" to it) }
             ValueSlider(tr("Fin"), o.optDouble("to", 200.0), 5.0..360.0, "°", 0, step = 1.0) { put("to" to it) }
+            ValueSlider(tr("Décalage dans la largeur"), o.optDouble("off", 0.0), -6.0..6.0, "mm", 1, tr("pour poser plusieurs rangs côte à côte"), step = 0.1) { put("off" to it) }
             PickRow(tr("Pierre"), cat.gem(o.optString("gem", "diamant")).name, Thumbs.get(ctx, "gems", o.optString("gem", "diamant"))) { onPicker("hoop:gem:$i:gem") }
             PickRow(tr("Taille"), cat.cut(o.optString("cut", "rond")).label, Thumbs.get(ctx, "cuts", o.optString("cut", "rond"))) { onPicker("hoop:cut:$i:cut") }
             Toggle(tr("Alterner deux pierres"), o.optString("gem2").isNotEmpty()) { put("gem2" to if (it) "saphir" else null) }

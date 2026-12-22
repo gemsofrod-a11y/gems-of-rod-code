@@ -16,6 +16,7 @@ import { drawingMeshes, wireMesh } from './draw.js';
 import { buildNecklace } from './necklace.js';
 import { buildEar } from './piercing.js';
 import { buildHoop, hoopCharm } from './hoop.js';
+import { buildClimb } from './climb.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { csg as engraveCSG } from './engrave.js';
 // réunion de solides manifold, chaque intermédiaire libéré (mémoire WASM)
@@ -793,8 +794,8 @@ export function buildRing(cfg0, mats) {
   // ---------- Boucles d'oreilles (phase 3, 01/12/2026 : puces, dormeuses, pendantes ; créole ornée plus bas) ----------
   // Repère du pendentif : face vers +Y, haut vers −Z. Le chaton (pierre au choix) est la pièce principale ; l'attache se soude
   // au cadre (rail bas pour la tige d'une puce, haut du cadre pour un crochet ou une pendante). Une paire : quantité 2.
-  const dropped = earring && cfg.drop && cfg.stage >= ST.shank ? buildDrop(cfg, mats, hoopCtx) : null;   // pendante à étages articulés (drop.js)
-  if (earring && !cfg.drop && cfg.stage >= ST.shank) {
+  const dropped = earring && (cfg.drop || cfg.climb) && cfg.stage >= ST.shank ? (cfg.climb ? buildClimb : buildDrop)(cfg, mats, hoopCtx) : null;   // pendante à étages articulés (drop.js)
+  if (earring && !cfg.drop && !cfg.climb && cfg.stage >= ST.shank) {
     const Eo = cfg.earring || {}, type = Eo.type || 'puce', wr = Math.max(0.35, (Eo.wire || 0.8) / 2);
     target = head;
     const L = v => v.clone().sub(G.off), fit = (mesh, name) => add(mesh, ST.shank, 'metal', name, 'shank:attache');
@@ -1191,7 +1192,7 @@ export function buildRing(cfg0, mats) {
     return true;
   };
   group.updateMatrixWorld(true);
-  return { group, parts, stones, G, head, headR, mode, hollowed, redoCalque, hoop: hoop && hoop.info, castPieces: hoop ? () => hoop.castPieces(parts) : dropped ? dropped.castPieces : null, drop: dropped && dropped.info, dropUnits: dropped && dropped.units, splitGap: style === 'fendu' ? 2 * G.outline.reduce((m, q) => Math.max(m, Math.abs(q.z)), 0) * 0.82 : 0 };
+  return { group, parts, stones, G, head, headR, mode, hollowed, redoCalque, hoop: hoop && hoop.info, castPieces: hoop ? () => hoop.castPieces(parts) : dropped ? dropped.castPieces : null, drop: dropped && dropped.info, climb: !!(dropped && cfg.climb), dropUnits: dropped && dropped.units, splitGap: style === 'fendu' ? 2 * G.outline.reduce((m, q) => Math.max(m, Math.abs(q.z)), 0) * 0.82 : 0 };
 }
 // ---------- Contrôle des liaisons (sur les maillages réels) ----------
 function worldBVH(mesh) {

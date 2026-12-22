@@ -310,6 +310,10 @@ Un étage : `type` (pierre, perle, bille, motif, cadre, barrette, lustre), `d`, 
 Le moteur renvoie `drop.tiers[]` (nombre, écart réel, largeur, hauteur) et `castPieces()` : une pièce à couler par étage.
 Contrôles : `node scripts/parts.mjs test-drop.mjs` et `KIND=drop node scripts/fuzz.mjs 40 <graine>`.
 
+## Contours d'oreille (22/12/2026)
+
+Contours d'oreille (22/12/2026, « oui tu peux quand même tout ce que tu as dit » : grimpeur, ear jacket, manchette, chaîne traversante) : case **« Contours d'oreille »**, `cfg.climb` (`kind` grimpeur / jacket, `n`, `d`/`d2`, `grade`, `gap`, `bend`, `lean`, `turn`, `gem2`, `items{i}` = pièce posée à la main, `front` = puce d'un jacket, `len`, `lobe`, `post`, `hook`, `side`), moteur `engine/src/climb.js`, écrans `ui/Climb.kt`. Vrais chatons de la bague (`headGroup`) soudés sur un rail ; perle sur calotte et pivot au-dessus du rail, motif bombé rejoint par un pontet ; fil de maintien caché derrière la courbe ; **oreille gauche = miroir exact** (`side`). Le jacket est une pièce à part, enfilée sur la tige de la puce derrière le lobe, et descend tout seul s'il toucherait la puce. **Manchette sans trou** = créole `hoop.type: 'manchette'` (rangs côte à côte par `rows[].off`) ; **chaîne traversante** = pendante `drop.back: 'traversante'` (`rear`, `stick`). Bijou qui pend : la vue s'ouvre de face, jamais couchée (`cad.camera`, `flatJewel`). Tests `scripts/test-climb.mjs`, dans `npm test`.
+
 ## Créoles (22/12/2026)
 
 `cfg.hoop` → `engine/src/hoop.js` : courbe intérieure (ronde, ovale, goutte, carrée, trombone) échantillonnée à pas

@@ -10,7 +10,7 @@ import { gemById } from './gems.js';
 import { motifParts, placeMotif } from './motifs.js';
 
 const V = (x, y, z = 0) => new THREE.Vector3(x, y, z), D2R = Math.PI / 180;
-export const HOOP_TYPES = [['huggie', 'Charnière à clip'], ['infinie', 'Fil continu'], ['dormeuse', 'Dormeuse'], ['tige', 'Tige et poussette']];
+export const HOOP_TYPES = [['huggie', 'Charnière à clip'], ['infinie', 'Fil continu'], ['dormeuse', 'Dormeuse'], ['tige', 'Tige et poussette'], ['manchette', 'Manchette sans trou']];
 export const HOOP_SHAPES = [['rond', 'Ronde'], ['ovale', 'Ovale'], ['goutte', 'Goutte'], ['carre', 'Carrée'], ['trombone', 'Trombone']];
 export const HOOP_SETS = [['grains', 'Grains partagés'], ['griffes', 'Griffes partagées'], ['rail', 'Rail'], ['clos', 'Serti clos']];
 export const HOOP_RATIO = { rond: 1, ovale: 1.35, goutte: 1.35, carre: 1.05, trombone: 1.8 };
@@ -87,11 +87,12 @@ export function buildHoop(cfg, mats, ctx) {
   const T = Math.max(num(H.thick, 1.7, 1, 6) + t, rows.length ? (back ? nO + nI : Math.max(nO, nI)) + 0.45 : 0), b = T / 2;
   const K = curveOf(shape, D, ratio, b), mm = x => x / K.len, wr = 0.45;
   // ouverture en haut : la place du lobe (fil ou tige)
-  const gapMM = num(H.open, Math.max(4.5, Math.min(11, D * 0.45)), 3, D * 0.8), half = gapMM / 2;
+  const cuff = type === 'manchette', gapMM = num(H.open, cuff ? 3.5 : Math.max(4.5, Math.min(11, D * 0.45)), cuff ? 2 : 3, D * 0.8), half = gapMM / 2;
   let sA = mm(half), sB = type === 'tige' ? K.sAt(290) : 1 - mm(half);
   const hinge = type === 'huggie' ? K.sAt(num(H.hinge, 212, 190, 250)) : type === 'dormeuse' ? sA : null, rk = Math.max(0.8, Math.min(1.1, b));
   // ---- rangs, coupés aux bouts et à la charnière ----
-  const laid = [], pad = mm(0.9), hp = mm(rk + 0.5);
+  const offOf = R => num(R.off, 0, -6, 6);              // rang décalé dans la largeur de la bande : plusieurs rangs côte à côte
+  const laid = [], pad = mm(type === 'manchette' ? 2.4 : 0.9), hp = mm(rk + 0.5);
   for (const R of rows) {
     const sg = R.face === 'dedans' ? -1 : 1; let a = K.sAt(num(R.from, 30, 0, 360)), z = K.sAt(num(R.to, 190, 0, 360)); if (a > z) [a, z] = [z, a];
     a = Math.max(a, sA + pad + (type === 'dormeuse' ? hp : 0)); z = Math.min(z, sB - pad);
@@ -105,7 +106,7 @@ export function buildHoop(cfg, mats, ctx) {
   }
   const runs = L => L.reduce((o, q) => { const r = o[o.length - 1]; if (r && q.i === r[r.length - 1].i + 1) r.push(q); else o.push([q]); return o; }, []);
   // ---- section : largeur portée par les pierres (dégradé suivi), dessus aplani là où elles sont posées ----
-  const taper = num(H.taper, 1, 0.35, 1), marks = laid.flatMap(r => runs(r.list).map(L => L.map(q => ({ s: q.s, h0: (q.s - q.a) * K.len, h1: (q.z - q.s) * K.len, a: q.wide / 2 + (r.R.set === 'rail' ? 0.5 : r.e ? 0.06 : 0.3) }))));
+  const taper = num(H.taper, 1, 0.35, 1), marks = laid.flatMap(r => runs(r.list).map(L => L.map(q => ({ s: q.s, h0: (q.s - q.a) * K.len, h1: (q.z - q.s) * K.len, a: Math.abs(offOf(r.R)) + q.wide / 2 + (r.R.set === 'rail' ? 0.5 : r.e ? 0.06 : 0.3) }))));
   const sect = s => {
     const u = Math.min(1, Math.max(0, (s - sA) / (sB - sA))), a0 = W / 2 * (taper + (1 - taper) * Math.sin(Math.PI * Math.min(1, u * 1.15)) ** 0.8); let a = a0, flat = 0;
     for (const L of marks) {                            // largeur suivie d'une pierre à l'autre (jamais en vagues), puis fondue dans le corps aux deux bouts
@@ -116,7 +117,7 @@ export function buildHoop(cfg, mats, ctx) {
     }
     return { a, flat };
   };
-  const round = (s, e0, e1) => { const x = Math.min(e0 ? (s - e0[0]) * K.len / 1.1 : 1, e1 ? (e1[0] - s) * K.len / 1.1 : 1); return x >= 1 ? 1 : Math.max(0.42, Math.sqrt(Math.max(0, 1 - (1 - Math.max(0, x)) ** 2))); };
+  const round = (s, e0, e1) => { const tip = cuff ? 2 : 1.1, x = Math.min(e0 ? (s - e0[0]) * K.len / tip : 1, e1 ? (e1[0] - s) * K.len / tip : 1); return x >= 1 ? 1 : Math.max(0.42, Math.sqrt(Math.max(0, 1 - (1 - Math.max(0, x)) ** 2))); };
   const profile = cfg.profile || 'confort';
   const loftArc = (s0, s1, r0, r1) => {                  // bande de s0 à s1 ; r0, r1 : bout arrondi
     const n = Math.max(60, Math.round((s1 - s0) * K.len / 0.14)), M = 36, pos = [], idx = [];
@@ -145,7 +146,8 @@ export function buildHoop(cfg, mats, ctx) {
   }
   // ---- fil ou tige ----
   let clear = null;
-  if (type === 'tige') {
+  if (cuff) { /* ni tige ni fil : la bande serre le cartilage, bouts arrondis */ }
+  else if (type === 'tige') {
     const p = K.pos(sA + mm(0.7)), q = V(p.x - Math.max(10.5, p.x + 3), p.y);
     put(rod(p, q, wr, metal), 'Tige', 'shank:tige', main);
     put(new THREE.Mesh(new THREE.TorusGeometry(wr, 0.09, 8, 24).rotateY(Math.PI / 2).translate(q.x + 1.6, q.y, 0), metal), 'Cran de la tige', 'shank:tige', main);
@@ -161,7 +163,7 @@ export function buildHoop(cfg, mats, ctx) {
     const R = r.R, G1 = gemById(R.gem || 'diamant'), G2 = R.gem2 ? gemById(R.gem2) : null, tag = `hoopset:${ri + 1}`, pc = q => type !== 'huggie' ? main : q.s < hinge ? 'avant' : 'arriere';
     const basis = q => { const x = V(0, 0, 1), y = q.N.clone(), z = x.clone().cross(y); const m = new THREE.Matrix4().makeBasis(x, y, z); const Q = new THREE.Quaternion().setFromRotationMatrix(m); return r.turn ? Q.multiply(new THREE.Quaternion().setFromAxisAngle(up, Math.PI / 2)) : Q; };
     r.list.forEach((q, i) => {
-      const gem = G2 && i % 2 ? G2 : G1, geo = stoneOf(r.cut.id, q.w), st = mats.stone(geo, gem, q.w), Q = basis(q), c = q.P.clone().addScaledVector(q.N, r.lift * q.w);
+      const gem = G2 && i % 2 ? G2 : G1, geo = stoneOf(r.cut.id, q.w), st = mats.stone(geo, gem, q.w), Q = basis(q), c = q.P.clone().addScaledVector(q.N, r.lift * q.w).setZ(offOf(R));
       st.position.copy(c); st.quaternion.copy(Q); add(st, ST.shank, 'gem', 'Pierre de la créole', `hoopstone:${ri + 1}:${i + 1}`); stones.push(q.w);
       if (r.e) {
         const u = geo.userData, out = byAngle(u.poly, 64).map(p => V(p[0] * q.w / 2, 0, p[1] * (u.L || q.w) / 2)), m = wall(out, 0.34, -(r.lift * q.w + 0.4), Math.max(0.12, (u.crown || 0.3) * 0.35), metal, 0, 1, 0.3);
@@ -173,7 +175,7 @@ export function buildHoop(cfg, mats, ctx) {
       const wide = s => { let i = 1; while (i < L.length - 1 && L[i].s < s) i++; const p = L[Math.max(0, i - 1)], q = L[Math.min(L.length - 1, i)], k = q === p ? 0 : Math.max(0, Math.min(1, (s - p.s) / (q.s - p.s))); return p.wide + (q.wide - p.wide) * k; };
       for (const sd of [-1, 1]) {
         const pos = [], idx = [], S4 = [[-0.04, -0.35], [0.42, -0.35], [0.42, 0.1], [0.32, 0.2], [0.04, 0.2], [-0.04, 0.1]], M = S4.length;
-        for (let i = 0; i <= n; i++) { const s = a + (z - a) * i / n, C = K.pos(s), N = K.nor(s), w = wide(s) / 2; for (const [x, y] of S4) { const h = r.sg * (b + y); pos.push(C.x + N.x * h, C.y + N.y * h, sd * (w + x)); } }
+        for (let i = 0; i <= n; i++) { const s = a + (z - a) * i / n, C = K.pos(s), N = K.nor(s), w = wide(s) / 2; for (const [x, y] of S4) { const h = r.sg * (b + y); pos.push(C.x + N.x * h, C.y + N.y * h, sd * (w + x) + offOf(r.R)); } }
         const f = sd * r.sg > 0;
         for (let i = 0; i < n; i++) for (let j = 0; j < M; j++) { const p = i * M + j, p2 = i * M + (j + 1) % M, q = p + M, q2 = p2 + M; f ? idx.push(p, q, q2, p, q2, p2) : idx.push(p, q2, q, p, p2, q2); }
         for (let j = 1; j < M - 1; j++) { const e0 = n * M; f ? idx.push(0, j, j + 1, e0, e0 + j + 1, e0 + j) : idx.push(0, j + 1, j, e0, e0 + j, e0 + j + 1); }
@@ -186,7 +188,7 @@ export function buildHoop(cfg, mats, ctx) {
       for (const { s, q } of spots) {
         const N = K.nor(s).multiplyScalar(r.sg), P = K.pos(s).addScaledVector(N, b), z = q.wide / 2 * (r.cut.id === 'rond' ? 0.72 : 0.8), claw = r.R.set === 'griffes', rr = Math.max(0.13, Math.min(claw ? 0.32 : 0.28, (claw ? 0.1 : 0.115) * q.w));
         for (const sd of [-1, 1]) {
-          const p = P.clone().setZ(sd * z);
+          const p = P.clone().setZ(sd * z + offOf(r.R));
           put(claw ? rod(p.clone().addScaledVector(N, -0.3), p.clone().addScaledVector(N, r.lift * q.w + 0.1 * q.w), Math.max(0.17, rr), metal) : ball(p.addScaledVector(N, 0.02 * q.w + rr * 0.35), rr, metal), claw ? 'Griffe partagée' : 'Grain', tag, pc({ s }));
         }
       }

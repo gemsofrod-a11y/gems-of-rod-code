@@ -41,7 +41,7 @@ internal fun Ring.dropTiers(): List<JSONObject> = dropCfg?.optJSONArray("tiers")
 internal fun Ring.dropSet(key: String, v: Any?): Ring = with("drop", (dropCfg ?: JSONObject()).also { if (v == null) it.remove(key) else it.put(key, v) })
 internal fun Ring.withDropTiers(l: List<JSONObject>): Ring = dropSet("tiers", JSONArray(l))
 
-internal val DROP_BACKS get() = listOf("puce" to tr("Tige et poussette"), "crochet" to tr("Crochet"), "dormeuse" to tr("Dormeuse"))
+internal val DROP_BACKS get() = listOf("puce" to tr("Tige et poussette"), "crochet" to tr("Crochet"), "dormeuse" to tr("Dormeuse"), "traversante" to tr("Chaîne traversante"))
 internal val DROP_TYPES get() = listOf("pierre" to tr("Pierre sertie"), "perle" to tr("Perle"), "bille" to tr("Bille"), "motif" to tr("Motif"), "cadre" to tr("Cadre ajouré"), "barrette" to tr("Barrette"), "lustre" to tr("Lustre"))
 private val DROP_SHAPES get() = listOf("cercle" to tr("Cercle"), "ovale" to tr("Ovale"), "goutte" to tr("Goutte"), "losange" to tr("Losange"), "marquise" to tr("Marquise"))
 private val DROP_LINKS get() = listOf("anneau" to tr("Anneau"), "chaine" to tr("Chaîne"), "tige" to tr("Tige articulée"))
@@ -58,6 +58,9 @@ private fun JSONObject.chained(link: String, len: Double) = put("link", link).pu
 private fun JSONObject.lengths(pattern: String, step: Double) = put("pattern", pattern).put("step", step)
 private fun dropModel(back: String, metal: String, vararg tiers: JSONObject) = Ring.free().with("jewel", "boucle").with("noHead", true).with("metal", metal)
     .with("drop", JSONObject().put("back", back).put("hook", 12.0).put("tiers", JSONArray(tiers.toList())))
+
+/** Chaîne traversante : un petit U dans le lobe, la pierre devant, une chaîne et sa barrette derrière. */
+internal val DROP_THREADER get() = dropModel("traversante", "jaune", stone(5.0, "poire")).dropSet("rear", 25.0).dropSet("stick", 18.0)
 
 /** Modèles de départ : tout reste modifiable ensuite. */
 val DROP_MODELS: List<Triple<String, String, Ring>> get() = listOf(
@@ -85,9 +88,13 @@ internal fun DropPanel(m: EditorModel, cat: Catalog, state: EngineState) {
     Text(when (back) {
         "crochet" -> tr("Crochet en fil qui passe dans le lobe ; le premier étage pend dessous.")
         "dormeuse" -> tr("Anse fermée derrière par un levier ; le premier étage pend dessous.")
+        "traversante" -> tr("On enfile la barrette dans le trou, la chaîne suit et pend derrière ; le premier étage pend devant.")
         else -> tr("Tige Ø 0,8 mm soudée derrière le premier étage, qui reste contre le lobe.")
     }, color = C.text2, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
-    if (back != "puce") {
+    if (back == "traversante") {
+        ValueSlider(tr("Chaîne de derrière"), r.numAt("drop.rear", 25.0), 4.0..80.0, "mm", 0, step = 1.0) { m.edit(r.dropSet("rear", it)) }
+        ValueSlider(tr("Barrette à enfiler"), r.numAt("drop.stick", 18.0), 8.0..30.0, "mm", 0, step = 1.0) { m.edit(r.dropSet("stick", it)) }
+    } else if (back != "puce") {
         ValueSlider(tr("Hauteur du crochet"), r.numAt("drop.hook", 12.0), 7.0..25.0, "mm", 1, step = 0.5) { m.edit(r.dropSet("hook", it)) }
         ValueSlider(tr("Épaisseur du fil"), r.numAt("drop.wire", 0.9), 0.7..1.2, tr("mm Ø"), step = 0.05) { m.edit(r.dropSet("wire", it)) }
     }
