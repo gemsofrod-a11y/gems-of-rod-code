@@ -9,7 +9,12 @@ APK=$1; OUT=$2; PARCOURS=${3:-tout}; PKG=fr.gemsofrod.encyclopedie
 adb() { timeout 150 "$(which adb)" "$@"; }
 mkdir -p "$OUT"
 
-shot() { adb exec-out screencap -p > "$OUT/$1.png"; echo "capture $1"; }
+shot() {
+  adb exec-out screencap -p > "$OUT/$1.png"
+  # capture vide : le simulateur ne répond plus, la suite ne prouverait rien
+  [ -s "$OUT/$1.png" ] || { echo "ÉCHEC : simulateur arrêté à la capture $1"; sleep 2; exit 1; }
+  echo "capture $1 · mémoire libre $(free -m | awk '/Mem/{print $7}') Mo"
+}
 rec_start() { adb shell screenrecord --bit-rate 12000000 --time-limit "$2" "/sdcard/$1.mp4" & REC=$!; REC_NAME=$1; sleep 1.5; }
 rec_stop() { wait $REC; adb pull -q "/sdcard/$REC_NAME.mp4" "$OUT/$REC_NAME.mp4" || true; }
 touch_at() { adb shell input tap "$1" "$2"; }
@@ -40,6 +45,9 @@ adb shell settings put global hide_error_dialogs 1
 adb shell cmd uimode night yes
 sleep 20; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
 adb logcat -c; adb logcat -G 16M
+# journal copié au fur et à mesure : il survit à l'arrêt du simulateur
+"$(which adb)" logcat -v time '*:W' > "$OUT/journal_complet.txt" 2>/dev/null &
+JOURNAL=$!; trap 'kill $JOURNAL 2>/dev/null' EXIT
 
 if [ "$PARCOURS" = tout ]; then
 launch; sleep 6; shot 01_accueil_sombre

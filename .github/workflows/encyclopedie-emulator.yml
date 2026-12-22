@@ -82,6 +82,13 @@ jobs:
           disable-animations: false
           script: bash .github/scripts/encyclopedie-screens.sh encyclopedie.apk shots ${{ inputs.parcours || 'tout' }}
 
+      - name: Pourquoi le simulateur s'est arrêté
+        if: failure()
+        run: |
+          sudo dmesg | grep -iE "out of memory|oom|killed process|segfault|qemu" | tail -20 || true
+          free -m
+          find /tmp/android-runner -name "*.dmp" -o -name "*.log" 2>/dev/null | head
+
       - name: Publier (branche encyclopedie-emulator)
         if: always()
         run: |

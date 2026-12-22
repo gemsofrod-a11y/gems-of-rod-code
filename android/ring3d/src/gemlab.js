@@ -8,8 +8,8 @@ import { traceRay, rayMeshes, edges } from './optics.js';
 import { makeScene, disposeObject } from './engine.js';
 
 const bridge = window.AndroidRing || { onReady() {}, onError(m) { console.error(m); }, onView() {} };
-let R, cur = null, W = 0, H = 0, st = null, yaw = 0.5, pitch = 0.35, auto = true, vx = 0, vy = 0, home = false, lastTap = 0, lastMove = 0, moved = 0, touch = null, tiltX = 0, tiltY = 0, scale = 1, fence = null, sharp = false, warm = true, fine = 0, sent = 0, drawn = 1, perPixel = 0, rest = 0, cost = 0, dirty = true, pinch = 0;
-const views = {};
+let R, cur = null, W = 0, H = 0, st = null, yaw = 0.5, pitch = 0.35, auto = true, vx = 0, vy = 0, home = false, lastTap = 0, lastMove = 0, moved = 0, touch = null, tiltX = 0, tiltY = 0, scale = 1, fence = null, sharp = false, warm = true, step = 2, worst = 0, since = 0, fine = 0, sent = 0, drawn = 1, perPixel = 0, rest = 0, cost = 0, dirty = true, pinch = 0;
+const views = {}, STEPS = [1, 0.7, 0.5, 0.35, 0.22];
 // pierre en main : orientation libre, on la roule sous le doigt. Au repos, la table regarde l'œil.
 const FACE = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2), AX = new THREE.Vector3(1, 0, 0), AY = new THREE.Vector3(0, 1, 0), AZ = new THREE.Vector3(0, 0, 1);
 const hold = FACE.clone(), tmpQ = new THREE.Quaternion();
@@ -40,7 +40,7 @@ function show(json) {
   }
   let r = 0; for (const f of v.gem.faces) for (const p of f.points) r = Math.max(r, Math.hypot(p.x, p.z)); v.size = Math.max(0.2, r);
   if (s.mode === 'machine') v.machine.setLap(s.lap || 'cuivre');
-  if (fresh) { perPixel = 0; warm = true; yaw = s.mode === 'aset' ? 0 : s.mode === 'light' ? 0 : 0.5; pitch = s.mode === 'aset' ? 0 : 0.35; auto = s.mode === 'hand'; if (auto) { hold.copy(FACE); roll(0.25, -0.35); } vx = vy = 0; home = false; }
+  if (fresh) { perPixel = 0; warm = true; step = 2; worst = 0; yaw = s.mode === 'aset' ? 0 : s.mode === 'light' ? 0 : 0.5; pitch = s.mode === 'aset' ? 0 : 0.35; auto = s.mode === 'hand'; if (auto) { hold.copy(FACE); roll(0.25, -0.35); } vx = vy = 0; home = false; }
   if (s.mode === 'aset' && s.tilt != null) pitch = s.tilt * Math.PI / 180;
   st = s; cur = v; dirty = true; sharp = false;
 }
@@ -59,10 +59,17 @@ function frame(t) {
     if (warm) warm = false; else perPixel = perPixel && moving ? perPixel * 0.7 + one * 0.3 : one; rest = ms > 40 ? clock + Math.min(400, ms * 0.7) : 0; cost = ms;
   }
   if (clock < rest) return;
-  // finesse choisie d'après le temps mesuré par pixel : 28 ms par image en mouvement, 450 ms pour l'image au repos
-  const full = Math.min(devicePixelRatio || 1, 2.5), allowed = perPixel ? Math.sqrt((moving ? 28 : 450) / (perPixel * w * h)) : full * 0.5, want = Math.min(full, Math.max(full * 0.22, allowed));
-  scale = want / full; const have = R.getPixelRatio();
-  if (w !== W || h !== H || (!moving && Math.abs(have - want) > 0.02) || want < have * 0.92 || want > have * 1.12) { W = w; H = h; R.setPixelRatio(want); R.setSize(w, h, false); }
+  // finesse par paliers, d'après le temps mesuré par pixel : 28 ms par image en mouvement, 450 ms au repos.
+  // Changer de palier oblige le téléphone à réserver une nouvelle image : on descend vite si ça traîne, on ne
+  // remonte qu'après deux secondes confortables, et jamais vers un palier qui a déjà traîné.
+  const full = Math.min(devicePixelRatio || 1, 2.5), allowed = perPixel ? Math.sqrt((moving ? 28 : 450) / (perPixel * w * h)) / full : 0;
+  if (moving && perPixel) {
+    if (allowed < STEPS[step] * 0.8 && step < STEPS.length - 1) { worst = Math.max(worst, step + 1); while (step < STEPS.length - 1 && allowed < STEPS[step] * 0.9) step++; since = clock; }
+    else if (step > worst && allowed > STEPS[step - 1] * 1.15) { if (clock - since > 2000) { step--; since = clock; } } else since = clock;
+  }
+  scale = moving || !perPixel ? STEPS[step] : Math.max(STEPS[step], STEPS.find((x) => x <= allowed) || 0);
+  const want = full * scale;
+  if (w !== W || h !== H || Math.abs(R.getPixelRatio() - want) > 0.01) { W = w; H = h; R.setPixelRatio(want); R.setSize(w, h, false); }
   const v = cur, cam = v.cam, asp = w / h; cam.aspect = asp; if (auto) { const turn = Math.min(0.08, (clock - (sent || clock)) * 0.00036); yaw += turn; tmpQ.setFromAxisAngle(AY, turn); hold.multiply(tmpQ); }
   if (home) { hold.slerp(FACE, 0.16); if (hold.angleTo(FACE) < 0.004) { hold.copy(FACE); home = false; } } else if (!touch && st.mode === 'hand') { roll(vx, vy); vx *= 0.94; vy *= 0.94; } else if (st.mode !== 'hand') vx = vy = 0;
   if (v.machine) {
