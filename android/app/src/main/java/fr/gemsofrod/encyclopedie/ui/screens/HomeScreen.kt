@@ -153,7 +153,7 @@ fun HomeScreen(
                     title = stringResource(R.string.home_meteorites_title),
                     subtitle = stringResource(R.string.home_meteorites_subtitle),
                     onClick = onMeteoritesClick,
-                    photo = "gem_meteorite_gibeon_facette",
+                    photo = "gem_meteorite_esquel_brute",
                     tilt = tilt,
                     modifier = Modifier.weight(1f)
                 )
@@ -355,7 +355,7 @@ private fun HomeSectionCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
                 Text(text = title, style = MaterialTheme.typography.headlineSmall, color = Color.White)
                 Text(
                     text = subtitle,
@@ -404,7 +404,10 @@ private fun HomeTile(
         ),
         modifier = modifier.height(178.dp)
     ) {
-        Column(modifier = Modifier.align(Alignment.BottomStart).padding(14.dp)) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+            modifier = Modifier.align(Alignment.BottomStart).padding(14.dp)
+        ) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,

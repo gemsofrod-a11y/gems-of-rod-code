@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Looper
 import android.view.View
+import androidx.compose.runtime.snapshots.Snapshot
 import fr.gemsofrod.encyclopedie.ui.PhotoCache
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowChoreographer
@@ -32,7 +33,12 @@ private const val FRAME_MS = 16L
  */
 fun advance(millis: Long) {
     val looper = shadowOf(Looper.getMainLooper())
-    repeat(((millis + FRAME_MS - 1) / FRAME_MS).toInt()) { looper.idleFor(Duration.ofMillis(FRAME_MS)) }
+    repeat(((millis + FRAME_MS - 1) / FRAME_MS).toInt()) {
+        // D'un test à l'autre, Compose peut perdre son abonnement aux
+        // changements d'état faits hors composition : on les annonce nous-mêmes.
+        Snapshot.sendApplyNotifications()
+        looper.idleFor(Duration.ofMillis(FRAME_MS))
+    }
 }
 
 /** Met l'écran à la taille du téléphone simulé puis l'enregistre en PNG. */
