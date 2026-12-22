@@ -38,8 +38,11 @@ class FacetProTest {
     @Test
     fun belowCriticalAngleTheStoneIsAWindow() {
         for (m in listOf(FacetMaterial.CORINDON, FacetMaterial.QUARTZ, FacetMaterial.TOPAZE)) {
-            assertTrue(optics(m.criticalAngleDeg - 4, m.ri).window > 0.6, "$m sous l'angle critique")
-            assertTrue(optics(m.criticalAngleDeg + 5, m.ri).window < 0.05, "$m au-dessus")
+            // le basculement se joue en quelques degrés autour de l'angle critique
+            val below = optics(m.criticalAngleDeg - 3, m.ri).window
+            val above = optics(m.criticalAngleDeg + 3, m.ri).window
+            assertTrue(below > 0.3, "$m sous l'angle critique : $below")
+            assertTrue(above < 0.08, "$m au-dessus : $above")
         }
     }
 
@@ -117,6 +120,17 @@ class FacetProTest {
             for ((a, b) in checks.zipWithNext()) assertTrue(b.heightMm <= a.heightMm + 1e-9 && b.widthMm <= a.widthMm + 1e-9, "la pierre ne peut que diminuer")
             checks.forEach { c -> assertEquals(design.tiers[c.tier].side == FacetSide.PAVILION, c.criticalMarginDeg != null) }
         }
+    }
+
+    /** Coussin : rondiste à 1, 1,12 et 1,07 fois la demi-largeur, soit autant de cotes entre plats. */
+    @Test
+    fun girdleTiersGiveTheCaliperWidth() {
+        val c = FacetPro.checks(FacetPresets.cushionGor).associateBy { FacetPresets.cushionGor.tiers[it.tier].name }
+        val half = c.getValue("G1").acrossFlatsMm!! / 2
+        assertEquals(8.0 / 2.4, half, 1e-9)
+        assertEquals(2 * 1.12 * half, c.getValue("G2").acrossFlatsMm!!, 1e-9)
+        assertEquals(2 * 1.07 * half, c.getValue("G3").acrossFlatsMm!!, 1e-9)
+        assertNull(c.getValue("P1").acrossFlatsMm)
     }
 
     @Test

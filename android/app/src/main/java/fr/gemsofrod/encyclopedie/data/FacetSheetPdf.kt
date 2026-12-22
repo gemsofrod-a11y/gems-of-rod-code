@@ -17,6 +17,7 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.sin
 
@@ -121,7 +122,7 @@ object FacetSheetPdf {
             val check = checks[i]
             val cells = listOf(
                 t.name to strong, f(machine.dial(t.angleDeg), 2) + "°" to strong, f(t.angleDeg, 2) + "°" to body,
-                t.indices.joinToString("  ") { FacetWheels.display(it, design.wheel) } to body, cut(context, t) to body,
+                t.indices.joinToString("  ") { FacetWheels.display(it, design.wheel) } to body, (cut(context, t) + (check?.acrossFlatsMm?.let { "\n" + context.getString(R.string.pro_across, f(it, 2)) } ?: "")) to body,
                 (check?.let { "${f(it.lengthMm, 2)} × ${f(it.widthMm, 2)} × ${f(it.heightMm, 2)}" } ?: "") to body
             )
             var tall = 0f
@@ -150,7 +151,7 @@ object FacetSheetPdf {
         val all = stone.faces.flatMap { it.points }
         if (all.isEmpty()) return
         val mid = (all.maxOf { it.y } + all.minOf { it.y }) / 2
-        val reach = all.maxOf { max(kotlin.math.abs(it.x), max(kotlin.math.abs(it.z), kotlin.math.abs(it.y - mid))) }
+        val reach = if (view < 2) all.maxOf { hypot(it.x, it.z) } else all.maxOf { max(kotlin.math.abs(it.x), kotlin.math.abs(it.y - mid)) }
         val k = half * (if (view < 2) 0.80 else 0.92) / reach
         fun x(p: Vec3) = (cx + p.x * k).toFloat()
         fun y(p: Vec3) = (cy + when (view) { 0 -> p.z; 1 -> -p.z; else -> mid - p.y } * k).toFloat()

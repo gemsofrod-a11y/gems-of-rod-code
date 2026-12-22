@@ -40,6 +40,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -139,6 +140,7 @@ fun FacetProScreen(
     onApply: ((FacetDesign) -> Unit)? = null,
     choices: List<FacetDesign> = emptyList(),
     startTab: ProTab = ProTab.MACHINE,
+    startRough: RoughStone? = null,
     allow3d: Boolean = true,
     synchronous: Boolean = false
 ) {
@@ -217,11 +219,11 @@ fun FacetProScreen(
                     ProTab.MACHINE -> MachinePanel(design, step, machine, onTier = { tier = it }, onMachine = { machine = it; saveMachine(context, it) })
                     ProTab.ANGLES -> AnglesPanel(base, design, stone, synchronous) { design = it }
                     ProTab.ASET -> AsetPanel(design, stone, tilt, synchronous) { tilt = it }
-                    ProTab.ROUGH -> RoughPanel(design) { design = it }
+                    ProTab.ROUGH -> RoughPanel(design, startRough) { design = it }
                 }
                 if (onApply != null && design != base) Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(onClick = { design = base }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.pro_reset), textAlign = TextAlign.Center) }
-                    Button(onClick = { onApply(design); base = design }, modifier = Modifier.weight(1.4f)) { Text(stringResource(R.string.pro_apply), textAlign = TextAlign.Center) }
+                    OutlinedButton(onClick = { design = base }, modifier = Modifier.weight(1f)) { WholeWordText(stringResource(R.string.pro_reset), style = button()) }
+                    Button(onClick = { onApply(design); base = design }, modifier = Modifier.weight(1.4f)) { WholeWordText(stringResource(R.string.pro_apply), style = button()) }
                 }
             }
         }
@@ -266,6 +268,9 @@ private fun Panel(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
+private fun button() = MaterialTheme.typography.labelLarge.copy(textAlign = TextAlign.Center)
+
+@Composable
 private fun Note(text: String) = Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 @Composable
@@ -297,7 +302,8 @@ private fun ExactSlider(label: String, value: Double, min: Double, max: Double, 
         }
         Slider(
             value = value.toFloat().coerceIn(min.toFloat(), max.toFloat()), valueRange = min.toFloat()..max.toFloat(),
-            onValueChange = { onChange(Math.round(it / step) * step) }
+            onValueChange = { onChange(Math.round(it / step) * step) },
+            colors = SliderDefaults.colors(inactiveTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f))
         )
     }
     if (typing) NumberDialog(label, value, min, max, { typing = false }) { onChange(it) }
@@ -329,6 +335,7 @@ private fun MachinePanel(design: FacetDesign, step: Int, machine: MachineSetup, 
         check?.let { c ->
             Text(stringResource(R.string.pro_after), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(stringResource(R.string.pro_after_dims, fmt(c.lengthMm, 2), fmt(c.widthMm, 2), fmt(c.heightMm, 2)), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            c.acrossFlatsMm?.let { Text(stringResource(R.string.pro_across, fmt(it, 2)), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary) }
             c.criticalMarginDeg?.let { m ->
                 Text(
                     if (m >= 0) stringResource(R.string.pro_margin_ok, fmt(m, 1)) else stringResource(R.string.pro_margin_bad, fmt(-m, 1)),
@@ -337,8 +344,8 @@ private fun MachinePanel(design: FacetDesign, step: Int, machine: MachineSetup, 
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedButton(onClick = { onTier(step - 1) }, enabled = step > 0, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.pro_previous)) }
-            Button(onClick = { onTier(step + 1) }, enabled = step < design.tiers.lastIndex, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.pro_next)) }
+            OutlinedButton(onClick = { onTier(step - 1) }, enabled = step > 0, modifier = Modifier.weight(1f)) { WholeWordText(stringResource(R.string.pro_previous), style = button()) }
+            Button(onClick = { onTier(step + 1) }, enabled = step < design.tiers.lastIndex, modifier = Modifier.weight(1f)) { WholeWordText(stringResource(R.string.pro_next), style = button()) }
         }
     }
     Panel {
@@ -394,7 +401,7 @@ private fun AnglesPanel(base: FacetDesign, design: FacetDesign, stone: FacetSton
             AngleCurve(points, angle, best, material.criticalAngleDeg)
             Note(stringResource(R.string.pro_curve_hint))
             if (best != null) OutlinedButton(onClick = { change(best, crownAngle) }, enabled = abs(best - angle) > 0.05, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.pro_use_best, fmt(best, 1)), textAlign = TextAlign.Center)
+                WholeWordText(stringResource(R.string.pro_use_best, fmt(best, 1)), style = button())
             }
         }
     }
@@ -459,7 +466,7 @@ private fun AsetPanel(design: FacetDesign, stone: FacetStone, tilt: Double, sync
                 s.forEach { (a, leak) ->
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(percent(leak), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
-                        Box(Modifier.fillMaxWidth().height((4 + 52 * leak).dp).clip(RoundedCornerShape(4.dp)).background(if (leak > 0.25) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary))
+                        Box(Modifier.fillMaxWidth().height((4 + 100 * leak.coerceAtMost(0.55)).dp).clip(RoundedCornerShape(4.dp)).background(if (leak > 0.25) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary))
                         Text("$a°", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -483,11 +490,11 @@ private fun Zone(label: Int, value: Double, zone: Int, modifier: Modifier) {
 // ---------- Brut ----------
 
 @Composable
-private fun RoughPanel(design: FacetDesign, onDesign: (FacetDesign) -> Unit) {
-    var length by rememberSaveable { mutableStateOf("") }
-    var width by rememberSaveable { mutableStateOf("") }
-    var height by rememberSaveable { mutableStateOf("") }
-    var weight by rememberSaveable { mutableStateOf("") }
+private fun RoughPanel(design: FacetDesign, start: RoughStone?, onDesign: (FacetDesign) -> Unit) {
+    var length by rememberSaveable { mutableStateOf(start?.lengthMm?.toString().orEmpty()) }
+    var width by rememberSaveable { mutableStateOf(start?.widthMm?.toString().orEmpty()) }
+    var height by rememberSaveable { mutableStateOf(start?.heightMm?.toString().orEmpty()) }
+    var weight by rememberSaveable { mutableStateOf(start?.weightCt?.toString().orEmpty()) }
     var allowance by rememberSaveable { mutableDoubleStateOf(5.0) }
     val l = length.toDecimalOrNull(); val w = width.toDecimalOrNull(); val h = height.toDecimalOrNull()
     val plan = remember(design, l, w, h, weight, allowance) {
@@ -523,14 +530,16 @@ private fun RoughPanel(design: FacetDesign, onDesign: (FacetDesign) -> Unit) {
             )
         }
         Note(stringResource(when (plan.limiting) { LimitingSide.LENGTH -> R.string.pro_limit_length; LimitingSide.WIDTH -> R.string.pro_limit_width; LimitingSide.HEIGHT -> R.string.pro_limit_height }))
-        Button(onClick = { onDesign(plan.design) }, enabled = abs(plan.design.cubeMm - design.cubeMm) > 1e-6, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.pro_rough_use), textAlign = TextAlign.Center) }
+        Button(onClick = { onDesign(plan.design) }, enabled = abs(plan.design.cubeMm - design.cubeMm) > 1e-6, modifier = Modifier.fillMaxWidth()) { WholeWordText(stringResource(R.string.pro_rough_use), style = button()) }
     }
 }
 
 @Composable
-private fun Mm(label: Int, value: String, modifier: Modifier, onChange: (String) -> Unit) = OutlinedTextField(
-    value = value, onValueChange = { onChange(it.take(9)) }, singleLine = true, modifier = modifier,
-    label = { Text(stringResource(label), style = MaterialTheme.typography.labelSmall) },
-    isError = value.isNotBlank() && value.toDecimalOrNull()?.takeIf { it > 0 } == null,
-    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-)
+private fun Mm(label: Int, value: String, modifier: Modifier, onChange: (String) -> Unit) = Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    WholeWordText(stringResource(label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    OutlinedTextField(
+        value = value, onValueChange = { onChange(it.take(9)) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+        isError = value.isNotBlank() && value.toDecimalOrNull()?.takeIf { it > 0 } == null,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+    )
+}

@@ -1032,8 +1032,8 @@
     <string name="pro_lapidaire_title">刻面机</string>
     <string name="pro_lapidaire_subtitle">在 3D 机器上查看您的切工：角度、分度、光线和切磨单。</string>
     <string name="pro_tab_machine">机器</string>
-    <string name="pro_tab_light">角度与光线</string>
-    <string name="pro_tab_aset">ASET 图</string>
+    <string name="pro_tab_light">光线</string>
+    <string name="pro_tab_aset">ASET</string>
     <string name="pro_tab_rough">原石</string>
     <string name="pro_sheet">切磨单</string>
     <string name="pro_sheet_share">分享切磨单</string>
@@ -1092,4 +1092,5 @@
     <string name="pro_col_pass">层</string>
     <string name="pro_col_index">分度</string>
     <string name="pro_col_cut">切到何处</string>
+    <string name="pro_across">对边距离 %1$s 毫米</string>
 </resources>

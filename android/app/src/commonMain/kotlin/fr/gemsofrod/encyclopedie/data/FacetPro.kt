@@ -60,7 +60,9 @@ data class TierCheck(
     val widthMm: Double,
     val heightMm: Double,
     /** Pavillon : angle de la facette moins angle critique ; négatif = la lumière traverse. Null ailleurs. */
-    val criticalMarginDeg: Double?
+    val criticalMarginDeg: Double?,
+    /** Rondiste : largeur entre deux plats opposés de la passe, la cote à suivre au pied à coulisse. Null sans facettes opposées. */
+    val acrossFlatsMm: Double? = null
 )
 
 object FacetPro {
@@ -94,15 +96,22 @@ object FacetPro {
         val k = FacetGeometry.mmPerUnit(design)
         val critical = design.material.criticalAngleDeg
         return design.tiers.indices.filter { !design.tiers[it].hidden }.map { i ->
-            val pts = FacetGeometry.build(design, i + 1).faces.flatMap { it.points }
+            val stone = FacetGeometry.build(design, i + 1)
+            val pts = stone.faces.flatMap { it.points }
             val ex = pts.maxOf { it.x } - pts.minOf { it.x }
             val ez = pts.maxOf { it.z } - pts.minOf { it.z }
             val t = design.tiers[i]
             TierCheck(
                 i, max(ex, ez) * k, min(ex, ez) * k, (pts.maxOf { it.y } - pts.minOf { it.y }) * k,
-                if (t.side == FacetSide.PAVILION) t.angleDeg - critical else null
+                if (t.side == FacetSide.PAVILION) t.angleDeg - critical else null,
+                if (t.side == FacetSide.GIRDLE) acrossFlats(stone, i)?.times(k) else null
             )
         }
+    }
+
+    private fun acrossFlats(stone: FacetStone, tier: Int): Double? {
+        val flats = stone.faces.mapNotNull { it.plane }.filter { it.tier == tier }
+        return flats.firstNotNullOfOrNull { a -> flats.firstOrNull { b -> (a.n + b.n).length() < 1e-9 }?.let { a.d + it.d } }
     }
 
     /** Passe principale d'un côté : celle qui porte ce rôle, sinon la plus plate (hors table). */

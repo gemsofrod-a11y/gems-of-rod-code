@@ -1032,8 +1032,8 @@
     <string name="pro_lapidaire_title">Machine à facetter</string>
     <string name="pro_lapidaire_subtitle">Vos tailles sur la machine en 3D : angles, index, lumière et fiche de taille.</string>
     <string name="pro_tab_machine">Machine</string>
-    <string name="pro_tab_light">Angles et lumière</string>
-    <string name="pro_tab_aset">Carte ASET</string>
+    <string name="pro_tab_light">Lumière</string>
+    <string name="pro_tab_aset">ASET</string>
     <string name="pro_tab_rough">Brut</string>
     <string name="pro_sheet">Fiche de taille</string>
     <string name="pro_sheet_share">Partager la fiche de taille</string>
@@ -1092,4 +1092,5 @@
     <string name="pro_col_pass">Passe</string>
     <string name="pro_col_index">Index</string>
     <string name="pro_col_cut">Jusqu\'où couper</string>
+    <string name="pro_across">%1$s mm entre plats</string>
 </resources>

@@ -1032,8 +1032,8 @@
     <string name="pro_lapidaire_title">Facettiermaschine</string>
     <string name="pro_lapidaire_subtitle">Ihre Schliffe auf der Maschine in 3D: Winkel, Index, Licht und Schleifblatt.</string>
     <string name="pro_tab_machine">Maschine</string>
-    <string name="pro_tab_light">Winkel und Licht</string>
-    <string name="pro_tab_aset">ASET-Karte</string>
+    <string name="pro_tab_light">Licht</string>
+    <string name="pro_tab_aset">ASET</string>
     <string name="pro_tab_rough">Rohstein</string>
     <string name="pro_sheet">Schleifblatt</string>
     <string name="pro_sheet_share">Schleifblatt teilen</string>
@@ -1092,4 +1092,5 @@
     <string name="pro_col_pass">Reihe</string>
     <string name="pro_col_index">Index</string>
     <string name="pro_col_cut">Wie weit schleifen</string>
+    <string name="pro_across">%1$s mm zwischen gegenüberliegenden Flächen</string>
 </resources>

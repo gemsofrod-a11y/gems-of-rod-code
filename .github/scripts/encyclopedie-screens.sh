@@ -123,7 +123,7 @@ for i in 1 2 3 4 5 6 7 8; do tap_text "Lapidaire" && break; adb shell input swip
 sleep 4; shot 21_lapidaire
 tap_text "Machine à facetter"; sleep 14; shot 22_machine
 rec_start v10_machine 5; rec_stop
-for t in "Angles et lumi:23_lumiere" "Carte ASET:24_aset" "Brut:25_en_main"; do
+for t in "Lumi:23_lumiere" "ASET:24_aset" "Brut:25_en_main"; do
   touch_text "${t%%:*}" || tap_text "${t%%:*}"; sleep 12; shot "${t##*:}"
 done
 adb shell input swipe 180 560 540 640 900; sleep 3; shot 26_en_main_tournee

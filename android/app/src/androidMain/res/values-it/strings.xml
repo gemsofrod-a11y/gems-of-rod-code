@@ -1032,8 +1032,8 @@
     <string name="pro_lapidaire_title">Macchina per sfaccettare</string>
     <string name="pro_lapidaire_subtitle">I vostri tagli sulla macchina in 3D: angoli, indice, luce e scheda di taglio.</string>
     <string name="pro_tab_machine">Macchina</string>
-    <string name="pro_tab_light">Angoli e luce</string>
-    <string name="pro_tab_aset">Mappa ASET</string>
+    <string name="pro_tab_light">Luce</string>
+    <string name="pro_tab_aset">ASET</string>
     <string name="pro_tab_rough">Grezzo</string>
     <string name="pro_sheet">Scheda di taglio</string>
     <string name="pro_sheet_share">Condividere la scheda di taglio</string>
@@ -1092,4 +1092,5 @@
     <string name="pro_col_pass">Giro</string>
     <string name="pro_col_index">Indice</string>
     <string name="pro_col_cut">Fin dove tagliare</string>
+    <string name="pro_across">%1$s mm tra facce opposte</string>
 </resources>

@@ -1032,8 +1032,8 @@
     <string name="pro_lapidaire_title">Facetteermachine</string>
     <string name="pro_lapidaire_subtitle">Uw slijpvormen op de machine in 3D: hoeken, index, licht en slijpblad.</string>
     <string name="pro_tab_machine">Machine</string>
-    <string name="pro_tab_light">Hoeken en licht</string>
-    <string name="pro_tab_aset">ASET-kaart</string>
+    <string name="pro_tab_light">Licht</string>
+    <string name="pro_tab_aset">ASET</string>
     <string name="pro_tab_rough">Ruwe steen</string>
     <string name="pro_sheet">Slijpblad</string>
     <string name="pro_sheet_share">Slijpblad delen</string>
@@ -1092,4 +1092,5 @@
     <string name="pro_col_pass">Rij</string>
     <string name="pro_col_index">Index</string>
     <string name="pro_col_cut">Hoe ver slijpen</string>
+    <string name="pro_across">%1$s mm tussen tegenoverliggende vlakken</string>
 </resources>

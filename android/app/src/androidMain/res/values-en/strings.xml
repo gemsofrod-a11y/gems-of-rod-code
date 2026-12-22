@@ -1032,8 +1032,8 @@
     <string name="pro_lapidaire_title">Faceting machine</string>
     <string name="pro_lapidaire_subtitle">Your cuts on the machine in 3D: angles, index, light and cutting sheet.</string>
     <string name="pro_tab_machine">Machine</string>
-    <string name="pro_tab_light">Angles and light</string>
-    <string name="pro_tab_aset">ASET map</string>
+    <string name="pro_tab_light">Light</string>
+    <string name="pro_tab_aset">ASET</string>
     <string name="pro_tab_rough">Rough</string>
     <string name="pro_sheet">Cutting sheet</string>
     <string name="pro_sheet_share">Share the cutting sheet</string>
@@ -1092,4 +1092,5 @@
     <string name="pro_col_pass">Tier</string>
     <string name="pro_col_index">Index</string>
     <string name="pro_col_cut">How far to cut</string>
+    <string name="pro_across">%1$s mm across flats</string>
 </resources>

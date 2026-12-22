@@ -15,6 +15,7 @@ import fr.gemsofrod.encyclopedie.data.FacetPro
 import fr.gemsofrod.encyclopedie.data.FacetSheetPdf
 import fr.gemsofrod.encyclopedie.data.FacetWheels
 import fr.gemsofrod.encyclopedie.data.MachineSetup
+import fr.gemsofrod.encyclopedie.data.RoughStone
 import fr.gemsofrod.encyclopedie.ui.screens.FacetDemoScreen
 import fr.gemsofrod.encyclopedie.ui.screens.FacetDesignScreen
 import fr.gemsofrod.encyclopedie.ui.screens.FacetLibraryScreen
@@ -148,7 +149,7 @@ class FacetAtelierScreenshotTest {
     @Test
     fun proTabs() {
         for (tab in ProTab.entries) capture("pro_${tab.ordinal + 1}_${tab.name.lowercase()}") {
-            FacetProScreen(ruby, onBack = {}, onApply = {}, startTab = tab, allow3d = false, synchronous = true)
+            FacetProScreen(ruby, onBack = {}, onApply = {}, startTab = tab, startRough = RoughStone(11.8, 9.4, 7.2, 9.5), allow3d = false, synchronous = true)
         }
         // pavillon trop plat : la fuite et l'avertissement doivent se voir
         val flat = FacetPro.withMainAngles(ruby, 33.0, null)
@@ -161,7 +162,7 @@ class FacetAtelierScreenshotTest {
     fun proLargeText() {
         RuntimeEnvironment.setFontScale(1.3f)
         for (tab in ProTab.entries) capture("pro_grands_textes_${tab.ordinal + 1}") {
-            FacetProScreen(ruby, onBack = {}, onApply = {}, startTab = tab, allow3d = false, synchronous = true)
+            FacetProScreen(ruby, onBack = {}, onApply = {}, startTab = tab, startRough = RoughStone(11.8, 9.4, 7.2, 9.5), allow3d = false, synchronous = true)
         }
     }
 

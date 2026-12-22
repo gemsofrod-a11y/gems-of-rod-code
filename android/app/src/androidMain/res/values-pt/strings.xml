@@ -1032,8 +1032,8 @@
     <string name="pro_lapidaire_title">Máquina de facetar</string>
     <string name="pro_lapidaire_subtitle">As suas lapidações na máquina em 3D: ângulos, índice, luz e ficha de lapidação.</string>
     <string name="pro_tab_machine">Máquina</string>
-    <string name="pro_tab_light">Ângulos e luz</string>
-    <string name="pro_tab_aset">Mapa ASET</string>
+    <string name="pro_tab_light">Luz</string>
+    <string name="pro_tab_aset">ASET</string>
     <string name="pro_tab_rough">Bruto</string>
     <string name="pro_sheet">Ficha de lapidação</string>
     <string name="pro_sheet_share">Partilhar a ficha de lapidação</string>
@@ -1092,4 +1092,5 @@
     <string name="pro_col_pass">Passe</string>
     <string name="pro_col_index">Índice</string>
     <string name="pro_col_cut">Até onde cortar</string>
+    <string name="pro_across">%1$s mm entre faces opostas</string>
 </resources>
