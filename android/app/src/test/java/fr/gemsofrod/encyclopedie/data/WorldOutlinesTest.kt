@@ -1,8 +1,5 @@
-package fr.gemsofrod.encyclopedie
+package fr.gemsofrod.encyclopedie.data
 
-import fr.gemsofrod.encyclopedie.data.GemOrigins
-import fr.gemsofrod.encyclopedie.data.OriginPlaces
-import fr.gemsofrod.encyclopedie.data.WorldOutlines
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
