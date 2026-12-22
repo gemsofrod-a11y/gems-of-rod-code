@@ -20,6 +20,18 @@ adb shell settings put system screen_off_timeout 1800000
 adb shell pm disable-user --user 0 com.google.android.googlequicksearchbox > /dev/null 2>&1 || true
 # journal de l'émulateur gardé en continu côté machine hôte : s'il s'arrête, la cause reste lisible (logcat-live.txt)
 adb logcat -v time > "$OUT/logcat-live.txt" 2>&1 &
+# DEMOS (lettres, chiffres, tirets) : seulement ces écrans, puis fin
+if [ -n "${DEMOS:-}" ]; then
+  for d in $(printf '%s' "$DEMOS" | tr -cd 'a-z0-9 -'); do
+    adb shell am force-stop fr.gemsofrod.cad
+    adb shell am start -W -n fr.gemsofrod.cad/.MainActivity --es demo "$d" --es lang fr > /dev/null
+    sleep 40; dismiss_anr
+    adb exec-out screencap -p > "$OUT/$d.png"
+    echo "capture $d : $(stat -c %s "$OUT/$d.png") octets · $(adb shell dumpsys activity activities | grep -m1 -o 'ResumedActivity.*' | cut -c1-90)" | tee -a "$OUT/captures.txt"
+  done
+  adb logcat -d -b crash > "$OUT/crash.txt" || true
+  exit 0
+fi
 # quelques écrans dans d'autres langues d'abord (option « lang » : langue imposée, captures nommées <langue>-<écran>)
 for ld in en:oreille-bijoux en:projets en:libre-composition en:rapport zh:projets zh:collier de:chevaliere es:pendentif ru:dessin-formes it:tarifs pt:rendu nl:pierres; do
   l=${ld%%:*}; d=${ld#*:}
