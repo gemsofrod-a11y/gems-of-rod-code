@@ -1,8 +1,10 @@
 package fr.gemsofrod.encyclopedie.data
 
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.pdf.PdfDocument
 import fr.gemsofrod.encyclopedie.R
 import java.io.File
@@ -26,6 +28,7 @@ object StockInvoicePdfGenerator {
     private const val PAGE_WIDTH = 595 // A4 à 72 dpi
     private const val PAGE_HEIGHT = 842
     private const val MARGIN = 40f
+    private const val LOGO_WIDTH = 110f
 
     fun generate(context: Context, item: StockItem): File {
         val document = PdfDocument()
@@ -72,6 +75,13 @@ object StockInvoicePdfGenerator {
         }
 
         var y = MARGIN
+
+        // Logo de la maison en haut à droite, en regard du nom et des coordonnées.
+        BitmapFactory.decodeResource(context.resources, R.drawable.logo_gems_of_rod)?.let { logo ->
+            val left = PAGE_WIDTH - MARGIN - LOGO_WIDTH
+            val height = LOGO_WIDTH * logo.height / logo.width
+            canvas.drawBitmap(logo, null, RectF(left, y, left + LOGO_WIDTH, y + height), Paint(Paint.FILTER_BITMAP_FLAG))
+        }
 
         canvas.drawText("Gems of Rod", MARGIN, y + 14f, companyPaint)
         y += 16f
