@@ -38,6 +38,7 @@ import fr.gemsofrod.encyclopedie.data.StockRepository
 import fr.gemsofrod.encyclopedie.data.SupplierRepository
 import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -139,7 +140,7 @@ fun SupplierDetailScreen(
                 }
             }
 
-            Text(
+            WholeWordText(
                 text = stringResource(R.string.supplier_supplied_section_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -158,7 +159,7 @@ fun SupplierDetailScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
-                Text(
+                WholeWordText(
                     text = stringResource(R.string.supplier_supplied_total_format, suppliedItems.size, currencyFormat.format(totalCost)),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
@@ -227,7 +228,7 @@ private fun SupplierSuppliedRow(item: StockItem, currencyFormat: NumberFormat, o
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                WholeWordText(
                     text = item.nom,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -242,7 +243,7 @@ private fun SupplierSuppliedRow(item: StockItem, currencyFormat: NumberFormat, o
                 }
             }
             item.coutAchat?.let { cost ->
-                Text(
+                WholeWordText(
                     text = currencyFormat.format(cost),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,

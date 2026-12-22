@@ -116,7 +116,7 @@ fun AnalysisResultRow(match: AnalysisMatch, onClick: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    WholeWordText(
                         text = localizedGem.nom,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,

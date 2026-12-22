@@ -66,6 +66,7 @@ import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.DropdownField
 import fr.gemsofrod.encyclopedie.ui.components.FullscreenDrawablePhoto
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.rememberSampledDrawablePainter
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -363,7 +364,7 @@ private fun LapidaireToc(entries: List<Pair<String, String>>, onEntryClick: (Str
 
 @Composable
 private fun SectionHeader(title: String, modifier: Modifier = Modifier) {
-    Text(
+    WholeWordText(
         text = title,
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.SemiBold,
@@ -380,7 +381,7 @@ private fun ComponentCard(component: LapidaireComponent) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
+            WholeWordText(
                 text = component.nom,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -403,7 +404,7 @@ private fun DiscCard(disc: LapidaireDisc) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
+            WholeWordText(
                 text = disc.nom,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -431,7 +432,7 @@ private fun AnglesCard(angles: LapidaireAngles) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
+            WholeWordText(
                 text = angles.coupe,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -475,7 +476,7 @@ private fun IndexCard(entry: LapidaireIndexEntry) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
+            WholeWordText(
                 text = stringResource(R.string.lapidaire_index_title_format, entry.index),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -586,7 +587,7 @@ private fun PoidsCalculatorCard(calculator: LapidairePoidsCalculator) {
                 Text(calculator.computeLabel)
             }
             resultText?.let {
-                Text(
+                WholeWordText(
                     text = it,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -617,7 +618,7 @@ private fun OptiqueCard(entry: LapidaireOptiqueEntry) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
+            WholeWordText(
                 text = entry.pierre,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -637,7 +638,7 @@ private fun DefautCard(defaut: LapidaireDefaut) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
+            WholeWordText(
                 text = defaut.probleme,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -665,7 +666,7 @@ private fun EspeceCard(espece: LapidaireEspeceFiche) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
+            WholeWordText(
                 text = espece.pierre,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -698,7 +699,7 @@ private fun ConservationCard(tip: LapidaireConservationTip) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
+            WholeWordText(
                 text = tip.titre,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -743,7 +744,7 @@ private fun MachineFicheCard(
                         .clickable { showFullscreen = true }
                 )
             }
-            Text(
+            WholeWordText(
                 text = machine.nom,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -876,7 +877,7 @@ private fun LapidaireDisclaimer(title: String, body: String) {
                 tint = MaterialTheme.colorScheme.onTertiaryContainer
             )
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
+                WholeWordText(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,

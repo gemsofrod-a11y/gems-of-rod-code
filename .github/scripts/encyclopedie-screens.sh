@@ -69,6 +69,10 @@ adb shell input swipe 360 1267 360 467 700; sleep 1; shot 10_accueil_clair_defil
 adb shell input swipe 360 1267 360 200 400; sleep 1.5; shot 11_accueil_bas
 adb shell cmd uimode night yes; sleep 1
 
+# textes agrandis dans les réglages du téléphone : aucun nom ne doit être coupé
+adb shell settings put system font_scale 1.3; sleep 1; launch; sleep 6; shot 12_grands_textes
+adb shell settings put system font_scale 1.0
+
 adb logcat -d -b crash > "$OUT/plantages.txt"
 adb shell dumpsys gfxinfo $PKG | sed -n '1,40p' > "$OUT/fluidite.txt"
 if grep -q "$PKG" "$OUT/plantages.txt"; then echo "PLANTAGE"; cat "$OUT/plantages.txt"; exit 1; fi

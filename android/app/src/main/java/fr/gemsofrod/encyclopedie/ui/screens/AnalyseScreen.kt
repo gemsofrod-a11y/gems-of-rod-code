@@ -44,6 +44,7 @@ import fr.gemsofrod.encyclopedie.ui.components.AnalysisResultRow
 import fr.gemsofrod.encyclopedie.ui.components.DropdownField
 import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localizedLabel
 
@@ -151,7 +152,7 @@ fun AnalyseScreen(
                         tint = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
+                        WholeWordText(
                             text = stringResource(R.string.analyse_instruments_card_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
@@ -190,7 +191,7 @@ fun AnalyseScreen(
                         tint = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
+                        WholeWordText(
                             text = stringResource(R.string.analyse_glossaire_card_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
@@ -320,7 +321,7 @@ fun AnalyseScreen(
                     )
                 }
                 else -> {
-                    Text(
+                    WholeWordText(
                         text = stringResource(R.string.analyse_results_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,

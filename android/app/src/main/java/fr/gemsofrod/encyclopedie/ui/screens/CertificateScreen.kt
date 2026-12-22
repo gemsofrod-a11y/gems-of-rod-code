@@ -56,6 +56,7 @@ import fr.gemsofrod.encyclopedie.data.CertificateInfo
 import fr.gemsofrod.encyclopedie.data.CertificatePdfGenerator
 import fr.gemsofrod.encyclopedie.data.GemsRepository
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.localized
 import fr.gemsofrod.encyclopedie.ui.shareGeneratedFile
 import kotlinx.coroutines.Dispatchers
@@ -118,7 +119,7 @@ fun CertificateScreen(gemId: String, onBackClick: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             Column {
-                Text(
+                WholeWordText(
                     text = gem.nom,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.SemiBold,

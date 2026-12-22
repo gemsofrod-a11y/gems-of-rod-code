@@ -64,6 +64,7 @@ import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.RequiredDropdownField
 import fr.gemsofrod.encyclopedie.ui.components.Ring3DView
 import fr.gemsofrod.encyclopedie.ui.components.RingIllustrationCanvas
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import java.text.NumberFormat
 import java.util.Locale
@@ -386,7 +387,7 @@ fun RingConfiguratorScreen(onBackClick: () -> Unit) {
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 val currency = remember { NumberFormat.getCurrencyInstance(Locale.FRANCE) }
-                Text(
+                WholeWordText(
                     text = "${currency.format(pricing.rangeMinRounded)} – ${currency.format(pricing.rangeMaxRounded)}",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
@@ -402,7 +403,7 @@ fun RingConfiguratorScreen(onBackClick: () -> Unit) {
             Button(onClick = { showSimulation = true }, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Filled.ViewInAr, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
-                Text(stringResource(R.string.ring_simulate_button), style = MaterialTheme.typography.titleSmall)
+                WholeWordText(stringResource(R.string.ring_simulate_button), style = MaterialTheme.typography.titleSmall)
             }
             Text(
                 text = stringResource(R.string.ring_simulate_hint),
@@ -452,7 +453,7 @@ private fun RingSectionCard(title: String, content: @Composable () -> Unit) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(text = title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            WholeWordText(text = title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             content()
         }
     }

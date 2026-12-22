@@ -63,6 +63,7 @@ import fr.gemsofrod.encyclopedie.data.RingConfiguration
 import fr.gemsofrod.encyclopedie.data.RingPricingResult
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.Ring3DView
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.components.drawRingFrontView
 import fr.gemsofrod.encyclopedie.ui.components.drawRingPerspective
 import fr.gemsofrod.encyclopedie.ui.components.drawRingSideView
@@ -423,7 +424,7 @@ fun RingSimulationScreen(config: RingConfiguration, pricing: RingPricingResult, 
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.ring_sim_composition), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        WholeWordText(stringResource(R.string.ring_sim_composition), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         ringSimulationRows(context, config, pricing).forEach { (label, value) ->
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                                 Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(0.42f))
@@ -433,7 +434,7 @@ fun RingSimulationScreen(config: RingConfiguration, pricing: RingPricingResult, 
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(stringResource(R.string.ring_sim_row_estimate), style = MaterialTheme.typography.bodyLarge)
-                            Text(ringPriceRange(pricing), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            WholeWordText(ringPriceRange(pricing), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         }
                         Text(stringResource(R.string.ring_sim_pdf_footer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }

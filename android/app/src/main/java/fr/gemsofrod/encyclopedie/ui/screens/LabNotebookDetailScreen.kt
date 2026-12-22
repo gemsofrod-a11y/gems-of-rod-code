@@ -39,6 +39,7 @@ import fr.gemsofrod.encyclopedie.data.GemAnalyzer
 import fr.gemsofrod.encyclopedie.data.LabNotebookRepository
 import fr.gemsofrod.encyclopedie.ui.components.AnalysisResultRow
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localizedLabel
 import java.text.DateFormat
@@ -123,7 +124,7 @@ fun LabNotebookDetailScreen(
                 }
             }
 
-            Text(
+            WholeWordText(
                 text = stringResource(R.string.notebook_criteria_section_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -161,7 +162,7 @@ fun LabNotebookDetailScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
-                    Text(
+                    WholeWordText(
                         text = stringResource(R.string.analyse_results_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,

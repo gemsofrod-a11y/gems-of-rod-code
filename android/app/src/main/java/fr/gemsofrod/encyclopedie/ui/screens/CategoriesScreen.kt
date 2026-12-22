@@ -59,6 +59,7 @@ import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.MenuCard
 import fr.gemsofrod.encyclopedie.ui.components.RotatingGem
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localized
 import fr.gemsofrod.encyclopedie.ui.motion.rememberDeviceTilt
@@ -222,7 +223,7 @@ private fun SearchResultRow(gem: Gem, onClick: () -> Unit) {
         ) {
             RotatingGem(category = gem.couleur, phase = gem.id.length * 5f, modifier = Modifier.size(42.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                WholeWordText(
                     text = localizedGem.nom,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -265,7 +266,7 @@ private fun CategoryCard(category: GemColorCategory, count: Int, tilt: State<Off
             )
         }
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp)) {
-            Text(
+            WholeWordText(
                 text = stringResource(category.labelRes),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,

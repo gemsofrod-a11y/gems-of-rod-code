@@ -43,6 +43,7 @@ import fr.gemsofrod.encyclopedie.data.StockRepository
 import fr.gemsofrod.encyclopedie.data.StockStatus
 import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.shareGeneratedFile
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
@@ -167,7 +168,7 @@ fun StockSalesHistoryScreen(onBackClick: () -> Unit, onItemClick: (String) -> Un
                     .padding(horizontal = 16.dp, vertical = 4.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
+                    WholeWordText(
                         text = stringResource(R.string.stock_sales_history_total_format, soldItems.size, currencyFormat.format(total)),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
@@ -232,7 +233,7 @@ private fun SoldItemRow(item: StockItem, currencyFormat: NumberFormat, onClick: 
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                WholeWordText(
                     text = item.nom,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -251,7 +252,7 @@ private fun SoldItemRow(item: StockItem, currencyFormat: NumberFormat, onClick: 
                 }
             }
             item.prixVente?.let { price ->
-                Text(
+                WholeWordText(
                     text = currencyFormat.format(price),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,

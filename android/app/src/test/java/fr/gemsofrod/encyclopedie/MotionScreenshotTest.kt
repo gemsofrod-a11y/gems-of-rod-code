@@ -3,15 +3,24 @@ package fr.gemsofrod.encyclopedie
 import android.view.View
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.gemsofrod.encyclopedie.data.FavoritesRepository
 import fr.gemsofrod.encyclopedie.data.GemColorCategory
+import fr.gemsofrod.encyclopedie.data.GemLocalization
+import fr.gemsofrod.encyclopedie.data.GemsRepository
 import fr.gemsofrod.encyclopedie.data.ThemeMode
 import fr.gemsofrod.encyclopedie.data.ThemeRepository
+import fr.gemsofrod.encyclopedie.ui.components.wholeWordStyle
 import fr.gemsofrod.encyclopedie.ui.navigation.GemsNavGraph
 import fr.gemsofrod.encyclopedie.ui.screens.AchievementsScreen
 import fr.gemsofrod.encyclopedie.ui.screens.ColorListScreen
@@ -28,8 +37,10 @@ import fr.gemsofrod.encyclopedie.ui.screens.ThemeScreen
 import fr.gemsofrod.encyclopedie.ui.theme.GemsEncyclopedieTheme
 import java.io.File
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -83,7 +94,7 @@ class MotionScreenshotTest {
 
     @Test
     fun gemsList() = both("07_liste") {
-        GemsListScreen(title = "Bleu", gems = fr.gemsofrod.encyclopedie.data.GemsRepository.byColor(GemColorCategory.BLEU), onGemClick = {}, onBackClick = {})
+        GemsListScreen(title = "Bleu", gems = GemsRepository.byColor(GemColorCategory.BLEU), onGemClick = {}, onBackClick = {})
     }
 
     @Test
@@ -115,6 +126,56 @@ class MotionScreenshotTest {
         open(ThemeMode.SOMBRE) { }
         listOf("rubis", "emeraude", "saphir_bleu").filterNot { FavoritesRepository.isFavorite(it) }.forEach { FavoritesRepository.toggle(it) }
         both("16_favoris") { FavoritesScreen({}, {}, {}, {}, {}) }
+    }
+
+    /** Petit écran et textes agrandis, comme sur le téléphone de Sébastien : aucun nom coupé. */
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-xhdpi")
+    fun largeText() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        both("18_grands_textes_accueil") { GemsNavGraph() }
+        both("18_grands_textes_couleurs") { ColorListScreen(onCategoryClick = {}, onBackClick = {}) }
+        both("18_grands_textes_liste") {
+            GemsListScreen(title = "Bleu", gems = GemsRepository.byColor(GemColorCategory.BLEU), onGemClick = {}, onBackClick = {})
+        }
+        both("18_grands_textes_labo") { LabMenuScreen({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}) }
+    }
+
+    /**
+     * Tous les noms du catalogue, dans les 9 langues, dans la place étroite de la
+     * « gemme du jour » avec les plus grands textes d'Android : chaque retour à la
+     * ligne tombe entre deux mots.
+     */
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-xhdpi")
+    fun noNameIsEverSplit() {
+        RuntimeEnvironment.setFontScale(1.5f)
+        val split = mutableListOf<String>()
+        var checked = 0
+        open(ThemeMode.SOMBRE) {
+            val measurer = rememberTextMeasurer(cacheSize = 0)
+            val style = MaterialTheme.typography.headlineMedium
+            val width = with(LocalDensity.current) { 122.dp.roundToPx() }
+            remember {
+                for (language in listOf("fr", "en", "es", "it", "de", "pt", "ru", "nl", "zh")) {
+                    for (gem in GemsRepository.gems) {
+                        val name = GemLocalization.localize(gem, language).nom
+                        val layout = measurer.measure(
+                            name, wholeWordStyle(name, style, width, measurer), constraints = Constraints(maxWidth = width)
+                        )
+                        for (line in 0 until layout.lineCount - 1) {
+                            val end = layout.getLineEnd(line)
+                            if (end in 1 until name.length && name[end - 1].isLetter() && name[end].isLetter() && language != "zh") {
+                                split += "$language : $name"
+                            }
+                        }
+                        checked++
+                    }
+                }
+            }
+        }
+        assertTrue("aucun nom vérifié", checked >= GemsRepository.gems.size * 9)
+        assertTrue("noms coupés : ${split.take(20)}", split.isEmpty())
     }
 
     /** Animations 3D coupées : mêmes écrans, à plat et tout de suite en place. */

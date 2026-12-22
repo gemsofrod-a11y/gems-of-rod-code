@@ -60,6 +60,7 @@ import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.RingCutPreview
 import fr.gemsofrod.encyclopedie.ui.components.RingSertissagePreview
 import fr.gemsofrod.encyclopedie.ui.components.RotatingGem
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localized
 import fr.gemsofrod.encyclopedie.ui.localizedLabel
@@ -188,7 +189,7 @@ private fun QuizQuestionContent(
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
-    Text(
+    WholeWordText(
         text = questionPrompt(question),
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.SemiBold,
@@ -329,7 +330,7 @@ private fun QuizResult(score: Int, total: Int, onRestartClick: () -> Unit) {
     ) {
         RotatingGem(category = prize, spinning = true, draggable = true, modifier = Modifier.size(200.dp))
     }
-    Text(
+    WholeWordText(
         text = stringResource(R.string.quiz_score_title, score, total),
         style = MaterialTheme.typography.headlineSmall,
         fontWeight = FontWeight.SemiBold,

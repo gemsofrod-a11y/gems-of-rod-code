@@ -50,6 +50,7 @@ import fr.gemsofrod.encyclopedie.data.StockItem
 import fr.gemsofrod.encyclopedie.data.StockRepository
 import fr.gemsofrod.encyclopedie.data.StockStatus
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -164,7 +165,7 @@ private fun SummaryRow(label: String, valueText: String) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
-        Text(
+        WholeWordText(
             text = valueText,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
@@ -201,7 +202,7 @@ private fun StatusBreakdownCard(items: List<StockItem>) {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
+            WholeWordText(
                 text = stringResource(R.string.stock_dashboard_status_section_title),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
@@ -258,7 +259,7 @@ private fun AlertsCard(noPriceCount: Int, noPhotoCount: Int) {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Text(
+            WholeWordText(
                 text = stringResource(R.string.stock_dashboard_alerts_section_title),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
@@ -318,7 +319,7 @@ private fun VipReminderCard(onClientClick: (String) -> Unit) {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
+            WholeWordText(
                 text = stringResource(R.string.stock_dashboard_vip_section_title),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,
@@ -403,7 +404,7 @@ private fun BackupCard(items: List<StockItem>) {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
+            WholeWordText(
                 text = stringResource(R.string.stock_backup_section_title),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold,

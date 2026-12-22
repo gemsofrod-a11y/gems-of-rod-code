@@ -63,6 +63,7 @@ import fr.gemsofrod.encyclopedie.data.ReflectivityCalibrationRepository
 import fr.gemsofrod.encyclopedie.data.ReflectivityEstimate
 import fr.gemsofrod.encyclopedie.data.toDecimalOrNull
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import java.io.File
 import java.util.concurrent.Executor
 import kotlin.coroutines.resume
@@ -160,7 +161,7 @@ fun ReflectivityMeterScreen(onBackClick: () -> Unit) {
                             .clickable { howToExpanded = !howToExpanded },
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(
+                        WholeWordText(
                             text = stringResource(R.string.reflectivity_howto_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold
@@ -322,12 +323,12 @@ fun ReflectivityMeterScreen(onBackClick: () -> Unit) {
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(
+                            WholeWordText(
                                 text = stringResource(R.string.reflectivity_result_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
-                            Text(
+                            WholeWordText(
                                 text = "%.2f – %.2f".format(estimate.refractiveIndexLow, estimate.refractiveIndexHigh),
                                 style = MaterialTheme.typography.headlineSmall
                             )
@@ -360,7 +361,7 @@ private fun CalibrationPointRow(
     onCaptureClick: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(text = stringResource(labelRes), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+        WholeWordText(text = stringResource(labelRes), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         OutlinedTextField(
             value = knownRi,
             onValueChange = onKnownRiChange,

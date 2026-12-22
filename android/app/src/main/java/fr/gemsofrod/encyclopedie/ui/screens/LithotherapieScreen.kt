@@ -69,6 +69,7 @@ import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.MenuCard
 import fr.gemsofrod.encyclopedie.ui.components.RotatingGem
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.localized
 import fr.gemsofrod.encyclopedie.ui.localizedGemDetails
 import fr.gemsofrod.encyclopedie.ui.localizedLabel
@@ -248,7 +249,7 @@ private fun FamilyStyleRow(name: String, count: Int, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
+            WholeWordText(
                 text = name,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -411,7 +412,7 @@ private fun LithotherapieRow(gem: Gem, onClick: () -> Unit) {
                 RotatingGem(category = gem.couleur, modifier = Modifier.size(48.dp))
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(
+                WholeWordText(
                     text = localizedGem.nom,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -489,7 +490,7 @@ fun LithotherapieDetailScreen(
             }
 
             Column {
-                Text(
+                WholeWordText(
                     text = gem.nom,
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onBackground
@@ -507,7 +508,7 @@ fun LithotherapieDetailScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
+                    WholeWordText(
                         text = stringResource(R.string.litho_virtues_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
@@ -529,7 +530,7 @@ fun LithotherapieDetailScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
+                        WholeWordText(
                             text = stringResource(R.string.litho_details_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
@@ -549,7 +550,7 @@ fun LithotherapieDetailScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(
+                            WholeWordText(
                                 text = stringResource(R.string.gem_details_varieties_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
@@ -574,7 +575,7 @@ fun LithotherapieDetailScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(
+                        WholeWordText(
                             text = LithoGuide.title(languageCode),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
@@ -601,7 +602,7 @@ fun LithotherapieDetailScreen(
 
             if (categories.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
+                    WholeWordText(
                         text = stringResource(R.string.litho_categories_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,

@@ -49,6 +49,7 @@ import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.ComparisonDetailRow
 import fr.gemsofrod.encyclopedie.ui.components.ComparisonRadarChart
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.localized
 import fr.gemsofrod.encyclopedie.ui.localizedLabel
 
@@ -180,7 +181,7 @@ private fun GemPickerField(
                             .size(14.dp)
                             .background(accentColor, CircleShape)
                     )
-                    Text(
+                    WholeWordText(
                         text = selected.nom,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
@@ -246,7 +247,7 @@ private fun ComparisonDetailsCard(gemA: Gem, gemB: Gem, accentA: Color, accentB:
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(
+            WholeWordText(
                 text = stringResource(R.string.comparer_details_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,

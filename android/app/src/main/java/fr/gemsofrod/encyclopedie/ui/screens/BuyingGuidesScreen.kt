@@ -40,6 +40,7 @@ import fr.gemsofrod.encyclopedie.data.BuyingGuidesInfo
 import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 
 /**
  * Guides d'achat par pierre de qualité gemme (origine et couleur recherchées,
@@ -122,7 +123,7 @@ private fun BuyingGuideCard(article: BuyingGuideArticle) {
                         tint = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }
-                Text(
+                WholeWordText(
                     text = article.pierre,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,

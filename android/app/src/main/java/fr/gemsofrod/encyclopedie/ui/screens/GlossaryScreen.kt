@@ -29,6 +29,7 @@ import fr.gemsofrod.encyclopedie.data.GemGlossaryTerm
 import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 
 /**
  * Lexique gemmologique expliquant le vocabulaire technique utilisé dans les
@@ -97,7 +98,7 @@ private fun GlossaryTermCard(terme: GemGlossaryTerm) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
+            WholeWordText(
                 text = terme.terme,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,

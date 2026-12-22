@@ -4,13 +4,14 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -53,9 +54,11 @@ import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.gemsofrod.encyclopedie.R
@@ -63,6 +66,7 @@ import fr.gemsofrod.encyclopedie.data.GemsRepository
 import fr.gemsofrod.encyclopedie.data.LanguageRepository
 import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.RotatingGem
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.components.premiumCardBorder
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localized
@@ -295,7 +299,7 @@ private fun GemOfDayCard(tilt: State<Offset>, onClick: (String) -> Unit) {
                     letterSpacing = 1.6.sp,
                     color = GorGold
                 )
-                Text(
+                WholeWordText(
                     text = gem.localized().nom,
                     style = MaterialTheme.typography.headlineMedium,
                     color = GorIvory
@@ -348,21 +352,20 @@ private fun HomeSectionCard(
         photo = photo,
         tilt = tilt,
         shade = Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.8f), Color.Black.copy(alpha = 0.25f))),
-        modifier = Modifier.fillMaxWidth().height(136.dp)
+        minHeight = 136.dp,
+        modifier = Modifier.fillMaxWidth()
     ) {
         Row(
-            modifier = Modifier.fillMaxSize().padding(20.dp),
+            modifier = Modifier.fillMaxWidth().align(Alignment.Center).padding(20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
-                Text(text = title, style = MaterialTheme.typography.headlineSmall, color = Color.White)
+                WholeWordText(text = title, style = MaterialTheme.typography.headlineSmall, color = Color.White)
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.88f),
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
+                    color = Color.White.copy(alpha = 0.88f)
                 )
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Color.White)
@@ -402,13 +405,16 @@ private fun HomeTile(
             0.4f to Color.Black.copy(alpha = 0.3f),
             1f to Color.Black.copy(alpha = 0.86f)
         ),
-        modifier = modifier.height(178.dp)
+        // Deux tuiles côte à côte gardent la même hauteur, plus grande si les textes sont agrandis.
+        minHeight = 178.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f),
+        fixedHeight = true,
+        modifier = modifier
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(3.dp),
             modifier = Modifier.align(Alignment.BottomStart).padding(14.dp)
         ) {
-            Text(
+            WholeWordText(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
                 fontSize = 19.sp,
@@ -421,7 +427,7 @@ private fun HomeTile(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.White.copy(alpha = 0.86f),
-                maxLines = 2,
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis
             )
         }
@@ -439,7 +445,9 @@ private fun PhotoCard(
     photo: String,
     tilt: State<Offset>,
     shade: Brush,
+    minHeight: Dp,
     modifier: Modifier = Modifier,
+    fixedHeight: Boolean = false,
     content: @Composable BoxScope.() -> Unit
 ) {
     var height by remember { mutableFloatStateOf(0f) }
@@ -447,7 +455,7 @@ private fun PhotoCard(
         // Place de la carte dans l'écran, de -1 (haut) à 1 (bas).
         Box(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .onGloballyPositioned {
                     val half = it.findRootCoordinates().size.height / 2f
                     if (half > 0f) height = ((it.positionInRoot().y + it.size.height / 2f - half) / half).coerceIn(-1f, 1f)
@@ -460,7 +468,7 @@ private fun PhotoCard(
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .fillMaxSize()
+                        .matchParentSize()
                         .graphicsLayer {
                             scaleX = 1.2f
                             scaleY = 1.2f
@@ -469,10 +477,11 @@ private fun PhotoCard(
                         }
                 )
             }
-            Box(modifier = Modifier.fillMaxSize().background(shade))
+            Box(modifier = Modifier.matchParentSize().background(shade))
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .fillMaxWidth()
+                    .then(if (fixedHeight) Modifier.height(minHeight) else Modifier.heightIn(min = minHeight))
                     .graphicsLayer {
                         translationX = -tilt.value.x * 5.dp.toPx()
                         translationY = -tilt.value.y * 4.dp.toPx()

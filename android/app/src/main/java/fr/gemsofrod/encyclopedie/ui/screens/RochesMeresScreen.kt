@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.data.RochesMeresInfo
 import fr.gemsofrod.encyclopedie.data.RockOriginEntry
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 
 /**
  * Les trois grandes familles de roches où naissent les pierres précieuses
@@ -72,7 +73,7 @@ private fun RockOriginCard(roche: RockOriginEntry, especesLabel: String) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
+            WholeWordText(
                 text = roche.nom,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -117,7 +118,7 @@ private fun RochesMeresDisclaimer(title: String, body: String) {
                 tint = MaterialTheme.colorScheme.onTertiaryContainer
             )
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
+                WholeWordText(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
