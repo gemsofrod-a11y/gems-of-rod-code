@@ -1,0 +1,19 @@
+12-23 17:30:01.600   522  2346 I ActivityManager: Process com.android.externalstorage (pid 2762) has died: cch+45 CEM 
+12-23 17:30:14.350   132   132 I lowmemorykiller: lmkd data connection established
+12-23 17:30:14.378   132   132 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-23 17:30:14.378   132   132 I lowmemorykiller: Properties reinitilized
+12-23 17:30:14.378  4904  4904 I lowmemorykiller: lmkd updated properties successfully
+12-23 17:30:14.378   132   132 I lowmemorykiller: lmkd data connection dropped
+12-23 17:30:14.378   132   132 I lowmemorykiller: closing lmkd data connection
+12-23 17:30:17.436   132   132 I lowmemorykiller: lmkd data connection established
+12-23 17:30:17.471   132   132 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-23 17:30:17.471   132   132 I lowmemorykiller: Properties reinitilized
+12-23 17:30:17.471  4934  4934 I lowmemorykiller: lmkd updated properties successfully
+12-23 17:30:17.471   132   132 I lowmemorykiller: lmkd data connection dropped
+12-23 17:30:17.471   132   132 I lowmemorykiller: closing lmkd data connection
+12-23 17:30:18.692   522  1754 I ActivityManager: Process com.google.android.gms (pid 1430) has died: fg  BFGS
+12-23 17:30:18.708   522  1754 I ActivityManager: Process com.google.android.gms.persistent (pid 1375) has died: fg  BFGS
+12-23 17:31:15.773   522  1930 I am_kill : [0,4611,fr.gemsofrod.encyclopedie,0,stop fr.gemsofrod.encyclopedie due to from pid 5784]
+12-23 17:32:18.206   522   801 I am_kill : [0,5795,fr.gemsofrod.encyclopedie,0,stop fr.gemsofrod.encyclopedie due to from pid 6260]
+12-23 17:33:05.177   522  2316 I am_kill : [0,6274,fr.gemsofrod.encyclopedie,0,stop fr.gemsofrod.encyclopedie due to from pid 6576]
+12-23 17:33:40.136   522  1986 I am_kill : [0,6588,fr.gemsofrod.encyclopedie,0,stop fr.gemsofrod.encyclopedie due to from pid 6730]
