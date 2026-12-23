@@ -370,6 +370,7 @@ function placeGizmo() {
   const t = view.moveTarget, group = new THREE.Group(), handles = [];
   const boxOf = tag => { const b = new THREE.Box3(); ring.parts.filter(p => p.tag === tag || p.tag.startsWith(tag + ':')).forEach(p => b.expandByObject(p.mesh)); return b.isEmpty() ? null : b; };
   let get, set, getR = null, setR = null, origin, axes = 'XYZ', ringAxes = 'XYZ';
+  let dirY = null;                                    // attache d'une chaîne : flèche verte dans l'axe de la tige
   let neckPiece = null;                               // collier : la pièce entière renvoyée à l'app (pont, pièce posée sur un pont…)
   const head = () => ({ ...(cfg.head || {}) });
   if (t === 'head') {
@@ -415,6 +416,19 @@ function placeGizmo() {
     axes = 'XY'; ringAxes = '';
     const tag = k < 0 ? 'focal' : `item:${k + 1}`;
     origin = () => { const b = new THREE.Box3(); ring.parts.filter(p => (p.tag === tag || p.tag.startsWith(tag + ':')) && !p.tag.startsWith(tag + ':b')).forEach(p => b.expandByObject(p.mesh)); return !b.isEmpty() ? new THREE.Vector3(b.getCenter(new THREE.Vector3()).x, b.max.y, b.max.z + 2) : new THREE.Vector3(); };
+  } else if (t.startsWith('earH:')) {
+    // oreille (23/12/2026) : l'attache seule (anneau et tige où pend une chaîne) — flèche Y = longueur de la tige, anneau bleu =
+    // la faire tourner autour de la pièce ; earH:<trou> bijou entier, earH:<trou>:<i> élément d'une création libre
+    const [, at, el] = t.split(':'), sx = ring.mirror ? -1 : 1, J = () => (cfg.ear?.holes || []).find(j => j.at === at) || {};
+    const O = () => (el === undefined ? J().hook : ((J().els || [])[+el] || {}).hook) || {};
+    const put = o => { const h = { ...O(), ...o }, e = { ...(cfg.ear || {}) }; e.holes = (e.holes || []).map(j => j.at !== at ? j : el === undefined ? { ...j, hook: h } : { ...j, els: (j.els || []).map((x, k) => k === +el ? { ...x, hook: h } : x) }); cfg.ear = e; };
+    neckPiece = J;
+    const tag = `trou:${at}${el === undefined ? '' : `:e${el}`}:attache`, q = ring.parts.find(p => p.tag === tag && p.mesh.userData.dir)?.mesh.userData.dir;
+    dirY = q ? new THREE.Vector3(q.x * sx, q.y, 0).normalize() : new THREE.Vector3(0, -1, 0); const D = dirY;   // la flèche suit la tige : tirer vers dehors l'allonge
+    get = () => [D.x * (+O().len || 0), D.y * (+O().len || 0), 0]; set = val => put({ len: Math.max(0, Math.min(20, +(val[0] * D.x + val[1] * D.y).toFixed(2))) });
+    getR = () => [0, 0, (+O().a || 0) * sx]; setR = val => { let a = val[2] * sx; a -= 360 * Math.round(a / 360); put({ a: +a.toFixed(1) }); };
+    axes = 'Y'; ringAxes = 'Z';
+    origin = () => { const b = boxOf(tag); if (!b) return new THREE.Vector3(); const c = b.getCenter(new THREE.Vector3()); return c.setZ(b.max.z + 1); };
   } else if (t.startsWith('earJ:') || t.startsWith('earE:')) {
     // oreille (19/12/2026) : un bijou, ou un élément d'une création libre, glisse sur la peau — flèches X/Y dans le plan de
     // l'oreille (le moteur le repose toujours sur la peau), anneau bleu = le tourner. Un trou percé où l'on veut se déplace
@@ -459,7 +473,7 @@ function placeGizmo() {
   const glow = m => { m.traverse(o => { if (o.material) { o.material.depthTest = false; o.material.transparent = true; } o.renderOrder = 10; }); return m; };
   const big = ring.necklace ? 3 : ring.ear ? 1.6 : 1;                 // un collier se regarde de loin : gizmo plus grand
   for (const [dir, col, nm] of [[[1, 0, 0], 0xff5a52, 'X'], [[0, 1, 0], 0x5fd17a, 'Y'], [[0, 0, 1], 0x4f9dff, 'Z']]) {
-    const d = new THREE.Vector3(...dir);
+    const d = nm === 'Y' && dirY ? dirY.clone() : new THREE.Vector3(...dir);
     if (axes.includes(nm)) {
     group.add(glow(new THREE.ArrowHelper(d, new THREE.Vector3(), 4.6, col, 1.2, 0.7)));
     const grab = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 5, 8), new THREE.MeshBasicMaterial({ visible: false }));

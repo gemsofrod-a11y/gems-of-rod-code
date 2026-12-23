@@ -189,10 +189,13 @@ export function makeWorld(field = null, down = DOWN) {
       for (const R of ropes) { const { x, p, w, n, rad, touch } = R; for (let i = 1; i < n; i++) { if (!w[i]) continue; const q = 3 * i; if (!skin(x[q], x[q + 1], x[q + 2], rad[i] + GAP, R.both)) { touch[i] = 0; continue; }
         const d = Math.min(0.6, hit.d); x[q] += hit.x * d; x[q + 1] += hit.y * d; x[q + 2] += hit.z * d; touch[i] = 1;
         // frottement : la chaîne glisse sur la peau en étant freinée
-        const ax = x[q] - p[q], ay = x[q + 1] - p[q + 1], az = x[q + 2] - p[q + 2], t = ax * hit.x + ay * hit.y + az * hit.z; x[q] -= (ax - t * hit.x) * 0.02; x[q + 1] -= (ay - t * hit.y) * 0.02; x[q + 2] -= (az - t * hit.z) * 0.02; } }
+        const ax = x[q] - p[q], ay = x[q + 1] - p[q + 1], az = x[q + 2] - p[q + 2], t = ax * hit.x + ay * hit.y + az * hit.z; if (t > 0) { p[q] += hit.x * t; p[q + 1] += hit.y * t; p[q + 2] += hit.z * t; } x[q] -= (ax - t * hit.x) * 0.02; x[q + 1] -= (ay - t * hit.y) * 0.02; x[q + 2] -= (az - t * hit.z) * 0.02; } }
       if (flip) for (const B of bodies) if (B.feel.length) { orient(B); let bd = 0, bx = 0, by = 0, bz = 0, lev = 1;
         for (const f of B.feel) { v3.copy(f).applyQuaternion(B.q).add(B.at); if (skin(v3.x, v3.y, v3.z, GAP + B.extra, false) && hit.d > bd) { bd = hit.d; bx = hit.x; by = hit.y; bz = hit.z; lev = Math.max(0.35, Math.min(2, -f.y / B.h)); } }
-        if (bd > 0) { const k = Math.min(0.5, bd) / lev; B.c[0] += bx * k; B.c[1] += by * k; B.c[2] += bz * k; if (B.a.rope && lev < 0.7) { const W = wOf(B.a.rope, B.a.i, B.a.f); if (W) push(B.a.rope, B.a.i, B.a.f, bx * bd * 0.5 / W, by * bd * 0.5 / W, bz * bd * 0.5 / W); } B.om *= 0.985; } }
+        if (bd > 0) { const k = Math.min(0.5, bd) / lev; B.c[0] += bx * k; B.c[1] += by * k; B.c[2] += bz * k;
+          // contact sans rebond : la peau arrête la pièce, elle ne la relance pas (sinon une breloque tremble sans fin)
+          const o = (B.c[0] - B.p[0]) * bx + (B.c[1] - B.p[1]) * by + (B.c[2] - B.p[2]) * bz; if (o > 0) { B.p[0] += bx * o; B.p[1] += by * o; B.p[2] += bz * o; }
+          if (B.a.rope && lev < 0.7) { const W = wOf(B.a.rope, B.a.i, B.a.f); if (W) push(B.a.rope, B.a.i, B.a.f, bx * bd * 0.5 / W, by * bd * 0.5 / W, bz * bd * 0.5 / W); } B.om *= 0.985; } }
     }
     guard(); if (field) for (const R of ropes) for (let i = 1; i < R.n; i++) if (R.touch[i] && R.w[i] > 0) { const q = 3 * i; if (skin(R.x[q], R.x[q + 1], R.x[q + 2], R.rad[i], R.both)) { const d = Math.min(0.2, hit.d); R.x[q] += hit.x * d; R.x[q + 1] += hit.y * d; R.x[q + 2] += hit.z * d; } }
     // vitesses
@@ -205,7 +208,7 @@ export function makeWorld(field = null, down = DOWN) {
 
   // ---------- Cycle de vie ----------
   /** Avance de dt secondes ; renvoie faux quand tout est immobile (plus rien à redessiner). */
-  function step(dt, damp = 1.5 + Math.max(0, idle - 3) * 0.9) {          // l'air et les frottements finissent par tout calmer
+  function step(dt, damp = 1.5 + Math.max(0, idle - 3) * 0.9 + 5 * Math.max(0, idle - 6) ** 2) {          // l'air et les frottements finissent par tout calmer
     if (!awake && !grab) return false; idle = grab ? 0 : idle + dt;
     const n = Math.max(1, Math.min(36, Math.round(dt / H))); let top = 0; for (let i = 0; i < n; i++) top = Math.max(top, sub(damp));
     calm = top < SLEEP * 4 || still(dt) ? calm + dt : 0; if (calm > 0.5 && !grab) { awake = false; stop(); }

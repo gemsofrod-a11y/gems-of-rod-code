@@ -145,6 +145,7 @@ function stone(cutId, gemId, w, { prongs = 4, set = 'griffes', halo = 0, haloSto
   R.group.userData.size = 2 * R.outer; R.group.userData.head = R; return R.group;
 }
 /** Point du métal de la pièce S le plus avancé dans la direction dir (repère de `parent`), 0,1 mm à l'intérieur : une tige s'y soude. */
+const ROOT = new THREE.Group();
 function metalToward(S, parent, dir) {
   parent.updateMatrixWorld(true); const inv = parent.matrixWorld.clone().invert(), v = V(0, 0, 0); let best = null, bd = -Infinity;
   S.traverse(o => { if (!o.isMesh || o.userData.kind !== 'metal') return; const P = o.geometry.attributes.position, m = o.matrixWorld.clone().premultiply(inv);
@@ -369,13 +370,29 @@ function buildChain(P, spec, out, stones, info, label, { key, a, b, both = false
 }
 
 // ---------- Point d'accroche d'un bijou (pour y suspendre des chaînes) ----------
-/** Anneau sous un décor posé (repère F) : relié au centre du serti par une barrette sous la pierre. Renvoie le point d'accroche. */
-function hookUnder(D, F, out) {
-  D.updateMatrixWorld(true); const c = D.position.clone().addScaledVector(F.N, 0.3), h = (D.userData.size || 3) / 2 + 0.5;
-  const ring = jumpRing(c.clone().addScaledVector(F.U, -h), 0.6, 0.2); ring.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(F.X, F.U, F.N)); ring.userData.role = 'decor';
-  lift(ring, 0.15); const top = ring.position.clone().addScaledVector(F.U, 0.55);
-  out.push(ring, rodW(c, top, 0.22));
-  return ring.position.clone().addScaledVector(F.U, -0.55);
+/**
+ * Anneau d'accroche soudé au bord d'un décor posé (repère F) ; renvoie le point d'accroche. Retour de Sébastien du 23/12/2026
+ * (« j'aime pas trop cette tige, j'aimerais pouvoir la sélectionner pour la rétrécir ») : l'anneau était placé d'après la plus
+ * grande dimension de la pièce, au bout d'une tige partie du centre, et tournait avec la pierre (pierre à 180° : tige en l'air).
+ * Il se soude maintenant contre le vrai bord du métal, vers le bas ou du côté où part la chaîne (`side`, hookSides), et se règle seul :
+ * O = { len : tige en plus (mm), a : angle autour de la pièce depuis cette position (°), w : Ø du fil }. Pièces à part (userData.att → « …:attache »).
+ */
+function hookUnder(D, F, out, O = {}, side = 0) {
+  O = O || {}; D.updateMatrixWorld(true);
+  const F0 = frame(F.o.x, F.o.y, side + (+O.a || 0)), d = F0.U.clone().addScaledVector(F.N, -F0.U.dot(F.N)).normalize().negate(), r = Math.max(0.15, Math.min(0.6, (+O.w || 0.4) / 2)), R = 0.4 + r;
+  const len = Math.max(0, Math.min(20, +O.len || 0)), H = D.userData.head, top = H ? (H.bezel ? H.girdleY + 0.1 : H.railY + 0.25) : 2.2;   // serti clos : le bord est la paroi, à hauteur du rondiste
+  // premier métal rencontré en venant du dehors, à chaque hauteur jusqu'au rail haut ; à bord égal, le plus près de la peau
+  const metal = []; D.traverse(o => { if (o.isMesh && o.userData.kind === 'metal') metal.push(o); });
+  const ray = new THREE.Raycaster(); let e = null, far = -Infinity;
+  for (let h = 0.15; h <= top; h += 0.15) {
+    ray.set(D.position.clone().addScaledVector(F.N, h).addScaledVector(d, 40), d.clone().negate());
+    const q = ray.intersectObjects(metal, false)[0]; if (q && 40 - q.distance > far + 0.08) { far = 40 - q.distance; e = q.point.clone(); }
+  }
+  if (!e) e = metalToward(D, ROOT, d);
+  const ring = jumpRing(e.clone().addScaledVector(d, R + r - 0.1 + len), R, r); ring.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(d.clone().cross(F.N), d, F.N)); ring.userData.role = 'decor';
+  lift(ring, 0.15); const rod = rodW(e.clone().addScaledVector(d, -0.15), ring.position.clone().addScaledVector(d, -R), Math.max(0.15, r));
+  ring.userData.att = rod.userData.att = true; ring.userData.dir = d.clone(); out.push(ring, rod);
+  return ring.position.clone().addScaledVector(d, R - 0.05);
 }
 
 // ---------- Pendant multi-chaînes ----------
@@ -513,6 +530,17 @@ function freeEl(e, w, stones, J) {
   stones.push(w);
   return stone(e.cut || 'rond', e.gem || 'diamant', w, { set: e.set || (J.set === 'clos' ? 'clos' : 'griffes'), prongs: +e.prongs || 4, halo: +e.halo || 0, haloStone: +e.haloStone || undefined, haloGem: e.haloGem });
 }
+/** Côté de chaque attache (° depuis le bas) : vers l'autre bout de la première chaîne tendue, pour qu'elle ne passe pas sur la pièce. */
+function hookSides(holes, chains) {
+  const out = {}, xy = e => { const J = holes.find(j => j.at === e.hole); if (!J || CUFFS.has(e.hole)) return null; const P = holePos(e.hole), o = J.off || [0, 0], a = (+J.rot || 0) * Math.PI / 180, q = { x: P.x + (+o[0] || 0), y: P.y + (+o[1] || 0) };
+    const i = J.type !== 'libre' ? -1 : e.el ?? (J.els || []).length - 1, E = (J.els || [])[i]; if (E) { const r = freeElXY(J, E); q.x += r.x * Math.cos(a) - r.y * Math.sin(a); q.y += r.x * Math.sin(a) + r.y * Math.cos(a); } return q; };
+  for (const c of chains) if (c.a.hole && (!c.b || c.b.back)) out[`${c.a.hole}:${c.a.el ?? ''}`] = 0;   // une chaîne qui pend part du bas : elle ne passe pas sur la pièce
+  for (const c of chains) { if (!c.b || !c.b.hole || !c.a.hole || c.b.back) continue; const A = xy(c.a), B = xy(c.b); if (!A || !B) continue;
+    for (const [e, P, Q] of [[c.a, A, B], [c.b, B, A]]) { const k = `${e.hole}:${e.el ?? ''}`, dx = Q.x - P.x, dy = Q.y - P.y; if (k in out || Math.hypot(dx, dy) < 1) continue;
+      out[k] = Math.hypot(dx, dy) < 12 ? 0 : Math.atan2(dx, -dy) * 180 / Math.PI; } }   // deux trous voisins : vers le bas, sinon les deux anneaux se feraient face et toucheraient le bijou d'à côté
+  return out;
+}
+let SIDES = {};
 function buildJewel(J, k, stones, needHook = false, hookEls = null) {
   const H = holeOf(J.at), P0 = holePos(J.at), off = J.off || [0, 0];
   if (CUFFS.has(J.at)) { const out = [], info = { label: H.label, type: 'manchette', desc: [] }; cuff(J, out, stones, info); return { out, info }; }
@@ -542,7 +570,7 @@ function buildJewel(J, k, stones, needHook = false, hookEls = null) {
       info.desc.push(`Pierre pendante ${fmt(dw)} mm`);
     }
     if (J.type === 'cascade') { cascade(J, F, D, out, stones, info); info.hook = info.chains[0].path[0].clone(); }
-    else if (needHook) info.hook = hookUnder(D, F, out);
+    else if (needHook) info.hook = hookUnder(D, F, out, J.hook, SIDES[`${J.at}:`]);
     postAndBack(J, F, base, out, info);
     info.desc.unshift(J.type === 'cascade' ? (J.set === 'bille' ? `Bille ${fmt(J.size || 3)} mm` : `Pierre ${fmt(J.size || 3)} mm`) : J.type === 'grappe' ? `Fleur de ${Math.round(J.n || 6) + 1} pierres` : J.type === 'eventail' ? `Éventail de ${Math.round(J.n || 5)} pierres` : (J.set === 'bille' ? `Bille ${fmt(J.size || 3)} mm` : `Pierre ${fmt(J.size || 3)} mm`));
     info.stones = stones.length - st0;
@@ -583,11 +611,11 @@ function buildJewel(J, k, stones, needHook = false, hookEls = null) {
       bases.push({ F, D, base, p: base.clone().addScaledVector(F.N, 0.3), w: q.w, kind: q.e && q.e.kind });
       // pampille : une chaîne qui pend de l'élément, avec ses perles et sa pièce au bout
       if (J.type === 'libre' && q.e.kind === 'pampille') {
-        const sub = [], hook = hookUnder(D, F, sub), c = q.e.chain || 'fine', P = hangPath(hook, Math.max(2, +q.e.len || 15), chainR(c, ckOf(q.e)));
+        const sub = [], hook = hookUnder(D, F, sub, q.e.hook), c = q.e.chain || 'fine', P = hangPath(hook, Math.max(2, +q.e.len || 15), chainR(c, ckOf(q.e)));
         buildChain(P, { ...q.e, chain: c, items: null, to: false }, sub, stones, info, `Pampille ${q.i + 1}`, { key: `${J.at}:p${q.i}` });
         sub.forEach(o => { o.traverse(m => { if (m.isMesh) m.userData.el = q.i; }); out.push(o); });
       }
-      if (J.type === 'libre' && hookEls && hookEls.has(q.i)) (info.elHooks = info.elHooks || {})[q.i] = hookUnder(D, F, out);
+      if (J.type === 'libre' && hookEls && hookEls.has(q.i)) (info.elHooks = info.elHooks || {})[q.i] = hookUnder(D, F, out, q.e.hook, SIDES[`${J.at}:${q.i}`]).clone(), out.slice(-2).forEach(o => { o.userData.el = q.i; });
       if (J.type === 'libre') (info.elPos = info.elPos || {})[q.i] = base.clone();
     });
     // fil d'or : du premier (posé sur le trou) à chacun des suivants, en suivant la peau
@@ -600,7 +628,7 @@ function buildJewel(J, k, stones, needHook = false, hookEls = null) {
       // barrette couchée sur une pente : le fil, tenu au-dessus de la peau, peut finir à côté d'elle — un point de soudure les réunit
       if (bases[i].kind === 'barrette') { bases[i].D.updateMatrixWorld(true); const e = path[24], c = V(0, 0, 0); let cd = Infinity; bases[i].D.traverse(o => { if (!o.isMesh) return; const a = o.geometry.attributes.position; for (let k = 0; k < a.count; k++) { q3.fromBufferAttribute(a, k).applyMatrix4(o.matrixWorld); const d = q3.distanceTo(e); if (d < cd) { cd = d; c.copy(q3); } } }); if (cd > 0.02 && cd < 6) out.push(rodW(e, c.addScaledVector(q3.copy(c).sub(e).normalize(), 0.12), wr * 0.8)); }
     }
-    if (needHook) { const L = bases[bases.length - 1]; info.hook = hookUnder(L.D, L.F, out); }
+    if (needHook) { const L = bases[bases.length - 1]; info.hook = hookUnder(L.D, L.F, out, J.hook, SIDES[`${J.at}:`]); }
     const F0 = bases[0].F; postAndBack(J, F0, bases[0].base, out, info);
     info.desc.unshift(J.type === 'grimpeur' ? `Grimpeur de ${pts.length} pierres sur ${fmt(J.len || 12, 0)} mm` : `Création de ${pts.length} éléments`);
     if (J.type === 'libre') pts.forEach(q => info.desc.push(freeLabel(q.e, q.w)));
@@ -898,6 +926,7 @@ export function buildEar(cfg, mats, G, checkLinks) {
   const ends = chains.flatMap(c => [c.a, c.b].filter(Boolean)), elOf = e => e.el !== undefined && e.el !== null;
   const hooked = new Set(ends.filter(e => e.hole && !elOf(e) && !e.back).map(e => e.hole)), hookEls = new Map();
   ends.filter(e => e.hole && elOf(e)).forEach(e => { if (!hookEls.has(e.hole)) hookEls.set(e.hole, new Set()); hookEls.get(e.hole).add(+e.el); });
+  SIDES = hookSides(holes, chains);
   holes.forEach((J, k) => {
     METAL = mats.metalOf ? mats.metalOf(J.metal || cfg.metal || 'jaune') : mats.metal;
     const tag = `trou:${J.at}`, picked = sel.some(s => tag === s || tag.startsWith(s + ':'));
@@ -913,8 +942,8 @@ export function buildEar(cfg, mats, G, checkLinks) {
       const name = `${built.info.label} · ${typeLabel(J.type)}`;
       mine = [];
       built.out.forEach(o => { o.updateMatrixWorld(true); o.traverse(m => { if (!m.isMesh) return; const kind = m.userData.kind || 'metal', role = m.userData.role || 'decor';
-        const el = m.userData.el !== undefined ? `:e${m.userData.el}` : '';
-        mine.push({ mesh: m, stage: 1, kind, name: role === 'decor' ? name : `${name} · ${ROLE_NAME[role]}`, tag: role === 'decor' ? tag + el : `${tag}${el}:${role}`, picked, metal: kind === 'metal' ? (J.metal || cfg.metal || 'jaune') : null, cast: kind === 'metal' && role !== 'chaine', jewel: k, role }); }); });
+        const el = (m.userData.el !== undefined ? `:e${m.userData.el}` : '') + (m.userData.att ? ':attache' : '');
+        mine.push({ mesh: m, stage: 1, kind, name: m.userData.att ? `${name} · Attache` : role === 'decor' ? name : `${name} · ${ROLE_NAME[role]}`, tag: role === 'decor' ? tag + el : `${tag}${el}:${role}`, picked, metal: kind === 'metal' ? (J.metal || cfg.metal || 'jaune') : null, cast: kind === 'metal' && role !== 'chaine', jewel: k, role }); }); });
       built.info.name = name;
       if (last || !jewelIssues(built.info, mine, null).length) { moved = f !== 1 || rf !== 1; break; }
       stones.length = st0; W.reset(tries0);

@@ -227,6 +227,7 @@ private fun JewelsPanel(m: EditorModel, cat: Catalog, state: EngineState, onPick
         Text(tr("Bijou du trou « {0} »", hole?.label ?: at), color = C.text, fontSize = 15.sp, modifier = Modifier.weight(1f))
         Icon(Icons.Filled.Delete, tr("Retirer ce bijou"), tint = C.text2, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { m.edit(r.withoutEarHole(at)) }.padding(6.dp))
     }
+    HookPanel(m, at)
     Label(tr("Bijou"))
     Chips((hole?.types ?: listOf(type)).map { it to cat.label(cat.ear.types, it) }, type) { t ->
         // un autre bijou repart de ses réglages de départ, en gardant la pierre, le métal et le fermoir choisis
@@ -591,12 +592,44 @@ private fun FreeEarPanel(m: EditorModel, cat: Catalog, j: JSONObject, at: String
     Text(tr("Une chaîne peut aussi partir d’un élément : onglet « Chaînes », puis touchez l’élément."), color = C.text2, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
 }
 
+/**
+ * Attaches des chaînes du bijou (23/12/2026, demande de Sébastien : « juste la sélectionner pour la rétrécir ») : anneau soudé
+ * au bord de la pièce, tige en plus si on veut, à tourner autour d'elle. Une ligne par attache ; celle qu'on a touchée est ouverte.
+ */
+@Composable
+internal fun HookPanel(m: EditorModel, at: String) {
+    val r = m.ring; val j = r.earHoles().firstOrNull { it.optString("at") == at } ?: return
+    val type = j.optString("type", "puce"); if (type in listOf("anneau", "clicker", "barre", "manchette", "cascade")) return
+    val els = if (type == "libre") j.optJSONArray("els")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } } ?: emptyList() else emptyList()
+    val ends = r.earChains().flatMap { c -> listOfNotNull(c.optJSONObject("a"), c.optJSONObject("b")) }.filter { it.optString("hole") == at && !it.optBoolean("back") }
+    // -1 : attache du bijou entier ; sinon numéro de l'élément
+    val hooks = (ends.map { if (it.has("el")) it.optInt("el") else -1 } + els.indices.filter { els[it].optString("kind") == "pampille" }).distinct().filter { it < els.size }.sorted()
+    if (hooks.isEmpty()) return
+    val open = m.selectTags.firstOrNull { it.startsWith("trou:$at:") && it.endsWith(":attache") }?.let { Regex(":e(\\d+):").find(it)?.groupValues?.get(1)?.toInt() ?: -1 }
+    Label(tr("Attache de la chaîne"))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        hooks.forEach { k -> Chip(if (k < 0) tr("Attache") else tr("Élément {0}", k + 1), open == k) { m.selectEarHook(at, k.takeIf { it >= 0 }) } }
+    }
+    if (open == null || open !in hooks) return
+    val o = (if (open < 0) j.optJSONObject("hook") else els[open].optJSONObject("hook")) ?: JSONObject()
+    fun set(key: String, v: Double, def: Double) {
+        val n = JSONObject(o.toString()).also { if (v == def) it.remove(key) else it.put(key, v) }.takeIf { it.length() > 0 }
+        m.edit(if (open < 0) r.withJewel(at, "hook", n) else r.withJewel(at, "els", JSONArray(els.mapIndexed { k, e -> if (k != open) e else JSONObject(e.toString()).also { if (n == null) it.remove("hook") else it.put("hook", n) } })))
+    }
+    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(RoundedCornerShape(12.dp)).background(C.panel2).padding(10.dp)) {
+        ValueSlider(tr("Longueur de la tige"), o.optDouble("len", 0.0), 0.0..20.0, "mm", 1, tr("0 = l’anneau est soudé contre la pièce, sans tige"), step = 0.1) { set("len", it, 0.0) }
+        ValueSlider(tr("Tourner autour de la pièce"), o.optDouble("a", 0.0), -180.0..180.0, "°", 0, tr("0° = du côté où part la chaîne"), step = 1.0) { set("a", it, 0.0) }
+        ValueSlider(tr("Épaisseur du fil"), o.optDouble("w", 0.4), 0.3..1.2, tr("mm Ø"), step = 0.05) { set("w", it, 0.4) }
+    }
+}
+
 /** Outil Déplacer sur l'oreille : un bijou, un élément d'une création libre ou un élément posé sur une chaîne, au doigt. */
 @Composable
 internal fun EarMovePanel(m: EditorModel, cat: Catalog) {
     val t = m.moveTarget
-    EarAddBar(m, cat)
+    if (t?.startsWith("earH:") == true) HookPanel(m, m.earHole) else EarAddBar(m, cat)
     SelBar(m, when {
+        t?.startsWith("earH:") == true -> tr("Flèche verte : longueur de la tige · anneau bleu : la tourner autour de la pièce")
         t == null -> tr("Touchez un bijou, un élément d’une création libre ou un élément posé sur une chaîne")
         t.startsWith("earC:") -> tr("Flèche rouge : le long de la chaîne · verte : longueur de sa chaîne d’accroche")
         else -> tr("Flèches : faire glisser sur l’oreille (il reste posé sur la peau) · anneau bleu : tourner")

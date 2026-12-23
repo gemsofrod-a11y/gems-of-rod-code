@@ -50,6 +50,23 @@ export function earCases(buildRing, mats, bad) {
   // pendants multi-chaînes : chaque style, motif et bout, dans plusieurs trous
   for (const at of ['lobe1', 'lobe2', 'lobe3', 'tragus', 'helix', 'helix-bas', 'anti-tragus']) for (const style of ['barre', 'gland', 'eventail']) for (const pattern of ['degrade', 'v', 'egal'])
     ear(`cascade ${at} ${style} ${pattern}`, { side: 'droite', holes: [{ ...jewelOfType(at, 'cascade'), style, pattern, n: style === 'gland' ? 12 : 5, end: ends[(at.length + style.length) % ends.length], beads: 1 }] });
+  // attache d'une chaîne (23/12/2026) : soudée au bord réel de la pièce, vers le bas quelle que soit la rotation de la pierre, tige
+  // réglable ; mesurée ici : sous la pièce, sans tige à 0 mm, et 5 mm plus loin à 5 mm
+  const att = r => { const b = new THREE.Box3(), D = new THREE.Box3(); r.parts.forEach(p => { if (p.tag.endsWith(':e0:attache')) b.expandByObject(p.mesh, true); else if (p.tag.endsWith(':e0')) D.expandByObject(p.mesh, true); }); return { b, D }; };
+  CUTS.forEach((c, i) => [0, 90, 180, -45].forEach((rot, k) => {
+    const el = o => ({ side: 'droite', holes: [{ ...jewelOfType('lobe1', 'libre'), els: [{ kind: 'pierre', gem: 'saphir', cut: c.id, size: 5, rot, set: ['griffes', 'clos'][(i + k) % 2], hook: o }] }], chains: [{ a: { hole: 'lobe1', el: 0 }, chain: 'fine', len: 12 }] });
+    const r = ear(`attache ${c.id} ${rot}°`, el()); if (!r) return; const A = att(r);
+    if (A.b.isEmpty()) return bad.push(`oreille attache ${c.id} ${rot}° : absente`);
+    // de biais (−45°), une pierre longue a son coin plus bas que le bord sous son centre : l'anneau est sous le centre
+    if (rot === -45 ? A.b.max.y > A.D.getCenter(new THREE.Vector3()).y - 1 : A.b.min.y > A.D.min.y + 0.6) bad.push(`oreille attache ${c.id} ${rot}° : pas sous la pièce (${(A.b.min.y - A.D.min.y).toFixed(2)} mm)`);
+    if (A.D.min.y - A.b.min.y > 1.55) bad.push(`oreille attache ${c.id} ${rot}° : trop loin du bord (${(A.D.min.y - A.b.min.y).toFixed(2)} mm)`);
+    if (!k) { n--; const r5 = ear(`attache ${c.id} tige 5 mm`, el({ len: 5 })); const g = r5 ? A.b.min.y - att(r5).b.min.y : 5; if (g < 4 || g > 5.3) bad.push(`oreille attache ${c.id} : tige de 5 mm mesurée ${g.toFixed(2)}`); }
+  }));
+  // chaîne tendue vers un autre trou : l'attache part du bon côté, contre chaque pierre, et ne touche pas le bijou voisin
+  CUTS.forEach((c, i) => [['lobe1', 'helix'], ['lobe1', 'lobe2'], ['lobe2', 'tragus']].forEach(([a, b]) => ear(`attache ${c.id} ${a}→${b}`, { side: i % 2 ? 'gauche' : 'droite',
+    holes: [{ ...jewelOfType(a, 'libre'), els: [{ kind: 'pierre', gem: 'saphir', cut: c.id, size: 3, rot: 180 * (i % 2), set: 'griffes' }] }, { ...jewelOfType(b, 'puce'), size: 2.5 }], chains: [{ a: { hole: a, el: 0 }, b: { hole: b }, chain: 'fine', drop: 6 }] })));
+  for (const e of [{ kind: 'bille', size: 2 }, { kind: 'perle', bead: 'perle', size: 5 }, { kind: 'motif', motif: 'feuille', size: 7 }, { kind: 'motif', motif: 'papillon', size: 8 }, { kind: 'barrette', len: 8, size: 1.2 }, { kind: 'barrette', len: 8, size: 1.2, rot: 90 }]) for (const a of [0, 90, 180, -120])
+    ear(`attache ${e.kind} ${a}°`, { side: 'gauche', holes: [{ ...jewelOfType('lobe2', 'libre'), els: [{ ...e, hook: { a, len: a ? 2 : 0 } }] }], chains: [{ a: { hole: 'lobe2', el: 0 }, chain: 'fine', len: 12 }] });
   // scène de démonstration de l'app (« oreille-chaines », App.kt) : pendant multi-chaînes, puces, manchette et trois chaînes
   ear('démo chaînes', { holes: [
     { at: 'lobe1', type: 'cascade', size: 3, gem: 'diamant', cut: 'rond', style: 'barre', n: 5, len: 12, step: 6, pattern: 'v', spread: 4, chain: 'fine', end: 'goutte', endGem: 'saphir', endSize: 3, beads: 1 },

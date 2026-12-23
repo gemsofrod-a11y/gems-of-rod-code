@@ -145,6 +145,8 @@ class EditorModel(start: Project) {
             edit(ring.withEarHoles(holes + cat.first(id).put("p", org.json.JSONArray(listOf(pt.getDouble(0), pt.getDouble(1))))))
             earPierce = false; selectEarHole(id); stage = 2; return
         }
+        // l'attache d'une chaîne (anneau et tige) : elle seule est choisie, avec ses réglages en haut du panneau et ses flèches
+        Regex("^trou:([^:]+)(?::e(\\d+))?:attache").find(tag)?.let { h -> selectEarHook(h.groupValues[1], h.groupValues[2].toIntOrNull()); if (tool == "choisir") stage = 2; return }
         if (tool == "deplacer") {
             // outil Déplacer : un bijou entier, un élément d'une création libre ou un élément posé sur une chaîne
             val el = Regex("^trou:([^:]+):e(\\d+)").find(tag); val item = Regex("^chaine:(\\d+):k(\\d+)").find(tag); val jw = Regex("^trou:([^:]+)").find(tag)
@@ -171,6 +173,14 @@ class EditorModel(start: Project) {
             edit(ring.withEarHoles(holes + cat.first(at)))
         }
         selectEarHole(at); if (tool == "choisir") stage = 2
+        // création libre : seul l'élément touché s'allume, pas tout le bijou
+        Regex("^trou:[^:]+:e(\\d+)").find(tag)?.let { selectTags = listOf(it.value); selectName = tr("Élément {0}", it.groupValues[1].toInt() + 1) }
+    }
+    /** Oreille : choisit seulement l'attache d'un bijou (`el` nul) ou d'un élément d'une création libre. */
+    fun selectEarHook(at: String, el: Int?) {
+        earHole = at; earChain = -1; selTag = ""; prong = null
+        selectTags = listOf("trou:$at" + (if (el != null) ":e$el" else "") + ":attache"); selectName = tr("Attache de la chaîne")
+        moveTarget = "earH:$at" + if (el != null) ":$el" else ""
     }
     /** Catalogue des trous (pour poser un bijou en touchant un trou libre), donné par l'écran. */
     var earCatalog: EarCatalog? = null
