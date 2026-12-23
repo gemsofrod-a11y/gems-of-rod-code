@@ -5,7 +5,7 @@
   "description": "Moteur 3D de Studio CAO (three.js), empaqueté dans android/cad/src/main/assets/engine/",
   "scripts": {
     "build": "esbuild src/bridge.js --bundle --minify --format=iife --target=es2020 --define:import.meta.url='\"engine.js\"' --legal-comments=inline --external:module --log-level=warning --outfile=../src/main/assets/engine/engine.js && cp node_modules/manifold-3d/manifold.wasm ../src/main/assets/engine/ && node scripts/catalog.mjs",
-    "test": "node scripts/parts.mjs test-links.mjs && node scripts/parts.mjs test-motion.mjs && node scripts/parts.mjs test-hoop.mjs && node scripts/parts.mjs test-drop.mjs && node scripts/parts.mjs test-climb.mjs && node scripts/parts.mjs test-rows.mjs && node scripts/parts.mjs test-split.mjs && node scripts/parts.mjs test-open.mjs && node scripts/parts.mjs test-bracelet.mjs && node scripts/parts.mjs test-river.mjs && node scripts/parts.mjs test-flat.mjs",
+    "test": "node scripts/parts.mjs test-links.mjs && node scripts/parts.mjs test-motion.mjs && node scripts/parts.mjs test-hoop.mjs && node scripts/parts.mjs test-drop.mjs && node scripts/parts.mjs test-climb.mjs && node scripts/parts.mjs test-rows.mjs && node scripts/parts.mjs test-split.mjs && node scripts/parts.mjs test-open.mjs && node scripts/parts.mjs test-bracelet.mjs && node scripts/parts.mjs test-river.mjs && node scripts/parts.mjs test-flat.mjs && node scripts/parts.mjs test-free.mjs",
     "thumbs": "node scripts/thumbs.mjs"
   },
   "devDependencies": {

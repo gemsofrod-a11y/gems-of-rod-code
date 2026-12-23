@@ -78,7 +78,7 @@ object Exports {
         val r = p.ring; ink.textSize = 10.5f; ink.typeface = Typeface.DEFAULT
         val info = if (r.jewel == "oreille") listOf(          // oreille : bijoux posés trou par trou (l'oreille n'est que le support)
             tr("Pièce") to catalog.summary(r), tr("Métal") to catalog.metal(r.str("metal", "jaune")).label,
-            tr("Bijoux") to "${ear?.lines?.size ?: 0}", tr("Date") to SimpleDateFormat(tr("d MMMM yyyy"), I18n.locale).format(Date()),
+            if (r.at("ear.free") == true) tr("Éléments") to "${(((r.at("ear.holes") as? org.json.JSONArray)?.optJSONObject(0))?.optJSONArray("els"))?.length() ?: 0}" else tr("Bijoux") to "${ear?.lines?.size ?: 0}", tr("Date") to SimpleDateFormat(tr("d MMMM yyyy"), I18n.locale).format(Date()),
         ) else if (r.jewel == "collier") listOf(          // collier : longueur, encombrement sur le buste, perles
             tr("Pièce") to catalog.summary(r).substringAfter(" · ", tr("Collier")), tr("Longueur") to (neck?.lengths?.joinToString(" + ") { tr("{0} cm", fmtFr(it / 10, 1)) } ?: "—"),
             tr("Métal") to catalog.neck.metal(r.str("metal", "acier-dore")).label, tr("Encombrement") to (neck?.let { tr("{0} × {1} cm", fmtFr(it.width / 10, 1), fmtFr(it.drop / 10, 1)) } ?: "—"),

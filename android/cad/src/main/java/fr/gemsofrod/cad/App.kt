@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
+import fr.gemsofrod.cad.ui.withJewel
 import fr.gemsofrod.cad.ui.braceTarget
 import fr.gemsofrod.cad.ui.withBraceTarget
 import fr.gemsofrod.cad.ui.climbTarget
@@ -568,6 +569,14 @@ private fun demoProject(d: String): Project {
             {"type":"station","s":34,"mirror":true,"stone":"diamant","cut":"rond","w":3.5}]"""))
         // oreille composée (13/12/2026) : trous, bijoux de part et d'autre de la peau, barre industrielle au travers du rebord
         "oreille", "oreille-bijoux", "oreille-rapport", "oreille-rendu" -> Ring.ear()
+        // boucle libre (23/12/2026) : départs, composition, crochet, chaînes entre éléments
+        "boucle-libre" -> Ring.freeEarring()
+        "boucle-libre-nue" -> Ring.freeEarring("sans")
+        "boucle-libre-elements", "boucle-libre-rendu", "boucle-libre-rapport" -> Ring.freeEarring().withJewel("lobe1", "els", org.json.JSONArray("""[{"kind":"pierre","gem":"saphir","cut":"ovale","size":4,"halo":1,"haloGem":"diamant","x":0,"y":0},
+            {"kind":"cadre","shape":"poire","size":13,"x":0,"y":-15},{"kind":"pierre","gem":"saphir","cut":"poire","size":4,"x":0,"y":-15.5},{"kind":"perle","bead":"perle","size":5,"x":0,"y":-29}]"""))
+        "boucle-libre-chaines" -> Ring.freeEarring().withJewel("lobe1", "els", org.json.JSONArray("""[{"kind":"pierre","gem":"rubis","cut":"ovale","size":4,"x":0,"y":0},{"kind":"bille","size":2,"x":-5,"y":-9},{"kind":"bille","size":2,"x":6,"y":-9}]""")).withEarChains(listOf(
+            org.json.JSONObject("""{"a":{"hole":"lobe1","el":1},"b":{"hole":"lobe1","el":2},"chain":"fine","drop":8,"items":[{"kind":"pampille","t":0.5,"len":6,"end":"perle","endBead":"perle","endSize":4}]}"""),
+            org.json.JSONObject("""{"a":{"hole":"lobe1","el":1},"chain":"fine","len":18,"end":"pierre","endGem":"rubis","endSize":3}"""), org.json.JSONObject("""{"a":{"hole":"lobe1","el":2},"chain":"fine","len":18,"end":"pierre","endGem":"rubis","endSize":3}""")))
         "oreille-industriel" -> Ring.ear().withEarHoles(listOf(
             org.json.JSONObject("""{"at":"industriel","type":"barre","wire":1.6,"ball":3.2}"""),
             org.json.JSONObject("""{"at":"lobe1","type":"puce","gem":"diamant","cut":"rond","size":3.2,"set":"griffes","back":"papillon"}"""),
@@ -632,9 +641,9 @@ private fun demoProject(d: String): Project {
                 org.json.JSONObject("""{"a":{"hole":"helix"},"chain":"fine","len":18,"end":"etoile"}""")))
         else -> Ring.default()
     }
-    val name = when { d.startsWith("oreille") -> tr("Oreille constellation"); d.startsWith("collier-libre") || d == "collier-deplacer" || d == "collier-pont" -> tr("Collier Bohème"); d.startsWith("collier-m-") || d.startsWith("collier-riviere") -> tr("Rivière de pierres serties"); d.startsWith("collier") -> tr("Collier Chapelet"); d.startsWith("chevaliere") || d.startsWith("gravure") || d == "epaisseurs" || d == "image-gravee" || d == "pave-plateau" -> tr("Chevalière Monogramme"); d.startsWith("libre") -> tr("Jardin d’or"); d == "marquise" || d == "metaux" -> tr("Création libre"); else -> tr("Halo Céleste") }
+    val name = when { d.startsWith("boucle-libre") -> tr("Boucle libre"); d.startsWith("oreille") -> tr("Oreille constellation"); d.startsWith("collier-libre") || d == "collier-deplacer" || d == "collier-pont" -> tr("Collier Bohème"); d.startsWith("collier-m-") || d.startsWith("collier-riviere") -> tr("Rivière de pierres serties"); d.startsWith("collier") -> tr("Collier Chapelet"); d.startsWith("chevaliere") || d.startsWith("gravure") || d == "epaisseurs" || d == "image-gravee" || d == "pave-plateau" -> tr("Chevalière Monogramme"); d.startsWith("libre") -> tr("Jardin d’or"); d == "marquise" || d == "metaux" -> tr("Création libre"); else -> tr("Halo Céleste") }
     return Project(name = name, client = if (d.startsWith("chevaliere") || d.startsWith("gravure")) tr("M. R.") else tr("Mme L."), ring = ring, stage = when (d) {
-        "contour", "contour-jacket", "contour-manchette", "contour-traversante", "contour-feuillage", "rangs-spirale", "rangs-ouverte", "pendante", "creole", "chaton", "couronne", "interactions", "selection", "chevaliere-plateau", "tulipe" -> 1; "corps", "courbure", "libre", "libre-catalogue", "libre-motif", "chaton-ajoute", "chaton-railbas", "marquise", "metaux", "chevaliere-corps", "epaisseurs", "contour-pierres", "pendante-etages", "pendante-goutte", "pendentif", "belieres", "tresse", "dessin", "dessin-metal", "dessin-metal-rendu", "boucle", "cadre-coeur", "collier-festons", "collier-libre", "collier-libre-chatons", "collier-deplacer", "collier-pont", "oreille-bijoux", "oreille-industriel", "oreille-anneaux", "oreille-libre", "oreille-attache", "oreille-chaines", "oreille-cascade", "oreille-manchette", "oreille-creation", "oreille-chaines-libres", "oreille-deplacer", "oreille-chaine-arriere", "oreille-pieces", "oreille-ajouter", "metal-coupe" -> 2; "collier", "collier-perles", "collier-nombre", "collier-m-riviere", "collier-m-saphirs", "collier-m-duo", "oreille", "oreille-percer" -> 1; else -> 3 })
+        "boucle-libre", "boucle-libre-nue", "contour", "contour-jacket", "contour-manchette", "contour-traversante", "contour-feuillage", "rangs-spirale", "rangs-ouverte", "pendante", "creole", "chaton", "couronne", "interactions", "selection", "chevaliere-plateau", "tulipe" -> 1; "corps", "courbure", "libre", "libre-catalogue", "libre-motif", "chaton-ajoute", "chaton-railbas", "marquise", "metaux", "chevaliere-corps", "epaisseurs", "contour-pierres", "pendante-etages", "pendante-goutte", "pendentif", "belieres", "tresse", "dessin", "dessin-metal", "dessin-metal-rendu", "boucle", "cadre-coeur", "collier-festons", "collier-libre", "collier-libre-chatons", "collier-deplacer", "collier-pont", "oreille-bijoux", "oreille-industriel", "oreille-anneaux", "oreille-libre", "boucle-libre-elements", "boucle-libre-chaines", "oreille-attache", "oreille-chaines", "oreille-cascade", "oreille-manchette", "oreille-creation", "oreille-chaines-libres", "oreille-deplacer", "oreille-chaine-arriere", "oreille-pieces", "oreille-ajouter", "metal-coupe" -> 2; "collier", "collier-perles", "collier-nombre", "collier-m-riviere", "collier-m-saphirs", "collier-m-duo", "oreille", "oreille-percer" -> 1; else -> 3 })
 }
 private fun demoSetup(m: EditorModel, d: String) {
     when (d) {
@@ -666,6 +675,8 @@ private fun demoSetup(m: EditorModel, d: String) {
         "oreille-ajouter" -> { m.selectEarHole("p1"); m.tool = "deplacer"; m.selectTags = listOf("trou:p1:e2"); m.moveTarget = "earE:p1:2" }   // palette + flèches sur la bille
         "oreille-percer" -> { m.selectEarHole(""); m.earPierce = true }   // mode « Percer ici » : toucher l'oreille perce un trou
         "oreille-creation" -> m.selectEarHole("p2")       // bijou composé : pierre, perle, motif, barrette, bille, pampille
+        "boucle-libre-elements" -> { m.tool = "deplacer"; m.selectEarEl("lobe1", 2) }   // pierre au milieu du cadre, prise par les flèches
+        "boucle-libre-chaines" -> m.selectEarChain(0)
         "oreille-attache" -> m.selectEarHook("lobe1", 0)   // anneau et tige seuls en bleu, leurs réglages en haut
         "oreille-chaines-libres" -> m.selectEarChain(0)   // chaîne lobe → trou percé, éléments posés le long
         "oreille-chaine-arriere" -> m.selectEarChain(0)   // « Va jusqu'à : derrière, au fermoir », creux sous le lobe

@@ -332,6 +332,17 @@ Pendentif : changer la pierre ou la vue ne le fait plus basculer (traîne de 11�
 Rivière de grosses pierres : un maillon qui toucherait la peau au creux du cou est relevé (`bumps`, `hullOf`), test sur tous les points.
 Toujours juger une optimisation sur la rivière et la gourmette : une géométrie plus légère peut bloquer le contrôle des liaisons.
 
+**Boucle libre** (23/12/2026, demandes de Sébastien : « construire ma propre boucle d'oreille librement », « les 2 » départs, « ajouter une
+oreille pour avoir une base de travail ») : case « Boucle libre » de l'accueil, au choix **attache déjà posée** ou **oreille nue**.
+C'est l'oreille composée réduite à une seule boucle (`jewel: 'oreille'`, `cfg.ear.free`, un bijou `libre` et ses `chains`) ; moteur
+`freeEarring` (`piercing.js`), écrans `ui/FreeEarring.kt`, étapes Attache / Éléments / Finitions. 6 attaches (`FREE_BACKS` : poussette,
+disque, bille, crochet, dormeuse, sans), changeables à tout moment ; éléments pierre, bille, perle, motif, barrette, pampille et
+**cadre** (`cadre`, 7 formes), posés où l'on veut même sous l'oreille, décollés de la peau (`z`), dupliqués, en miroir (`flip`) ; **soudé à**
+(`to` : n° d'élément ou `attache`, sinon le plus proche ; `link: 'sans'` = aucun fil), « + Fil soudé » et « + Chaîne » en touchant deux
+éléments. Une pièce qui ne tient à rien passe en rouge (`assembly().loose`). L'oreille se masque (`ear.hide`) et n'est ni pesée ni
+exportée ; **la paire** (`ear.pair`, oui par défaut) : 2e boucle en miroir dans le fichier de fonte, le poids et le prix. Retirer un élément
+retire ses chaînes et recale les numéros (`withoutEarEl`). Tests `scripts/test-free.mjs` (585 boucles, lancés par `npm test`).
+Captures `boucle-libre*`.
 **Attache d'une chaîne** (23/12/2026, retour de Sébastien sur la tige qui relie sa pierre à la chaîne : « j'aime pas trop cette
 tige, j'aimerais pouvoir juste la sélectionner pour la rétrécir ») : l'anneau est soudé contre le vrai bord du métal (`hookUnder`,
 `piercing.js`), sans tige, du côté où part la chaîne (`hookSides` ; vers le bas pour une chaîne qui pend ou deux trous à moins de

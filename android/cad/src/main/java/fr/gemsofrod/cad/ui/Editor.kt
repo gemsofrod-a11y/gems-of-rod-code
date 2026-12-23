@@ -153,13 +153,18 @@ class EditorModel(start: Project) {
             when {
                 el != null -> { val (at, i) = el.destructured; earHole = at; selectTags = listOf("trou:$at:e$i"); selectName = tr("Élément {0}", i.toInt() + 1); moveTarget = "earE:$at:$i" }
                 item != null -> { val (c, k) = item.destructured; earHole = CHAINS; earChain = c.toInt(); selectTags = listOf("chaine:$c:k$k"); selectName = tr("Chaîne {0}", c.toInt() + 1); moveTarget = "earC:$c:$k" }
-                jw != null -> { val at = jw.groupValues[1]; earHole = at; selectTags = listOf("trou:$at"); selectName = earCatalog?.hole(at)?.label ?: at; moveTarget = "earJ:$at" }
+                jw != null -> { val at = jw.groupValues[1]; earHole = at; selectTags = listOf("trou:$at"); selectName = if (ring.isFreeEar) tr("L’attache") else earCatalog?.hole(at)?.label ?: at; moveTarget = if (ring.isFreeEar) null else "earJ:$at" }   // boucle libre : l'attache reste au trou, ce sont les éléments qui bougent
                 else -> { selectTags = emptyList(); selectName = ""; moveTarget = null }
             }
             return
         }
         if (tag.startsWith("chaine:")) {
             tag.removePrefix("chaine:").substringBefore(':').toIntOrNull()?.let { selectEarChain(it); if (tool == "choisir") stage = 2; return }
+        }
+        if (ring.isFreeEar) {                            // boucle libre : l'élément touché, sinon l'attache ; la peau nue désélectionne
+            val el = Regex("^trou:([^:]+):e(\\d+)").find(tag); val at = ring.earHoles().firstOrNull()?.optString("at") ?: return
+            if (el != null) { selectEarEl(at, el.groupValues[2].toInt()); stage = 2 } else { selectEarHole(at); if (tag.startsWith("trou:")) { selectTags = listOf("trou:$at"); selectName = tr("L’attache"); stage = 1 } }
+            return
         }
         val holes = ring.earHoles(); val used = holes.map { it.optString("at") }
         val at = when {
@@ -176,6 +181,13 @@ class EditorModel(start: Project) {
         // création libre : seul l'élément touché s'allume, pas tout le bijou
         Regex("^trou:[^:]+:e(\\d+)").find(tag)?.let { selectTags = listOf(it.value); selectName = tr("Élément {0}", it.groupValues[1].toInt() + 1) }
     }
+    /** Élément d'une création libre choisi : surligné, ses réglages ouverts, déjà pris par les flèches de l'outil Déplacer. */
+    fun selectEarEl(at: String, i: Int) { earHole = at; earChain = -1; selTag = ""; prong = null; selectTags = listOf("trou:$at:e$i"); selectName = tr("Élément {0}", i + 1); moveTarget = "earE:$at:$i" }
+    /** Numéro de l'élément choisi du trou `at`, -1 : aucun. */
+    fun freeSel(at: String): Int = selectTags.firstOrNull()?.let { Regex("^trou:$at:e(\\d+)").find(it)?.groupValues?.get(1)?.toInt() } ?: -1
+    /** Boucle libre : les deux points touchés seront reliés par un fil soudé (et non par une chaîne). */
+    var earWire by mutableStateOf(false)
+    fun startEarWire() { startEarChain(-1); earWire = true }
     /** Oreille : choisit seulement l'attache d'un bijou (`el` nul) ou d'un élément d'une création libre. */
     fun selectEarHook(at: String, el: Int?) {
         earHole = at; earChain = -1; selTag = ""; prong = null
@@ -195,8 +207,8 @@ class EditorModel(start: Project) {
     private var earChainA: org.json.JSONObject? = null
     private var earChainAPt: org.json.JSONArray? = null
     var earChainFor by mutableIntStateOf(-1)
-    fun startEarChain(forChain: Int = -1) { earChainPick = 1; earChainA = null; earChainAPt = null; earChainFor = forChain; earPierce = false; tool = "choisir" }
-    fun cancelEarChain() { if (earChainPick == 2) selectTags = emptyList(); earChainPick = 0; earChainA = null; earChainAPt = null; earChainFor = -1 }
+    fun startEarChain(forChain: Int = -1) { earChainPick = 1; earChainA = null; earChainAPt = null; earChainFor = forChain; earPierce = false; earWire = false; tool = "choisir" }
+    fun cancelEarChain() { earWire = false; if (earChainPick == 2) selectTags = emptyList(); earChainPick = 0; earChainA = null; earChainAPt = null; earChainFor = -1 }
     private fun earEnd(a: org.json.JSONObject?): org.json.JSONObject? = when {
         a == null -> null
         a.has("chain") -> org.json.JSONObject().put("chain", a.getInt("chain")).put("t", a.optDouble("t", 0.5))
@@ -208,11 +220,16 @@ class EditorModel(start: Project) {
         val close = earEnd(near?.optJSONObject("anchor"))?.takeIf { it.toString() != earChainA?.toString() }
         val e = close ?: earEnd(anchor)
         if (earChainPick == 1) {
-            if (e == null) return
+            if (e == null || (earWire && e.has("chain"))) return
             earChainA = e; earChainAPt = (if (close != null) near?.optJSONObject("anchor") else anchor)?.optJSONArray("pt"); earChainPick = 2
             // le départ choisi passe en bleu : on voit d'où part la chaîne avant de toucher l'arrivée
             selectTags = listOf(if (e.has("chain")) "chaine:${e.getInt("chain")}" else "trou:${e.getString("hole")}" + if (e.has("el")) ":e${e.getInt("el")}" else "")
             return
+        }
+        if (earWire) {
+            if (e == null || e.has("chain") || e.toString() == earChainA?.toString()) return
+            earChainA?.let { a0 -> if (!a0.has("chain")) edit(ring.withEarWire(a0, e)) }
+            cancelEarChain(); if (e.has("el")) selectEarEl(e.getString("hole"), e.getInt("el")); stage = 2; return
         }
         val a = earChainA ?: return; val chains = ring.earChains()
         // une chaîne ne s'accroche qu'à une chaîne déjà posée avant elle
@@ -598,7 +615,7 @@ private fun InfoLine(m: EditorModel, s: EngineState, modifier: Modifier) {
     val ring = r.sizeInfo?.let { if (r.jewel == "bague") tr("Tour de doigt {0} · Ø int. {1} mm", fmt(size, 1), fmt(RingSizes.diameterMm(size))) else it.third.replaceFirstChar { c -> c.uppercase() } } ?: if (r.jewel == "boucle") tr("Boucles d’oreilles · la paire") else if (r.jewel == "dessin") tr("Dessin à plat") else tr("Bélière {0} · ouverture {1} mm", bailLabelUi(r), fmt(r.numAt("bail.size", 4.4)))
     val stones = s.stones.entries.sortedByDescending { it.key }.joinToString(" · ") { tr("{0} × {1} mm", it.value, fmt(it.key)) }.ifEmpty { tr("aucune pierre") }
     val neck = s.necklace
-    val text = if (r.jewel == "oreille") {
+    val text = if (r.isFreeEar) tr("Boucle libre · {0} élément(s) · {1}", r.freeEls().size, stones) else if (r.jewel == "oreille") {
         val n = r.earHoles().size
         tr("Oreille {0} · {1} bijou(x) · {2}", if (r.ear().optString("side") == "gauche") tr("gauche") else tr("droite"), n, stones)
     } else if (r.jewel == "collier") {
@@ -776,7 +793,7 @@ private fun Stepper2(text: String, modifier: Modifier, onStep: (Int) -> Unit) {
 @Composable
 private fun MovePanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Unit) {
     if (m.ring.jewel == "collier") { NeckMovePanel(m); return }
-    if (m.ring.jewel == "oreille") { EarMovePanel(m, cat); return }
+    if (m.ring.jewel == "oreille") { EarMovePanel(m, cat, onPicker); return }
     val target = m.moveTarget
     SelBar(m, if (target == null) tr("Touchez un élément : motif, chaton, pierre, griffe…") else tr("Glissez une flèche pour déplacer, un anneau pour tourner"))
     if (target == null) return

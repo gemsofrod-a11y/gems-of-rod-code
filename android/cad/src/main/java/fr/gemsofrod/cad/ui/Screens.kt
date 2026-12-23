@@ -178,11 +178,13 @@ fun ProjectsScreen(store: ProjectStore, refresh: Int, onOpen: (Project) -> Unit,
         }
     }
     asking?.let { (label, ring) ->
-        var name by remember { mutableStateOf(label) }; var client by remember { mutableStateOf("") }
+        var name by remember { mutableStateOf(label) }; var client by remember { mutableStateOf("") }; var start by remember { mutableStateOf("papillon") }
         AlertDialog(onDismissRequest = { asking = null }, containerColor = C.panel,
             title = { Text(tr("Nouveau projet"), color = C.text) },
-            text = { Column { OutlinedTextField(name, { name = it }, label = { Text(tr("Nom du projet")) }, singleLine = true); Gap(); OutlinedTextField(client, { client = it }, label = { Text(tr("Cliente ou client")) }, singleLine = true) } },
-            confirmButton = { TextButton({ asking = null; onNew(name.ifBlank { label }, client, ring) }) { Text(tr("Créer"), color = C.gold2) } },
+            text = { Column { OutlinedTextField(name, { name = it }, label = { Text(tr("Nom du projet")) }, singleLine = true); Gap(); OutlinedTextField(client, { client = it }, label = { Text(tr("Cliente ou client")) }, singleLine = true)
+                // boucle libre : les deux départs demandés par Sébastien (attache déjà posée, ou oreille nue)
+                if (ring.isFreeEar) { Label(tr("Pour commencer")); Chips(listOf("papillon" to tr("Attache déjà posée"), "sans" to tr("Oreille nue")), start) { start = it } } } },
+            confirmButton = { TextButton({ asking = null; onNew(name.ifBlank { label }, client, if (ring.isFreeEar) Ring.freeEarring(start) else ring) }) { Text(tr("Créer"), color = C.gold2) } },
             dismissButton = { TextButton({ asking = null }) { Text(tr("Annuler"), color = C.text2) } })
     }
     deleting?.let { p ->
@@ -268,13 +270,14 @@ private fun EarReport(project: Project, catalog: Catalog, report: Report, e: Ear
     val ct = report.stones.sumOf { carats(it) }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Kpi(tr("Bijoux"), "${e.lines.size}", tr("un par trou"), Modifier.weight(1f))
+            if (r.isFreeEar) Kpi(tr("Éléments"), "${r.freeEls().size}", if (r.earPair) tr("par boucle") else tr("une seule boucle"), Modifier.weight(1f)) else Kpi(tr("Bijoux"), "${e.lines.size}", tr("un par trou"), Modifier.weight(1f))
             Kpi(tr("Métal"), tr("{0} g", fmt(report.grams)), if (lines.size > 1) tr("{0} métaux", lines.size) else report.metal, Modifier.weight(1f))
             Kpi(tr("Pierres"), "${report.stones.size}", tr("{0} ct (diamant)", fmt(ct)), Modifier.weight(1f))
         }
-        Card(tr("Les bijoux de l’oreille")) {
+        Card(if (r.isFreeEar) tr("Votre boucle") else tr("Les bijoux de l’oreille")) {
             e.lines.forEach { (a, b, q) -> TableRow(a, b, if (q.isBlank()) "" else tr("× {0}", q), "") }
-            Text(tr("Chaque bijou est vendu à l’unité. L’oreille sert seulement à présenter : elle n’est ni pesée ni exportée."), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp))
+            if (r.isFreeEar) Text(if (r.earPair) tr("Poids, pierres et prix comptés pour la paire ; la 2e boucle est le miroir de la 1re. Poussettes et chaînes s’achètent toutes faites.") else tr("Poids, pierres et prix comptés pour une seule boucle. Poussettes et chaînes s’achètent toutes faites."), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp))
+            else Text(tr("Chaque bijou est vendu à l’unité. L’oreille sert seulement à présenter : elle n’est ni pesée ni exportée."), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp))
         }
         Card(tr("Dessus et dessous de la peau")) {
             Check(report.floating.isEmpty(), tr("Pose sur l’oreille"), if (report.floating.isEmpty()) tr("Décor posé sur la peau, tige au travers, fermoir derrière, anneaux qui ne touchent la peau qu’au trou") else report.floating.joinToString { trName(it) })

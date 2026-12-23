@@ -98,7 +98,7 @@ function rebuild({ check = true } = {}) {
   // contrôle des liaisons : une fois le geste fini (½ s sans nouvelle modification), plus à chaque cran de curseur
   clearTimeout(linkTimer);
   if (check && (ring.necklace || ring.ear)) { linkTimer = setTimeout(() => {   // collier : assemblage articulé, chaque accroche vérifiée
-    const L = ring.assembly(); dirty = true;
+    const L = ring.assembly(); (L.loose || []).forEach(p => { p.mesh.material = v.mats.float; }); dirty = true;
     send('onState', { ...state, checking: false, total: L.total, floating: [...new Set(L.floating.map(p => p.name))], floatingCount: L.floating.length, gemGap: null, gemCollisions: 0, thickness: null });
   }, 200); return; }
   if (check) { linkTimer = setTimeout(() => still(() => {
@@ -201,10 +201,14 @@ function flushLoad() {
 }
 function dispose(o) { o.traverse(m => { if (m.isMesh && m.geometry && !m.geometry.userData.planes && !m.geometry.userData.keep) m.geometry.dispose(); }); }   // keep : calque gardé en mémoire
 
+/** Boucle libre : le lobe autour du trou, base de travail cadrée même quand la boucle est vide ou toute petite. */
+function homeBox() { const x = ring.home.x * (ring.mirror ? -1 : 1), y = ring.home.y; return new THREE.Box3(new THREE.Vector3(x - 9, y - 14, -4), new THREE.Vector3(x + 9, y + 6, 8)); }
 // Boîte du bijou lui-même (un collier est posé sur un buste de présentation, qui n'est pas cadré)
 function jewelBox() {
   if (!ring.necklace && !ring.ear) return new THREE.Box3().setFromObject(ring.group);
-  const b = new THREE.Box3(); ring.group.updateMatrixWorld(true); ring.parts.forEach(p => { if (p.kind !== 'marker') b.expandByObject(p.mesh); }); return b;
+  const b = new THREE.Box3(); ring.group.updateMatrixWorld(true); ring.parts.forEach(p => { if (p.kind !== 'marker') b.expandByObject(p.mesh); });
+  if (b.isEmpty() && ring.home) return homeBox();
+  return b;
 }
 // buste du collier (enfant direct) ou oreille (rangée dans un sous-groupe : 19/12/2026, « Percer ici » ne touchait jamais la peau)
 const bustOf = () => { if (!ring) return null; let b = ring.group.children.find(o => o.userData.bust); if (!b) ring.group.traverse(o => { if (!b && o.userData.bust) b = o; }); return b || null; };
@@ -352,7 +356,7 @@ function installPointer(el) {
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8 || !ring) return;   // un glissé fait tourner la vue
     at(e);
     const bust = ring.necklace || ring.ear ? bustOf() : null;
-    const hit = ray.intersectObjects([...ring.parts.map(p => p.mesh), ...(bust ? [bust] : [])], false)[0];
+    const hits = ray.intersectObjects([...ring.parts.map(p => p.mesh), ...(bust ? [bust] : [])], false), hit = (ring.hideEar && hits.find(h => h.object !== bust)) || hits[0];   // oreille masquée : on touche aussi ce qu'elle cache
     const part = hit && ring.parts.find(p => p.mesh === hit.object);
     if (hit && moving()) ring.world.poke(ring.worldGroup ? ring.worldGroup.worldToLocal(hit.point.clone()) : hit.point, toLocal(ray.ray.direction).multiplyScalar(-0.3).add(new THREE.Vector3(0.9, 0.1, 0)), 120);   // une pichenette
     // collier : point d'accroche le plus proche du toucher (rang, pont ou bout d'une chaîne droite) — sert à tendre un pont
@@ -544,6 +548,12 @@ function metalSolid({ shrink = 0, sprue = false, only = null, seats = false } = 
 /** Métal à couler. Créole à charnière ou à breloque : pièces séparées, côte à côte (22/12/2026) ; `extra` = pièces prévues en plus de la première. */
 function castMetal(o = {}) {
   const seats = cfg.seats !== false;
+  if (ring.pair) {                                   // boucle libre : la paire, la 2e en miroir, côte à côte
+    const u = metalSolid({ ...o, seats }); let n = 1; try { const ps = u.decompose(); n = ps.filter(x => x.volume() > 0.01).length; free(...ps); } catch (e) { /* ancienne version */ }
+    if (!n) return { u, extra: 0, cast: [] };
+    const b = u.boundingBox(), m = u.mirror([1, 0, 0]), t = m.translate([2 * b.max[0] + 4, 0, 0]), w = manifold.Manifold.union([u, t]); free(u, m, t);
+    return { u: w, extra: n, cast: [] };
+  }
   if (!ring.castPieces) return { u: metalSolid({ ...o, seats }), extra: 0, cast: [] };
   const list = castSolids(manifold, ring, ps => metalSolid({ only: ps }), seats ? (u, src, gems) => cutSeats(manifold, u, gemSeats(gems || ring.parts), pred => { const ps = src.filter(q => q.kind === 'metal' && pred(q.tag)); return ps.length ? metalSolid({ only: ps }) : null; }) : null);
   const cast = list.map(c => c.name); let u = castLayout(manifold, list);
@@ -636,7 +646,7 @@ function orthoViews() {
     if (name === 'DESSUS' && !cfg.noHead) dims = [{ a: proj(-G.S.w / 2, 20, G.outerR + 1.5), b: proj(G.S.w / 2, 20, G.outerR + 1.5), t: 'pierre ' + G.S.w.toFixed(2) + ' × ' + G.S.L.toFixed(2) }];
     out.push({ name, png: img, w: W, h: H, dims });
   }
-  if (bust) bust.visible = true;
+  if (bust) bust.visible = !ring.hideEar;
   return out;
 }
 
@@ -652,7 +662,7 @@ window.cad = {
     // aux dimensions réelles de la vue : avec celles d'avant la mise en page, le bijou restait tout petit.
     preset0 = preset; const [vw, vh] = size(), asp = vw / vh;
     const D = { iso: [42, 26, 32], face: [0, 4, 62], profil: [62, 4, 0], dessus: [0, 64, 0.01], tete: [16, 20, 18], dos: [0, 4, -62], ...(flatJewel() ? { iso: [17, 46, 24], face: [0, 64, 0.01], dessus: [0, 6, -62], profil: [62, 4, 0.01], dos: [0, -64, 0.01] } : {}) }[preset] || [42, 26, 32];   // bijou qui pend : toujours présenté de face, jamais couché
-    const box = still(jewelBox), c = box.getCenter(new THREE.Vector3());   // cadré sur le bijou d'aplomb, même s'il balance encore
+    const box = still(jewelBox); if (ring.home && !ring.hideEar) box.union(homeBox()); const c = box.getCenter(new THREE.Vector3());   // cadré sur le bijou d'aplomb, même s'il balance encore
     const r = Math.max(2, box.getSize(new THREE.Vector3()).length() / 2);
     const half = Math.min(camera.fov, 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * asp) * 180 / Math.PI) * Math.PI / 360;
     const d = Math.min(controls.maxDistance, Math.max(controls.minDistance, (cfg.jewel === 'jonc' ? 1.34 : 1.15) * r / Math.sin(half)));   // bracelet : le centre reste sous le bandeau « pièces reliées »
@@ -702,7 +712,7 @@ window.cad = {
       const gg = gemGaps(gemSeats(ring.parts)); let pieces = 1; try { const parts = u.decompose(); pieces = parts.filter(x => x.volume() > 0.01).length - extra; free(...parts); } catch (e) { /* ancienne version */ }
       let cuts = []; try { cuts = ring.ear ? [] : gemCutsOf(L.W ? L : checkLinks(ring.parts)); } catch (e) { /* contrôle indisponible */ }
       send('onReport', { cast, gemGap: gg.min, gemCollisions: gg.pairs.length, gemCuts: cutsJson(cuts), pieces, seats: cfg.seats !== false, volume: vol, grams, density: m.density, metal: metals.length > 1 ? metals.map(x => x.label).join(' + ') : (METALS[keys[0]] || m).label, metals, watertight: true, triangles: u.numTri(),
-        parts: L.total, floating: [...new Set(L.floating.map(p => p.name))], stones: ring.stones, topT: cfg.topT + (cfg.thick || 0), prongD: 2 * ((cfg.head?.prongR || 0.36) + (cfg.thick || 0) / 2), ...(ring.ear ? { ear: ring.report() } : {}) });
+        parts: L.total, floating: [...new Set(L.floating.map(p => p.name))], stones: ring.pair ? [...ring.stones, ...ring.stones] : ring.stones, topT: cfg.topT + (cfg.thick || 0), prongD: 2 * ((cfg.head?.prongR || 0.36) + (cfg.thick || 0) / 2), ...(ring.ear ? { ear: ring.report() } : {}) });
       free(u);
     } catch (e) { send('onError', 'rapport : ' + e); }
   },
