@@ -420,9 +420,15 @@ def oreille(d):
 
 def quick_project(d, cell):
     """Case de l'accueil, puis « Créer » avec le nom proposé : la saisie est montrée dans les tutoriels complets."""
-    d.say(f"Je touche la case « {cell} », puis « Créer ».")
-    d.tap(cell, scroll=True); d.pause(1); d.tap("Créer", zoom=True)
-    d.settle(8, 120); d.project = cell
+    if cell:
+        d.say(f"Je touche la case « {cell} », puis « Créer ».")
+        d.tap(cell, scroll=True)
+    else:
+        d.say("Je touche le bouton doré « plus », en bas à droite, puis « Créer ».")
+        d.tap_desc("Nouveau projet", label="Nouveau projet")
+    d.pause(1); d.tap("Créer")
+    d.settle(8, 120)
+    if cell: d.project = cell
     d.frame("FACE" if cell == "Oreille et piercings" else "ISO")
 
 
@@ -511,6 +517,14 @@ def baguelibre(d):
         ("Je touche « Ajouter un élément », puis « Feuille ».", motif),
         ("La feuille est prise par les flèches. Je la fais avancer d’un cran sur l’anneau.", lambda: d.tap_axis("X", +1)),
         ("Je reviens à l’outil « Choisir ».", lambda: d.tap("Choisir", region="view", zoom=True, scroll=False))])
+
+
+def baguecourte(d):
+    demo(d, "Bague", None, "Une bague en trois étapes : le chaton avec sa pierre, le corps, puis les pierres de décoration.", [
+        ("Je touche la ligne « Pierre » et je choisis le saphir bleu.", _pick(d, "Pierre", "Saphir bleu")),
+        ("Puis la ligne « Taille » : je prends l’ovale.", _pick(d, "Taille", "Ovale")),
+        ("À l’étape « Corps », l’anneau se construit sous le chaton.", _next(d, "Corps")),
+        ("Et à la troisième étape, les pierres de décoration se posent.", _next(d, "Pierres de décoration"))])
 
 
 def colliermodele(d):
