@@ -584,9 +584,10 @@ private fun InfoLine(m: EditorModel, s: EngineState, modifier: Modifier) {
         tr("Oreille {0} · {1} bijou(x) · {2}", if (r.ear().optString("side") == "gauche") tr("gauche") else tr("droite"), n, stones)
     } else if (r.jewel == "collier") {
         if (neck == null) tr("Collier") else when (m.stage) {
-            1 -> neck.lengths.joinToString(" + ") { tr("{0} cm", fmt(it / 10, 1)) } + tr(" · {0} perles", neck.beads)
+            1 -> neck.lengths.joinToString(" + ") { tr("{0} cm", fmt(it / 10, 1)) } + (if (neck.beads == 0 && neck.stones > 0) " · " + tr("{0} pierres", neck.stones) else tr(" · {0} perles", neck.beads))
             2 -> tr("Largeur {0} cm · tombée {1} cm", fmt(neck.width / 10, 1), fmt(neck.drop / 10, 1))
-            else -> tr("{0} perles · {1} × {2} cm", neck.beads, fmt(neck.width / 10, 1), fmt(neck.drop / 10, 1))
+            else -> if (neck.beads == 0) (if (neck.stones > 0) tr("{0} pierres", neck.stones) + " · " else "") + tr("{0} × {1} cm", fmt(neck.width / 10, 1), fmt(neck.drop / 10, 1))
+            else tr("{0} perles · {1} × {2} cm", neck.beads, fmt(neck.width / 10, 1), fmt(neck.drop / 10, 1))
         }
     } else when (r.mode to m.stage) {
         "chevaliere" to 1 -> tr("Plateau {0} × {1} mm · hauteur {2} mm", fmt(r.numAt("signet.w", 11.0), 1), fmt(if ((r.at("signet.shape") as? String) in listOf("rond", "carre")) r.numAt("signet.w", 11.0) else r.numAt("signet.l", 13.0), 1), fmt(r.numAt("signet.h", 2.4), 1))

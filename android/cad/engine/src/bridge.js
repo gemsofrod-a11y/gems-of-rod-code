@@ -604,7 +604,8 @@ window.cad = {
     const box = jewelBox(), c = box.getCenter(new THREE.Vector3());
     const r = Math.max(2, box.getSize(new THREE.Vector3()).length() / 2);
     const half = Math.min(camera.fov, 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * (camera.aspect > 0 ? camera.aspect : 0.6)) * 180 / Math.PI) * Math.PI / 360;
-    const d = Math.min(controls.maxDistance, Math.max(controls.minDistance, 1.15 * r / Math.sin(half)));
+    const d = Math.min(controls.maxDistance, Math.max(controls.minDistance, (cfg.jewel === 'jonc' ? 1.34 : 1.15) * r / Math.sin(half)));   // bracelet : le centre reste sous le bandeau « pièces reliées »
+    if (cfg.jewel === 'jonc') c.y += 0.08 * r;
     camera.position.copy(c).add(new THREE.Vector3(...D).normalize().multiplyScalar(d));
     controls.target.copy(c); controls.update(); dirty = true;
   },

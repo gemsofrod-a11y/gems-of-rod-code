@@ -59,6 +59,8 @@ data class EngineState(
 data class NeckRow(val beads: Int, val max: Int, val cover: Double, val gap: Double? = null)
 data class NeckInfo(val lines: List<Triple<String, String, String>>, val lengths: List<Double>, val width: Double, val drop: Double, val beads: Int, val stoneGrams: Double = 0.0,
                     val rows: List<NeckRow> = emptyList()) {
+    /** Pierres serties des rivières (un rang de perles n'a pas d'écart mesuré). */
+    val stones: Int get() = rows.filter { it.gap != null }.sumOf { it.beads }
     companion object {
         fun parse(o: JSONObject?): NeckInfo? = o?.let { n -> NeckInfo(
             lines = n.optJSONArray("lines")?.let { a -> (0 until a.length()).map { a.getJSONArray(it).let { l -> Triple(trName(l.optString(0)), trName(l.optString(1)), l.optString(2)) } } } ?: emptyList(),

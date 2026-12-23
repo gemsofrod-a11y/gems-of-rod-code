@@ -310,7 +310,8 @@ private fun NecklaceReport(project: Project, catalog: Catalog, report: Report, n
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Kpi(tr("Longueur"), n.lengths.joinToString(" + ") { fmt(it / 10, 1) } + tr(" cm"), tr("fermoir compris"), Modifier.weight(1f))
-            Kpi(tr("Perles"), "${n.beads}", tr("{0} g de pierre", fmt(n.stoneGrams)), Modifier.weight(1f))
+            if (n.beads == 0 && n.stones > 0) Kpi(tr("Pierres"), "${n.stones}", "", Modifier.weight(1f))
+            else Kpi(tr("Perles"), "${n.beads}", tr("{0} g de pierre", fmt(n.stoneGrams)), Modifier.weight(1f))
             Kpi(tr("Métal"), tr("≈ {0} g", fmt(report.grams)), report.metal, Modifier.weight(1f))
         }
         Card(tr("Nomenclature de montage")) {
@@ -515,7 +516,7 @@ fun RenderScreen(project: Project, catalog: Catalog, image: ByteArray?, ambiance
                  videoMsg: String? = null, onVideo: () -> Unit = {}, locked: Boolean = false, onShare: () -> Unit) {
     val r = project.ring
     Column(Modifier.fillMaxSize().background(C.bg)) {
-        TopBar(tr("Rendu"), "${catalog.summary(r).substringBefore(" · ")} · ${catalog.metal(r.str("metal", "jaune")).label}", onBack)
+        TopBar(tr("Rendu"), "${catalog.summary(r).substringBefore(" · ")} · ${if (r.jewel == "collier") catalog.neck.metal(r.str("metal", "acier-dore")).label else catalog.metal(r.str("metal", "jaune")).label}", onBack)
         Box(Modifier.fillMaxWidth().weight(1f).background(Brush.radialGradient(listOf(Color(0xFF2B2F37), Color(0xFF0D0F12)))), contentAlignment = Alignment.Center) {
             val bmp = remember(image) { image?.let { BitmapFactory.decodeByteArray(it, 0, it.size) } }
             if (bmp == null) CircularProgressIndicator(color = C.gold) else Image(bmp.asImageBitmap(), tr("Rendu de la bague"), Modifier.fillMaxSize(), contentScale = ContentScale.Fit)

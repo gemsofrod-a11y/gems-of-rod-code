@@ -216,8 +216,8 @@ internal val NECK_MODELS: List<Triple<String, String, Ring>> get() {
     fun head(cut: String, gem: String, w: Double, halo: Int) = JSONObject().put("type", "cabochon").put("frame", "joaillerie").put("setting", "griffes").put("cut", cut).put("gem", gem).put("w", w).put("halo", halo).put("turn", 0)
     val chain = JSONObject().put("type", "chaine").put("length", 420).put("chain", "forcat")
     return listOf(
-        Triple("riviere", tr("Rivière de diamants"), neck("blanc", null, river(420, braceStone("rond", "diamant", 3.5)))),
-        Triple("saphirs", tr("Rivière de saphirs en dégradé"), neck("blanc", null, river(420, braceStone("ovale", "saphir", 7.0, 1)).put("grad", 0.45))),
+        Triple("riviere", tr("Rivière de diamants"), neck("gris", null, river(420, braceStone("rond", "diamant", 3.5)))),
+        Triple("saphirs", tr("Rivière de saphirs en dégradé"), neck("gris", null, river(420, braceStone("ovale", "saphir", 7.0, 1)).put("grad", 0.45))),
         Triple("duo", tr("Émeraudes et diamants"), neck("jaune", null, river(420, braceStone("emeraude", "emeraude", 4.0), braceStone("rond", "diamant", 3.0)))),
         Triple("goutte", tr("Rivière et goutte"), neck("jaune", head("poire", "emeraude", 10.0, 1), river(420, braceStone("rond", "diamant", 2.5)))),
         Triple("solitaire", tr("Pendentif halo sur chaîne"), neck("jaune", head("coussin", "tanzanite", 9.0, 1), chain)),

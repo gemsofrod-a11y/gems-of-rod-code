@@ -82,7 +82,7 @@ object Exports {
         ) else if (r.jewel == "collier") listOf(          // collier : longueur, encombrement sur le buste, perles
             tr("Pièce") to catalog.summary(r).substringAfter(" · ", tr("Collier")), tr("Longueur") to (neck?.lengths?.joinToString(" + ") { tr("{0} cm", fmtFr(it / 10, 1)) } ?: "—"),
             tr("Métal") to catalog.neck.metal(r.str("metal", "acier-dore")).label, tr("Encombrement") to (neck?.let { tr("{0} × {1} cm", fmtFr(it.width / 10, 1), fmtFr(it.drop / 10, 1)) } ?: "—"),
-            tr("Perles") to "${neck?.beads ?: 0}", tr("Date") to SimpleDateFormat(tr("d MMMM yyyy"), I18n.locale).format(Date()),
+            (if (neck != null && neck.beads == 0 && neck.stones > 0) tr("Pierres") to "${neck.stones}" else tr("Perles") to "${neck?.beads ?: 0}"), tr("Date") to SimpleDateFormat(tr("d MMMM yyyy"), I18n.locale).format(Date()),
         ) else listOf(
             (if (r.mode == "bague") tr("Pierre") to tr("{0}, {1} {2} mm", catalog.gem(r.str("gem", "diamant")).name, catalog.cut(r.str("cut", "rond")).label.lowercase(), fmtFr(r.num("center", 6.5)))
             else tr("Pièce") to catalog.summary(r)),

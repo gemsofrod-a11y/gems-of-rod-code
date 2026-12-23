@@ -58,7 +58,7 @@ private fun links(chain: String, wire: Double, mid: String) = JSONObject().put("
 /** Bracelets prêts à modifier : tout se règle ensuite pierre par pierre. */
 val BRACE_MODELS: List<Triple<String, String, Ring>> get() = listOf(
     Triple("riviere", tr("Rivière de diamants"), brace(river(braceStone("rond", "diamant", 3.0)))),
-    Triple("duo", tr("Rivière deux pierres"), brace(river(braceStone("ovale", "saphir", 3.6), braceStone("rond", "diamant", 2.6))).with("metal", "blanc")),
+    Triple("duo", tr("Rivière deux pierres"), brace(river(braceStone("ovale", "saphir", 3.6), braceStone("rond", "diamant", 2.6))).with("metal", "gris")),
     Triple("demi", tr("Demi-rivière sur chaîne"), brace(river(braceStone("rond", "diamant", 3.6)).put("span", 130).put("grad", 0.4).put("chain", "forcat").put("wire", 0.9))),
     Triple("identite", tr("Gourmette à plaque"), brace(links("gourmette", 1.5, "plaque"))),
     Triple("solitaire", tr("Chaîne et pierre halo"), brace(links("forcat", 1.0, "pierre").put("cut", "poire").put("gem", "emeraude").put("d", 6.0).put("halo", 1).put("count", 1))),
