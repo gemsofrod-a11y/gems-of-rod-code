@@ -16,31 +16,6 @@ body.imm main h2,body.imm main h3{letter-spacing:normal}
 .x-top a.x-shop:hover{transform:translateY(-1px);box-shadow:0 10px 28px #00000080,inset 0 1px 0 #fff6}
 .x-top a.x-shop svg{width:15px;height:15px}
 
-/* 1. héros : la pierre plein écran, le nom par-dessus */
-.x-hero{height:190svh;position:relative}
-.x-hero .x-pin{position:sticky;top:0;height:100svh;overflow:hidden}
-.x-hero .x-ph{position:absolute;inset:0;will-change:transform}
-.x-hero .x-ph picture{display:block;width:100%;height:100%}
-.x-hero .x-ph img{width:100%;height:100%;object-fit:cover;filter:saturate(1.05)}
-.x-hero .x-ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#1a050b99 0%,#1a050b10 30%,#1a050b30 60%,#1a050b 100%)}
-.x-hero .x-veil{position:absolute;inset:0;background:var(--bg);opacity:0}
-.x-hlogo{position:absolute;left:0;right:0;bottom:15svh;margin:0;display:flex;justify-content:center;will-change:transform,opacity}
-.x-hlogo img{width:min(80vw,600px);height:auto;filter:drop-shadow(0 10px 30px #000000b0);animation:logoIn 2.2s cubic-bezier(.2,.7,.2,1) .2s both}
-@keyframes logoIn{0%{opacity:0;transform:translateY(40px) scale(.9);filter:blur(14px) drop-shadow(0 10px 30px #000000b0)}100%{opacity:1;transform:none;filter:blur(0) drop-shadow(0 10px 30px #000000b0)}}
-.x-hero .x-row{position:absolute;left:var(--pad);right:var(--pad);bottom:28px;display:flex;justify-content:space-between;gap:20px;align-items:flex-end}
-.x-hero .x-row p{margin:0;max-width:30ch;font-size:13.5px;color:var(--mute)}
-.x-arrow{width:44px;height:44px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);flex:none;animation:bob 2.4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(6px)}}
-
-/* 2. manifeste : les mots s'allument un par un */
-.x-manif{padding:15vh var(--pad) 12vh;max-width:1240px;margin:0 auto}
-.x-manif h2{margin:0;font:500 clamp(34px,6.4vw,84px)/1.04 var(--serif);text-wrap:balance}
-.x-manif h2 .x-w{opacity:.42;transition:opacity .35s}
-.x-manif h2 .x-w.x-on{opacity:1}
-.x-manif h2 em{color:var(--gold2)}
-.x-manif .x-sub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:9vh}
-.x-manif .x-sub p{margin:0;font-size:14.5px;color:var(--mute);max-width:32ch}
-
 /* 3. chiffres */
 .x-facts{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .x-fact{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:end;gap:24px;padding:7vh var(--pad);border-bottom:1px solid var(--line);max-width:1240px;margin:0 auto}
@@ -49,27 +24,6 @@ body.imm main h2,body.imm main h3{letter-spacing:normal}
 .x-fact b small{font-size:.32em;color:var(--gold);margin-left:.1em;font-style:italic}
 .x-fact p{margin:0;font-size:15.5px;color:var(--mute);max-width:34ch}
 .x-fact p strong{display:block;color:var(--ink);font-weight:400;margin-bottom:4px}
-
-/* 4. pièces 01/06 : le défilement tourne les pages */
-.x-work{height:450svh;position:relative}
-.x-work .x-pin{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:5vw;padding:80px var(--pad) 60px}
-.x-work h2{position:absolute;top:84px;left:var(--pad);margin:0;font:500 clamp(18px,2vw,22px) var(--serif);font-style:italic;color:var(--gold)}
-.x-frame{position:relative;overflow:hidden;height:min(72svh,680px);aspect-ratio:3/4;justify-self:center;max-width:100%;border-radius:22px;isolation:isolate;box-shadow:0 24px 60px #00000070}
-.x-frame::after,.x-track .x-im::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #d9b67340;pointer-events:none;z-index:50}
-.x-frame .x-sl{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:linear-gradient(#0000 100%,#000 112%);mask-image:linear-gradient(#0000 100%,#000 112%);will-change:mask-image}
-.x-frame .x-sl img{width:100%;height:100%;object-fit:cover;transform:scale(1.25);will-change:transform}
-.x-info .x-num{font:500 clamp(80px,12vw,160px)/.8 var(--serif);color:var(--gold2);display:flex;align-items:flex-start;gap:10px}
-.x-info .x-num small{font-size:.22em;color:var(--mute);font-family:var(--sans);font-weight:300;margin-top:.6em}
-.x-info .x-num i{display:inline-block;overflow:hidden;height:.82em}
-.x-info .x-num i span{display:block;transition:transform .7s cubic-bezier(.7,0,.2,1)}
-.x-info h3{margin:24px 0 6px;font:500 clamp(30px,3.6vw,48px)/1.05 var(--serif)}
-.x-info .x-meta{color:var(--mute);font-size:15px}
-.x-info .x-price{display:block;margin-top:14px;font:500 28px var(--serif);color:var(--gold2)}
-.x-info .x-txt{transition:opacity .45s,transform .45s}
-.x-info .x-txt.x-out{opacity:0;transform:translateY(14px)}
-.x-info a.x-go{display:inline-flex;align-items:center;gap:10px;margin-top:22px;min-height:44px;text-decoration:none;font:400 12px var(--sans);letter-spacing:.2em;text-transform:uppercase;border-bottom:1px solid var(--gold);color:var(--gold2)}
-.x-bar{position:absolute;left:var(--pad);right:var(--pad);bottom:26px;height:1px;background:var(--line)}
-.x-bar i{position:absolute;inset:0 auto 0 0;background:var(--gold);width:0}
 
 /* 5. catégories : une image se révèle sous la ligne active */
 .x-cats{position:relative;padding:11vh var(--pad);max-width:1240px;margin:0 auto}
@@ -84,21 +38,6 @@ body.imm main h2,body.imm main h3{letter-spacing:normal}
 .x-peek.x-on{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-4deg)}
 .x-peek img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
 .x-peek img.x-on{opacity:1}
-
-/* 6. galerie horizontale */
-.x-hz{position:relative;height:320svh}
-.x-hz .x-pin{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
-.x-hz .x-ttl{padding:0 var(--pad);display:flex;justify-content:space-between;align-items:end;margin-bottom:4vh}
-.x-hz .x-ttl h2{margin:0;font:500 clamp(40px,7vw,96px)/.9 var(--serif)}
-.x-hz .x-ttl h2 em{color:var(--gold2)}
-.x-track{display:flex;gap:clamp(18px,3vw,40px);padding:0 var(--pad);will-change:transform;width:max-content}
-.x-track a{display:block;width:clamp(220px,28vw,380px);text-decoration:none;flex:none}
-.x-track .x-im{position:relative;aspect-ratio:4/5;overflow:hidden;background:var(--wine);border-radius:22px;isolation:isolate;box-shadow:0 18px 44px #00000066}
-.x-track .x-im img{width:120%;max-width:none;height:100%;object-fit:cover;will-change:transform}
-.x-track b{display:block;margin-top:12px;font:500 21px/1.15 var(--serif)}
-.x-track span{color:var(--gold);font-size:14px}
-.x-track a:nth-child(even){margin-top:8vh}
-
 
 /* atelier : la photo s'ouvre comme un volet, le texte suit */
 .x-atl{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:6vw;align-items:center;padding:11vh var(--pad);max-width:1320px;margin:0 auto}
@@ -351,14 +290,3 @@ html.js .x-cfilt{display:flex}
 .x-cutc .x-cutp{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);color:var(--gold2);font:500 17px var(--serif)}
 @media(min-width:1800px){.x-cut{width:160px;height:160px}}
 
-/* Ouverture « La genèse » (15/12/2026) : Jenny naît de points de lumière, puis le logo.
-   La photo reste à sa taille réelle (jamais agrandie, pour rester nette). */
-html.x-intro-on,html.x-intro-on body{overflow:hidden}
-.x-intro{position:fixed;inset:0;z-index:200;background:#0b0309;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .8s ease,visibility .8s}
-.x-intro.x-gone{opacity:0;visibility:hidden}
-.x-in-ph{position:absolute;width:640px;height:480px;border:0;border-radius:0;box-shadow:none;left:50%;top:var(--y,38%);transform:translate(var(--dx,-50%),var(--dy,-50%));max-width:none;opacity:0;
- -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 55%,transparent 100%)}
-.x-in-cv{position:absolute;inset:0;width:100%;height:100%}
-.x-in-logo{position:absolute;left:50%;top:calc(var(--y,38%) + 150px);width:min(240px,60vw);height:auto;transform:translateX(-50%);opacity:0}
-.x-in-q{position:absolute;left:0;right:0;top:calc(var(--y,38%) + 150px + min(240px,60vw)*.62 + 18px);text-align:center;margin:0;padding:0 24px;
- font:italic 500 clamp(20px,5.6vw,28px)/1.3 var(--serif);color:#e8dcd4;opacity:0}

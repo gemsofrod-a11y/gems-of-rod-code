@@ -159,7 +159,7 @@ def page(r, title, desc, body, path, current="", head_extra="", search="", home=
         top = ('<div class="ribbon">' + " · ".join(e(t) for t in TERMS) + '</div>\n<header><div class="bar">\n'
                f'<a class="logo" href="{r}index.html" aria-label="Gems of Rod, accueil"><img src="{r}img/logo/monogramme.webp" alt="" width="77" height="48">Gems of Rod</a>\n'
                f'<nav class="main" aria-label="Navigation principale">{links}</nav>\n<div class="tools">{TOOLS.replace("{R}", r)}</div>\n</div></header>')
-    home_js = f'<script src="{r}assets/home.js?v={ver("home.js")}"></script>' if home else ""
+    home_js = f'<script src="{r}assets/gem.js?v={ver("gem.js")}"></script><script src="{r}assets/home.js?v={ver("home.js")}"></script>' if home else ""
     body_cls = ' class="imm"' if home else ""
     return f"""<!DOCTYPE html>
 <html lang="fr" data-root="{r}">
@@ -173,11 +173,13 @@ def page(r, title, desc, body, path, current="", head_extra="", search="", home=
 <!--HREFLANG--><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{clean(path)}"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Gems of Rod">
 {'' if 'og:type' in head_extra else '<meta property="og:type" content="website">'}{'' if 'og:image' in head_extra else f'<meta property="og:image" content="{SITE}/img/maison/partage-jenny.jpg">'}<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{r}img/logo/icone-32.png" sizes="32x32"><link rel="apple-touch-icon" href="{r}img/logo/icone-180.png">
-<meta name="theme-color" content="#1a050b">
+<meta name="theme-color" content="#16050c">
+<link rel="preload" href="{r}fonts/geologica-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r}assets/site.css?v={ver('site.css')}">
 <link rel="stylesheet" href="{r}assets/fx.css?v={ver('fx.css')}">
 <!--I18NJS--><script>window.tr=s=>(window.GOR_T||{{}})[s]||s</script>
-{head_extra}</head>
+{head_extra}<link rel="stylesheet" href="{r}assets/refonte.css?v={ver('refonte.css')}">
+</head>
 <body{body_cls}>
 {top}
 <nav class="mnav" id="mnav" aria-label="Menu">{links}<a href="{r}compte.html"{" aria-current=page" if current == "Mon compte" else ""}>Mon compte</a></nav>
@@ -248,28 +250,17 @@ def short(p):
 
 LAZY = ' loading="lazy"'
 
-def intro_html():
-    """Ouverture « La genèse » (choisie par Sébastien le 15/12/2026) : des points de lumière
-    tirés de la photo d'une pièce se rassemblent pour la former, puis le logo et sa phrase.
-    Réglée par `accueil_ouverture` de maison.json ; rien si la pièce est vendue. Jouée une
-    fois par visite, passée d'un geste, jamais avec « réduire les animations » (home.js)."""
-    o = MAISON.get("accueil_ouverture")
-    p = BY.get(o["slug"]) if o else None
-    if not p or not p["available"] or not p.get("images"):
-        return ""
-    im = p["images"][o.get("photo", 0)]
-    box = ",".join(str(v) for v in o["pierre"])
-    return (f'<div class="x-intro" id="xIntro" aria-hidden="true" data-w="{im["w"]}" data-h="{im["h"]}" data-box="{box}">'
-            f'<img class="x-in-ph" src="{e(im["file"])}" alt="" width="{im["w"]}" height="{im["h"]}">'
-            '<canvas class="x-in-cv"></canvas>'
-            '<img class="x-in-logo" src="img/logo/logo-480.webp" alt="" width="480" height="296">'
-            f'<p class="x-in-q">{e(o["phrase"])}</p></div>'
-            "<script>try{if(sessionStorage.getItem('gor-intro')&&!/[?&]intro/.test(location.search))"
-            "document.getElementById('xIntro').remove();else document.documentElement.classList.add('x-intro-on')}catch(e){}</script>\n")
+TEINTES = {"bleu": "#12345c", "violet": "#4b1140", "rose": "#5c1735", "jaune": "#6b430c", "vert": "#0f4a43", "orange": "#6a2f0d", "incolore": "#3b3240", "bicolore": "#4a2450"}
+
+def teinte(p):
+    """Couleur que prend l'accueil devant une pièce : maison.json (accueil_teintes), sinon sa famille de couleur."""
+    cols = CARTES.get(p["slug"], {}).get("couleurs", [])
+    return MAISON.get("accueil_teintes", {}).get(p["slug"]) or TEINTES.get(cols[0] if cols else "", "#4a1022")
 
 
 def home():
-    """Accueil immersif (validé par Sébastien le 10/12/2026, d'après la page test « accueil animé »)."""
+    """Accueil de la refonte (23/12/2026, validée par Sébastien sur la vidéo « Projet de refonte ») :
+    pierre taillée au défilement (gem.js + home.js), pièces, boutique par couleur, bague sur mesure."""
     r = ""
     count = lambda *ks: sum(1 for p in avail if catkey(p)[0] in ks)
     # 1. pièces mises en avant (01/06) : choix et textes de maison.json, pièces vendues retirées
@@ -277,16 +268,19 @@ def home():
     if len(pieces) < 3:
         pieces += [(p, short(p), card_meta(p)) for p in sorted(avail, key=lambda p: -p["price"]) if p not in [x[0] for x in pieces]][:6 - len(pieces)]
     slides = "".join(
-        f'<div class="x-sl" data-name="{e(t)}" data-meta="{e(m)}" data-price="{e(eur(p["price"]))}" data-href="produit/{p["slug"]}.html">'
-        f'<img src="{e(img(p))}" alt="{e(p["name"])}"{LAZY if i else ""}></div>'
+        f'<div class="g-sl" data-name="{e(t)}" data-meta="{e(m)}" data-price="{e(eur(p["price"]))}" data-href="produit/{p["slug"]}.html" data-tint="{teinte(p)}">'
+        f'<img src="{e(img(p))}" alt="{e(p["name"])}"{LAZY}></div>'
         for i, (p, t, m) in enumerate(pieces))
     p0, t0, m0 = pieces[0]
-    # 2. vitrine horizontale
-    used = {p["slug"] for p, _, _ in pieces}
-    vit = [(BY[s], t) for s, t in MAISON.get("accueil_vitrine", []) if s in BY and BY[s]["available"]]
-    vit += [(p, short(p)) for p in sorted(avail, key=lambda p: -p["price"]) if p["slug"] not in used and p not in [v[0] for v in vit]]
-    vit = vit[:8]
-    track = "".join(f'<a href="produit/{p["slug"]}.html"><div class="x-im"><img src="{e(img(p))}" alt="{e(p["name"])}" loading="lazy"></div><b>{e(t)}</b><span>{eur(p["price"])}</span></a>' for p, t in vit)
+    # 2. par la couleur : toutes les pièces en vente qui ont une couleur, rangées par famille
+    order = [k for k, _, _ in COULEURS]
+    cols = lambda p: CARTES.get(p["slug"], {}).get("couleurs", [])
+    tinted = sorted((p for p in avail if cols(p)), key=lambda p: (order.index(cols(p)[0]), -p["price"]))
+    heart = max(tinted, key=lambda p: (p["slug"].startswith("l-eclat-des-profondeurs"), p["price"]))["slug"]
+    stones = "".join(f'<a class="g-st" href="produit/{p["slug"]}.html" data-col="{" ".join(cols(p))}"{" data-heart" if p["slug"] == heart else ""}>'
+                     f'<img src="{e(img(p))}"{srcset("", img(p), "200px")} alt="" loading="lazy" width="200" height="200"><span><b>{e(p["name"])}</b><small>{eur(p["price"])}</small></span></a>' for p in tinted)
+    hues = '<button type="button" data-c="" data-tint="#4a1022" aria-pressed="true">Toutes</button>' + "".join(
+        f'<button type="button" data-c="{k}" data-tint="{TEINTES[k]}" aria-pressed="false">{l}</button>' for k, l, _ in COULEURS if any(k in cols(p) for p in tinted))
     # 3. univers (catégories ayant au moins une pièce en vente)
     peek_img = {"pierres-fines": "spinelle-rose-0-875-carat", "pierres-brutes": "lot-apatite-bleue-28-596-carat",
                 "bijoux": "bague-solitaire-argent-925-and-saphir-rose-synthetique", "collaborations": "pendentif-citrine-et-argent-925",
@@ -315,44 +309,37 @@ def home():
  </div>
 </section>""" if PLAY else ""
     mail = f'<a class="x-mail" href="{contact("Demande de pierre ou de bijou sur mesure")}">→ nous écrire</a>' + (f'<span class="x-cap">{e(EMAIL)}</span>' if EMAIL else "")
-    body = intro_html() + f"""
-<section class="x-hero" id="xHero">
- <div class="x-pin">
-  <div class="x-ph" id="xHeroPh"><picture><source media="(min-aspect-ratio: 1/1), (min-width: 700px)" srcset="img/maison/hero-jenny-large.webp" width="1280" height="800"><img src="img/maison/hero-jenny.webp" alt="Amétrine « Jenny » taillée, posée sur un velours" width="480" height="1040" fetchpriority="high"></picture></div>
-  <h1 class="x-hlogo" id="xLogo"><img src="img/logo/logo.webp" srcset="img/logo/logo-480.webp 480w, img/logo/logo.webp 1000w" sizes="(max-width:760px) 80vw, 600px" alt="Gems of Rod, pierres précieuses et fines taillées à la main en France" width="1000" height="617"></h1>
-  <div class="x-veil" id="xVeil"></div>
-  <div class="x-row">
-   <p>Pierres précieuses et fines, taillées à la main, choisies une à une par un lapidaire.</p>
-   <span class="x-arrow" aria-hidden="true">↓</span>
+    body = f"""
+<canvas id="gGl" aria-hidden="true"></canvas>
+<section class="g-hero" id="gHero">
+ <div class="g-pin">
+  <img class="g-poster" src="img/maison/pierre-taillee.webp" alt="" width="900" height="900" loading="lazy">
+  <div class="g-lay" id="gS1"><h1 id="gT1">Chaque pierre a traversé des millions d'années avant d'arriver jusqu'à vous.</h1>
+   <p>Pierres précieuses et fines, taillées à la main, choisies une à une par un lapidaire.</p></div>
+  <div class="g-lay g-hud" id="gHud" aria-hidden="true"><div class="g-r"><div><p>Facette</p><b id="gFn">0</b></div><span id="gAng"></span></div>
+   <ul class="g-stages" id="gStages"><li>Ébauche</li><li>Pavillon</li><li>Couronne</li><li>Table</li></ul></div>
+  <div class="g-lay" id="gS3"><h2 id="gT3">Nous choisissons celles qui méritent la lumière.</h2></div>
+ </div>
+</section>
+
+<section class="g-pieces" id="gPieces" aria-label="Nos pièces" style="height:{170 + len(pieces) * 80}svh">
+ <div class="g-pin">
+  <div class="g-bg"></div>
+  <div id="gFrame">{slides}</div>
+  <canvas id="gFacets" aria-hidden="true"></canvas>
+  <div class="g-info" id="gInfo">
+   <h3 id="xName">{e(t0)}</h3>
+   <p id="xMeta">{e(m0)}</p>
+   <div class="g-buy"><span class="price" id="xPrice">{eur(p0["price"])}</span><a class="btn solid" id="xLink" href="produit/{p0["slug"]}.html">Voir la pièce</a></div>
   </div>
  </div>
 </section>
 
-<section class="x-manif">
- <p class="x-cap">La maison</p>
- <h2 id="xManif">Chaque pierre a traversé des millions d'années avant d'arriver jusqu'à vous. <em>Nous choisissons celles qui méritent la lumière.</em></h2>
- <div class="x-sub x-rv">
-  <p>Une sélection resserrée : peu de pierres, mais chacune regardée à la loupe, pesée et décrite avec exactitude.</p>
-  <p>Des pièces uniques, souvent sans traitement, accompagnées de leur fiche d'identification sur demande.</p>
-  <p>Et pour un bijou sur mesure, la pierre de votre choix montée par nos joailliers partenaires.</p>
- </div>
-</section>
-
-<section class="x-facts">{"".join(facts)}</section>
-
-<section class="x-work" id="xWork" aria-label="Nos pièces" style="height:{len(pieces) * 100}svh">
- <div class="x-pin">
-  <h2>Nos pièces</h2>
-  <div class="x-frame">{slides}</div>
-  <div class="x-info">
-   <div class="x-txt" id="xTxt">
-    <h3 id="xName">{e(t0)}</h3>
-    <div class="x-meta" id="xMeta">{e(m0)}</div>
-    <span class="x-price" id="xPrice">{eur(p0["price"])}</span>
-    <a class="x-go" id="xLink" href="produit/{p0["slug"]}.html">Voir la pièce →</a>
-   </div>
-  </div>
-  <div class="x-bar"><i id="xBar"></i></div>
+<section class="g-col" id="gCol">
+ <div class="g-in">
+  <div class="g-head"><h2>Par la couleur</h2><a class="btn" href="boutique.html">Toute la boutique</a></div>
+  <div class="g-hues" id="gHues" role="group" aria-label="Couleurs">{hues}</div>
+  <div class="g-wheel" id="gWheel">{stones}</div>
  </div>
 </section>
 
@@ -379,10 +366,18 @@ def home():
  </div>
 </section>
 
-<section class="x-sm" id="sur-mesure">
- <p class="x-cap">Sur mesure</p>
- <h2>Votre bijou, <em>dessiné autour de votre pierre.</em></h2>
- <p class="x-lead">Bague, pendentif, boucles d'oreilles ou chevalière : la pièce est créée autour de la pierre que vous aurez choisie.</p>
+<section class="x-facts">{"".join(facts)}</section>
+
+<section class="g-ring" id="sur-mesure">
+ <div class="g-pin" id="gRing">
+  <img class="g-poster" src="img/maison/bague-sur-mesure.webp" alt="" width="900" height="900" loading="lazy">
+  <div class="g-lay" id="gRingT"><h2 id="gT7">Votre bijou, dessiné autour de votre pierre.</h2>
+   <div class="g-more"><p>Bague, pendentif, boucles d'oreilles ou chevalière : la pièce est créée autour de la pierre que vous aurez choisie.</p>
+   <a class="btn solid" href="{contact('Demande de devis sur mesure')}">Demander un devis</a></div></div>
+ </div>
+</section>
+
+<section class="x-sm">
  <div class="x-steps" id="xSteps">
   <div class="x-step" style="--d:0s"><b>1</b><h3>Un premier échange</h3><p>Vos envies, l'occasion, votre budget et vos mesures, de vive voix ou par message.</p></div>
   <div class="x-step" style="--d:.18s"><b>2</b><h3>Le choix de la pierre</h3><p>Une sélection de pierres avec leur poids, leur origine et leurs traitements.</p></div>
@@ -396,13 +391,6 @@ def home():
  <div class="x-head"><h2>Explorer</h2><span class="x-cap">{len(univ)} univers</span></div>
  <div>{rows}</div>
  <div class="x-peek" id="xPeek" aria-hidden="true">{peeks}</div>
-</section>
-
-<section class="x-hz" id="xHz">
- <div class="x-pin">
-  <div class="x-ttl"><h2>La <em>vitrine</em></h2><a class="x-cap" href="boutique.html">Toute la boutique →</a></div>
-  <div class="x-track" id="xTrack">{track}</div>
- </div>
 </section>
 
 <section class="x-end">
@@ -787,7 +775,7 @@ def main():
         shutil.rmtree(DIST)
     shutil.copytree(ROOT / "public", DIST)
     (DIST / "assets").mkdir()
-    for f in ("site.css", "site.js", "home.css", "home.js", "simu.js", "fx.css", "fx.js", "compte.js"):
+    for f in ("site.css", "site.js", "home.css", "refonte.css", "gem.js", "home.js", "simu.js", "fx.css", "fx.js", "compte.js"):
         shutil.copy(ROOT / "src" / f, DIST / "assets" / f)
     mini = {p["slug"]: {"name": p["name"], "price": p["price"], "img": img(p)} for p in avail}
     ship = {k: z.get("prix") for k, z in MAISON.get("livraison", {}).items()}

@@ -25,26 +25,28 @@ python3 site/tools/build.py          # génère le site dans site/dist/
   CGV, livraison et retours, confidentialité). Une information légale absente de
   `maison.json` (`legal`, `livraison`, `expedition_sous_jours_ouvres`) s'affiche
   surlignée « à compléter » et le build en donne la liste : rien n'est inventé.
-- `public/fonts/` : Cormorant Garamond et Jost hébergées sur le site (licence OFL),
+- `public/fonts/` : Geologica, Cormorant Garamond et Jost hébergées sur le site (licence OFL),
   aucun appel à Google Fonts.
 
-## Accueil immersif
+## Refonte « tout est taillé » (23/12/2026)
 
-Page d'accueil animée au défilement (validée par Sébastien le 10/12/2026) : logo en ouverture sur
-la photo du grenat (`public/img/maison/hero.webp`), manifeste qui s'allume mot à mot, chiffres,
-« Nos pièces » 01/06 (fondu d'une photo à l'autre), atelier, portrait, sur mesure, univers et vitrine
-horizontale. Styles `src/home.css`, script `src/home.js` (classes préfixées `x-` pour ne pas croiser
-`site.css`), contenu généré par `home()` dans `tools/build.py` : le texte reste lisible sans
-JavaScript. Les pièces et la vitrine se choisissent dans `data/maison.json` (`accueil_pieces` :
-slug, titre court, détail ; `accueil_vitrine` : slug, titre court) ; une pièce vendue disparaît
-d'elle-même à la reconstruction. Animations coupées si le visiteur a demandé moins de mouvement.
+Validée par Sébastien sur une vidéo de démonstration. `src/refonte.css` est chargée en dernier sur
+toutes les pages et donne le style : police Geologica (axe SHRP : les lettres passent de rondes à
+taillées ; latin + cyrillique, licence OFL), coins coupés comme une taille émeraude (`--oct`, `--cut`),
+texte et boutons clairs, or réservé au logo et aux arêtes.
 
-Ouverture « La genèse » (15/12/2026) : avant l'accueil, des points de lumière tirés de la photo de
-l'amétrine « Jenny » se rassemblent en pierre, la vraie photo apparaît à sa taille réelle, puis le
-logo et la phrase (4,6 s). Réglée par `accueil_ouverture` dans `data/maison.json` (slug, numéro de
-photo, boîte de la pierre `[x0, y0, x1, y1]` en pixels de la photo, phrase à traduire dans
-`i18n/`) ; `intro_html()` dans `tools/build.py`. Une fois par visite, passée au toucher, absente si
-la pièce est vendue ; version douce (sans particules) si le visiteur a demandé moins de mouvement.
+Accueil (`build.py` `home()`, `src/home.js`, classes `g-`) :
+1. pierre brute, taillée facette par facette au défilement (73 facettes), terminée, puis on y entre ;
+2. pièces en avant (`accueil_pieces` de `maison.json` : slug, titre court, détail) : la photo se
+   retourne facette par facette, la page prend la couleur de la pierre (`accueil_teintes`, sinon `TEINTES`) ;
+3. « Par la couleur » : toutes les pièces en vente disposées comme une pierre taillée, rangées par
+   couleur au toucher (couleurs de `cartes.json`) ;
+4. atelier, portrait, chiffres, bague qui se forme (`#sur-mesure`), étapes, univers, contact.
+
+`src/gem.js` : lancer de rayons WebGL2 sans bibliothèque (réfraction, réflexion totale, dispersion),
+photos des pièces reflétées dans les facettes. La finesse s'ajuste seule à la puissance de l'appareil ;
+trop lent, sans WebGL ou si le visiteur demande moins d'animations, des images fixes prennent le relais
+(`public/img/maison/pierre-taillee.webp`, `bague-sur-mesure.webp`). `?3d` dans l'adresse force la 3D.
 
 ## Paiement et commandes (Cloudflare Pages Functions)
 

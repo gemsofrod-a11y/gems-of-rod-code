@@ -2,14 +2,8 @@
    IDEA a jeweller's velvet display case, real stones laid on bordeaux under warm light
    PICTURE the owner's own photos in gold-edged square frames, the gold monogram as the brand mark
    COLOUR Rubis nuit fixed in both themes: bordeaux ground, old-rose cards, champagne gold, ivory ink
-   TYPE Cormorant Garamond for titles and prices + Jost for text
+   TYPE Geologica (see refonte.css, loaded last and overriding this sheet)
    LAYOUT laptop: text left, staggered photo case right; phone: logo, text, photos, then buttons */
-@font-face{font-family:"Cormorant Garamond";font-weight:500;font-style:normal;font-display:swap;src:url(../fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"Cormorant Garamond";font-weight:600;font-style:normal;font-display:swap;src:url(../fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:"Cormorant Garamond";font-weight:500;font-style:italic;font-display:swap;src:url(../fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2")}
-@font-face{font-family:Jost;font-weight:300;font-display:swap;src:url(../fonts/jost-latin-300-normal.woff2) format("woff2")}
-@font-face{font-family:Jost;font-weight:400;font-display:swap;src:url(../fonts/jost-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(../fonts/jost-latin-500-normal.woff2) format("woff2")}
 :root{color-scheme:dark;--bg:#24080f;--bg2:#1a050b;--card:#3d121d;--card2:#4f1b28;--line:#6e3443;--rose:#e0a9b4;--gold:#d9b673;--gold2:#f1dca6;--ink:#f6ebe2;--mute:#d2b9b6;--serif:"Cormorant Garamond",Garamond,"Times New Roman",serif;--sans:Jost,"Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:80px}

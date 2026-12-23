@@ -54,7 +54,6 @@
   "mediateur_mail": "litiges@cm2c.net",
   "hebergeur": "Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, États-Unis (cloudflare.com)"
  },
- "accueil_ouverture": {"slug": "ametrine-jenny", "photo": 0, "pierre": [322, 167, 505, 290], "phrase": "« Là où l’améthyste rencontre le soleil »"},
  "accueil_pieces": [
   [
    "spinelle-violet-1-355-carat",
@@ -87,34 +86,9 @@
    "0,655 ct · ovale"
   ]
  ],
- "accueil_vitrine": [
-  [
-   "aigue-marine-hilite-cut-2-50-carats",
-   "Aigue-marine Hilite Cut"
-  ],
-  [
-   "zircon-jaune-du-sri-lanka-taille-baguette-0-88-carat",
-   "Zircon jaune, baguette"
-  ],
-  [
-   "amethyste-naturelle-violet-profond-6-carats",
-   "Améthyste violet profond"
-  ],
-  [
-   "grenat-hessonite-naturel-taille-poire-2-64-carats",
-   "Grenat hessonite, poire"
-  ],
-  [
-   "spinelle-rose-0-875-carat",
-   "Spinelle rose"
-  ],
-  [
-   "pendentif-citrine-et-argent-925",
-   "Pendentif citrine"
-  ],
-  [
-   "heliodore-jaune-dor-du-zimbabwe-7-045-carats",
-   "Héliodore du Zimbabwe"
-  ]
- ]
+ "accueil_teintes": {
+  "l-eclat-des-profondeurs-aigue-marine-de-22-48-carats": "#0f4a43",
+  "spinelle-lavande-1-125-carat": "#38305f",
+  "grenat-couleur-changeante-taille-ovale-0-655-carat": "#4d2436"
+ }
 }
