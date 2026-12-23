@@ -1,8 +1,8 @@
 package fr.gemsofrod.encyclopedie.ui.components
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
@@ -10,11 +10,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
@@ -51,7 +56,7 @@ fun FacetZoneMap(
     // étendue de la pierre dans le sens des couleurs, la même que ZoneField
     val extent = remember(shape, zones.layout, zones.angleDeg) { shape.extent(zones) }
 
-    Canvas(
+    Spacer(
         modifier.fillMaxWidth().height(210.dp).pointerInput(stone, side) {
             awaitEachGesture {
                 val down = awaitFirstDown()
@@ -83,60 +88,68 @@ fun FacetZoneMap(
                 }
                 if (!moved && inside) select(now.cuts.count { position(last.position) > it })
             }
-        }
-    ) {
-        val c = center
-        val scale = size.minDimension * FILL / shape.reach
-        val dir = dirOf(zones)
-        val reachPx = extent.toFloat() * scale
-        fun at(v: Offset) = c + v * scale
+        }.drawWithCache {
+            val c = size.center
+            val scale = size.minDimension * FILL / shape.reach
+            val dir = dirOf(zones)
+            val reachPx = extent.toFloat() * scale
+            fun at(v: Offset) = c + v * scale
 
-        // dégradé des zones, avec la vraie largeur de passage
-        val stops = Array(25) { k ->
-            val t = k / 24f
-            val u = if (zones.layout == ZoneLayout.CORE) t.toDouble() else t * 2.0 - 1
-            var color = colors[0].toColor()
-            zones.cuts.forEachIndexed { i, cut -> color = lerp(color, colors[i + 1].toColor(), ((u - cut) / zones.width + 0.5).coerceIn(0.0, 1.0).toFloat()) }
-            t to color
-        }
-        val brush = if (zones.layout == ZoneLayout.CORE) Brush.radialGradient(*stops, center = c, radius = reachPx)
-        else Brush.linearGradient(*stops, start = c - dir * reachPx, end = c + dir * reachPx)
-        // toutes les facettes dans un seul tracé : un dégradé, un trait
-        val outline = Path().apply {
-            shape.faces.forEach { f -> f.forEachIndexed { i, p -> val q = at(p); if (i == 0) moveTo(q.x, q.y) else lineTo(q.x, q.y) }; close() }
-        }
-        drawPath(outline, brush)
-        drawPath(outline, brush, style = Stroke(1.5f))
-        drawPath(outline, Color.Black.copy(alpha = 0.28f), style = Stroke(1.dp.toPx()))
+            // dégradé des zones, avec la vraie largeur de passage
+            val stops = Array(25) { k ->
+                val t = k / 24f
+                val u = if (zones.layout == ZoneLayout.CORE) t.toDouble() else t * 2.0 - 1
+                var color = colors[0].toColor()
+                zones.cuts.forEachIndexed { i, cut -> color = lerp(color, colors[i + 1].toColor(), ((u - cut) / zones.width + 0.5).coerceIn(0.0, 1.0).toFloat()) }
+                t to color
+            }
+            val brush = if (zones.layout == ZoneLayout.CORE) Brush.radialGradient(*stops, center = c, radius = reachPx)
+            else Brush.linearGradient(*stops, start = c - dir * reachPx, end = c + dir * reachPx)
+            // La pierre est peinte par le processeur dans une image, refaite seulement quand les couleurs changent :
+            // rien de lourd n'est laissé à la carte graphique, déjà occupée par la pierre en 3D.
+            // Toutes les facettes dans un seul tracé : un dégradé, un trait
+            val outline = Path().apply {
+                shape.faces.forEach { f -> f.forEachIndexed { i, p -> val q = at(p); if (i == 0) moveTo(q.x, q.y) else lineTo(q.x, q.y) }; close() }
+            }
+            val picture = ImageBitmap(size.width.toInt().coerceAtLeast(1), size.height.toInt().coerceAtLeast(1))
+            CanvasDrawScope().draw(this, layoutDirection, Canvas(picture), size) {
+                drawPath(outline, brush)
+                drawPath(outline, brush, style = Stroke(1.5f))
+                drawPath(outline, Color.Black.copy(alpha = 0.28f), style = Stroke(1.dp.toPx()))
+            }
 
-        // limites à glisser
-        val thick = 2.dp.toPx()
-        zones.cuts.forEach { cut ->
-            if (zones.layout == ZoneLayout.CORE) {
-                drawCircle(Color.Black.copy(alpha = 0.35f), cut.toFloat() * reachPx, c, style = Stroke(thick * 2))
-                drawCircle(Color.White, cut.toFloat() * reachPx, c, style = Stroke(thick))
-                knob(c + Offset(cut.toFloat() * reachPx, 0f), accent)
-            } else {
-                val m = c + dir * (cut.toFloat() * reachPx)
-                val across = Offset(-dir.y, dir.x) * (shape.reach * scale * 0.8f)
-                drawLine(Color.Black.copy(alpha = 0.35f), m - across, m + across, thick * 2, StrokeCap.Round)
-                drawLine(Color.White, m - across, m + across, thick, StrokeCap.Round)
-                knob(m, accent)
+            onDrawBehind {
+                drawImage(picture)
+                // limites à glisser
+                val thick = 2.dp.toPx()
+                zones.cuts.forEach { cut ->
+                    if (zones.layout == ZoneLayout.CORE) {
+                        drawCircle(Color.Black.copy(alpha = 0.35f), cut.toFloat() * reachPx, c, style = Stroke(thick * 2))
+                        drawCircle(Color.White, cut.toFloat() * reachPx, c, style = Stroke(thick))
+                        knob(c + Offset(cut.toFloat() * reachPx, 0f), accent)
+                    } else {
+                        val m = c + dir * (cut.toFloat() * reachPx)
+                        val across = Offset(-dir.y, dir.x) * (shape.reach * scale * 0.8f)
+                        drawLine(Color.Black.copy(alpha = 0.35f), m - across, m + across, thick * 2, StrokeCap.Round)
+                        drawLine(Color.White, m - across, m + across, thick, StrokeCap.Round)
+                        knob(m, accent)
+                    }
+                }
+                // couronne de rotation
+                if (zones.layout == ZoneLayout.BANDS) {
+                    val r = size.minDimension * 0.475f
+                    drawCircle(accent.copy(alpha = 0.35f), r, c, style = Stroke(1.5.dp.toPx()))
+                    knob(c + dir * r, accent)
+                }
+                // la couleur en cours de réglage
+                val edges = listOf(if (zones.layout == ZoneLayout.CORE) 0.0 else -1.0) + zones.cuts + 1.0
+                val mid = (((edges[selected] + edges[selected + 1]) / 2) * reachPx).toFloat()
+                val spot = if (zones.layout == ZoneLayout.CORE) Offset(-mid, 0f).let { if (selected == 0) Offset.Zero else it } else dir * mid
+                drawCircle(Color.Black.copy(alpha = 0.4f), 6.dp.toPx(), c + spot)
+                drawCircle(Color.White, 4.dp.toPx(), c + spot)
             }
         }
-        // couronne de rotation
-        if (zones.layout == ZoneLayout.BANDS) {
-            val r = size.minDimension * 0.475f
-            drawCircle(accent.copy(alpha = 0.35f), r, c, style = Stroke(1.5.dp.toPx()))
-            knob(c + dir * r, accent)
-        }
-        // la couleur en cours de réglage
-        val edges = listOf(if (zones.layout == ZoneLayout.CORE) 0.0 else -1.0) + zones.cuts + 1.0
-        val mid = (((edges[selected] + edges[selected + 1]) / 2) * reachPx).toFloat()
-        val spot = if (zones.layout == ZoneLayout.CORE) Offset(-mid, 0f).let { if (selected == 0) Offset.Zero else it } else dir * mid
-        drawCircle(Color.Black.copy(alpha = 0.4f), 6.dp.toPx(), c + spot)
-        drawCircle(Color.White, 4.dp.toPx(), c + spot)
-    }
+    )
 }
 
 private const val FILL = 0.41f

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       parcours:
-        description: "tout, atelier, couleurs, ou comparer (diamant, amétrine, amétrine sans les services Google)"
+        description: "tout, atelier, couleurs, ou comparer (couleurs et atelier en parallèle)"
         default: tout
   push:
     branches-ignore:
@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        essai: ${{ fromJSON(inputs.parcours == 'comparer' && '["diamant","couleurs","calme"]' || format('["{0}"]', inputs.parcours || 'tout')) }}
+        essai: ${{ fromJSON(inputs.parcours == 'comparer' && '["couleurs","atelier"]' || format('["{0}"]', inputs.parcours || 'tout')) }}
     steps:
       - uses: actions/checkout@v4
 
