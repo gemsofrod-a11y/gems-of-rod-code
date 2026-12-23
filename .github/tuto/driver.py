@@ -187,6 +187,9 @@ class Driver:
             if direction and direction == stuck: continue        # bout du panneau atteint dans ce sens
             if direction: self.scroll(direction)
             ns = nodes if (nodes is not None and k == 0) else self.dump()
+            if direction and region == "panel" and any(re.match(r"^\d+ choix$", n.text or "") for n in ns):
+                # glissé pris pour un toucher par l'émulateur : une liste s'est ouverte, on la referme
+                self.note("  liste ouverte par erreur : refermée"); sh("shell", "input", "keyevent", "4"); time.sleep(2); ns = self.dump()
             now = [(n.text, n.b) for n in ns if n.text and n.cy > PANEL[0]]
             if direction and now and now == sig: stuck = direction
             sig = now
@@ -403,14 +406,14 @@ class Driver:
         sh("shell", "input", "swipe", str(xa), str(y), str(xb), str(y), str(int(dur * 1000)), timeout=30)
         time.sleep(0.5)
         # le début du glissé est « mangé » par Android : on ajuste jusqu'à la valeur annoncée par la voix
-        x, tol = xb, max(0.051, (hi - lo) * 0.004)
+        x, tol = xb, max(0.02, (hi - lo) * 0.0025)
         for _ in range(4):
             n, val, x1, x2, y = self._slider_row(label, n)
             if val is None or abs(val - to) <= tol: break
             sh("shell", "input", "tap", str(x), str(y)); time.sleep(1.2)
             n, val, x1, x2, y = self._slider_row(label, n)
             if val is None or abs(val - to) <= tol: break
-            x = max(EDGE, min(W - EDGE, x + int(round((to - val) / (hi - lo) * (x2 - x1)))))
+            x = max(int(x1), min(int(x2), x + int(round((to - val) / (hi - lo) * (x2 - x1)))))      # un toucher peut aller au bord, pas un glissé
         if val is not None and abs(val - to) > tol: self.note(f"curseur « {label} » : {val} au lieu de {to}")
 
     def _slider_row(self, label, n):
@@ -429,7 +432,11 @@ class Driver:
     def frame(self, view="ISO"):
         """Bijou cadré en grand dès l'ouverture, sans geste montré (l'app publiée avant le 23/12/2026 l'ouvrait petit)."""
         if self.mode != "run": return
-        x, y = FIXED[view]; sh("shell", "input", "tap", str(x), str(y)); time.sleep(1.5)
+        for _ in range(3):              # position lue à l'écran : le bouton « MOUV. » des bijoux qui bougent décale les vues d'un cran
+            n = next((m for m in self.dump() if m.text == view and VIEW[0] < m.cy < VIEW[1]), None)
+            if n: sh("shell", "input", "tap", str(n.cx), str(n.cy)); time.sleep(1.5); return
+            time.sleep(2)
+        self.note(f"vue {view} non recadrée")
 
     def orbit(self, dx, dy, dur=2.5, x=560, y=900):
         """Fait tourner la vue 3D d'un glissé du doigt sur la bague."""
