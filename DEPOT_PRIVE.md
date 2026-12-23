@@ -1,5 +1,9 @@
 # Passer le code en dépôt privé
 
+> **État au 23/12/2026 : `gems-of-rod-code` est de nouveau public** (minutes de compilation
+> épuisées). Pour le rendre privé, seule l'étape 6 est à refaire ; prévoir le budget de
+> compilation décrit plus bas.
+
 Principe : le dépôt actuel est renommé puis rendu privé, et un nouveau petit dépôt
 public reprend le nom `gems-of-rod`. **Toutes les adresses restent les mêmes**
 (politique de confidentialité du Play Store, Budget Clair, Risque Clair,
