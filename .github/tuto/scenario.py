@@ -355,7 +355,7 @@ def oreille(d):
     """Piercings : relier deux bijoux par une chaîne, puis une chaîne à une autre (demande de Sébastien, 23/12/2026)."""
     d.chapter("Piercings · relier avec une chaîne")
     d.say("Dans cette démonstration, je relie deux piercings avec une chaîne, puis j’accroche une deuxième chaîne à la première.")
-    new_project(d, "Oreille et piercings", "Oreille Saphir", "Mme L")
+    quick_project(d, "Oreille et piercings")
     d.say("L’oreille s’ouvre avec quatre bijoux déjà posés. Les points gris sont les trous libres.")
     d.pause(1)
 
@@ -395,8 +395,8 @@ def oreille(d):
     d.say("Deuxième point : le saphir du tragus, de l’autre côté de l’oreille.")
     touch(d, "tragus", "2e point : tragus")
     d.settle(4, 60)
-    d.say("Les deux parties sont reliées. Je fais tourner l’oreille : les chaînes suivent la pesanteur et reposent sur la peau.")
-    d.orbit(260, 0, 3.0); d.orbit(-260, 0, 3.0)
+    d.say("Les deux parties sont reliées. De profil, on voit que les chaînes reposent sur la peau.")
+    d.tap("PROFIL", region="view", scroll=False); d.pause(2.5); d.tap("FACE", region="view", scroll=False); d.pause(2)
 
     d.chapter("5 · Corriger")
     d.say("Je me suis trompé ? La flèche « Annuler », en haut, retire la dernière chaîne…")
@@ -414,14 +414,27 @@ def oreille(d):
 
 # ---------------- Démos courtes, une par catégorie (23/12/2026) ----------------
 
-def demo(d, title, cell, name, intro, steps, turn=300):
+def quick_project(d, cell):
+    """Case de l'accueil, puis « Créer » avec le nom proposé : la saisie est montrée dans les tutoriels complets."""
+    d.say(f"Je touche la case « {cell} », puis « Créer ».")
+    d.tap(cell, scroll=True); d.pause(1); d.tap("Créer", zoom=True)
+    d.settle(8, 120); d.project = cell
+
+
+def views(d):
+    """Vues Face, Profil, Dessus puis ISO : plus sûr qu'une rotation au doigt sur l'émulateur sans carte graphique."""
+    for v in ("FACE", "PROFIL", "DESSUS", "ISO"):
+        d.tap(v, region="view", scroll=False); d.pause(1.8)
+
+
+def demo(d, title, cell, intro, steps):
     """Ouvre la case de l'accueil, enchaîne les gestes (phrase, geste), puis montre le rendu."""
     d.chapter(title); d.say(intro)
-    new_project(d, cell, name, "Mme L")
+    quick_project(d, cell)
     for text, act in steps:
         d.say(text); act(); d.settle(3, 90)
-    d.say("Je fais tourner le bijou pour le contrôler sous tous les angles.")
-    d.orbit(turn, 0, 3.0); d.orbit(-turn, 0, 3.0)
+    d.say("Les boutons Face, Profil et Dessus montrent le bijou sous tous les angles.")
+    views(d)
     d.say("Et voici le rendu réaliste, avec le bouton appareil photo.")
     d.tap_desc("Rendu", label="Rendu"); d.settle(10, 120); d.pause(3)
 
@@ -433,54 +446,54 @@ def _pick(d, row, value): return lambda: (d.tap(row, region="panel"), d.tap(valu
 
 
 def creole(d):
-    demo(d, "Créole", "Créole (boucle)", "Creole Saphir", "Une créole en quelques gestes : le modèle, la taille, puis les pierres.", [
+    demo(d, "Créole", "Créole (boucle)", "Une créole en quelques gestes : le modèle, la taille, puis les pierres.", [
         ("Je pars d’un modèle tout prêt : « Goutte dégradée ».", _p(d, "Goutte dégradée")),
-        ("Je règle le diamètre intérieur à vingt-deux millimètres.", _slide(d, "Diamètre intérieur", 22, 7, 70)),
+        ("J’agrandis le diamètre intérieur à trente millimètres.", _slide(d, "Diamètre intérieur", 30, 7, 70)),
         ("Puis la largeur de la bande.", _slide(d, "Largeur de la bande", 3, 1.2, 14)),
         ("Et je passe à l’étape suivante.", _next(d, "Éléments"))])
 
 
 def pendante(d):
-    demo(d, "Boucles pendantes", "Boucles pendantes", "Pendantes Rubis", "Une boucle pendante se construit étage par étage, chacun articulé sous le précédent.", [
+    demo(d, "Boucles pendantes", "Boucles pendantes", "Une boucle pendante se construit étage par étage, chacun articulé sous le précédent.", [
         ("Je pars du modèle « Trois pierres ».", _p(d, "Trois pierres")),
         ("Je passe à l’étape « Étages ».", _next(d, "Étages")),
         ("Chaque étage a sa pierre. Pour le premier, je choisis un rubis.", _pick(d, "Pierre", "Rubis")),
-        ("J’agrandis cette pierre à six millimètres.", _slide(d, "Largeur de la pierre", 6, 1.5, 25))], turn=220)
+        ("J’agrandis cette pierre à six millimètres.", _slide(d, "Largeur de la pierre", 6, 1.5, 25))])
 
 
 def contour(d):
-    demo(d, "Contour d’oreille", "Contours d’oreille", "Contour Diamant", "Un contour d’oreille suit la courbe du lobe. Je pars d’un modèle, puis je règle la courbe.", [
+    demo(d, "Contour d’oreille", "Contours d’oreille", "Un contour d’oreille suit la courbe du lobe. Je pars d’un modèle, puis je règle la courbe.", [
         ("Je choisis « Grimpeur marquise ».", _p(d, "Grimpeur marquise")),
         ("J’ajoute des pierres : neuf au total.", _slide(d, "Nombre de pierres", 9, 1, 15)),
-        ("Et j’accentue la courbure.", _slide(d, "Courbure", 80, -200, 200))], turn=220)
+        ("Et j’accentue la courbure.", _slide(d, "Courbure", 80, -200, 200))])
 
 
 def puces(d):
-    demo(d, "Puces d’oreilles", "Puces d’oreilles", "Puces Halo", "Une puce d’oreille : la pierre, le serti, puis l’attache.", [
+    demo(d, "Puces d’oreilles", "Puces d’oreilles", "Une puce d’oreille : la pierre, le serti, puis l’attache.", [
         ("Je touche la ligne « Pierre » et je choisis l’émeraude.", _pick(d, "Pierre", "Émeraude")),
         ("Je règle la largeur de la pierre à six millimètres.", _slide(d, "Largeur de la pierre", 6, 2, 14)),
         ("J’ajoute un halo.", _p(d, "1 halo")),
         ("Puis je passe à l’attache.", _next(d, "Attache")),
-        ("Je choisis la dormeuse, qui se referme derrière l’oreille.", _p(d, "Dormeuse"))], turn=260)
+        ("Je choisis la dormeuse, qui se referme derrière l’oreille.", _p(d, "Dormeuse"))])
 
 
 def bracelet(d):
-    demo(d, "Bracelet", "Jonc ou bracelet", "Riviere Saphir", "Un bracelet rivière : je pars d’un modèle et je règle les pierres.", [
+    demo(d, "Bracelet", "Jonc ou bracelet", "Un bracelet rivière : je pars d’un modèle et je règle les pierres.", [
         ("Je choisis « Rivière deux pierres ».", _p(d, "Rivière deux pierres")),
         ("Le diamètre intérieur donne le tour de poignet : cinquante-huit millimètres.", _slide(d, "Diamètre intérieur", 58, 50, 75)),
         ("Le dégradé réduit les pierres vers les bouts : les plus grosses restent au sommet.", _slide(d, "Dégradé vers les bouts", 40, 0, 65))])
 
 
 def pendentif(d):
-    demo(d, "Pendentif", "Pendentif", "Pendentif Tanzanite", "Un pendentif : la pierre, sa taille, puis la bélière où passe la chaîne.", [
+    demo(d, "Pendentif", "Pendentif", "Un pendentif : la pierre, sa taille, puis la bélière où passe la chaîne.", [
         ("Je touche « Pierre » et je choisis la tanzanite.", _pick(d, "Pierre", "Tanzanite")),
         ("Je touche « Taille » et je choisis la poire.", _pick(d, "Taille", "Poire")),
         ("Je passe à l’étape « Bélière ».", _next(d, "Bélière")),
-        ("Je choisis la bélière « Pavée », sertie de diamants.", _p(d, "Pavée"))], turn=260)
+        ("Je choisis la bélière « Pavée », sertie de diamants.", _p(d, "Pavée"))])
 
 
 def chevaliere(d):
-    demo(d, "Chevalière", "Chevalière", "Bague Homme", "Une chevalière : la forme du plateau, le corps, puis la gravure.", [
+    demo(d, "Chevalière", "Chevalière", "Une chevalière : la forme du plateau, le corps, puis le bord perlé.", [
         ("Je choisis un plateau « Coussin ».", _p(d, "Coussin")),
         ("Je touche « Monobloc » : la tête est prise dans la masse.", _p(d, "Monobloc (tête dans la masse)")),
         ("J’élargis le plateau à treize millimètres.", _slide(d, "Largeur du plateau", 13, 7, 18)),
@@ -490,7 +503,7 @@ def chevaliere(d):
 def baguelibre(d):
     def motif():
         d.tap("Ajouter un élément", region="panel", exact=False, zoom=True); d.tap("Feuille")
-    demo(d, "Bague libre", "Création libre", "Bague Feuillage", "La création libre part d’un anneau nu : on ajoute chaque élément soi-même.", [
+    demo(d, "Bague libre", "Création libre", "La création libre part d’un anneau nu : on ajoute chaque élément soi-même.", [
         ("Je passe à l’étape « Éléments ».", _next(d, "Éléments")),
         ("Je touche « Ajouter un élément », puis « Feuille ».", motif),
         ("La feuille est prise par les flèches. Je la fais avancer d’un cran sur l’anneau.", lambda: d.tap_axis("X", +1)),

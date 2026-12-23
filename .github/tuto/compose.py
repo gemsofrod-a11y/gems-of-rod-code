@@ -100,6 +100,15 @@ class TimeMap:
 
 
 # ---------------- images : lecture des tronçons ----------------
+def system_dialog(a):
+    """Fenêtre claire « … ne répond pas » d'Android au milieu de l'écran sombre de l'app (émulateur sans carte
+    graphique) : ces images sont remplacées par la dernière image propre."""
+    h, w = a.shape[:2]
+    mid = a[int(h * .48):int(h * .60):4, int(w * .12):int(w * .88):4].min(axis=2)
+    side = a[int(h * .30):int(h * .70):4, : max(2, int(w * .04))].mean()
+    return (mid > 215).mean() > 0.72 and side < 70
+
+
 class Frames:
     def __init__(self, folder, segments):
         self.folder = folder
@@ -117,7 +126,9 @@ class Frames:
     def _read(self):
         b = self.proc.stdout.read(FW * FH * 3)
         if len(b) < FW * FH * 3: self.done = True; return False
-        self.cur = np.frombuffer(b, np.uint8).reshape(FH, FW, 3); self.last = self.cur; self.i += 1; return True
+        self.cur = np.frombuffer(b, np.uint8).reshape(FH, FW, 3); self.i += 1
+        if not system_dialog(self.cur): self.last = self.cur
+        return True
 
     def get(self, t):
         if not self.segs: return self.last

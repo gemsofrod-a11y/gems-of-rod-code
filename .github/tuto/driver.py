@@ -181,10 +181,15 @@ class Driver:
             ss = [n.desc] if desc else [n.text, n.desc]       # un bouton-icône porte parfois son nom en description
             ok = any((s == text) if exact else (text.lower() in s.lower()) for s in ss if s)
             return ok and n.area > 0 and lo + 10 < n.cy < hi - 10
-        plan = [0] + ([] if not scroll or region not in ("panel", "any") else ([1] * 7 if up else [-1] * 4 + [1] * 9))
+        plan = [0] + ([] if not scroll or region not in ("panel", "any") else ([1] * 14 if up else [-1] * 12 + [1] * 16))
+        sig = None; stuck = 0
         for k, direction in enumerate(plan):
+            if direction and direction == stuck: continue        # bout du panneau atteint dans ce sens
             if direction: self.scroll(direction)
             ns = nodes if (nodes is not None and k == 0) else self.dump()
+            now = [(n.text, n.b) for n in ns if n.text and n.cy > PANEL[0]]
+            if direction and now and now == sig: stuck = direction
+            sig = now
             for _ in range(3):                     # écran illisible un instant (3D en calcul) : relire avant de conclure
                 if ns: break
                 time.sleep(2); ns = self.dump()
@@ -384,18 +389,7 @@ class Driver:
         if self.mode != "run": return
         n = self.find(label, region="panel")
         if not n: return
-        ns = self.dump()
-        n = next((m for m in ns if m.text == label and PANEL[0] < m.cy < PANEL[1]), n)
-        # valeur affichée à droite du libellé (« 6,50 »)
-        val = None
-        for m in ns:
-            if m.b[0] > 600 and abs(m.cy - n.cy) < 40 and re.match(r"^[-+]?\d[\d\s  ]*([.,]\d+)?$", m.text):
-                val = float(re.sub(r"[\s  ]", "", m.text).replace(",", ".")); break
-        bars = [m for m in ns if "SeekBar" in m.cls and m.b[1] >= n.b[1] - 5 and m.b[1] < n.b[3] + 140]
-        if bars:
-            bar = min(bars, key=lambda m: m.b[1]); x1, x2, y = bar.b[0] + 26, bar.b[2] - 26, bar.cy
-        else:
-            x1, x2, y = 74, 1006, n.b[3] + 48
+        n, val, x1, x2, y = self._slider_row(label, n)
         if y > PANEL[1] - 20:           # curseur sous le bord : on fait défiler un peu
             self.scroll(-1); return self.slider(label, to, lo, hi, dur, zoom)
         f0 = 0.5 if val is None else (val - lo) / (hi - lo)
@@ -408,6 +402,29 @@ class Driver:
         self.ev("swipe", kind="slider", x1=xa, y1=y, x2=xb, y2=y, dur=dur)
         sh("shell", "input", "swipe", str(xa), str(y), str(xb), str(y), str(int(dur * 1000)), timeout=30)
         time.sleep(0.5)
+        # le début du glissé est « mangé » par Android : on ajuste jusqu'à la valeur annoncée par la voix
+        x, tol = xb, max(0.051, (hi - lo) * 0.004)
+        for _ in range(4):
+            n, val, x1, x2, y = self._slider_row(label, n)
+            if val is None or abs(val - to) <= tol: break
+            sh("shell", "input", "tap", str(x), str(y)); time.sleep(1.2)
+            n, val, x1, x2, y = self._slider_row(label, n)
+            if val is None or abs(val - to) <= tol: break
+            x = max(EDGE, min(W - EDGE, x + int(round((to - val) / (hi - lo) * (x2 - x1)))))
+        if val is not None and abs(val - to) > tol: self.note(f"curseur « {label} » : {val} au lieu de {to}")
+
+    def _slider_row(self, label, n):
+        """Libellé, valeur affichée et étendue du curseur, relus à l'écran."""
+        ns = self.dump()
+        n = next((m for m in ns if m.text == label and PANEL[0] < m.cy < PANEL[1]), n)
+        val = None                      # valeur affichée à droite du libellé (« 6,50 »)
+        for m in ns:
+            if m.b[0] > 600 and abs(m.cy - n.cy) < 40 and re.match(r"^[-+−]?\d[\d\s]*([.,]\d+)?$", m.text):
+                val = float(re.sub(r"\s", "", m.text).replace(",", ".").replace("−", "-")); break
+        bars = [m for m in ns if "SeekBar" in m.cls and m.b[1] >= n.b[1] - 5 and m.b[1] < n.b[3] + 140]
+        if bars:
+            bar = min(bars, key=lambda m: m.b[1]); return n, val, bar.b[0] + 26, bar.b[2] - 26, bar.cy
+        return n, val, 74, 1006, n.b[3] + 48
 
     def orbit(self, dx, dy, dur=2.5, x=560, y=900):
         """Fait tourner la vue 3D d'un glissé du doigt sur la bague."""
@@ -474,7 +491,12 @@ class Driver:
         # Les services Google de l'émulateur se figent au démarrage ; Android les tue et ferme avec eux les apps qui
         # s'en servent (polices), dont Studio CAO en plein tournage (23/12/2026) : coupés avant de filmer.
         sh("shell", "pm", "disable-user", "--user", "0", "com.google.android.gms")
+        sh("shell", "settings", "put", "global", "heads_up_notifications_enabled", "0")
+        sh("shell", "cmd", "notification", "set_dnd", "none")
         self._calm()
+        sh("shell", "settings", "put", "global", "sysui_demo_allowed", "1")          # barre d'état propre, sans icônes d'alerte
+        sh("shell", "am", "broadcast", "-a", "com.android.systemui.demo", "-e", "command", "enter")
+        sh("shell", "am", "broadcast", "-a", "com.android.systemui.demo", "-e", "command", "notifications", "-e", "visible", "false")
         sh("shell", "pm", "clear", PKG)                     # pas de projets d'un tournage précédent
         sh("shell", "settings", "put", "system", "screen_off_timeout", "1800000")
         sh("shell", "settings", "put", "secure", "show_ime_with_hard_keyboard", "1")
