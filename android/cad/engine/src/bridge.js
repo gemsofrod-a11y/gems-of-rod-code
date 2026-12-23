@@ -42,7 +42,7 @@ function ensureView() {
     camera = new THREE.PerspectiveCamera(32, w / h, 1, 500); camera.position.set(42, 26, 32);
     controls = new OrbitControls(camera, el); controls.target.set(0, 3, 0); controls.enableDamping = true; controls.minDistance = 12; controls.maxDistance = 140;
     controls.addEventListener('change', () => { dirty = true; if (touching) orbiting = true; });
-    controls.addEventListener('start', () => { touching = true; });   // un simple toucher ne change plus la définition : surface réallouée deux fois pour rien
+    controls.addEventListener('start', () => { touching = true; preset0 = null; });   // un simple toucher ne change plus la définition : surface réallouée deux fois pour rien
     controls.addEventListener('end', () => { touching = false; if (orbiting) { orbiting = false; busy(); } });
     installPointer(el);
   }
@@ -118,6 +118,7 @@ function rebuild({ check = true } = {}) {
 // ---------- Pesanteur et mouvement (22/12/2026, demande de Sébastien) ----------
 // Tourner la vue, c'est tourner la tête : ce qui pend prend du retard, balance et se calme (physics.js). Rien n'est redessiné
 // une fois immobile. Coupé sur les rendus logiciels (émulateur des captures), sauf vidéo de démonstration (__motion).
+let preset0 = null;                                   // dernière vue cadrée (ISO, Face…), tant que l'utilisateur n'a pas bougé la caméra
 let pull = null, camDir = null, camW = null, tickAt = 0, slow = 16, tilt = 0;
 const moving = () => !!(ring && ring.world && !ring.world.empty && view.motion !== false && (!globalThis.__softGL || globalThis.__motion));
 /** Exécute fn sur le bijou au repos (contrôles, cotes), puis rend la main au mouvement. */
@@ -226,7 +227,8 @@ function frame() {
   if (!dirty) return;
   const [w, h] = size(), full = Math.min(2, window.devicePixelRatio || 1), pr = low ? Math.min(full, 1) : full;
   const fresh = pr !== curPR || w !== curW || h !== curH;
-  if (fresh) { v.r.setPixelRatio(pr); v.r.setSize(w, h, false); curPR = pr; curW = w; curH = h; camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  const resized = w !== curW || h !== curH;          // vue mise en place, panneau ouvert, clavier : le bijou est recadré (23/12/2026)
+  if (fresh) { v.r.setPixelRatio(pr); v.r.setSize(w, h, false); curPR = pr; curW = w; curH = h; camera.aspect = w / h; camera.updateProjectionMatrix(); if (resized && preset0) { window.cad.camera(preset0); dirty = true; } }
   applyAmbiance(view.ambiance);
   if (!orbiting || ran) v.r.shadowMap.needsUpdate = true;   // on tourne seulement la vue : les ombres n'ont pas bougé
   paint(v.r, v.scene, camera, fresh || !(low || (moving() && ring.world.awake))); dirty = false; renderedLow = low;
@@ -632,11 +634,13 @@ window.cad = {
   setView(json) { if (pendingLoad) flushLoad(); const was = view; view = { ...view, ...JSON.parse(json) }; if (ring && !onlyView(cfg, was, view)) { rebuild({ check: false }); } },
   camera(preset) {
     if (pendingLoad) flushLoad();
-    // Direction de la vue, puis cadrage sur ce qui est réellement construit (à l'étape Chaton, la tête seule).
+    // Direction de la vue, puis cadrage sur ce qui est réellement construit (à l'étape Chaton, la tête seule),
+    // aux dimensions réelles de la vue : avec celles d'avant la mise en page, le bijou restait tout petit.
+    preset0 = preset; const [vw, vh] = size(), asp = vw / vh;
     const D = { iso: [42, 26, 32], face: [0, 4, 62], profil: [62, 4, 0], dessus: [0, 64, 0.01], tete: [16, 20, 18], dos: [0, 4, -62], ...(flatJewel() ? { iso: [17, 46, 24], face: [0, 64, 0.01], dessus: [0, 6, -62], profil: [62, 4, 0.01], dos: [0, -64, 0.01] } : {}) }[preset] || [42, 26, 32];   // bijou qui pend : toujours présenté de face, jamais couché
     const box = still(jewelBox), c = box.getCenter(new THREE.Vector3());   // cadré sur le bijou d'aplomb, même s'il balance encore
     const r = Math.max(2, box.getSize(new THREE.Vector3()).length() / 2);
-    const half = Math.min(camera.fov, 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * (camera.aspect > 0 ? camera.aspect : 0.6)) * 180 / Math.PI) * Math.PI / 360;
+    const half = Math.min(camera.fov, 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * asp) * 180 / Math.PI) * Math.PI / 360;
     const d = Math.min(controls.maxDistance, Math.max(controls.minDistance, (cfg.jewel === 'jonc' ? 1.34 : 1.15) * r / Math.sin(half)));   // bracelet : le centre reste sous le bandeau « pièces reliées »
     if (cfg.jewel === 'jonc') c.y += 0.08 * r;
     camera.position.copy(c).add(new THREE.Vector3(...D).normalize().multiplyScalar(d));
@@ -659,7 +663,7 @@ window.cad = {
   world() { return ring && ring.world; },
   // cadrer une seule pièce (tag ou préfixe de tag), vue de face
   focus(tag) {
-    if (pendingLoad) flushLoad(); if (!ring) return;
+    if (pendingLoad) flushLoad(); if (!ring) return; preset0 = null;
     const b = new THREE.Box3(); ring.group.updateMatrixWorld(true);
     ring.parts.filter(p => p.tag === tag || p.tag.startsWith(tag + ':')).forEach(p => b.expandByObject(p.mesh));
     if (b.isEmpty()) return;
