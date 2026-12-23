@@ -247,6 +247,18 @@ function installPointer(el) {
   let down = null, drag = null;
   const at = e => { const r = el.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera); };
   const screenOf = (p, r) => { const q = p.clone().project(camera); return new THREE.Vector2((q.x + 1) / 2 * r.width + r.left, (1 - q.y) / 2 * r.height + r.top); };
+  // Oreille (23/12/2026) : un doigt est bien plus large qu'une chaîne de 1 mm — à côté, le bijou ou la chaîne visible le plus
+  // proche dans un rayon de 20 points d'écran est proposé à l'app (`near`), qui s'en sert pour choisir ou accrocher une chaîne.
+  const nearPart = (e, bust) => {
+    const list = ring.parts.filter(p => /^(trou|chaine):/.test(p.tag)), meshes = list.map(p => p.mesh);
+    for (const r of [5, 10, 15, 20]) for (let k = 0; k < 12; k++) {
+      const a = k * Math.PI / 6; at({ clientX: e.clientX + r * Math.cos(a), clientY: e.clientY + r * Math.sin(a) });
+      const h = ray.intersectObjects(meshes, false)[0]; if (!h) continue;
+      const skin = bust && ray.intersectObject(bust, false)[0]; if (skin && skin.distance < h.distance) continue;   // caché derrière l'oreille
+      const p = list.find(q => q.mesh === h.object); return { tag: p.tag, name: p.name, anchor: ring.anchorAt(h.point.toArray(), p.tag) };
+    }
+    return null;
+  };
   // Mode Dessin sur la bague (01/12/2026) : un trait commencé sur le métal suit la surface, le métal apparaît au lâcher
   let pen = null;
   const metalHit = e => { at(e); const h = ray.intersectObjects(ring.parts.filter(p => p.kind === 'metal').map(p => p.mesh), false)[0]; if (!h) return null;
@@ -343,7 +355,8 @@ function installPointer(el) {
     if (hit && moving()) ring.world.poke(ring.worldGroup ? ring.worldGroup.worldToLocal(hit.point.clone()) : hit.point, toLocal(ray.ray.direction).multiplyScalar(-0.3).add(new THREE.Vector3(0.9, 0.1, 0)), 120);   // une pichenette
     // collier : point d'accroche le plus proche du toucher (rang, pont ou bout d'une chaîne droite) — sert à tendre un pont
     const anchor = hit && ring.anchorAt ? ring.anchorAt(hit.point.toArray(), part ? part.tag : '') : null;
-    send('onPick', part ? { tag: part.tag, name: part.name, anchor } : { tag: '', name: '', anchor });
+    const near = ring.ear && (!part || part.tag.startsWith('libre:')) ? nearPart(e, bust) : null;
+    send('onPick', { tag: part ? part.tag : '', name: part ? part.name : '', anchor, ...(near ? { near } : {}) });
   });
 }
 

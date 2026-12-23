@@ -1,8 +1,8 @@
 name: Studio CAO — tutoriel filmé
 
-# Tutoriels vidéo de Studio CAO (bague, collier), tournés dans l'app réelle : l'APK publiée
+# Tutoriels vidéo de Studio CAO (bague, collier, oreille : relier des piercings par une chaîne), tournés dans l'app réelle : l'APK publiée
 # (release cad-latest) est installée dans un émulateur, pilotée par de vrais touchers
-# (.github/tuto/scenario.py), filmée, puis montée avec curseur, clics, encadrés, zooms,
+# (.github/tuto/scenario.py), filmée, puis montée avec un doigt, clics, encadrés, zooms,
 # sous-titres et voix française (Piper, hors ligne). Vidéos publiées dans la release cad-tuto :
 # https://github.com/gemsofrod-a11y/gems-of-rod/releases/download/cad-tuto/tuto-bague.mp4
 # https://github.com/gemsofrod-a11y/gems-of-rod/releases/download/cad-tuto/tuto-collier.mp4

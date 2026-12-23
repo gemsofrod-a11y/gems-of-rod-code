@@ -72,7 +72,8 @@ data class NeckInfo(val lines: List<Triple<String, String, String>>, val lengths
 
 /** Un déplacement au gizmo : décalage X/Y/Z (mm) et, pour ce qui tourne, rotation X/Y/Z (degrés). */
 /** Pièce touchée ; anchor (collier) : point d'accroche le plus proche — { row, s }, { item } (bout d'une chaîne droite) ou { on, t } (point d'un pont). */
-data class Pick(val tag: String, val name: String, val anchor: JSONObject? = null)
+/** `near` : à côté du doigt, le bijou ou la chaîne le plus proche (oreille) — {tag, name, anchor}. */
+data class Pick(val tag: String, val name: String, val anchor: JSONObject? = null, val near: JSONObject? = null)
 data class Move(val path: String, val off: List<Double>, val rot: List<Double>?, val final: Boolean, val neck: JSONObject? = null)
 
 data class Report(
@@ -112,7 +113,7 @@ sealed class EngineFile {
 class EngineBridge(private val engine: Engine) {
     @JavascriptInterface fun onReady(json: String) = engine.post { engine.ready.value = true; engine.flush() }
     @JavascriptInterface fun onState(json: String) = engine.post { engine.state.value = parseState(JSONObject(json)) }
-    @JavascriptInterface fun onPick(json: String) = engine.post { JSONObject(json).let { engine.picks.tryEmit(Pick(it.optString("tag"), it.optString("name"), it.optJSONObject("anchor"))) } }
+    @JavascriptInterface fun onPick(json: String) = engine.post { JSONObject(json).let { engine.picks.tryEmit(Pick(it.optString("tag"), it.optString("name"), it.optJSONObject("anchor"), it.optJSONObject("near"))) } }
     @JavascriptInterface fun onStroke(json: String) = engine.post { engine.strokes.tryEmit(JSONObject(json)) }
     @JavascriptInterface fun onMove(json: String) = engine.post { JSONObject(json).let { o ->
         fun vec(k: String) = o.optJSONArray(k)?.let { a -> listOf(a.getDouble(0), a.getDouble(1), a.getDouble(2)) }

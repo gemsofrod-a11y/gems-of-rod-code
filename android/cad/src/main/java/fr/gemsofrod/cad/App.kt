@@ -168,7 +168,7 @@ fun StudioCaoApp(engine: Engine, store: ProjectStore, catalog: Catalog, demo: St
         engine.load(mm.ring, if (screen == "atelier" || screen == "pick") mm.stage else 3, mm.view())
         delay(400); persist()
     }
-    LaunchedEffect(engine) { engine.picks.collectLatest { p -> editor?.pick(p.tag, p.name, p.anchor) } }
+    LaunchedEffect(engine) { engine.picks.collectLatest { p -> editor?.pick(p.tag, p.name, p.anchor, p.near) } }
     LaunchedEffect(engine) {
         engine.strokes.collect { o ->
             val mm = editor ?: return@collect

@@ -133,8 +133,10 @@ class EditorModel(start: Project) {
      * Oreille : toucher un bijou ouvre ses réglages (étape Bijoux) ; toucher un trou libre (point gris) y pose un bijou ;
      * toucher la peau près d'un trou percé choisit ce trou.
      */
-    private fun pickEar(tag: String, anchor: org.json.JSONObject?) {
-        if (earChainPick > 0) { onEarChainPoint(anchor); return }
+    private fun pickEar(exact: String, anchor: org.json.JSONObject?, near: org.json.JSONObject? = null) {
+        // le doigt est tombé juste à côté d'une chaîne ou d'un bijou : c'est lui qu'on voulait
+        val tag = exact.ifEmpty { if (earPierce) "" else near?.optString("tag") ?: "" }
+        if (earChainPick > 0) { onEarChainPoint(anchor, near); return }
         // « Percer ici » : un trou à soi là où l'on touche la peau, avec une puce pour commencer
         if (earPierce) {
             val pt = anchor?.optJSONArray("pt") ?: return
@@ -184,7 +186,7 @@ class EditorModel(start: Project) {
     private var earChainAPt: org.json.JSONArray? = null
     var earChainFor by mutableIntStateOf(-1)
     fun startEarChain(forChain: Int = -1) { earChainPick = 1; earChainA = null; earChainAPt = null; earChainFor = forChain; earPierce = false; tool = "choisir" }
-    fun cancelEarChain() { earChainPick = 0; earChainA = null; earChainAPt = null; earChainFor = -1 }
+    fun cancelEarChain() { if (earChainPick == 2) selectTags = emptyList(); earChainPick = 0; earChainA = null; earChainAPt = null; earChainFor = -1 }
     private fun earEnd(a: org.json.JSONObject?): org.json.JSONObject? = when {
         a == null -> null
         a.has("chain") -> org.json.JSONObject().put("chain", a.getInt("chain")).put("t", a.optDouble("t", 0.5))
@@ -192,9 +194,16 @@ class EditorModel(start: Project) {
         a.has("hole") && ring.earHoles().any { it.optString("at") == a.getString("hole") } -> org.json.JSONObject().put("hole", a.getString("hole"))
         else -> null
     }
-    private fun onEarChainPoint(anchor: org.json.JSONObject?) {
-        val e = earEnd(anchor)
-        if (earChainPick == 1) { if (e == null) return; earChainA = e; earChainAPt = anchor?.optJSONArray("pt"); earChainPick = 2; return }
+    private fun onEarChainPoint(anchor: org.json.JSONObject?, near: org.json.JSONObject? = null) {
+        val close = earEnd(near?.optJSONObject("anchor"))?.takeIf { it.toString() != earChainA?.toString() }
+        val e = close ?: earEnd(anchor)
+        if (earChainPick == 1) {
+            if (e == null) return
+            earChainA = e; earChainAPt = (if (close != null) near?.optJSONObject("anchor") else anchor)?.optJSONArray("pt"); earChainPick = 2
+            // le départ choisi passe en bleu : on voit d'où part la chaîne avant de toucher l'arrivée
+            selectTags = listOf(if (e.has("chain")) "chaine:${e.getInt("chain")}" else "trou:${e.getString("hole")}" + if (e.has("el")) ":e${e.getInt("el")}" else "")
+            return
+        }
         val a = earChainA ?: return; val chains = ring.earChains()
         // une chaîne ne s'accroche qu'à une chaîne déjà posée avant elle
         val idx = if (earChainFor in chains.indices) earChainFor else chains.size
@@ -263,9 +272,9 @@ class EditorModel(start: Project) {
      * le rail bas, la pierre, une branche du corps, une pierre de pavé, un motif… (demande de Sébastien :
      * pas tout le chaton). « Tout le chaton » élargit ensuite la sélection si besoin (widen).
      */
-    fun pick(tag: String, name: String, anchor: org.json.JSONObject? = null) {
+    fun pick(tag: String, name: String, anchor: org.json.JSONObject? = null, near: org.json.JSONObject? = null) {
         if (ring.jewel == "collier") { if (pontPick > 0) onPontPoint(anchor) else pickNecklace(tag, name); return }
-        if (ring.jewel == "oreille") { pickEar(tag, anchor); return }
+        if (ring.jewel == "oreille") { pickEar(tag, anchor, near); return }
         selTag = tag; prong = null
         if (tag.isEmpty()) { selectTags = emptyList(); selectName = ""; moveTarget = null; return }
         selectTags = listOf(tag)

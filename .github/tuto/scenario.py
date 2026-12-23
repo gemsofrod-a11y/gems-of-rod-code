@@ -342,6 +342,76 @@ def collier(d):
     d.orbit(-450, 0, 5.0)
 
 
+# Points à toucher sur l'oreille (écran 1080 × 2400, vue d'ouverture), mesurés dans le moteur 3D à la taille de la vue
+EAR = {"2e trou": (556, 1238), "hélix": (726, 672), "tragus": (358, 980), "chaîne": (700, 900)}
+
+
+def touch(d, what, label):
+    """Toucher un bijou ou une chaîne dans la vue 3D, encadré et agrandi."""
+    x, y = EAR[what]; d.tap_xy(x, y, label=label, zoom=True, box=(x - 52, y - 52, x + 52, y + 52))
+
+
+def oreille(d):
+    """Piercings : relier deux bijoux par une chaîne, puis une chaîne à une autre (demande de Sébastien, 23/12/2026)."""
+    d.chapter("Piercings · relier avec une chaîne")
+    d.say("Dans cette démonstration, je relie deux piercings avec une chaîne, puis j’accroche une deuxième chaîne à la première.")
+    new_project(d, "Oreille et piercings", "Oreille Saphir", "Mme L")
+    d.say("L’oreille s’ouvre avec quatre bijoux déjà posés. Les points gris sont les trous libres.")
+    d.pause(1)
+
+    d.chapter("1 · Ouvrir l’onglet Chaînes")
+    d.say("Je passe à l’étape deux, « Bijoux ».")
+    d.tap("Suivant : Bijoux", zoom=True)
+    d.settle(3, 60)
+    d.say("Je touche l’onglet « Chaînes ».")
+    d.tap("Chaînes (0)", region="panel", zoom=True)
+
+    d.chapter("2 · Relier deux bijoux")
+    d.say("Puis « plus Chaîne, touchez deux points ». L’application attend maintenant deux touchers sur l’oreille.")
+    d.tap("+ Chaîne : touchez deux points", region="panel", zoom=True)
+    d.say("Premier point : je touche le bijou d’où part la chaîne, ici le deuxième trou du lobe.")
+    touch(d, "2e trou", "1er point : départ"); d.pause(1.5)
+    d.say("Deuxième point : je touche le bijou où elle arrive, le grimpeur de l’hélix.")
+    touch(d, "hélix", "2e point : arrivée")
+    d.settle(4, 60)
+    d.say("La chaîne se tend entre les deux bijoux. Les anneaux d’accroche s’ajoutent tout seuls, et ses réglages s’ouvrent en bas.")
+    d.pause(2)
+
+    d.chapter("3 · Régler la chaîne")
+    d.say("Le creux règle le tombé : plus il est grand, plus la chaîne pend.")
+    d.slider("Creux de la chaîne", 10, 0, 25, dur=3.0)
+    d.settle(3, 60)
+    d.say("Plus bas, j’accroche une médaille au milieu de la chaîne.")
+    d.tap("+ Médaille", region="panel", zoom=True)
+    d.settle(4, 60)
+
+    d.chapter("4 · Relier une chaîne à une autre")
+    d.say("Une chaîne peut aussi partir d’une autre chaîne. Je retouche l’onglet « Chaînes » pour revenir à la liste.")
+    d.tap("Chaînes (1)", region="panel", zoom=True, up=True)
+    d.say("Je touche de nouveau « plus Chaîne, touchez deux points ».")
+    d.tap("+ Chaîne : touchez deux points", region="panel", zoom=True)
+    d.say("Premier point : cette fois, je touche la chaîne elle-même.")
+    touch(d, "chaîne", "1er point : la chaîne"); d.pause(1.5)
+    d.say("Deuxième point : le saphir du tragus, de l’autre côté de l’oreille.")
+    touch(d, "tragus", "2e point : tragus")
+    d.settle(4, 60)
+    d.say("Les deux parties sont reliées. Je fais tourner l’oreille : les chaînes suivent la pesanteur et reposent sur la peau.")
+    d.orbit(260, 0, 3.0); d.orbit(-260, 0, 3.0)
+
+    d.chapter("5 · Corriger")
+    d.say("Je me suis trompé ? La flèche « Annuler », en haut, retire la dernière chaîne…")
+    d.tap_desc("Annuler", label="Annuler"); d.settle(3, 45)
+    d.say("… et « Rétablir » la remet.")
+    d.tap_desc("Rétablir", label="Rétablir"); d.settle(3, 45)
+
+    d.chapter("Rendu")
+    d.say("Pour finir, le bouton appareil photo montre le rendu réaliste.")
+    d.tap_desc("Rendu", label="Rendu")
+    d.settle(10, 120); d.pause(3)
+    d.say("À retenir : onglet « Chaînes », « plus Chaîne », puis le bijou de départ et le bijou d’arrivée.")
+    d.pause(2)
+
+
 def diag(d):
     """Essai court : collier jusqu'au choix de la pierre du pendentif, puis la taille, la largeur et la monture."""
     new_project(d, "Collier libre", "Essai", "")
