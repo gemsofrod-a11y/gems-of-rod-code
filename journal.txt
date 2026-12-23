@@ -1,0 +1,2 @@
+12-23 06:04:01.094   523  1938 I ActivityManager: Process com.android.settings (pid 1081) has died: cch+5 TRNB
+12-23 06:05:08.155   523  1871 I am_kill : [0,4316,fr.gemsofrod.encyclopedie,0,stop fr.gemsofrod.encyclopedie due to from pid 5655]
