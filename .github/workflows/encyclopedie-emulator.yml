@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        essai: ${{ fromJSON(inputs.parcours == 'comparer' && '["couleurs","atelier"]' || format('["{0}"]', inputs.parcours || 'tout')) }}
+        essai: ${{ fromJSON(inputs.parcours == 'comparer' && '["cristaux-tel","cristaux-sansfinition","cristaux-anciensudio","cristaux-aucun","cristaux-troiscouleurs","cristaux-v1011"]' || format('["{0}"]', inputs.parcours || 'tout')) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -49,6 +49,9 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: "platform-tools"
+
+      - name: Variante
+        run: python3 .github/scripts/essai.py ${{ matrix.essai }}
 
       - name: Compiler l'app
         working-directory: android
@@ -94,7 +97,7 @@ jobs:
           find /tmp/android-runner -name "*.dmp" -o -name "*.log" 2>/dev/null | head
 
       - name: Publier (branche encyclopedie-emulator)
-        if: always()
+        if: ${{ always() && !startsWith(matrix.essai, 'cristaux-') }}
         env:
           BRANCHE: encyclopedie-emulator${{ inputs.parcours == 'comparer' && format('-{0}', matrix.essai) || '' }}
         run: |

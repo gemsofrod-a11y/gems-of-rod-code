@@ -4,7 +4,7 @@
 # jamais « au repos » : uiautomator n'y lit rien, on y touche des positions.
 # Usage : encyclopedie-screens.sh <apk> <dossier> [tout|atelier|couleurs|diamant|calme|articles]
 set -u
-APK=$1; OUT=$2; PARCOURS=${3:-tout}; PKG=fr.gemsofrod.encyclopedie
+APK=$1; OUT=$2; PARCOURS=${3:-tout}; case $PARCOURS in cristaux-*) PARCOURS=cristaux;; esac; PKG=fr.gemsofrod.encyclopedie
 # un simulateur qui ne répond plus ne doit pas bloquer jusqu'à la fin du temps imparti
 adb() { timeout 150 "$(which adb)" "$@"; }
 mkdir -p "$OUT"
@@ -129,6 +129,14 @@ tap_text "Partager ma carte" || { adb shell input swipe 360 1267 360 467 500; sl
 sleep 4; shot 19_partage; adb shell input keyevent BACK; sleep 1; adb shell input keyevent BACK; sleep 1
 launch; sleep 6; touch_at 360 340; sleep 4; touch_at 587 141; sleep 1; adb shell input keyevent BACK; sleep 2
 rec_start v9_ecrin 5; touch_at 503 141; rec_stop; shot 20_ecrin
+fi
+
+if [ "$PARCOURS" = cristaux ]; then
+  cherche() { for i in 1 2 3 4 5 6 7 8 9; do tap_text "$1" && return; adb shell input swipe 360 1267 360 867 500; sleep 1; done; }
+  launch; sleep 12; cherche "Gemmologie"; sleep 5; cherche "Systèmes cristallins"; sleep 4; shot 43_a
+  adb shell input swipe 360 1200 360 700 700; rec_start v21_article_cristaux 14; rec_stop; shot 43_cristaux
+  for i in 1 2 3; do adb shell input swipe 360 1300 360 500 600; sleep 5; shot 44_cristaux_$i; done
+  adb shell pidof $PKG && echo "VARIANTE RÉUSSIE"; exit 0
 fi
 
 # articles : chaque animation joue, se glisse au doigt, se met en pause et change d'étape
