@@ -2,7 +2,7 @@
 # Fait tourner l'encyclopédie dans l'émulateur : captures de chaque étape et
 # vidéos des animations 3D. Les écrans où une pierre tourne sans fin ne sont
 # jamais « au repos » : uiautomator n'y lit rien, on y touche des positions.
-# Usage : encyclopedie-screens.sh <apk> <dossier> [tout|atelier|couleurs|diamant|calme]
+# Usage : encyclopedie-screens.sh <apk> <dossier> [tout|atelier|couleurs|diamant|calme|articles]
 set -u
 APK=$1; OUT=$2; PARCOURS=${3:-tout}; PKG=fr.gemsofrod.encyclopedie
 # un simulateur qui ne répond plus ne doit pas bloquer jusqu'à la fin du temps imparti
@@ -131,6 +131,25 @@ launch; sleep 6; touch_at 360 340; sleep 4; touch_at 587 141; sleep 1; adb shell
 rec_start v9_ecrin 5; touch_at 503 141; rec_stop; shot 20_ecrin
 fi
 
+# articles : chaque animation joue, se glisse au doigt, se met en pause et change d'étape
+if [ "$PARCOURS" = articles ]; then
+  cherche() { for i in 1 2 3 4 5 6 7 8 9; do tap_text "$1" && return; adb shell input swipe 360 1267 360 867 500; sleep 1; done; }
+  vivante() { adb shell pidof $PKG >/dev/null || { echo "ATTENTION : app fermée après $1"; exit 1; }; }
+  launch; sleep 7; cherche "Gemmologie"; sleep 3; cherche "Roches mères"; sleep 4
+  adb shell input swipe 360 1200 360 560 700; sleep 1
+  rec_start v20_article_roches 18; rec_stop; shot 40_roches
+  adb shell input swipe 120 620 600 620 1200; sleep 1; shot 41_roches_glissees; vivante "le glissement"
+  for i in 1 2 3; do adb shell input swipe 360 1300 360 500 700; sleep 6; shot 42_roches_$i; done; vivante "les roches"
+  adb shell input keyevent BACK; sleep 2; cherche "Systèmes cristallins"; sleep 4
+  adb shell input swipe 360 1200 360 700 700; rec_start v21_article_cristaux 14; rec_stop; shot 43_cristaux
+  for i in 1 2 3; do adb shell input swipe 360 1300 360 500 600; sleep 5; shot 44_cristaux_$i; done; vivante "les cristaux"
+  launch; sleep 7; cherche "Coquillages"; sleep 4; cherche "Classification"; sleep 4
+  for i in 1 2 3; do adb shell input swipe 360 1300 360 600 600; sleep 9; shot 45_coquillages_$i; done; vivante "les coquillages"
+  launch; sleep 7; cherche "Fossiles"; sleep 4; cherche "Classification"; sleep 4
+  for i in 1 2 3 4 5; do adb shell input swipe 360 1300 360 500 600; sleep 7; shot 46_fossiles_$i; done; vivante "les fossiles"
+fi
+
+if [ "$PARCOURS" != articles ]; then
 if [ "$PARCOURS" = tout ] || [ "$PARCOURS" = atelier ]; then
 # Lapidaire → machine à facetter, puis angles, ASET et brut (WebGL dans l'émulateur)
 launch; sleep 6
@@ -181,6 +200,8 @@ adb shell input swipe 360 1000 420 1000 400; sleep 2; shot 35_couleur_choisie
 for i in 1 2 3; do adb shell input swipe 360 900 360 1350 400; adb shell input swipe 360 1350 360 900 400; done; sleep 3; shot 36_apres_defilements
 adb shell pidof $PKG >/dev/null && echo "app toujours ouverte" || echo "ATTENTION : app fermée après la palette"
 adb shell input keyevent BACK; sleep 2; adb shell input keyevent BACK; sleep 2
+
+fi # fin des parcours autres que les articles
 
 # textes agrandis dans les réglages du téléphone : aucun nom ne doit être coupé
 adb shell settings put system font_scale 1.3; sleep 1; launch; sleep 6; shot 12_grands_textes

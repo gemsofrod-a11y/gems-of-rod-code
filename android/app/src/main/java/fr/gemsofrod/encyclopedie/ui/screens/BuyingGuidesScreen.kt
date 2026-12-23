@@ -38,6 +38,8 @@ import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.BuyingGuideArticle
 import fr.gemsofrod.encyclopedie.data.BuyingGuidesInfo
 import fr.gemsofrod.encyclopedie.data.matchesSearch
+import fr.gemsofrod.encyclopedie.scene.WorkshopScenes
+import fr.gemsofrod.encyclopedie.ui.components.ArticleAnimation
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
@@ -85,6 +87,7 @@ fun BuyingGuidesScreen(onBackClick: () -> Unit) {
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onBackground
                     )
+                    ArticleAnimation(WorkshopScenes.achat)
                 }
 
                 if (query.isNotBlank() && displayedArticles.isEmpty()) {

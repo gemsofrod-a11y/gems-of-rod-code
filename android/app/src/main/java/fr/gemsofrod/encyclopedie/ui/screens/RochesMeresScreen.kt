@@ -24,6 +24,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.data.RochesMeresInfo
 import fr.gemsofrod.encyclopedie.data.RockOriginEntry
+import fr.gemsofrod.encyclopedie.scene.ArticleScene
+import fr.gemsofrod.encyclopedie.scene.RockScenes
+import fr.gemsofrod.encyclopedie.ui.components.ArticleAnimation
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 
@@ -58,7 +61,7 @@ fun RochesMeresScreen(onBackClick: () -> Unit) {
                 color = MaterialTheme.colorScheme.onBackground
             )
 
-            page.roches.forEach { roche -> RockOriginCard(roche, page.especesLabel) }
+            page.roches.forEachIndexed { i, roche -> RockOriginCard(roche, page.especesLabel, RockScenes.all[i]) }
 
             RochesMeresDisclaimer(title = page.disclaimerTitle, body = page.disclaimerBody)
         }
@@ -66,7 +69,7 @@ fun RochesMeresScreen(onBackClick: () -> Unit) {
 }
 
 @Composable
-private fun RockOriginCard(roche: RockOriginEntry, especesLabel: String) {
+private fun RockOriginCard(roche: RockOriginEntry, especesLabel: String, scene: ArticleScene) {
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -79,6 +82,7 @@ private fun RockOriginCard(roche: RockOriginEntry, especesLabel: String) {
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface
             )
+            ArticleAnimation(scene)
             Text(
                 text = roche.description,
                 style = MaterialTheme.typography.bodyMedium,

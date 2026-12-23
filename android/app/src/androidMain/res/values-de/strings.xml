@@ -177,7 +177,7 @@
     <string name="gemmologie_comparer_title">Zwei Steine vergleichen</string>
     <string name="gemmologie_comparer_subtitle">Härte, Brechungsindex, Dichte… auf einen Blick im Diagramm.</string>
     <string name="gemmologie_crystal_systems_title">Kristallsysteme</string>
-    <string name="gemmologie_crystal_systems_subtitle">Die sechs Kristallsysteme mit einer vereinfachten Skizze für jedes.</string>
+    <string name="gemmologie_crystal_systems_subtitle">Die sechs Kristallsysteme, jedes mit einer Animation erklärt.</string>
     <string name="gemmologie_roches_meres_title">Muttergesteine</string>
     <string name="gemmologie_roches_meres_subtitle">Magmatisch, metamorph, sedimentär: wo Edelsteine entstehen.</string>
     <string name="comparer_gem_a_label">Stein A</string>

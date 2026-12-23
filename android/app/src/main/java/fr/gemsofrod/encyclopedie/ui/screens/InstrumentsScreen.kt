@@ -31,6 +31,9 @@ import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.GemInstrument
 import fr.gemsofrod.encyclopedie.data.GemInstrumentsInfo
 import fr.gemsofrod.encyclopedie.data.matchesSearch
+import fr.gemsofrod.encyclopedie.scene.ArticleScene
+import fr.gemsofrod.encyclopedie.scene.InstrumentScenes
+import fr.gemsofrod.encyclopedie.ui.components.ArticleAnimation
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
@@ -87,7 +90,7 @@ fun InstrumentsScreen(onBackClick: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
-                    displayedInstruments.forEach { instrument -> InstrumentCard(instrument) }
+                    displayedInstruments.forEach { instrument -> InstrumentCard(instrument, InstrumentScenes.all[page.instruments.indexOf(instrument)]) }
                 }
 
                 if (query.isBlank()) {
@@ -99,7 +102,7 @@ fun InstrumentsScreen(onBackClick: () -> Unit) {
 }
 
 @Composable
-private fun InstrumentCard(instrument: GemInstrument) {
+private fun InstrumentCard(instrument: GemInstrument, scene: ArticleScene) {
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -117,6 +120,7 @@ private fun InstrumentCard(instrument: GemInstrument) {
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )
+            ArticleAnimation(scene)
             Text(
                 text = instrument.description,
                 style = MaterialTheme.typography.bodyMedium,

@@ -177,7 +177,7 @@
     <string name="gemmologie_comparer_title">对比两颗宝石</string>
     <string name="gemmologie_comparer_subtitle">硬度、折射率、密度……一目了然的图表对比。</string>
     <string name="gemmologie_crystal_systems_title">晶系</string>
-    <string name="gemmologie_crystal_systems_subtitle">六个晶系，每个都配有简化示意图。</string>
+    <string name="gemmologie_crystal_systems_subtitle">六大晶系，每个都配有动画讲解。</string>
     <string name="gemmologie_roches_meres_title">母岩</string>
     <string name="gemmologie_roches_meres_subtitle">岩浆岩、变质岩、沉积岩：宝石诞生之地。</string>
     <string name="comparer_gem_a_label">宝石 A</string>

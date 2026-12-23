@@ -177,7 +177,7 @@
     <string name="gemmologie_comparer_title">Compare two stones</string>
     <string name="gemmologie_comparer_subtitle">Hardness, refractive index, density… at a glance on a chart.</string>
     <string name="gemmologie_crystal_systems_title">Crystal systems</string>
-    <string name="gemmologie_crystal_systems_subtitle">The six crystal systems, each with a simplified sketch.</string>
+    <string name="gemmologie_crystal_systems_subtitle">The six crystal systems, each explained by an animation.</string>
     <string name="gemmologie_roches_meres_title">Host rocks</string>
     <string name="gemmologie_roches_meres_subtitle">Igneous, metamorphic, sedimentary: where gemstones are born.</string>
     <string name="comparer_gem_a_label">Stone A</string>
