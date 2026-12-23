@@ -140,6 +140,7 @@ function stone(cutId, gemId, w, { prongs = 4, set = 'griffes', halo = 0, haloSto
   const R = headGroup({ cut: cutId || 'rond', gem: gemId || 'diamant', w, setting: st, prongs: prongs === false ? 4 : prongs === true ? 4 : prongs, halo, haloStone, haloGem, H }, { ...M, metal: METAL });
   // platine sous le chaton : la tige (ou le fil d'une création) s'y soude, au centre du rail bas — sous la pointe du pavillon
   R.group.add(new THREE.Mesh(new THREE.CylinderGeometry(R.lowR + 0.05, R.lowR + 0.05, R.lowY + 0.02, 32).translate(0, (R.lowY + 0.02) / 2, 0), METAL));
+  if (cutById(cutId || '').id === 'coeur') { const T = new THREE.Group(); T.rotation.y = Math.PI; T.add(...R.group.children); R.group.add(T); }   // cœur dessiné pointe en haut : posé à l'endroit, creux en haut (23/12/2026)
   R.group.traverse(o => { if (o.isMesh) tagM(o, o.userData.kind === 'gem' ? 'gem' : 'metal', 'decor'); });
   R.group.userData.size = 2 * R.outer; R.group.userData.head = R; return R.group;
 }
@@ -149,6 +150,12 @@ function metalToward(S, parent, dir) {
   S.traverse(o => { if (!o.isMesh || o.userData.kind !== 'metal') return; const P = o.geometry.attributes.position, m = o.matrixWorld.clone().premultiply(inv);
     for (let i = 0; i < P.count; i += 3) { v.fromBufferAttribute(P, i).applyMatrix4(m); const d = v.dot(dir); if (d > bd) { bd = d; best = v.clone(); } } });
   return best ? best.addScaledVector(dir, -0.1) : V(0, 0, 0);
+}
+/** Attache soudée dans l'axe, de l'anneau (0, y) au premier métal de la pièce S : un cœur est creux en haut, son anneau restait dans le vide (23/12/2026). */
+function stemTo(S, at, role = 'chaine') {
+  (S.parent || S).updateMatrixWorld(true); const v = V(0, 0, 0); let best = null, bd = -Infinity;
+  S.traverse(o => { if (!o.isMesh || o.userData.kind !== 'metal') return; const P = o.geometry.attributes.position; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); const d = v.y - 4 * Math.abs(v.x - at.x); if (d > bd) { bd = d; best = v.clone(); } } });
+  best.y -= 0.12; return best.y < at.y - 0.05 ? rodW(at, best, 0.2, role) : null;
 }
 function ballLocal(r) { const g = new THREE.Group(), b = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 20), METAL); b.position.y = r * 0.92; g.add(tagM(b, 'metal', 'decor')); g.userData.size = 2 * r; return g; }
 function rodW(a, b, r, role = 'decor') { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, Math.max(0.01, a.distanceTo(b)), 18), METAL); m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()); return tagM(m, 'metal', role); }
@@ -321,6 +328,7 @@ function chainEnd(spec, stones) {
     if (kind === 'goutte') S.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.PI));
     S.traverse(o => { if (o.isMesh) o.userData.role = 'chaine'; }); out.push(S); stones.push(size);
     const lp = tagM(new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.17, 8, 20), METAL), 'metal', 'chaine'); lp.position.copy(top).add(V(0, -0.25, 0)); out.push(lp);
+    const stem = stemTo(S, lp.position.clone().add(V(0, -0.45, 0))); if (stem) out.push(stem);
   } else {                                             // breloques plates découpées : étoile, croissant, cœur (0,6 mm d'épaisseur)
     const sh = new THREE.Shape(), R = size / 2;
     if (kind === 'etoile') for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * 0.45 : R; i ? sh.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : sh.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
@@ -520,7 +528,7 @@ function buildJewel(J, k, stones, needHook = false, hookEls = null) {
     const base = seat(D, F); out.push(D);
     if (J.type === 'pendant') {                      // tige sous le serti, anneau, pierre qui pend d'aplomb, écartée de la peau sur toute sa hauteur
       const sz = J.size || 2, ringR = 0.9, tw = 0.25, hook = base.clone().addScaledVector(F.N, 0.25);
-      const dw = J.dropSize || 2.2, dcut = J.drop || 'marquise', dl = dw * (cutById(dcut).ratio || 1), pointUp = !!cutById(dcut).points && dcut !== 'marquise';
+      const dw = J.dropSize || 2.2, dcut = J.drop || 'marquise', dl = dw * (cutById(dcut).ratio || 1), pointUp = !!cutById(dcut).points && !['marquise', 'coeur'].includes(dcut);
       const Hg = new THREE.Group(), rc = V(0, -(sz * 0.5 + 0.35 + ringR), 0), cy = rc.y - ringR - 0.3 - dl / 2;   // partie qui pend, repère centré sous le crochet
       const jr = new THREE.Mesh(new THREE.TorusGeometry(ringR, tw, 10, 32), METAL); jr.position.copy(rc); jr.rotation.y = Math.PI / 2; Hg.add(tagM(jr, 'metal', 'decor'));
       const S = stone(dcut, J.dropGem || 'diamant', dw), U = V(0, pointUp ? -1 : 1, 0);
@@ -757,6 +765,7 @@ function hangingBody(it, stones) {
   } else if (kind === 'cabochon') {                                // pierre sertie clos qui pend par sa bélière
     const cut = it.cut || 'cabochon-ovale', w = clampN(it.size, 2, 10, 4), L = w * (cutById(cut).ratio || 1), S = stone(cut, it.gem || 'labradorite', w, { set: 'clos' });
     flatOn(S).position.set(0, -L / 2 - 0.35, -0.3); C.add(S); S.traverse(o => { if (o.isMesh) o.userData.role = 'chaine'; }); stones.push(w);
+    if (cut === 'coeur') { const stem = stemTo(S, V(0, 0, 0)); if (stem) C.add(stem); }
     desc = `Pendentif serti ${fmt(w)} mm`;
   } else if (kind === 'medaille') {
     const D = clampN(it.size, 4, 14, 7), st = it.style || 'lisse', th = st === 'pierre' ? 1.0 : 0.6;

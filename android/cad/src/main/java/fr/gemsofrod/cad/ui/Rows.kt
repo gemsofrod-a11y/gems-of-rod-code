@@ -42,8 +42,26 @@ internal val ROW_MODELS: List<Triple<String, String, Ring>> get() = listOf(
     Triple("alliance", tr("Alliance tour complet"), band(stoneRow(0, 180, 2.4, set = "griffes"))),
     Triple("trois-rangs", tr("Trois rangs"), band(stoneRow(0, 85, 1.4, off = -1.7), stoneRow(0, 85, 1.4, gem = "saphir"), stoneRow(0, 85, 1.4, off = 1.7))),
     Triple("chevron", tr("Chevron pavé"), band(stoneRow(0, 75, 1.5)).with("shankStyle", "chevron")),
+    Triple("ouverte", tr("Ouverte, deux pierres"), Ring.free().with("shankStyle", "ouvert").with("open.gap", 2.0).withSides(listOf(endStone(0, 4.6, "poire", "emeraude"), endStone(1, 4.6, "rond", "diamant")))),
+    Triple("croisee", tr("Ouverte, bouts croisés"), band(stoneRow(0, 80, 1.4)).with("shankStyle", "ouvert").with("open.gap", -7.0).with("open.cross", 4.5).with("open.ends", "arrondi").with("metal", "rose")),
     Triple("spirale", tr("Spirale"), band(stoneRow(0, 150, 1.4)).with("shankStyle", "spirale").with("metal", "rose")),
 )
+
+/** Chaton posé au ras d'un bout de la bague ouverte (`end` 0 ou 1) : il se règle ensuite comme tout chaton ajouté. */
+internal fun endStone(end: Int, d: Double, cut: String, gem: String): JSONObject = JSONObject().put("end", end).put("th", if (end == 0) 0.2 else -0.2).put("d", d).put("cut", cut).put("gem", gem).put("setting", "griffes").put("label", tr("Bout {0}", end + 1))
+
+/** Bague ouverte (22/12/2026) : deux bouts face à face ou qui se croisent ; engine/src/ring.js, cfg.open. */
+@Composable
+internal fun OpenRingPanel(m: EditorModel) {
+    val r = m.ring; val gap = r.numAt("open.gap", 3.0)
+    ValueSlider(tr("Ouverture"), gap, -14.0..16.0, "mm", 1, if (gap < 0.5) tr("les deux bouts se croisent, côte à côte") else tr("espace entre les deux bouts ; en dessous de 0, ils se croisent"), step = 0.5) { m.edit(r.with("open.gap", it)) }
+    ValueSlider(tr("Décalage des bouts"), r.numAt("open.cross", 0.0), -9.0..9.0, "mm", 1, tr("un bout vers la main, l’autre vers l’ongle"), step = 0.5) { m.edit(r.with("open.cross", it)) }
+    Label(tr("Forme des bouts")); Chips(listOf("bille" to tr("Billes"), "arrondi" to tr("Arrondis"), "pointe" to tr("Effilés")), (r.at("open.ends") as? String) ?: "bille") { m.edit(r.with("open.ends", it)) }
+    if (((r.at("open.ends") as? String) ?: "bille") == "bille") ValueSlider(tr("Ø des billes"), r.numAt("open.endD", 3.4), 2.0..8.0, "mm", 1, step = 0.1) { m.edit(r.with("open.endD", it)) }
+    for (e in 0..1) Toggle(tr("Pierre au bout {0}", e + 1), r.sides.any { it.optInt("end", -1) == e }, if (e == 0) tr("Un vrai chaton, à régler ensuite en le touchant (pierre, taille, serti)") else null) { on ->
+        m.edit(r.withSides(r.sides.filter { it.optInt("end", -1) != e } + if (on) listOf(endStone(e, 4.5, "rond", if (e == 0) "saphir" else "diamant")) else emptyList()))
+    }
+}
 
 /** Description d'un rang pour le plan PDF : pierre, taille, Ø. */
 internal fun stoneRowText(o: JSONObject, cat: Catalog): String {

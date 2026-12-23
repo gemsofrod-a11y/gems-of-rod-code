@@ -10,6 +10,7 @@ import { GEMS } from '../src/gems.js';
 import { setCSG, MOTIFS, PLATEAUX, SIGNET_BODIES, SIGNET_DEFAULT } from '../src/motifs.js';
 import { ENGRAVINGS, FONT_STYLES } from '../src/engrave.js';
 import { gemIntrusions, intrusionExempt, confirmCuts } from '../src/fab.js';
+import { shellsOf } from '../src/cast.js';
 import { CHARM_EXCLUDE } from '../src/necklace.js';
 import { BAILS } from '../src/bail.js';
 
@@ -27,9 +28,8 @@ const facetCuts = CUTS.filter(c => !['pearl', 'briolette'].includes(c.style)).ma
 
 function solid(parts) {
   const list = [];
-  for (const p of parts) if (p.kind === 'metal') {
-    p.mesh.updateWorldMatrix(true, false);
-    const g = p.mesh.geometry.clone().applyMatrix4(p.mesh.matrixWorld), q = g.attributes.position;
+  for (const p of parts) if (p.kind === 'metal') for (const g of shellsOf(p.mesh)) {
+    const q = g.attributes.position;
     const m = new wasm.Mesh({ numProp: 3, vertProperties: new Float32Array(q.array), triVerts: g.index ? new Uint32Array(g.index.array) : Uint32Array.from({ length: q.count }, (_, i) => i) });
     m.merge(); const part = new wasm.Manifold(m);
     if (part.volume() <= 0) throw new Error(`« ${p.name} » retourné ou non fermé (volume ${part.volume().toFixed(2)})`);
@@ -61,8 +61,14 @@ function earringCase() {
   return ['boucle', { jewel: 'boucle', halo: pick([0, 1]), pave: false, cut: pick(facetCuts), gem: pick(gemIds), center: range(3, 9), setting: pick(['griffes', 'clos']),
     earring: { type, len: range(2, 30), top: pick(['pierre', 'bille']), topD: range(2, 6), hook: range(6, 20), lever: rnd() < 0.3, wire: range(0.6, 1.2) } }];
 }
+function linkedCase() {                                // bracelets articulés : rivières, demi-rivières, chaînes
+  const river = rnd() < 0.5, bracelet = river ? { type: 'tennis', stones: Array.from({ length: int(1, 3) }, () => ({ cut: pick(facetCuts), gem: pick(gemIds), d: range(1.5, 6), turn: rnd() < 0.4, halo: rnd() < 0.15 ? 1 : 0 })), grad: rnd() < 0.4 ? range(0.1, 0.6) : 0, gap: range(0.1, 2), span: rnd() < 0.4 ? range(60, 240) : 360 }
+    : { type: 'gourmette', mid: pick(['aucun', 'plaque', 'pierre', 'motif']), plateS: pick(['rect', 'ovale', 'barre']), plateL: range(10, 50), plateW: range(3, 16), cut: pick(facetCuts), gem: pick(gemIds), d: range(3, 12), motif: pick(CHARMS), size: range(5, 16), count: int(1, 5), spread: range(10, 120), halo: rnd() < 0.3 ? 1 : 0 };
+  return ['bracelet articulé', { mode: 'libre', jewel: 'jonc', noHead: true, innerD: range(50, 72), halo: 0, pave: false, elements: [], bracelet: { chain: pick(['gourmette', 'figaro', 'forcat', 'trombone', 'marine']), wire: range(0.6, 2.4), setting: pick(['griffes', 'griffes-v', 'clos', 'clos-ras', 'demi-clos', 'couronne']), ...bracelet } }];
+}
 function braceletCase() {
-  const type = pick(['jonc', 'ouvert', 'manchette', 'tennis', 'gourmette']);
+  if (rnd() < 0.5) return linkedCase();
+  const type = pick(['jonc', 'ouvert', 'manchette']);
   return ['jonc', { mode: 'libre', jewel: 'jonc', innerD: range(50, 70), shankStyle: 'bombe', halo: 0, pave: false, bottomW: 3, topW: 2.4, bottomT: 2, topT: 2.2, profile: pick(ids(PROFILES)),
     bracelet: { type, gap: range(8, 45), width: range(6, 45), ends: pick(['bille', 'pierre', 'aucun']), endD: range(3, 14), endGem: pick(gemIds), stone: range(2, 5), gem: pick(gemIds) }, elements: [] }];
 }
@@ -110,7 +116,7 @@ function hoopCase() {
     sides: rnd() < 0.3 ? [{ th: range(0.8, 2.4), d: range(3, 7), cut: pick(ids(CUTS)), gem: pick(gemIds) }] : [] }];
 }
 const kinds = [rowsCase, climbCase, dropCase, hoopCase, ringCase, ringCase, ringCase, pendantCase, pendantCase, earringCase, braceletCase, freeCase, signetCase];
-if (process.env.KIND) kinds.splice(0, kinds.length, { rangs: rowsCase, climb: climbCase, drop: dropCase, hoop: hoopCase, bague: ringCase, libre: freeCase }[process.env.KIND]);   // KIND=hoop : une seule famille
+if (process.env.KIND) kinds.splice(0, kinds.length, { rangs: rowsCase, climb: climbCase, drop: dropCase, hoop: hoopCase, bague: ringCase, libre: freeCase, bracelet: linkedCase }[process.env.KIND]);   // KIND=hoop : une seule famille
 const bad = [], slow = [];
 const t00 = Date.now();
 for (let i = 0; i < N; i++) {
@@ -127,7 +133,7 @@ for (let i = 0; i < N; i++) {
   if (ms > 1500) slow.push(`${ms.toFixed(0)} ms ${label}`);
   if (STL && !L.floating.length) {
     // pendante : ses pièces sont coulées une par une (anneaux et chaînes sont des apprêts), jamais soudées toutes ensemble
-    if (ring.drop) for (const c of new Map(ring.castPieces().map(c => [c.name, c])).values()) try { const u = solid(c.parts), q = u.decompose(), k = q.filter(x => x.volume() > 0.01).length; q.forEach(x => x.delete()); u.delete(); if (k !== 1) bad.push(`STL EN ${k} MORCEAUX ${label} : ${c.name}`); } catch (e) { bad.push(`STL ${label} : ${c.name} ${e.message}`); }
+    if (ring.drop || ring.bracelet) for (const c of new Map(ring.castPieces().map(c => [c.key || c.name, c])).values()) try { const u = solid(c.parts), q = u.decompose(), k = q.filter(x => x.volume() > 0.01).length; q.forEach(x => x.delete()); u.delete(); if (k !== 1) bad.push(`STL EN ${k} MORCEAUX ${label} : ${c.name}`); } catch (e) { bad.push(`STL ${label} : ${c.name} ${e.message}`); }
     else try {
       const u = solid(ring.parts), parts = u.decompose(), k = parts.filter(x => x.volume() > 0.01).length; parts.forEach(x => x.delete()); u.delete();
       if (k !== 1) bad.push(`STL EN ${k} MORCEAUX ${label}`);

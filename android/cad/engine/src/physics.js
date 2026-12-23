@@ -52,7 +52,7 @@ export function makeWorld(field = null, down = DOWN) {
   /** Pièce déjà posée à sa place (pendentif, breloque de collier…) qui balance autour de `pivot` ; `out` : côté libre (ne rentre jamais dans la peau ou le buste). */
   function swing({ key, objs, pivot, com, out = null, mass = 1, on = null }) {   // on : pièce au-dessus (boucle articulée), son point d'accroche suit
     const dir = com.clone().sub(pivot), h = Math.max(2, dir.length()); dir.normalize();
-    const B = { kind: 'swing', key, objs: objs.map(o => { o.updateMatrix(); return { o, m: o.matrix.clone(), auto: o.matrixAutoUpdate }; }), pivot: pivot.clone(), dir, h, out: out && out.clone().normalize(), w: 1 / mass, mass, a: on ? { body: on, local: pivot.clone().sub(on.pivot) } : { fix: pivot.clone() }, c: Float64Array.from([com.x, com.y, com.z]), p: new Float64Array(3), v: new Float64Array(3), th: 0, om: 0, q: new THREE.Quaternion(), at: pivot.clone(), feel: [], pts: [] };
+    const B = { kind: 'swing', key, objs: objs.map(o => { if (o.matrixAutoUpdate) o.updateMatrix(); return { o, m: o.matrix.clone(), auto: o.matrixAutoUpdate }; }), pivot: pivot.clone(), dir, h, out: out && out.clone().normalize(), w: 1 / mass, mass, a: on ? { body: on, local: pivot.clone().sub(on.pivot) } : { fix: pivot.clone() }, c: Float64Array.from([com.x, com.y, com.z]), p: new Float64Array(3), v: new Float64Array(3), th: 0, om: 0, q: new THREE.Quaternion(), at: pivot.clone(), feel: [], pts: [] };
     bodies.push(B); return B;
   }
   /** Pièce enfilée ou sertie sur la chaîne (repère : y le long de la chaîne, z vers soi) ; half : demi-épaisseur vers la peau, len : longueur raide. */

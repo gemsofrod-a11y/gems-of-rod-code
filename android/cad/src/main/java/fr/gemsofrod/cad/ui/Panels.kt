@@ -537,46 +537,6 @@ internal fun CharmPanel(m: EditorModel, cat: Catalog) {
     Text(tr("Pierres tout autour : « Pavé automatique » ci-dessous, ou pierres d’ornement posées une à une."), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp))
 }
 
-/** Bracelets (phase 4, 01/12/2026, demande de Sébastien) : jonc, jonc ouvert à têtes, manchette, tennis, gourmette. */
-@Composable
-internal fun BraceletPanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Unit, state: EngineState) {
-    val r = m.ring; val b = r.json().optJSONObject("bracelet") ?: JSONObject(); val type = b.optString("type", "jonc")
-    fun set(key: String, v: Any?) = m.edit(r.with("bracelet", JSONObject(b.toString()).also { if (v == null) it.remove(key) else it.put(key, v) }))
-    Label(tr("Modèle de bracelet"))
-    Chips(listOf("jonc" to tr("Jonc"), "ouvert" to tr("Jonc ouvert"), "manchette" to tr("Manchette"), "tennis" to tr("Tennis"), "gourmette" to tr("Gourmette")), type) { v ->
-        var n = r.with("bracelet", JSONObject(b.toString()).put("type", v))
-        if (v == "manchette" && r.str("profile", "confort") == "confort") n = n.with("profile", "plat")
-        m.edit(n)
-    }
-    Text(when (type) {
-        "ouvert" -> tr("Jonc ouvert en haut, les deux têtes face à face : billes ou pierres en serti clos.")
-        "manchette" -> tr("Bande large ouverte dessous pour passer le poignet ; gravures et pierres à poser ensuite.")
-        "tennis" -> tr("Rang de pierres en paniers à 4 griffes tout autour du poignet.")
-        "gourmette" -> tr("Mailles gourmette soudées et plaque gravable en haut (gravure « Partout » à l’étape Décor).")
-        else -> tr("Jonc fermé : style, profil et diamètre ci-dessous ; motifs et pierres tout autour à l’étape suivante.")
-    }, color = C.text2, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp))
-    ValueSlider(tr("Diamètre intérieur"), r.num("innerD", 60.0), 50.0..75.0, "mm", 1, tr("tour de poignet ≈ {0} mm", fmt(r.num("innerD", 60.0) * Math.PI, 0)), step = 0.5) { m.edit(r.with("innerD", it)) }
-    when (type) {
-        "ouvert", "manchette" -> {
-            ValueSlider(tr("Ouverture"), b.optDouble("gap", 25.0), 8.0..45.0, "mm", 0, step = 1.0) { set("gap", it) }
-            if (type == "manchette") ValueSlider(tr("Largeur de la manchette"), b.optDouble("width", 22.0), 6.0..45.0, "mm", 1, step = 0.5) { set("width", it) }
-            Label(tr("Têtes")); Chips(listOf("bille" to tr("Billes"), "pierre" to tr("Pierres"), "aucun" to tr("Sans")), b.optString("ends", if (type == "ouvert") "bille" else "aucun")) { set("ends", it) }
-            if (b.optString("ends", if (type == "ouvert") "bille" else "aucun") != "aucun") ValueSlider(tr("Ø des têtes"), b.optDouble("endD", 6.0), 3.0..14.0, "mm", 1, step = 0.1) { set("endD", it) }
-            if (b.optString("ends") == "pierre") Chips(listOf("diamant", "saphir", "rubis", "emeraude").map { it to cat.gem(it).name }, b.optString("endGem", "diamant")) { set("endGem", it) }
-        }
-        "tennis" -> {
-            ValueSlider(tr("Ø des pierres"), b.optDouble("stone", 2.5), 1.5..6.0, "mm", 2, tr("{0} ct / pierre", fmt(carats(b.optDouble("stone", 2.5)), 3)), step = 0.05) { set("stone", it) }
-            Chips(listOf("diamant", "saphir", "rubis", "emeraude").map { it to cat.gem(it).name }, b.optString("gem", "diamant")) { set("gem", it) }
-        }
-        "gourmette" -> {
-            ValueSlider(tr("Épaisseur des mailles"), b.optDouble("wire", 1.2), 0.6..2.5, "mm", step = 0.05) { set("wire", it) }
-            ValueSlider(tr("Longueur de la plaque"), b.optDouble("plateL", 30.0), 12.0..60.0, "mm", 0, step = 1.0) { set("plateL", it) }
-            ValueSlider(tr("Largeur de la plaque"), b.optDouble("plateW", 8.0), 5.0..20.0, "mm", 1, step = 0.5) { set("plateW", it) }
-        }
-    }
-    if (type == "jonc" || type == "ouvert" || type == "manchette") { Gap(4); CorpsPanel(m, cat, onPicker, withSides = false, state = state) }
-}
-
 /** Pendentif, étape 1 (phase 5, 01/12/2026) : pièce principale — une pierre sertie, ou une médaille sans pierre. */
 @Composable
 internal fun PendantMainPanel(m: EditorModel, cat: Catalog, state: EngineState, onPicker: (String) -> Unit) {

@@ -2,7 +2,7 @@
 // L'app appelle window.cad.* via evaluateJavascript ; le moteur répond par l'interface
 // Java « Android » (onReady, onState, onPick, onMove, onReport, onFile, onViews, onError).
 // Tout est local : aucun accès réseau, le WASM de fusion (manifold) est servi depuis les assets.
-import { castSolids, castLayout } from './cast.js';
+import { castSolids, castLayout, shellsOf } from './cast.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import Module from 'manifold-3d';
@@ -71,6 +71,7 @@ function rebuild({ check = true } = {}) {
   if (ring.necklace) { const R = ring.report(); Object.assign(state, { headWidth: R.width, headHeight: R.drop, necklace: { lines: R.lines, lengths: R.lengths, width: R.width, drop: R.drop, beads: R.beads, rows: R.rows } }); }
   if (ring.drop) Object.assign(state, { [ring.climb ? 'climb' : 'drop']: ring.drop, headWidth: 0, headHeight: ring.drop.length });
   if (ring.rows) state.rows = ring.rows;
+  if (ring.bracelet) state.bracelet = ring.bracelet;
   if (ring.hoop) Object.assign(state, { hoop: ring.hoop, headWidth: 0, headHeight: sz.y });
   if (ring.ear) { const R = ring.report(); Object.assign(state, { headWidth: sz.x, headHeight: sz.y, ear: { lines: R.lines, holes: R.holes, chains: R.chains } }); }
   controls.maxDistance = ring.necklace ? 900 : ring.ear ? 320 : 140; camera.far = ring.necklace ? 4000 : 500; camera.updateProjectionMatrix();
@@ -478,7 +479,7 @@ function metalSolid({ shrink = 0, sprue = false, only = null, seats = false } = 
     if (geo.userData.mirror) for (let i = 0; i < tri.length; i += 3) { const t = tri[i + 1]; tri[i + 1] = tri[i + 2]; tri[i + 2] = t; }   // oreille gauche : miroir, faces remises à l'endroit
     const m = new Mesh({ numProp: 3, vertProperties: new Float32Array(p.array), triVerts: tri }); m.merge(); list.push(new Manifold(m));
   };
-  for (const p of only || ring.parts.filter(q => !(ring.necklace || ring.ear) || q.cast)) if (p.kind === 'metal') { p.mesh.updateWorldMatrix(true, false); const g = p.mesh.geometry.clone().applyMatrix4(p.mesh.matrixWorld); g.userData.mirror = p.mesh.matrixWorld.determinant() < 0; add(g); }
+  for (const p of only || ring.parts.filter(q => !(ring.necklace || ring.ear) || q.cast)) if (p.kind === 'metal') { for (const g of shellsOf(p.mesh)) { g.userData.mirror = p.mesh.matrixWorld.determinant() < 0; add(g); } }
   if (sprue) {                                       // tige de coulée Ø 2,5 mm sous le corps
     const y = -ring.G.rin - 0.4, c = new THREE.CylinderGeometry(1.25, 1.25, 8, 24); c.translate(0, y - 4, 0); add(c);
   }
@@ -493,7 +494,7 @@ function metalSolid({ shrink = 0, sprue = false, only = null, seats = false } = 
 function castMetal(o = {}) {
   const seats = cfg.seats !== false;
   if (!ring.castPieces) return { u: metalSolid({ ...o, seats }), extra: 0, cast: [] };
-  const list = castSolids(manifold, ring, ps => metalSolid({ only: ps }), seats ? (u, src) => cutSeats(manifold, u, gemSeats(ring.parts), pred => { const ps = src.filter(q => q.kind === 'metal' && pred(q.tag)); return ps.length ? metalSolid({ only: ps }) : null; }) : null);
+  const list = castSolids(manifold, ring, ps => metalSolid({ only: ps }), seats ? (u, src, gems) => cutSeats(manifold, u, gemSeats(gems || ring.parts), pred => { const ps = src.filter(q => q.kind === 'metal' && pred(q.tag)); return ps.length ? metalSolid({ only: ps }) : null; }) : null);
   const cast = list.map(c => c.name); let u = castLayout(manifold, list);
   if (o.shrink) { const k = 1 + o.shrink, v = u.scale([k, k, k]); free(u); u = v; }
   const by = new Map(); cast.forEach(n => by.set(n, (by.get(n) || 0) + 1));   // pièces identiques regroupées : « Étage 3 × 5 »

@@ -2,13 +2,18 @@
 // fusionnée à part, sièges creusés, logement du fil percé, puis posée à côté des autres dans le même fichier.
 import { solidOf as fromGeo } from './engrave.js';
 
+/** Volumes d'un maillage, dans le monde : un maillon affiché d'un bloc (bracelet.js) garde ses volumes à part, à réunir vraiment. */
+export const shellsOf = mesh => { mesh.updateWorldMatrix(true, false); const S = mesh.geometry.userData.shells; return S ? S.map(q => q.g.clone().applyMatrix4(q.M).applyMatrix4(mesh.matrixWorld)) : [mesh.geometry.clone().applyMatrix4(mesh.matrixWorld)]; };
 /** [{ id, name, solid }] : un Manifold par pièce (à libérer par l'appelant). `solidOf(parts)` fusionne, `seat(u, parts)` creuse les sièges. */
 export function castSolids(CSG, ring, solidOf, seat) {
+  const same = new Map();                              // maillons identiques : fusionnés une fois, recopiés
   return ring.castPieces().map(c => {
+    if (c.key && same.has(c.key)) return { id: c.id, name: c.name, solid: same.get(c.key).translate([0, 0, 0]) };
     let u = solidOf(c.parts);
     if (c.cut) { const h = fromGeo(c.cut.clone()), v = u.subtract(h); u.delete(); h.delete(); u = v; }
     if (c.after.length) { const h = solidOf(c.after), v = u.add(h); u.delete(); h.delete(); u = v; }
-    return { id: c.id, name: c.name, solid: seat ? seat(u, [...c.parts, ...c.after]) : u };
+    const solid = seat ? seat(u, [...c.parts, ...c.after], c.gems) : u; if (c.key) same.set(c.key, solid);
+    return { id: c.id, name: c.name, solid };
   });
 }
 /** Pièces rangées côte à côte (2 mm d'écart), réunies en un seul Manifold. Libère les pièces. */

@@ -75,12 +75,14 @@ class Catalog(
             if (types.isEmpty()) "" else " · " + types.entries.joinToString(", ") { (t, n) -> tr("{0} × {1}", n, label(ear.types, t).lowercase()) }
     }
     /** Collier : longueur du 1er rang, nombre de rangs, perles principales, festons, pièce centrale. */
+    private fun riverStones(row: JSONObject): List<JSONObject> = row.optJSONArray("stones")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } } ?: emptyList()
     fun necklaceSummary(r: Ring): String {
         val n = r.at("necklace") as? JSONObject ?: JSONObject()
         val rows = n.optJSONArray("rows"); val first = rows?.optJSONObject(0)
         val parts = mutableListOf(tr("Collier {0} mm", first?.optInt("length", 420) ?: 420) + if ((rows?.length() ?: 1) > 1) tr(" · {0} rangs", rows!!.length()) else "")
         if (n.optString("mode") == "libre") parts[0] = tr("Collier libre {0} mm", first?.optInt("length", 450) ?: 450)
-        if (first?.optString("type") != "chaine") first?.optJSONArray("pattern")?.let { a -> (0 until a.length()).map { neck.bead(a.getJSONObject(it).optString("gem", "perle")).label.lowercase() }.distinct().takeIf { it.isNotEmpty() }?.let { parts += tr("perles ") + it.joinToString(", ") } }
+        if (first?.optString("type") == "riviere") parts += tr("rivière ") + riverStones(first).map { gem(it.optString("gem", "diamant")).name.lowercase() }.distinct().joinToString(", ")
+        else if (first?.optString("type") != "chaine") first?.optJSONArray("pattern")?.let { a -> (0 until a.length()).map { neck.bead(a.getJSONObject(it).optString("gem", "perle")).label.lowercase() }.distinct().takeIf { it.isNotEmpty() }?.let { parts += tr("perles ") + it.joinToString(", ") } }
         n.optJSONObject("swags")?.optInt("count", 0)?.takeIf { it > 0 }?.let { parts += tr("{0} festons", it) }
         n.optJSONObject("dangles")?.optInt("count", 0)?.takeIf { it > 0 }?.let { parts += tr("{0} pampilles", it) }
         val f = n.optJSONObject("focal") ?: JSONObject()

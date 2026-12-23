@@ -670,6 +670,7 @@ internal fun CorpsPanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Unit
     when (r.str("shankStyle", "fendu")) {
         "chevron" -> ValueSlider(tr("Hauteur du V"), r.num("wave", 3.0), 0.5..7.0, "mm", 1, step = 0.1) { m.edit(r.with("wave", it)) }
         "contour" -> ValueSlider(tr("Creux du contour"), r.num("wave", 3.0), 0.5..7.0, "mm", 1, tr("la place de la pierre de la bague voisine"), step = 0.1) { m.edit(r.with("wave", it)) }
+        "ouvert" -> OpenRingPanel(m)
         "spirale" -> {
             ValueSlider(tr("Nombre de tours"), r.num("coils", 3.0), 2.0..5.0, "", 0, step = 1.0) { m.edit(r.with("coils", it.toInt())) }
             ValueSlider(tr("Écart entre les tours"), r.num("coilGap", 0.5), 0.2..3.0, "mm", 1, step = 0.1) { m.edit(r.with("coilGap", it)) }

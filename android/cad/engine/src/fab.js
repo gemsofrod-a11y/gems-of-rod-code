@@ -119,18 +119,34 @@ export function seatCutter(CSG, s, { pilot = true } = {}) {
   for (const x of tmp) try { x.delete(); } catch (e) { /* mémoire WASM */ }
   return out;
 }
+// perle d'un chaton : percée et collée sur sa tige, elle ne se creuse pas dans le métal (la tige disparaissait du fichier de fonte)
+const drilled = s => /^stone:(main|side)/.test(s.part?.tag || '') && s.part.mesh.geometry.userData.pav * 2 === s.part.mesh.geometry.userData.w;
 /**
  * Creuse les sièges dans le métal `u` (Manifold) et le rend (u est libéré). Le trou de dégagement d'une pierre sertie
  * dans un chaton ne creuse que son chaton (`ownerOf`) — jamais le corps ni un motif voisin ; le métal propre est donné
  * par `metalOf(pred)` (Manifold ou null). Les pierres sans serti propre (pavé, halo) creusent tout, trou compris.
  */
 export function cutSeats(CSG, u, seats, metalOf) {
+  seats = seats.filter(s => !drilled(s));
   const free = (...xs) => xs.forEach(x => { try { x && x.delete(); } catch (e) { /* mémoire WASM */ } });
   const count = m => { const ps = m.decompose(), k = ps.filter(x => x.volume() > 0.01).length; free(...ps); return k; };
   const bare = [];
   // pierres sans serti propre (halo, pavé, ornements) : siège et trou de dégagement creusent tout, comme avant
   for (const s of seats) { try { bare.push(seatCutter(CSG, s, { pilot: !ownerOf(s.part.tag) })); } catch (e) { /* pierre sans géométrie utilisable : non creusée */ } }
-  if (bare.length) { const c = CSG.Manifold.union(bare); free(...bare); const v = u.subtract(c); free(u, c); u = v; }
+  if (bare.length) {
+    const c = CSG.Manifold.union(bare); free(...bare); let v = u.subtract(c); free(c); const kv = count(v);
+    if (kv > 1) {
+      // un trou de dégagement tranche une pièce fine (bras d'un chaton à halo, attache) : les sièges d'abord, puis seulement
+      // les trous qui ne détachent rien
+      const cut = seats.map(s => { try { return seatCutter(CSG, s, { pilot: false }); } catch (e) { return null; } }).filter(Boolean), c2 = CSG.Manifold.union(cut); free(...cut);
+      let w = u.subtract(c2), k = count(w); free(c2);
+      if (k < kv) {
+        for (const s of seats) { if (ownerOf(s.part.tag)) continue; let h, x; try { h = seatCutter(CSG, s, { pilot: true }); } catch (e) { continue; } x = w.subtract(h); free(h); const kx = count(x); if (kx <= k) { free(w); w = x; k = kx; } else free(x); }
+        free(v); v = w;
+      } else free(w);
+    }
+    free(u); u = v;
+  }
   // trou de dégagement d'une pierre de chaton (19/12/2026, retour de Sébastien : griffes et rail bas « en dents de scie »
   // dans le STL) : un trou aussi large que le rail bas le rongeait jusqu'à une pellicule déchiquetée. Il n'est percé que
   // là où il traverse du métal plein (fond de serti clos, galerie) — sinon plus étroit, puis on y renonce — ne creuse que
@@ -170,6 +186,7 @@ function pilotHole(CSG, s, metal) {
   return null;
 }
 export function seatCutters(CSG, seats) {
+  seats = seats.filter(s => !drilled(s));
   const list = seats.map(s => { try { return seatCutter(CSG, s, { pilot: !ownerOf(s.part.tag) }); } catch (e) { return null; } }).filter(Boolean);
   if (!list.length) return null;
   const u = CSG.Manifold.union(list); for (const x of list) try { x.delete(); } catch (e) { /* mémoire WASM */ }

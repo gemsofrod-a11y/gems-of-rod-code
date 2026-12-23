@@ -112,7 +112,9 @@ private fun BeadRow(label: String, cat: Catalog, gem: String, onClick: () -> Uni
 private fun RowsPanel(m: EditorModel, cat: Catalog, state: EngineState, onPicker: (String) -> Unit) {
     val r = m.ring; val rows = (r.neckAt("rows") as? JSONArray)?.objects() ?: emptyList()
     val k = m.neckRow.coerceIn(0, (rows.size - 1).coerceAtLeast(0))
+    if (r.at("necklace.mode") != "libre") { Label(tr("Modèles prêts à modifier")); Chips(NECK_MODELS.map { it.first to it.second }, null) { id -> m.pick("", ""); m.neckRow = 0; m.edit(NECK_MODELS.first { it.first == id }.third) } }
     Text(if (r.at("necklace.mode") == "libre") tr("La chaîne de départ suit le cou sur le buste. Posez ensuite ce que vous voulez dessus à l’étape Éléments (chaînes droites, perles, grappes, glands, breloques, cabochons).")
+        else if (rows.getOrNull(k)?.optString("type") == "riviere") tr("Un vrai chaton par pierre, relié au suivant par deux anneaux soudés passés l’un dans l’autre : la rivière suit le cou.")
         else tr("Chaque rang suit le cou sur le buste. Les perles de pierre se montent sur clous à œil (chapelet), entre des bouts de chaîne, ou enfilées."), color = C.text2, fontSize = 12.sp, modifier = Modifier.padding(bottom = 4.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
         rows.forEachIndexed { i, _ -> Chip(tr("Rang {0}", i + 1), i == k) { m.neckRow = i } }
@@ -126,11 +128,15 @@ private fun RowsPanel(m: EditorModel, cat: Catalog, state: EngineState, onPicker
     val row = rows.getOrNull(k) ?: return
     val p = "rows.$k"; val type = row.optString("type", "chapelet")
     fun set(key: String, v: Any?) = m.edit(r.neckSet("$p.$key", v))
-    Label(tr("Montage")); Chips(cat.neck.rows.map { it.id to it.label }, type) { set("type", it) }
+    Label(tr("Montage")); Chips(cat.neck.rows.map { it.id to it.label }, type) { v ->
+        if (v != "riviere" || row.optJSONArray("stones") != null) set("type", v)
+        else m.edit(r.neckSet(p, JSONObject(row.toString()).put("type", v).put("setting", "griffes").put("front", 1.0).put("count", 0).put("stones", JSONArray(listOf(braceStone("rond", "diamant", 3.0))))))
+    }
     val len = row.optDouble("length", 420.0)
     ValueSlider(tr("Longueur"), len, 300.0..900.0, "mm", 0, tr("{0} · fermoir compris", lengthName(len)), step = 5.0) { set("length", it) }
     if (type == "espacees") ValueSlider(tr("Chaîne entre deux perles"), row.optDouble("step", 14.0), 4.0..40.0, "mm", 0, step = 1.0) { set("step", it) }
-    if (type != "chaine") {
+    if (type == "riviere") RiverRow(m, cat, p, row, state.necklace?.rows?.getOrNull(k), onPicker)
+    else if (type != "chaine") {
         // nombre de perles : imposé (le moteur dit combien la longueur du rang en contient vraiment avec ces Ø), ou selon la partie perlée
         val info = state.necklace?.rows?.getOrNull(k); val count = row.optInt("count", 0)
         val max = (info?.max ?: 0).coerceAtLeast(count).coerceAtLeast(1)
@@ -147,7 +153,7 @@ private fun RowsPanel(m: EditorModel, cat: Catalog, state: EngineState, onPicker
         }
     }
     Label(tr("Chaîne")); Chips(cat.neck.chains.map { it.id to it.label }, row.optString("chain", "forcat")) { set("chain", it) }
-    if (type != "chaine") {
+    if (type != "chaine" && type != "riviere") {
         Toggle(tr("Perles intercalaires"), row.optBoolean("spacer"), tr("Petite perle de métal de chaque côté de chaque perle de pierre")) { set("spacer", it) }
         Label(tr("Motif de perles (répété)"))
         val pat = row.optJSONArray("pattern")?.objects() ?: emptyList()
@@ -173,6 +179,50 @@ private fun RowsPanel(m: EditorModel, cat: Catalog, state: EngineState, onPicker
         listOf("swags.row", "focal.row").forEach { key -> if ((n.neckNum(key, 0.0)).toInt() >= rows.size - 1) n = n.neckSet(key, 0) }
         m.neckRow = 0; m.edit(n)
     } }
+}
+
+/** Rivière d'un rang : jusqu'à quatre pierres répétées à partir du milieu, écart réel affiché en direct. */
+@Composable
+private fun RiverRow(m: EditorModel, cat: Catalog, p: String, row: JSONObject, info: fr.gemsofrod.cad.NeckRow?, onPicker: (String) -> Unit) {
+    val r = m.ring; val stones = row.optJSONArray("stones")?.objects() ?: listOf(braceStone("rond", "diamant", 3.0)); val count = row.optInt("count", 0)
+    fun set(key: String, v: Any?) = m.edit(r.neckSet("$p.$key", v))
+    info?.let { Text(tr("{0} pierres", it.beads) + (it.gap?.let { g -> " · " + tr("Écart entre pierres : {0} mm", fmt(g)) } ?: ""), color = C.gold2, fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp)) }
+    stones.forEachIndexed { i, o ->
+        StoneCard(cat, i, o, stones.size > 1, { onPicker("neck:gem:$p.stones.$i.$it") }, { onPicker("neck:cut:$p.stones.$i.cut") }, { set("stones", JSONArray(stones.filterIndexed { x, _ -> x != i })) }) { key, v -> set("stones.$i.$key", v) }
+    }
+    if (stones.size < 4) Row(Modifier.padding(vertical = 6.dp)) { Chip(tr("+ Alterner avec une autre pierre"), false) { set("stones", JSONArray(stones + braceStone("rond", if (stones.last().optString("gem") == "diamant") "saphir" else "diamant", stones.last().optDouble("d", 3.0)))) } }
+    BraceSetting(row, cat) { key, v -> set(key, v) }
+    ValueSlider(tr("Écart voulu"), row.optDouble("gap", 0.15), 0.08..8.0, "mm", 2, tr("un peu plus dans les courbes, pour que rien ne se touche"), step = 0.01) { set("gap", it) }
+    ValueSlider(tr("Dégradé vers les bouts"), row.optDouble("grad", 0.0) * 100, 0.0..65.0, "%", 0, tr("les plus grosses pierres au milieu, devant"), step = 1.0) { set("grad", it / 100) }
+    Toggle(tr("Nombre automatique"), count == 0, tr("Autant de pierres que le rang en contient")) { set("count", if (it) 0 else (info?.beads ?: 21).coerceAtLeast(1)) }
+    if (count > 0) ValueSlider(tr("Nombre de pierres"), count.toDouble(), 1.0..maxOf(info?.max ?: count, count, 3).toDouble(), "", 0, info?.let { tr("{0} au plus avec ces tailles", it.max) }, step = 2.0) { set("count", it.toInt()) }
+    else ValueSlider(tr("Partie sertie devant"), row.optDouble("front", 1.0) * 100, 10.0..100.0, "%", 0, tr("le reste du tour est en chaîne jusqu’au fermoir"), step = 5.0) { set("front", it / 100) }
+}
+
+/** Chaton de joaillerie d'une pièce qui pend ou posée sur la chaîne : serti, griffes et halo de la bague. */
+@Composable
+private fun HeadPanel(m: EditorModel, cat: Catalog, p: String, o: JSONObject, onPicker: (String) -> Unit) {
+    val r = m.ring; val halo = o.optInt("halo", 0); val hg = o.optString("haloGem", "diamant").ifEmpty { "diamant" }
+    BraceSetting(o, cat) { k, v -> m.edit(r.neckSet("$p.$k", v)) }
+    Label(tr("Halo")); Chips(listOf("0" to tr("Sans"), "1" to tr("1 rang"), "2" to tr("2 rangs")), "$halo") { m.edit(r.neckSet("$p.halo", it.toInt())) }
+    if (halo > 0) PickRow(tr("Pierres du halo"), cat.gem(hg).name, Thumbs.get(LocalContext.current, "gems", hg)) { onPicker("neck:gem:$p.haloGem") }
+}
+
+/** Colliers prêts à modifier : tout se règle ensuite pierre par pierre. */
+internal val NECK_MODELS: List<Triple<String, String, Ring>> get() {
+    fun neck(metal: String, focal: JSONObject?, row: JSONObject) = Ring(JSONObject().put("jewel", "collier").put("metal", metal).put("necklace", JSONObject().put("rows", JSONArray(listOf(row)))
+        .put("swags", JSONObject().put("count", 0)).put("dangles", JSONObject().put("count", 0)).put("focal", focal ?: JSONObject().put("type", "aucun")).put("clasp", JSONObject().put("ext", 0)).put("bust", true)))
+    fun river(len: Int, vararg s: JSONObject) = JSONObject().put("type", "riviere").put("length", len).put("front", 1.0).put("count", 0).put("chain", "forcat").put("setting", "griffes").put("stones", JSONArray(s.toList()))
+    fun head(cut: String, gem: String, w: Double, halo: Int) = JSONObject().put("type", "cabochon").put("frame", "joaillerie").put("setting", "griffes").put("cut", cut).put("gem", gem).put("w", w).put("halo", halo).put("turn", 0)
+    val chain = JSONObject().put("type", "chaine").put("length", 420).put("chain", "forcat")
+    return listOf(
+        Triple("riviere", tr("Rivière de diamants"), neck("blanc", null, river(420, braceStone("rond", "diamant", 3.5)))),
+        Triple("saphirs", tr("Rivière de saphirs en dégradé"), neck("blanc", null, river(420, braceStone("ovale", "saphir", 7.0, 1)).put("grad", 0.45))),
+        Triple("duo", tr("Émeraudes et diamants"), neck("jaune", null, river(420, braceStone("emeraude", "emeraude", 4.0), braceStone("rond", "diamant", 3.0)))),
+        Triple("goutte", tr("Rivière et goutte"), neck("jaune", head("poire", "emeraude", 10.0, 1), river(420, braceStone("rond", "diamant", 2.5)))),
+        Triple("solitaire", tr("Pendentif halo sur chaîne"), neck("jaune", head("coussin", "tanzanite", 9.0, 1), chain)),
+        Triple("chapelet", tr("Chapelet de perles"), Ring.necklace()),
+    )
 }
 
 // ---------------- Étape 2 : festons et pampilles ----------------
@@ -232,7 +282,7 @@ private fun FocalPanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Unit)
             PickRow(tr("Taille"), c.label, Thumbs.get(ctx, "cuts", c.id)) { onPicker("neck:cut:focal.cut") }
             ValueSlider(tr("Largeur de la pierre"), r.neckNum("focal.w", 9.0), 5.0..30.0, "mm", 1, tr("longueur {0} mm", fmt(r.neckNum("focal.w", 9.0) * c.ratio, 1)), step = 0.5) { set("w", it) }
             if (c.id == "briolette") Text(tr("Briolette : coiffée d’une calotte à pétales sous la bélière, elle pend toujours en goutte, pointe en haut."), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 2.dp))
-            else { Label(tr("Cadre")); Chips(cat.neck.frames.map { it.id to it.label }, r.neckStr("focal.frame", "dentelle")) { set("frame", it) } }
+            else { Label(tr("Cadre")); Chips(cat.neck.frames.map { it.id to it.label }, r.neckStr("focal.frame", "dentelle")) { set("frame", it) }; if (r.neckStr("focal.frame", "dentelle") == "joaillerie") HeadPanel(m, cat, "focal", r.neckAt("focal") as? JSONObject ?: JSONObject(), onPicker) }
             if (c.id != "briolette") { Label(tr("Sens")); Chips(TURNS, "${(((r.neckNum("focal.turn", if (r.neckAt("focal.flip") == true) 180.0 else 0.0)).toInt() % 360) + 360) % 360}") { m.edit(r.neckSet("focal.turn", it.toInt()).neckSet("focal.flip", null)) } }
             Text(tr("Le serti (muret, fond, cadre, bélière) sort en un seul morceau à couler : c’est la pièce exportée en STL."), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 2.dp))
         }
@@ -430,7 +480,7 @@ private fun ItemEditor(m: EditorModel, cat: Catalog, k: Int, o: JSONObject, item
                 PickRow(tr("Taille"), c.label, Thumbs.get(ctx, "cuts", c.id)) { onPicker("neck:cut:$p.cut") }
                 ValueSlider(tr("Largeur de la pierre"), o.optDouble("w", 8.0), 5.0..25.0, "mm", 1, step = 0.5) { set("w", it) }
                 if (c.id == "briolette") Text(tr("Briolette : calotte à pétales et bélière, toujours en goutte, pointe en haut."), color = C.text2, fontSize = 11.5.sp)
-                else { Label(tr("Cadre")); Chips(cat.neck.frames.map { it.id to it.label }, o.optString("frame", "clos")) { set("frame", it) }; TurnChips(o) { set("turn", it) } }
+                else { Label(tr("Cadre")); Chips(cat.neck.frames.map { it.id to it.label }, o.optString("frame", "clos")) { set("frame", it) }; if (o.optString("frame") == "joaillerie") HeadPanel(m, cat, p, o, onPicker); TurnChips(o) { set("turn", it) } }
                 Text(tr("Pendentif : sa bélière prend directement la chaîne, sans anneau en plus."), color = C.text2, fontSize = 11.5.sp)
             }
             "station" -> {
@@ -438,7 +488,10 @@ private fun ItemEditor(m: EditorModel, cat: Catalog, k: Int, o: JSONObject, item
                 PickRow(tr("Pierre"), g.name, Thumbs.get(ctx, "gems", g.id)) { onPicker("neck:gem:$p.stone") }
                 PickRow(tr("Taille"), c.label, Thumbs.get(ctx, "cuts", c.id)) { onPicker("neck:cut:$p.cut") }
                 ValueSlider(tr("Largeur de la pierre"), o.optDouble("w", 3.5), 2.0..10.0, "mm", 1, step = 0.5) { set("w", it) }
-                Text(tr("Serti clos posé sur la chaîne, deux boucles de part et d’autre (chaîne « à stations »)."), color = C.text2, fontSize = 11.5.sp)
+                val jo = o.optString("frame") == "joaillerie"
+                Label(tr("Cadre")); Chips(cat.neck.frames.filter { it.id == "clos" || it.id == "joaillerie" }.map { it.id to it.label }, if (jo) "joaillerie" else "clos") { set("frame", it) }
+                if (jo) HeadPanel(m, cat, p, o, onPicker)
+                else Text(tr("Serti clos posé sur la chaîne, deux boucles de part et d’autre (chaîne « à stations »)."), color = C.text2, fontSize = 11.5.sp)
             }
             "medaille" -> {
                 ValueSlider(tr("Diamètre"), o.optDouble("w", 14.0), 6.0..30.0, "mm", 1, step = 0.5) { set("w", it) }

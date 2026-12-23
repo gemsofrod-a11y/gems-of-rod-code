@@ -9,6 +9,7 @@ import { setCSG, MOTIFS, PLATEAUX, SIGNET_BODIES, SIGNET_DEFAULT } from '../src/
 import { ENGRAVINGS, FONT_STYLES } from '../src/engrave.js';
 import { gemSeats, gemGaps, seatCutters, cutSeats, gemIntrusions, intrusionExempt, confirmCuts } from '../src/fab.js';
 import { BAILS } from '../src/bail.js';
+import { shellsOf } from '../src/cast.js';
 import { necklaceCases } from './test-necklace.mjs';
 import { earCases } from './test-ear.mjs';
 const wasm = await Module(); wasm.setup(); setCSG(wasm);   // gravure en creux de la chevalière
@@ -16,9 +17,8 @@ const M = new THREE.MeshBasicMaterial(), mats = { metal: M, facetMetal: M, sel: 
 const bad = []; let n = 0;
 function solid(ring) {
   const list = [];
-  for (const p of ring.parts) if (p.kind === 'metal') {
-    p.mesh.updateWorldMatrix(true, false);
-    const g = p.mesh.geometry.clone().applyMatrix4(p.mesh.matrixWorld), q = g.attributes.position;
+  for (const p of ring.parts) if (p.kind === 'metal') for (const g of shellsOf(p.mesh)) {   // volumes lus un à un, comme à l'export
+    const q = g.attributes.position;
     const m = new wasm.Mesh({ numProp: 3, vertProperties: new Float32Array(q.array), triVerts: g.index ? new Uint32Array(g.index.array) : Uint32Array.from({ length: q.count }, (_, i) => i) });
     m.merge(); const part = new wasm.Manifold(m);
     if (part.volume() <= 0) throw new Error(`« ${p.name} » retourné (volume ${part.volume().toFixed(2)} mm³)`);   // un solide retourné serait soustrait
@@ -82,7 +82,7 @@ n += nProngs;
 let nSmooth = 0;
 const kink = ring => {
   let worst = 0;
-  for (const p of ring.parts.filter(p => p.tag.startsWith('shank'))) {
+  for (const p of ring.parts.filter(p => p.tag.startsWith('shank') && p.tag !== 'shank:bout')) {
     const a = p.mesh.geometry.attributes.position, M = 32, rows = Math.floor((a.count - 2) / M), c = [];
     for (let i = 0; i < rows; i++) { const v = new THREE.Vector3(); for (let j = 0; j < M; j++) v.add(new THREE.Vector3().fromBufferAttribute(a, i * M + j)); c.push(v.multiplyScalar(1 / M)); }
     for (let i = 1; i < rows - 1; i++) worst = Math.max(worst, c[i].clone().sub(c[i - 1]).angleTo(c[i + 1].clone().sub(c[i])) * 180 / Math.PI);
