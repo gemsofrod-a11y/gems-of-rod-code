@@ -3,6 +3,7 @@
    Mouvement réduit ou économie de données : images fixes, aucune vidéo téléchargée. */
 (function () {
 'use strict';
+const WORKER = document.currentScript.dataset.worker;
 const root = document.getElementById('film'); if (!root) return;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = v => { v = clamp(v); return v * v * (3 - 2 * v); };
@@ -25,14 +26,16 @@ const mv = V.motion.slice(1), mean = mv.reduce((a, b) => a + b, 0) / mv.length;
 mv.forEach((m, k) => { bands[k + 1].style.height = Math.round(clamp(140 * m / mean, 120, 165)) + 'vh'; });
 const segs = bands.map((band, i) => ({ band, layer: layers[i], start: 0, end: 0, cur: 0, target: 0, show: i === 0 }));
 const src = i => base + 'film/f' + (i + 1) + (tall.matches ? '-m' : '') + '.mp4?v=' + V.v;
-let top0 = 0, total = 1, vh = innerHeight, vw = innerWidth, active = -1, dirty = true, last = performance.now(), unlocked = false, idle = 0, orient = tall.matches;
+let broken = !(window.VideoDecoder && window.Worker && HTMLCanvasElement.prototype.transferControlToOffscreen && V.codec), probe = false, top0 = 0, total = 1, vh = innerHeight, vw = innerWidth, active = -1, dirty = true, last = performance.now(), unlocked = false, idle = 0, orient = tall.matches;
 const drop = s => { if (s.abort) s.abort.abort(); if (s.video) s.video.remove(); if (s.url) URL.revokeObjectURL(s.url); s.abort = s.video = s.url = null; s.busy = s.ready = s.failed = false; };
 function measure() { const y = scrollY; top0 = root.getBoundingClientRect().top + y; vh = innerHeight; vw = innerWidth;
-  if (orient !== tall.matches) { orient = tall.matches; segs.forEach(drop); }
+  if (orient !== tall.matches) { orient = tall.matches; segs.forEach(drop); canvasMode(); }
   segs.forEach(s => { const r = s.band.getBoundingClientRect(); s.start = r.top + y - top0; s.end = s.start + r.height; });
   total = Math.max(segs[segs.length - 1].end, vh); dirty = true; }
 const unlock = async v => { if (!v || !touch) return; try { await v.play(); v.pause(); } catch (e) { /* iOS */ } };
 async function load(s, i) {
+  if (probe) return;
+  if (wk) { if (!s.busy) { s.busy = true; wk.postMessage({ load: i }); } return; }
   if (still || s.busy || s.ready || s.failed) return; s.busy = true; const ab = s.abort = new AbortController();
   try { const r = await fetch(src(i), { signal: ab.signal }); if (!r.ok) throw 0; const b = await r.blob(); if (ab.signal.aborted) return;
     const v = document.createElement('video'); v.muted = v.playsInline = true; v.preload = 'auto'; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.style.opacity = 0; v.src = s.url = URL.createObjectURL(b);
@@ -42,6 +45,15 @@ async function load(s, i) {
     v.addEventListener('error', () => { v.remove(); s.failed = true; s.ready = false; }, { once: true });
     s.layer.append(v); s.video = v;
   } catch (e) { if (!ab.signal.aborted) { s.failed = true; s.busy = false; } } }
+/* ordinateur : film-worker.js décode et dessine les images hors du fil de la page. Navigateur sans WebCodecs, écran en
+   hauteur ou erreur : on garde la <video>. */
+let wk = null, cv = null, shown = false;
+function canvasMode() { if (wk) { wk.terminate(); wk = null; cv.remove(); shown = false; segs.forEach(drop); } probe = !broken && !still && !tall.matches; if (!probe) return;
+  cv = document.createElement('canvas'); cv.className = 'k-cv'; cv.width = 1440; cv.height = 810; layers[layers.length - 1].after(cv); const off = cv.transferControlToOffscreen(), w = wk = new Worker(base + WORKER);
+  const no = () => { if (w !== wk) return; broken = true; canvasMode(); dirty = true; };
+  w.onerror = no; w.onmessage = ({ data: d }) => { if (w !== wk) return; if (d.fail) no(); else if (d.ok) probe = false; else if (d.shown) shown = true; else if (d.ready !== undefined) segs[d.ready].ready = true; else if (window.FILM_TEST) FILM_TEST(d.d); dirty = true; };
+  w.postMessage({ cv: off, init: { remap: V.remap, test: !!window.FILM_TEST, src: segs.map((s, i) => new URL(base + 'film/f' + (i + 1) + '.bin?v=' + V.v, document.baseURI).href),
+    conf: { codec: V.codec, codedWidth: 1440, codedHeight: 810, hardwareAcceleration: 'prefer-software', optimizeForLatency: true } } }, [off]); }
 /* inertie : le doigt pousse déjà la page en continu, la molette avance par crans de 100 px. Deux lissages à la suite
    donnent une vitesse sans à-coups entre deux crans ; au toucher, un seul, court. */
 const soft = matchMedia('(pointer: coarse)').matches ? .8 : .88; let p1 = null, p2 = 0, at = 0;
@@ -60,7 +72,8 @@ function tick(now) { const dt = Math.min(64, now - last); last = now;
   if (!still && idle < .62) { idle = Math.min(.62, idle + dt / 14000); dirty = true; }
   if (!still) glide(dt);
   if (dirty) { dirty = false; layout(); chapter(); }
-  if (!still) { segs.forEach((s, i) => { const v = s.video; if (!v || !s.ready) return; s.cur = s.target; if (v.seeking) return;
+  if (wk) { const i = Math.max(0, active), s = segs[i]; cv.style.opacity = shown && s.ready ? 1 : 0; if (s.ready) wk.postMessage({ i, u: s.target, rest: p1 === p2 && idle >= .62 }); }
+  else if (!still) { segs.forEach((s, i) => { const v = s.video; if (!v || !s.ready) return; s.cur = s.target; if (v.seeking) return;
       const r = V.remap[i], f = s.cur * (r.length - 1), a = Math.min(r.length - 2, f | 0), x = clamp(r[a] + (r[a + 1] - r[a]) * (f - a), 0, .996) * (v.duration || 1);
       if (Math.abs(v.currentTime - x) > .01) try { v.currentTime = x; } catch (e) { /* refusé */ } }); }
   requestAnimationFrame(tick); }
@@ -85,7 +98,7 @@ const scroll = () => { dirty = true; const y = scrollY, end = root.offsetTop + r
 nav.forEach((b, i) => b.addEventListener('click', () => scrollTo({ top: top0 + segs[i].start + (i ? .5 : 0) * (segs[i].end - segs[i].start), behavior: reduce ? 'auto' : 'smooth' })));
 addEventListener('scroll', scroll, { passive: true }); addEventListener('resize', () => { if (!(touch && innerWidth === vw)) { measure(); scroll(); } });
 ['pointerdown', 'touchstart'].forEach(e => addEventListener(e, () => { if (!unlocked) { unlocked = true; segs.forEach(s => unlock(s.video)); } }, { once: true, passive: true }));
-if (document.fonts) document.fonts.ready.then(measure); measure(); scroll(); requestAnimationFrame(tick);
+canvasMode(); if (document.fonts) document.fonts.ready.then(measure); measure(); scroll(); requestAnimationFrame(tick);
 if (G) { gsap.fromTo(stage, { clipPath: 'inset(7% 7% 7% 7%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, delay: .1, ease: 'expo.inOut', clearProps: 'clipPath' }); gsap.fromTo(stage, { '--z': 1.14 }, { '--z': 1, duration: 2.1, delay: .1, ease: 'expo.out' }); }
 
 /* ---- pièces par couleur : six à la fois ---- */

@@ -160,7 +160,8 @@ def page(r, title, desc, body, path, current="", head_extra="", search="", home=
         top = ('<div class="ribbon">' + " · ".join(e(t) for t in TERMS) + '</div>\n<header><div class="bar">\n'
                f'<a class="logo" href="{r}index.html" aria-label="Gems of Rod, accueil"><img src="{r}img/logo/monogramme.webp" alt="" width="77" height="48">Gems of Rod</a>\n'
                f'<nav class="main" aria-label="Navigation principale">{links}</nav>\n<div class="tools">{TOOLS.replace("{R}", r)}</div>\n</div></header>')
-    home_js = "".join(f'<script src="{r}assets/{f}?v={ver(f)}"></script>' for f in ("gsap.min.js", "ScrollTrigger.min.js", "film-data.js", "film.js")) if home else ""
+    worker = f' data-worker="assets/film-worker.js?v={ver("film-worker.js")}"'
+    home_js = "".join(f'<script src="{r}assets/{f}?v={ver(f)}"{worker if f == "film.js" else ""}></script>' for f in ("gsap.min.js", "ScrollTrigger.min.js", "film-data.js", "film.js")) if home else ""
     body_cls = ' class="film-home"' if home else ""
     return f"""<!DOCTYPE html>
 <html lang="fr" data-root="{r}">
@@ -776,7 +777,7 @@ def main():
         shutil.rmtree(DIST)
     shutil.copytree(ROOT / "public", DIST)
     (DIST / "assets").mkdir()
-    for f in ("site.css", "site.js", "home.css", "refonte.css", "film.css", "film.js", "film-data.js", "gsap.min.js", "ScrollTrigger.min.js", "simu.js", "fx.css", "fx.js", "compte.js"):
+    for f in ("site.css", "site.js", "home.css", "refonte.css", "film.css", "film.js", "film-data.js", "film-worker.js", "gsap.min.js", "ScrollTrigger.min.js", "simu.js", "fx.css", "fx.js", "compte.js"):
         shutil.copy(ROOT / "src" / f, DIST / "assets" / f)
     mini = {p["slug"]: {"name": p["name"], "price": p["price"], "img": img(p)} for p in avail}
     ship = {k: z.get("prix") for k, z in MAISON.get("livraison", {}).items()}

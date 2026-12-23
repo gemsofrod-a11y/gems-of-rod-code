@@ -29,6 +29,7 @@
 .k-stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#16050c}
 .k-layer{position:absolute;inset:0;opacity:0}.k-layer:first-child{opacity:1}
 .k-layer img,.k-layer video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(var(--z,1))}.k-layer video{z-index:1}
+.k-cv{position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:cover;transform:scale(var(--z,1));opacity:0}
 .k-veil{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(110% 95% at 0% 100%,#12040ae0 0%,#12040a96 36%,#12040a00 64%),linear-gradient(180deg,#12040a99 0%,#12040a00 18%,#12040a00 70%,#16050ce6 100%)}
 .k-bands{position:relative;z-index:6;margin-top:-100vh;margin-top:-100lvh}.k-band{position:relative}
 .k-pin{position:fixed;inset:0;height:100vh;height:100svh;pointer-events:none;visibility:hidden}.k-pin a{pointer-events:auto}

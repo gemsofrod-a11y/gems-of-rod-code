@@ -42,7 +42,7 @@ Accueil (`build.py` `home()`, `src/film.css` + `src/film.js`, classes `k-`, GSAP
    (prépare un email dans la messagerie du visiteur, rien n'est envoyé par le site).
 
 Film : `public/film/f1-5` (ordinateur 1440×810 à 48 i/s, `-m` téléphone 608×1152 à 24 i/s, 1 à 4 Mo par plan, décodage rapide pour suivre
-le doigt même en 4G ; `glide()` de `film.js` lisse les crans de la molette), monté par `tools/film.py`, qui écrit aussi `src/film-data.js`. Animations réduites ou économie de données :
+le doigt même en 4G ; `glide()` de `film.js` lisse les crans de la molette). Sur ordinateur, `film-worker.js` décode `f1-5.bin` (mêmes images que les mp4, WebCodecs) en avance et les dessine hors du fil de la page, car faire sauter une `<video>` d'instant en instant saccade avec les cartes graphiques ; la `<video>` reste pour le téléphone et en secours, monté par `tools/film.py`, qui écrit aussi `src/film-data.js`. Animations réduites ou économie de données :
 images fixes, aucune vidéo chargée. Filmer la page : défilement `behavior:'instant'`, sinon l'image tremble.
 
 ## Paiement et commandes (Cloudflare Pages Functions)

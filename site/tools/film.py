@@ -27,6 +27,12 @@ x = np.linspace(0, 1, 101); remap, motion = [], []
 for k in range(5):
     a, b = R[k], R[k + 5]; fa, fb = (np.linspace(0, 1, len(c[0])) for c in (a, b))
     remap.append([0, 1] if k == 0 else [round(float((np.interp(t, a[0], fa) + np.interp(t, b[0], fb)) / 2), 4) for t in x]); motion.append(round((a[1] + b[1]) / 2, 1))
+codec = set()
+for k in range(1, 6):   # ordinateur : les mêmes images, prêtes pour le décodeur du navigateur (nombre, tailles, images)
+    f = OUT / f"f{k}.mp4"; run = lambda *o: subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-c", "copy", "-bsf:v", "h264_mp4toannexb", *o, "-"], check=True, capture_output=True).stdout
+    data = run("-f", "h264"); sizes = [int(l.split(",")[4]) for l in run("-f", "framecrc").decode().splitlines() if l and l[0] != "#"]; assert sum(sizes) == len(data)
+    i = data.index(b"\x00\x00\x01\x67") + 4; codec.add("avc1." + data[i:i + 3].hex()); (OUT / f"f{k}.bin").write_bytes(np.array([len(sizes), *sizes], "<u4").tobytes() + data)
+assert len(codec) == 1
 v = hashlib.sha1(b"".join(p.read_bytes() for p in sorted(OUT.glob("*.mp4")))).hexdigest()[:8]
-(ROOT / "src" / "film-data.js").write_text("/* écrit par tools/film.py */\nwindow.GOR_FILM=" + json.dumps({"v": v, "motion": motion, "remap": remap}, separators=(",", ":")) + ";\n")
+(ROOT / "src" / "film-data.js").write_text("/* écrit par tools/film.py */\nwindow.GOR_FILM=" + json.dumps({"v": v, "codec": codec.pop(), "motion": motion, "remap": remap}, separators=(",", ":")) + ";\n")
 print(motion, v, {p.name: p.stat().st_size // 1024 for p in sorted(OUT.iterdir())})
