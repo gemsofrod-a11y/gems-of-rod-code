@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.PrecisionManufacturing
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -38,6 +39,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -57,6 +59,7 @@ import fr.gemsofrod.encyclopedie.data.LapidaireInfo
 import fr.gemsofrod.encyclopedie.data.LapidaireMachineCategorie
 import fr.gemsofrod.encyclopedie.data.LapidaireMachineFiche
 import fr.gemsofrod.encyclopedie.data.LapidaireOptiqueEntry
+import fr.gemsofrod.encyclopedie.data.FacetPresets
 import fr.gemsofrod.encyclopedie.data.LapidairePoidsCalculator
 import fr.gemsofrod.encyclopedie.data.LapidaireTip
 import fr.gemsofrod.encyclopedie.data.LapidaireWeightEstimator
@@ -66,6 +69,7 @@ import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.DropdownField
 import fr.gemsofrod.encyclopedie.ui.components.FullscreenDrawablePhoto
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.MenuCard
 import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.rememberSampledDrawablePainter
 import kotlin.math.roundToInt
@@ -85,6 +89,13 @@ import kotlinx.coroutines.launch
 fun LapidaireScreen(onBackClick: () -> Unit) {
     val languageCode = LocalConfiguration.current.locales[0].language
     val page = LapidaireInfo.page(languageCode)
+    var showMachine by remember { mutableStateOf(false) }
+    if (showMachine) {
+        val context = LocalContext.current
+        val designs = remember { FacetPresets.all + loadDesigns(context).filter { it.tiers.isNotEmpty() } }
+        FacetProScreen(designs.first(), onBack = { showMachine = false }, choices = designs)
+        return
+    }
 
     Scaffold(
         topBar = {
@@ -147,6 +158,7 @@ fun LapidaireScreen(onBackClick: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 if (!isSearching) {
+                    MenuCard(stringResource(R.string.pro_lapidaire_title), stringResource(R.string.pro_lapidaire_subtitle), Icons.Filled.PrecisionManufacturing) { showMachine = true }
                     Text(
                         text = page.intro,
                         style = MaterialTheme.typography.bodyLarge,

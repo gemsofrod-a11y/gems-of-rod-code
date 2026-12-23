@@ -192,4 +192,47 @@ class FacetGeometryTest {
         val list = FacetPresets.all + FacetPresets.blank("Vierge")
         assertEquals(list, FacetDesignCodec.decodeAll(FacetDesignCodec.encodeAll(list)))
     }
+
+    /** Une taille de départ relue de la mémoire est reconnue ; la moindre retouche en fait une taille à soi. */
+    @Test
+    fun untouchedPresetsStayOutOfMyDesigns() {
+        for (p in FacetPresets.all) {
+            val read = FacetDesignCodec.decode(FacetDesignCodec.encode(p))!!
+            assertTrue(FacetPresets.isUntouched(read), p.name)
+            assertTrue(!FacetPresets.isUntouched(read.copy(cubeMm = 9.0)))
+            assertTrue(!FacetPresets.isUntouched(read.copy(name = "Ma taille")))
+            assertTrue(!FacetPresets.isUntouched(read.copy(tiers = read.tiers.dropLast(1))))
+        }
+        assertTrue(!FacetPresets.isUntouched(FacetPresets.blank("Ma taille")))
+    }
+
+    /** Barre d'index glissée : la passe tourne en bloc, et un tour complet la remet en place. */
+    @Test
+    fun slidingTheIndexBarTurnsTheWholeTier() {
+        for (w in FacetWheels.sizes) for (n in listOf(1, 4, 8)) for (m in listOf(0, 3)) {
+            val from = FacetWheels.indicesFor(2, n, w, m)
+            for (d in listOf(-w - 5, -7, 0, 1, 11, w)) {
+                val to = FacetWheels.shift(from, d, w)
+                assertEquals(from.size, to.size)
+                assertEquals(FacetWheels.indicesFor(2 + d, n, w, m), to, "roue $w, symétrie $n, miroir $m, $d dents")
+                assertEquals(from, FacetWheels.shift(to, -d, w))
+            }
+        }
+        // toute la pierre tournée d'autant : même poids, mêmes facettes
+        val d = FacetPresets.brilliantRound
+        val a = FacetGeometry.build(d)
+        val b = FacetGeometry.build(d.copy(tiers = d.tiers.map { it.copy(indices = FacetWheels.shift(it.indices, 5, d.wheel)) }))
+        assertEquals(a.faces.size, b.faces.size)
+        assertTrue(abs(FacetGeometry.metrics(d, a)!!.carats - FacetGeometry.metrics(d, b)!!.carats) < 0.02)
+    }
+
+    /** Index recopiés d'un diagramme trouvé sur internet, avec les écritures qu'on y rencontre. */
+    @Test
+    fun indexListsFromDiagramsAreRead() {
+        val expected = listOf(96, 12, 24, 36)
+        for (text in listOf("96-12-24-36", "96 12 24 36", "96, 12, 24, 36", "96 – 12 – 24 – 36", "0.12.24.36", " 96;12 ;24/36 ", "96\n12\t24|36"))
+            assertEquals(expected, FacetWheels.parse(text, 96), text)
+        assertEquals(listOf(3, 21, 27), FacetWheels.parse("03-21-27-200-21", 96))
+        assertEquals(emptyList(), FacetWheels.parse("", 96))
+    }
 }

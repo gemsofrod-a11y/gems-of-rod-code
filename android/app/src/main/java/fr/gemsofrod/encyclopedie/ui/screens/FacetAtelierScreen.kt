@@ -14,6 +14,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import kotlin.math.roundToInt
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.graphics.Path
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -32,8 +40,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.PrecisionManufacturing
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -88,6 +98,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -104,6 +115,7 @@ import fr.gemsofrod.encyclopedie.data.FacetTier
 import fr.gemsofrod.encyclopedie.data.FacetWheels
 import fr.gemsofrod.encyclopedie.data.TierIssue
 import fr.gemsofrod.encyclopedie.data.toDecimalOrNull
+import fr.gemsofrod.encyclopedie.ui.components.MenuCard
 import fr.gemsofrod.encyclopedie.ui.components.FacetDiagram
 import fr.gemsofrod.encyclopedie.ui.components.FacetMaterialMenu
 import fr.gemsofrod.encyclopedie.ui.components.FacetStone3DView
@@ -145,20 +157,20 @@ private fun parseNumber(text: String): Double? = text.toDecimalOrNull()
 
 private fun num(v: Double, decimals: Int = 2): String = String.format(Locale.getDefault(), "%.${decimals}f", v)
 
-private fun loadDesigns(context: Context): List<FacetDesign> =
+internal fun loadDesigns(context: Context): List<FacetDesign> =
     context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_DESIGNS, null)
-        ?.let { FacetDesignCodec.decodeAll(it) }.orEmpty()
+        ?.let { FacetDesignCodec.decodeAll(it) }.orEmpty().filterNot { FacetPresets.isUntouched(it) }
 
 private fun saveDesigns(context: Context, list: List<FacetDesign>) {
     context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-        .putString(KEY_DESIGNS, FacetDesignCodec.encodeAll(list)).apply()
+        .putString(KEY_DESIGNS, FacetDesignCodec.encodeAll(list.filterNot { FacetPresets.isUntouched(it) })).apply()
 }
 
 @Composable
 private fun materialLabel(m: FacetMaterial): String = facetMaterialName(m)
 
 @Composable
-private fun roleLabel(role: FacetRole): String? = when (role) {
+internal fun roleLabel(role: FacetRole): String? = when (role) {
     FacetRole.NONE -> null
     FacetRole.PAVILION_MAIN, FacetRole.CROWN_MAIN -> stringResource(R.string.facet_role_main)
     FacetRole.PAVILION_HALF -> stringResource(R.string.facet_role_pavilion_half)
@@ -170,7 +182,7 @@ private fun roleLabel(role: FacetRole): String? = when (role) {
 
 /** Instruction de taille, écrite à partir de la règle de la passe. */
 @Composable
-private fun instruction(t: FacetTier): String = when (t.rule) {
+internal fun instruction(t: FacetTier): String = when (t.rule) {
     FacetRule.CENTER -> stringResource(R.string.facet_ins_center)
     FacetRule.WIDTH -> if (abs(t.value - 1.0) < 1e-9) stringResource(R.string.facet_ins_width) else stringResource(R.string.facet_ins_width_value, num(t.value))
     FacetRule.LEVEL -> stringResource(R.string.facet_ins_level)
@@ -203,17 +215,20 @@ fun FacetAtelierScreen(onBackClick: () -> Unit) {
     val designs = remember { mutableStateListOf<FacetDesign>().apply { addAll(loadDesigns(context)) } }
     var open by remember { mutableIntStateOf(-1) } // index dans « Mes tailles », -1 = bibliothèque
 
+    // une taille de départ seulement regardée n'entre pas dans « Mes tailles » (22/12/2026, demande de Sébastien)
+    fun close() { open = -1; designs.removeAll { FacetPresets.isUntouched(it) } }
+
     fun persist() = saveDesigns(context, designs.toList())
 
     // retour Android : de la conception vers la bibliothèque
-    BackHandler(enabled = open in designs.indices) { open = -1 }
+    BackHandler(enabled = open in designs.indices) { close() }
     if (open in designs.indices) {
         key(open) { FacetDesignScreen(
             initial = designs[open],
             onChange = { if (open in designs.indices) { designs[open] = it; persist() } },
             onDuplicate = { d -> designs.add(d); persist(); open = designs.lastIndex },
-            onDelete = { val i = open; open = -1; designs.removeAt(i); persist() },
-            onBack = { open = -1 }
+            onDelete = { val i = open; open = -1; designs.removeAt(i); close(); persist() },
+            onBack = { close() }
         ) }
     } else {
         FacetLibraryScreen(
@@ -328,9 +343,9 @@ private fun LibraryCard(item: LibraryItem, modifier: Modifier) {
             }
             WholeWordText(
                 d?.name ?: stringResource(R.string.facet_lib_new),
-                style = MaterialTheme.typography.titleMedium, color = accent(), maxLines = 1, overflow = TextOverflow.Ellipsis
+                style = MaterialTheme.typography.titleMedium, color = accent(), textAlign = TextAlign.Center
             )
-            Text(item.hint, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(item.hint, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
         }
     }
 }
@@ -370,7 +385,7 @@ private fun NewDesignDialog(defaultName: String, onDismiss: () -> Unit, onCreate
                 }
                 Box {
                     OutlinedButton(onClick = { pickMaterial = true }, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(R.string.facet_chip_material, materialLabel(material), num(material.ri, 3)), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.facet_chip_material, materialLabel(material), num(material.ri, 3)), modifier = Modifier.weight(1f))
                         Text("▾")
                     }
                     FacetMaterialMenu(pickMaterial, material, onDismiss = { pickMaterial = false }) { material = it; pickMaterial = false }
@@ -444,7 +459,12 @@ internal fun FacetDesignScreen(
     var view3dUnavailable by remember { mutableStateOf(!allow3d) }
     var showRender by remember { mutableStateOf(false) }
     if (showRender) {
-        FacetRenderScreen(design, onBack = { showRender = false })
+        FacetRenderScreen(design, onBack = { showRender = false }, onKeep = { update(it) })
+        return
+    }
+    var showPro by remember { mutableStateOf(false) }
+    if (showPro) {
+        FacetProScreen(design, onBack = { showPro = false }, onApply = { update(it) }, allow3d = allow3d)
         return
     }
     var fineDepth by remember { mutableStateOf(false) }
@@ -452,7 +472,10 @@ internal fun FacetDesignScreen(
     BackHandler(enabled = draft != null) { draft = null }
 
     // ce qu'on montre : la taille, ou l'aperçu de la passe en cours de coupe
-    val shown = remember(design, draft) {
+    var turning by remember { mutableStateOf<Pair<Int, FacetTier>?>(null) } // passe tournée au doigt sur la barre d'index
+    var firstIndex by remember { mutableIntStateOf(0) } // index de la première passe, choisi sur la barre avant de couper
+    val shown = remember(design, draft, turning) {
+        turning?.let { (i, t) -> return@remember design.copy(tiers = design.tiers.mapIndexed { k, old -> if (k == i) t else old }) }
         val d = draft ?: return@remember design
         val tiers = design.tiers.toMutableList()
         if (d.index != null) tiers[d.index] = d.tier else tiers.add(d.tier)
@@ -495,15 +518,60 @@ internal fun FacetDesignScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             // règle d'index, symétrie, miroir
-            val ruleTier = draft?.tier ?: design.tiers.getOrNull(selected)
-            WheelRuler(design.wheel, ruleTier?.indices.orEmpty(), onWheelClick = { dialog = "wheel" })
+            val ruleTier = draft?.tier ?: turning?.second ?: design.tiers.getOrNull(selected)
+            var before by remember { mutableStateOf<Draft?>(null) }
+            WheelRuler(
+                design.wheel, ruleTier?.indices ?: if (design.tiers.isEmpty()) listOf(firstIndex) else emptyList(), ruleTier?.name,
+                choosesStart = design.tiers.isEmpty() && draft == null,
+                onWheelClick = { dialog = "wheel" },
+                onStart = {
+                    before = draft
+                    if (draft == null && design.tiers.isNotEmpty()) {
+                        // sans passe choisie, la dernière qui dépend d'un index (la table n'en a pas)
+                        val i = selected.takeIf { it in design.tiers.indices && design.tiers[it].angleDeg > 0 }
+                            ?: design.tiers.indexOfLast { it.angleDeg > 0 && !it.hidden }
+                        if (i >= 0) { selected = i; turning = i to design.tiers[i] }
+                    }
+                },
+                onTurn = { teeth ->
+                    val d = before
+                    val now = turning
+                    when {
+                        d != null -> draft = draft?.copy(
+                            tier = d.tier.copy(indices = FacetWheels.shift(d.tier.indices, teeth, design.wheel)),
+                            start = d.symmetry?.let { n -> Math.floorMod(d.start + teeth, design.wheel / n) } ?: d.start
+                        )
+                        now != null -> turning = now.first to design.tiers[now.first].let { it.copy(indices = FacetWheels.shift(it.indices, teeth, design.wheel)) }
+                    }
+                },
+                onEnd = { needle ->
+                    turning?.let { (i, t) -> update(design.copy(tiers = design.tiers.mapIndexed { k, old -> if (k == i) t else old })) }
+                    turning = null; before = null
+                    if (design.tiers.isEmpty()) firstIndex = needle
+                }
+            )
+            // symétrie et miroir : ceux de la passe qu'on coupe, sinon de la passe choisie, sinon de la prochaine
+            val symmetries = FacetWheels.symmetriesFor(design.wheel)
+            val chosen = remember(design, selected) { design.tiers.getOrNull(selected)?.takeIf { it.angleDeg > 0 }?.let { draftFor(design, selected, it) } }
+            val target = draft ?: chosen
+            val symmetryShown = if (target != null) target.symmetry else symmetry // absente : index tapés librement
+            val mirrorShown = target?.mirror ?: mirror
+            val freeCount = target?.tier?.indices?.size ?: symmetry
+            fun pattern(n: Int, m: Int) {
+                val side = m.coerceIn(0, design.wheel / (2 * n))
+                if (target == null) { symmetry = n; mirror = side; return }
+                val start = target.start % (design.wheel / n)
+                val tier = target.tier.copy(indices = FacetWheels.indicesFor(start, n, design.wheel, side))
+                if (draft != null) draft = target.copy(tier = tier, symmetry = n, start = start, mirror = side)
+                else update(design.copy(tiers = design.tiers.mapIndexed { k, t -> if (k == selected) tier else t }))
+            }
             Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Stepper(stringResource(R.string.facet_symmetry), symmetry.toString(), Modifier.weight(1f),
-                    onMinus = { FacetWheels.symmetriesFor(design.wheel).lastOrNull { it < symmetry }?.let { symmetry = it } },
-                    onPlus = { FacetWheels.symmetriesFor(design.wheel).firstOrNull { it > symmetry }?.let { symmetry = it } })
-                Stepper(stringResource(R.string.facet_mirror), mirror.toString(), Modifier.weight(1f),
-                    onMinus = { if (mirror > 0) mirror-- },
-                    onPlus = { if (mirror < design.wheel / (2 * symmetry)) mirror++ })
+                Stepper(stringResource(R.string.facet_symmetry), symmetryShown?.toString() ?: "–", Modifier.weight(1f),
+                    onMinus = { symmetries.lastOrNull { it < (symmetryShown ?: (freeCount + 1)) }?.let { pattern(it, mirrorShown) } },
+                    onPlus = { symmetries.firstOrNull { it > (symmetryShown ?: (freeCount - 1)) }?.let { pattern(it, mirrorShown) } })
+                Stepper(stringResource(R.string.facet_mirror), mirrorShown.toString(), Modifier.weight(1f),
+                    onMinus = { if (mirrorShown > 0) pattern(symmetryShown ?: symmetry, mirrorShown - 1) },
+                    onPlus = { (symmetryShown ?: symmetry).let { n -> if (mirrorShown < design.wheel / (2 * n)) pattern(n, mirrorShown + 1) } })
             }
 
             // pierre en 3D
@@ -557,12 +625,15 @@ internal fun FacetDesignScreen(
                             label = { Text(materialLabel(design.material) + " · IR " + num(design.material.ri, 3)) },
                             trailingIcon = { Text("▾") }
                         )
-                        FacetMaterialMenu(dialog == "material", design.material, onDismiss = { dialog = null }) { update(design.copy(material = it)); dialog = null }
+                        FacetMaterialMenu(dialog == "material", design.material, onDismiss = { dialog = null }) { update(design.withMaterial(it)); dialog = null }
                     }
                     AssistChip(onClick = { dialog = "cube" }, label = { Text(stringResource(R.string.facet_chip_cube, num(design.cubeMm))) })
                     AssistChip(onClick = { dialog = "girdle" }, label = { Text(stringResource(R.string.facet_chip_girdle, num(design.girdlePercent, 1))) })
                 }
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                    if (design.tiers.isNotEmpty()) Box(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
+                        MenuCard(stringResource(R.string.pro_open_title), stringResource(R.string.pro_open_subtitle), Icons.Default.PrecisionManufacturing) { showPro = true }
+                    }
                     Warnings(design, stone, metrics)
                     InstructionTable(design, stone.issues, selected) { selected = it }
                     metrics?.takeIf { it.complete }?.let { m ->
@@ -605,14 +676,15 @@ internal fun FacetDesignScreen(
                             design.tiers.isEmpty() -> FacetSide.PAVILION
                             else -> design.tiers.last().side
                         }
+                        val start = if (design.tiers.isEmpty()) firstIndex % (design.wheel / symmetry) else 0
                         val tier = FacetTier(
                             name = FacetPresets.nextName(design, side), side = side,
                             angleDeg = when (side) { FacetSide.PAVILION -> 41.0; FacetSide.GIRDLE -> 90.0; FacetSide.CROWN -> 35.0 },
-                            indices = FacetWheels.indicesFor(0, symmetry, design.wheel, mirror),
+                            indices = FacetWheels.indicesFor(start, symmetry, design.wheel, mirror),
                             rule = if (design.tiers.isEmpty()) FacetRule.CENTER else FacetRule.VALUE,
                             value = when (side) { FacetSide.GIRDLE -> 1.0; FacetSide.PAVILION -> 0.5; FacetSide.CROWN -> 2.0 }
                         )
-                        draft = Draft(null, tier, symmetry, 0, mirror)
+                        draft = Draft(null, tier, symmetry, start, mirror)
                     }
                 }
             } else {
@@ -689,11 +761,28 @@ internal fun FacetDesignScreen(
     }
 }
 
-/** Règle d'index : la roue déroulée autour des facettes de la passe, ses index en or. */
+/**
+ * Règle d'index : la roue déroulée autour des facettes de la passe, ses index en or.
+ * On la glisse du doigt comme on tourne la roue de la machine : la passe [name] suit, dent
+ * par dent ([onTurn] : dents depuis le début du geste), et la pierre change en direct.
+ */
 @Composable
-private fun WheelRuler(wheel: Int, marked: List<Int>, onWheelClick: () -> Unit) {
+private fun WheelRuler(
+    wheel: Int, marked: List<Int>, name: String?, choosesStart: Boolean, onWheelClick: () -> Unit,
+    onStart: () -> Unit, onTurn: (Int) -> Unit, onEnd: (Int) -> Unit
+) {
     val measurer = rememberTextMeasurer()
     val line = MaterialTheme.colorScheme.onSurfaceVariant
+    val haptic = LocalHapticFeedback.current
+    val start by rememberUpdatedState(onStart)
+    val turn by rememberUpdatedState(onTurn)
+    val end by rememberUpdatedState(onEnd)
+    val marks = marked.map { it % wheel }.toSet()
+    // index sous l'aiguille : celui qu'on vient d'amener s'il fait partie de la passe, sinon son premier
+    var needle by remember(wheel) { mutableIntStateOf(marked.firstOrNull()?.rem(wheel) ?: 0) }
+    var slide by remember { mutableStateOf<Float?>(null) } // position pendant le geste, en dents
+    val rest = if (marks.isEmpty() || needle in marks) needle else marked.first() % wheel
+    val restNow by rememberUpdatedState(rest)
     Card(shape = RoundedCornerShape(14.dp), colors = cardColors(), modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
         Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -701,35 +790,71 @@ private fun WheelRuler(wheel: Int, marked: List<Int>, onWheelClick: () -> Unit) 
                 contentAlignment = Alignment.Center
             ) { Text(wheel.toString(), color = accent(), fontWeight = FontWeight.Bold) }
             Spacer(Modifier.width(10.dp))
-            val center = marked.firstOrNull()?.let { it % wheel } ?: 0
-            val markSet = marked.map { it % wheel }.toSet()
             val markColor = accent()
-            Canvas(Modifier.weight(1f).height(40.dp)) {
-                drawRuler(measurer, wheel, center, markSet, line, markColor)
+            Column(Modifier.weight(1f)) {
+                Canvas(
+                    Modifier.fillMaxWidth().height(48.dp).pointerInput(wheel) {
+                        var from = 0
+                        var teeth = 0
+                        fun finish() { needle = Math.floorMod(from + teeth, wheel); slide = null; end(needle) }
+                        detectHorizontalDragGestures(
+                            onDragStart = { from = restNow; teeth = 0; needle = from; slide = from.toFloat(); start() },
+                            onDragEnd = { finish() }, onDragCancel = { finish() }
+                        ) { change, dx ->
+                            change.consume()
+                            // la règle glisse avec le doigt : vers la gauche, on avance dans les index
+                            val at = (slide ?: from.toFloat()) - dx / (size.width / (2f * RULER_SPAN))
+                            slide = at
+                            val now = (at - from).roundToInt()
+                            if (now != teeth) { teeth = now; haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); turn(now) }
+                        }
+                    }
+                ) { drawRuler(measurer, wheel, slide ?: rest.toFloat(), marks, line, markColor) }
+                Text(
+                    when {
+                        slide == null -> stringResource(if (choosesStart) R.string.facet_ruler_hint_start else R.string.facet_ruler_hint)
+                        name == null -> FacetWheels.display(slide!!.roundToInt(), wheel)
+                        else -> name + " · " + marked.take(6).joinToString(" ") { FacetWheels.display(it, wheel) } + if (marked.size > 6) " …" else ""
+                    },
+                    style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center,
+                    color = if (slide == null) line else markColor, modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     }
 }
 
+/** Dents visibles de chaque côté de l'aiguille. */
+private const val RULER_SPAN = 28
+
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRuler(
-    measurer: TextMeasurer, wheel: Int, center: Int, marks: Set<Int>, line: Color, mark: Color
+    measurer: TextMeasurer, wheel: Int, center: Float, marks: Set<Int>, line: Color, mark: Color
 ) {
-    val span = 28 // dents visibles de chaque côté
+    val span = RULER_SPAN
     val step = size.width / (2 * span)
+    val near = center.roundToInt()
+    // aiguille : le repère de la machine, sous lequel la règle défile
+    val c = size.width / 2
+    val a = 5.dp.toPx()
+    drawPath(Path().apply { moveTo(c - a, 0f); lineTo(c + a, 0f); lineTo(c, a * 1.3f); close() }, mark)
+    // traits sous les chiffres, même quand le téléphone agrandit les textes
+    val top = 7.dp.toPx() + measurer.measure("0", TextStyle(fontSize = 9.sp)).size.height
     for (k in -span..span) {
-        val idx = ((center + k) % wheel + wheel) % wheel
-        val x = size.width / 2 + k * step
+        val idx = Math.floorMod(near + k, wheel)
+        val x = c + (near + k - center) * step
+        if (x < 0 || x > size.width) continue
         val major = idx % 4 == 0
         val isMark = idx in marks
         drawLine(
             if (isMark) mark else line,
-            Offset(x, size.height), Offset(x, size.height * if (isMark) 0.35f else if (major) 0.55f else 0.72f),
+            Offset(x, size.height), Offset(x, top + (size.height - top) * if (isMark) 0f else if (major) 0.35f else 0.6f),
             strokeWidth = if (isMark) 3.5f else 1.2f
         )
         if (major && abs(k) < span - 1) {
             val label = FacetWheels.normalize(idx, wheel).toString()
             val r = measurer.measure(label, TextStyle(fontSize = 9.sp, color = if (isMark) mark else line))
-            drawText(r, topLeft = Offset(x - r.size.width / 2f, 0f))
+            val left = x - r.size.width / 2f
+            if (left >= 0 && left + r.size.width <= size.width) drawText(r, topLeft = Offset(left, 7.dp.toPx()))
         }
     }
 }
@@ -738,10 +863,10 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRuler(
 private fun Stepper(label: String, value: String, modifier: Modifier, onMinus: () -> Unit, onPlus: () -> Unit) {
     Card(modifier = modifier, shape = RoundedCornerShape(12.dp), colors = cardColors()) {
         Row(Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            TextButton(onClick = onMinus) { Text("−", color = accent(), fontSize = 18.sp) }
+            WholeWordText(label, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
+            TextButton(onClick = onMinus, contentPadding = PaddingValues(0.dp), modifier = Modifier.width(38.dp)) { Text("−", color = accent(), fontSize = 18.sp) }
             Text(value, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-            TextButton(onClick = onPlus) { Text("+", color = accent(), fontSize = 18.sp) }
+            TextButton(onClick = onPlus, contentPadding = PaddingValues(0.dp), modifier = Modifier.width(38.dp)) { Text("+", color = accent(), fontSize = 18.sp) }
         }
     }
 }
@@ -808,7 +933,7 @@ private fun RowScope.ToolButton(icon: androidx.compose.ui.graphics.vector.ImageV
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(icon, contentDescription = null, tint = accent(), modifier = Modifier.size(22.dp))
-        Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        WholeWordText(label, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 2.dp))
     }
 }
 
@@ -816,15 +941,15 @@ private fun RowScope.ToolButton(icon: androidx.compose.ui.graphics.vector.ImageV
 private fun Metric(label: String, value: String, modifier: Modifier) {
     Card(modifier = modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            WholeWordText(label, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
             WholeWordText(value, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1)
         }
     }
 }
 
 @Composable
-private fun NumberDialog(title: String, value: Double, min: Double, max: Double, onDismiss: () -> Unit, onValue: (Double) -> Unit) {
-    var text by remember { mutableStateOf(num(value)) }
+internal fun NumberDialog(title: String, value: Double, min: Double, max: Double, onDismiss: () -> Unit, decimals: Int = 2, onValue: (Double) -> Unit) {
+    var text by remember { mutableStateOf(num(value, decimals)) }
     val parsed = parseNumber(text)
     val valid = parsed != null && parsed in min..max
     AlertDialog(
@@ -915,6 +1040,11 @@ private fun CutPanel(
     val wheel = design.wheel
     var angleText by remember(draft.index, t.side) { mutableStateOf(num(t.angleDeg)) }
     var indicesText by remember(draft.index) { mutableStateOf(t.indices.joinToString(" ") { FacetWheels.display(it, wheel) }) }
+    // index changés par la barre du haut : le champ suit (jamais pendant la frappe, où il dit déjà la même chose)
+    LaunchedEffect(t.indices) {
+        if (FacetWheels.parse(indicesText, wheel) != t.indices) indicesText = t.indices.joinToString(" ") { FacetWheels.display(it, wheel) }
+    }
+    var free by remember(draft.index) { mutableStateOf(draft.symmetry == null) }
     fun valueTextFor(rule: FacetRule, v: Double) = when (rule) {
         FacetRule.TABLE -> num(v * 100, 1)
         FacetRule.VALUE -> num(v, 3)
@@ -925,11 +1055,6 @@ private fun CutPanel(
     val before = design.tiers.take(draft.index ?: design.tiers.size).map { it.name }
 
     fun set(tier: FacetTier) = onDraft(draft.copy(tier = tier))
-    fun regen(sym: Int?, start: Int, mir: Int) {
-        val idx = if (sym != null) FacetWheels.indicesFor(start, sym, wheel, mir) else t.indices
-        indicesText = idx.joinToString(" ") { FacetWheels.display(it, wheel) }
-        onDraft(draft.copy(tier = t.copy(indices = idx), symmetry = sym, start = start, mirror = mir))
-    }
 
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 8.dp),
@@ -974,29 +1099,22 @@ private fun CutPanel(
             )
         }
 
-        // index
-        Text(stringResource(R.string.facet_symmetry), style = MaterialTheme.typography.labelMedium)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FacetWheels.symmetriesFor(wheel).forEach { n ->
-                FilterChip(colors = chipColors(), selected = draft.symmetry == n, onClick = { regen(n, draft.start, draft.mirror.coerceAtMost(wheel / (2 * n))) }, label = { Text(n.toString()) })
+        // index tapés un à un, pour recopier un diagramme existant : seulement en mode libre
+        FilterChip(
+            selected = free, colors = chipColors(), label = { Text(stringResource(R.string.facet_free_indices)) },
+            onClick = {
+                free = !free
+                // on quitte le mode libre sans rien perdre : une répartition régulière est reconnue, une autre reste telle quelle
+                onDraft(if (free) draft.copy(symmetry = null) else draftFor(design, draft.index, t))
             }
-            FilterChip(colors = chipColors(), selected = draft.symmetry == null, onClick = { onDraft(draft.copy(symmetry = null)) }, label = { Text(stringResource(R.string.facet_symmetry_free)) })
-        }
-        if (draft.symmetry != null) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = draft.start.toString(),
-                    onValueChange = { v -> v.filter(Char::isDigit).take(3).toIntOrNull()?.let { regen(draft.symmetry, it % wheel, draft.mirror) } },
-                    singleLine = true, label = { Text(stringResource(R.string.facet_field_start)) }, suffix = { Text("/ $wheel") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f)
-                )
-                Stepper(stringResource(R.string.facet_mirror), draft.mirror.toString(), Modifier.weight(1.2f),
-                    onMinus = { if (draft.mirror > 0) regen(draft.symmetry, draft.start, draft.mirror - 1) },
-                    onPlus = { if (draft.mirror < wheel / (2 * draft.symmetry)) regen(draft.symmetry, draft.start, draft.mirror + 1) })
-            }
-        }
-        OutlinedTextField(
+        )
+        if (free) OutlinedTextField(
             value = indicesText,
+            trailingIcon = {
+                if (indicesText.isNotEmpty()) IconButton(onClick = { indicesText = ""; onDraft(draft.copy(symmetry = null, tier = t.copy(indices = emptyList()))) }) {
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.facet_clear))
+                }
+            },
             onValueChange = { indicesText = it; onDraft(draft.copy(symmetry = null, tier = t.copy(indices = FacetWheels.parse(it, wheel)))) },
             isError = t.indices.isEmpty(),
             label = { Text(stringResource(R.string.facet_field_indices)) },

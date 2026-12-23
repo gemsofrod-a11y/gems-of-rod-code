@@ -4,10 +4,14 @@ name: Encyclopedie emulator
 # animations 3D, et échec si l'app plante. Résultats poussés sur la branche
 # « encyclopedie-emulator ».
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      parcours:
+        description: "tout, atelier, couleurs, ou comparer (couleurs et atelier en parallèle)"
+        default: tout
   push:
     branches-ignore:
-      - encyclopedie-emulator
+      - "encyclopedie-emulator*"
     paths:
       - "android/app/src/main/java/fr/gemsofrod/encyclopedie/ui/motion/**"
       - "android/app/src/main/java/fr/gemsofrod/encyclopedie/ui/components/Gem*"
@@ -28,6 +32,10 @@ concurrency:
 jobs:
   emulator:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        essai: ${{ fromJSON(inputs.parcours == 'comparer' && '["couleurs","atelier"]' || format('["{0}"]', inputs.parcours || 'tout')) }}
     steps:
       - uses: actions/checkout@v4
 
@@ -52,6 +60,13 @@ jobs:
           KEYSTORE_FILE=essai.jks STORE_PASSWORD=essai123 KEY_ALIAS=essai KEY_PASSWORD=essai123 ./gradlew :app:assembleRelease --no-daemon
           cp app/build/outputs/apk/release/*.apk ../encyclopedie.apk
 
+      - name: Libérer le disque
+        # l'émulateur exige 7,4 Go libres ; la compilation est finie, ces outils ne servent plus
+        run: |
+          rm -rf android/app/build android/build android/.gradle
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift "$ANDROID_HOME/ndk"
+          df -h /
+
       - name: Activer KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -69,12 +84,23 @@ jobs:
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -camera-back none
           disable-animations: false
-          script: bash .github/scripts/encyclopedie-screens.sh encyclopedie.apk shots
+          script: bash .github/scripts/encyclopedie-screens.sh encyclopedie.apk shots ${{ matrix.essai }}
+
+      - name: Pourquoi le simulateur s'est arrêté
+        if: failure()
+        run: |
+          sudo dmesg | grep -iE "out of memory|oom|killed process|segfault|qemu" | tail -20 || true
+          free -m
+          find /tmp/android-runner -name "*.dmp" -o -name "*.log" 2>/dev/null | head
 
       - name: Publier (branche encyclopedie-emulator)
         if: always()
+        env:
+          BRANCHE: encyclopedie-emulator${{ inputs.parcours == 'comparer' && format('-{0}', matrix.essai) || '' }}
         run: |
+          # émulateur jamais démarré : aucune capture, rien à publier (surtout pas le dépôt entier)
+          [ -d shots ] || { echo "Aucune capture"; exit 0; }
           cp -r shots "$RUNNER_TEMP/shots" && cd "$RUNNER_TEMP/shots"
-          git init -q && git checkout -q -b encyclopedie-emulator
+          git init -q && git checkout -q -b "$BRANCHE"
           git add . && git -c user.name="github-actions[bot]" -c user.email="github-actions[bot]@users.noreply.github.com" commit -qm "Encyclopédie dans l'émulateur ($GITHUB_SHA)"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:encyclopedie-emulator
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:$BRANCHE

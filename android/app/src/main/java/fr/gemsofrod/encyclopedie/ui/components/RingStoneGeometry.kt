@@ -6,10 +6,11 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
  * Géométrie des tailles de pierre sous forme de polygones, dans le même
- * repère normalisé -1..1 que [RingStoneShapes] (x vers la droite, y vers le
+ * repère normalisé -1..1 (x vers la droite, y vers le
  * bas). Les contours sont échantillonnés une fois pour toutes : le rendu
  * facetté, les griffes et tous les sertissages s'appuient sur ce même
  * contour, ce qui leur permet de suivre exactement la forme et l'orientation
@@ -19,7 +20,10 @@ import kotlin.math.sin
 internal object RingStoneGeometry {
 
     /** Famille de facettage : brillant (étoile, table octogonale) ou à gradins. */
-    enum class FacetKind { BRILLIANT, STEP }
+    enum class FacetKind { BRILLIANT, STEP, DROP }
+
+    /** Hauteur du creux du cœur. */
+    const val HEART_CLEFT = -0.58f
 
     /** Griffe : direction (repère normalisé) vers laquelle elle se pose sur le contour. */
     data class Prong(val dx: Float, val dy: Float, val style: ProngStyle = ProngStyle.ROUND)
@@ -73,50 +77,49 @@ internal object RingStoneGeometry {
 
     private fun plainRect(): List<Offset> = listOf(Offset(-1f, -1f), Offset(1f, -1f), Offset(1f, 1f), Offset(-1f, 1f))
 
+    /** Deux arcs de cercle qui se coupent en deux pointes vives (longueur = 2 fois la largeur). */
     private fun marquise(): List<Offset> {
-        val o = mutableListOf(Offset(0f, -1f))
-        cubic(Offset(0f, -1f), Offset(0.55f, -1f), Offset(1f, -0.45f), Offset(1f, 0f), 16, o)
-        cubic(Offset(1f, 0f), Offset(1f, 0.45f), Offset(0.55f, 1f), Offset(0f, 1f), 16, o)
-        cubic(Offset(0f, 1f), Offset(-0.55f, 1f), Offset(-1f, 0.45f), Offset(-1f, 0f), 16, o)
-        cubic(Offset(-1f, 0f), Offset(-1f, -0.45f), Offset(-0.55f, -1f), Offset(0f, -1f), 16, o)
-        o.removeAt(o.lastIndex)
-        return o
+        fun half(y: Float) = sqrt(6.25f - 4f * y * y) - 1.5f
+        val right = List(33) { i -> val y = -1f + i / 16f; Offset(half(y).coerceAtLeast(0f), y) }
+        return right + right.subList(1, 32).reversed().map { Offset(-it.x, it.y) }
     }
 
-    private fun poire(): List<Offset> {
-        val o = mutableListOf(Offset(0f, -1f))
-        cubic(Offset(0f, -1f), Offset(0.62f, -0.82f), Offset(1f, -0.1f), Offset(1f, 0.32f), 16, o)
-        cubic(Offset(1f, 0.32f), Offset(1f, 0.74f), Offset(0.5f, 1f), Offset(0f, 1f), 16, o)
-        cubic(Offset(0f, 1f), Offset(-0.5f, 1f), Offset(-1f, 0.74f), Offset(-1f, 0.32f), 16, o)
-        cubic(Offset(-1f, 0.32f), Offset(-1f, -0.1f), Offset(-0.62f, -0.82f), Offset(0f, -1f), 16, o)
-        o.removeAt(o.lastIndex)
-        return o
+    /**
+     * Goutte : pointe vive en haut, flancs en arc de cercle, bas en demi-cercle.
+     * [ratio] : longueur / largeur, pour des arcs justes une fois la pierre à ses proportions.
+     */
+    private fun drop(ratio: Float): List<Offset> {
+        val cy = ratio - 1f // centre du demi-cercle du bas, de rayon 1
+        val reach = ratio + cy
+        val r = (1f + reach * reach) / 2f
+        val side = List(24) { i ->
+            val y = -ratio + reach * i / 24f
+            Offset((sqrt(r * r - (y - cy) * (y - cy)) - (r - 1f)).coerceAtLeast(0f), y / ratio)
+        }
+        val bottom = List(25) { i -> val a = PI * i / 24; Offset(cos(a).toFloat(), (cy + sin(a).toFloat()) / ratio) }
+        return side + bottom + side.drop(1).reversed().map { Offset(-it.x, it.y) }
     }
 
-    private fun briolette(): List<Offset> {
-        val o = mutableListOf(Offset(0f, -1f))
-        cubic(Offset(0f, -1f), Offset(0.42f, -1.05f), Offset(1.05f, -0.28f), Offset(0.72f, 0.42f), 16, o)
-        cubic(Offset(0.72f, 0.42f), Offset(0.5f, 0.9f), Offset(-0.5f, 0.9f), Offset(-0.72f, 0.42f), 16, o)
-        cubic(Offset(-0.72f, 0.42f), Offset(-1.05f, -0.28f), Offset(-0.42f, -1.05f), Offset(0f, -1f), 16, o)
-        o.removeAt(o.lastIndex)
-        return o
-    }
+    private fun poire(): List<Offset> = drop(1.5f)
+
+    private fun briolette(): List<Offset> = drop(1.8f)
 
     private fun coeur(): List<Offset> {
-        val o = mutableListOf(Offset(0f, 0.78f))
-        cubic(Offset(0f, 0.78f), Offset(-1f, 0.12f), Offset(-1f, -0.68f), Offset(0f, -0.28f), 24, o)
-        cubic(Offset(0f, -0.28f), Offset(1f, -0.68f), Offset(1f, 0.12f), Offset(0f, 0.78f), 24, o)
-        o.removeAt(o.lastIndex)
-        return o
+        val right = mutableListOf(Offset(0f, HEART_CLEFT))
+        cubic(Offset(0f, HEART_CLEFT), Offset(0.10f, -0.86f), Offset(0.27f, -1f), Offset(0.52f, -1f), 12, right)
+        cubic(Offset(0.52f, -1f), Offset(0.80f, -1f), Offset(1f, -0.78f), Offset(1f, -0.46f), 12, right)
+        cubic(Offset(1f, -0.46f), Offset(1f, 0.06f), Offset(0.52f, 0.50f), Offset(0f, 1f), 20, right)
+        return right + right.subList(1, right.lastIndex).reversed().map { Offset(-it.x, it.y) }
     }
 
     private fun kite(): List<Offset> = listOf(Offset(0f, -1f), Offset(0.85f, -0.1f), Offset(0f, 1f), Offset(-0.85f, -0.1f))
 
+    /** Triangle aux trois côtés bombés. */
     private fun trillion(): List<Offset> {
         val o = mutableListOf(Offset(0f, -1f))
-        quad(Offset(0f, -1f), Offset(1.05f, 0.35f), Offset(1f, 0.75f), 14, o)
-        quad(Offset(1f, 0.75f), Offset(0f, 0.55f), Offset(-1f, 0.75f), 14, o)
-        quad(Offset(-1f, 0.75f), Offset(-1.05f, 0.35f), Offset(0f, -1f), 14, o)
+        quad(Offset(0f, -1f), Offset(0.76f, -0.32f), Offset(1f, 0.68f), 14, o)
+        quad(Offset(1f, 0.68f), Offset(0f, 1.32f), Offset(-1f, 0.68f), 14, o)
+        quad(Offset(-1f, 0.68f), Offset(-0.76f, -0.32f), Offset(0f, -1f), 14, o)
         o.removeAt(o.lastIndex)
         return o
     }
@@ -142,7 +145,20 @@ internal object RingStoneGeometry {
 
     fun facetKind(shape: RingCutShape): FacetKind = when (shape) {
         RingCutShape.BAGUETTE, RingCutShape.ASSCHER, RingCutShape.EMERAUDE_CUT, RingCutShape.KITE -> FacetKind.STEP
+        RingCutShape.BRIOLETTE -> FacetKind.DROP
         else -> FacetKind.BRILLIANT
+    }
+
+    /** Longueur / largeur habituelle de la taille, pour la montrer seule à ses vraies proportions. */
+    fun usualRatio(shape: RingCutShape): Float = when (shape) {
+        RingCutShape.OVALE -> 1.35f
+        RingCutShape.POIRE -> 1.5f
+        RingCutShape.MARQUISE -> 2f
+        RingCutShape.BRIOLETTE -> 1.8f
+        RingCutShape.BAGUETTE -> 2.4f
+        RingCutShape.EMERAUDE_CUT, RingCutShape.KITE -> 1.4f
+        RingCutShape.RADIANT -> 1.2f
+        else -> 1f
     }
 
     /** Griffes rondes sur les formes arrondies, en V sur les pointes et les coins. */
@@ -162,7 +178,7 @@ internal object RingStoneGeometry {
             )
             RingCutShape.BRIOLETTE -> listOf(Prong(0f, -1f, ProngStyle.V_TIP), Prong(1f, 0.4f), Prong(-1f, 0.4f))
             RingCutShape.COEUR -> listOf(
-                Prong(0f, 1f, ProngStyle.V_TIP), Prong(1f, -0.2f), Prong(-1f, -0.2f), Prong(0f, -0.3f, ProngStyle.CENTER_NOTCH)
+                Prong(0f, 1f, ProngStyle.V_TIP), Prong(1f, -0.2f), Prong(-1f, -0.2f), Prong(0f, HEART_CLEFT, ProngStyle.CENTER_NOTCH)
             )
             RingCutShape.KITE -> listOf(
                 Prong(0f, -1f, ProngStyle.V_TIP), Prong(1f, -0.1f, ProngStyle.V_TIP),

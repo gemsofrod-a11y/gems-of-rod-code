@@ -74,7 +74,7 @@ object QuizEngine {
      */
     fun generateQuiz(typePool: List<QuizQuestionType> = QuizQuestionType.entries): List<QuizQuestion> {
         val gems = GemsRepository.gems
-        val allFamilies = gems.map { GemFamilies.baseName(it.famille) }.distinct()
+        val allFamilies = GemsRepository.minerals().map { GemFamilies.baseName(it.famille) }.distinct()
         val allOrganiqueFamilies = GemsRepository.organiques().map { GemFamilies.baseName(it.famille) }.distinct()
         val glossaryTermCount = GemGlossary.page("fr").termes.size
 
@@ -92,6 +92,40 @@ object QuizEngine {
             asked += question.subjectKey
             question
         }
+    }
+
+    private const val GENERIC_ORGANIC = "Gemme organique"
+
+    /** Sertis tenus par des grains de métal : un pavé est aussi un serti à grains, on ne les oppose jamais. */
+    internal val BEAD_SETTINGS = setOf(RingSertissage.PAVE, RingSertissage.GRAIN, RingSertissage.BRIGHT_CUT)
+
+    /** Familles dont l'une contient l'autre, ou du même groupe : les proposer ensemble donnerait deux bonnes réponses. */
+    private val RELATED_FAMILIES = listOf(
+        setOf("Quartz", "Calcédoine"),
+        setOf("Pyroxène", "Jadéite", "Spodumène"),
+        setOf("Verre volcanique", "Tectite"),
+        setOf("Calcite", "Calcaire"),
+        setOf("Sodalite", "Haüyne", "Roche"),
+        setOf("Épidote", "Zoïsite", "Unakite"),
+        setOf("Corail", "Corail noir")
+    )
+
+    internal fun isWrongFamily(family: String, correct: String): Boolean =
+        family != correct && RELATED_FAMILIES.none { family in it && correct in it }
+
+    private val COLOR_WORDS = mapOf(
+        GemColorCategory.ROUGE to listOf("roug"), GemColorCategory.ORANGE to listOf("orang"),
+        GemColorCategory.JAUNE to listOf("jaun", "doré"), GemColorCategory.VERT to listOf("vert"),
+        GemColorCategory.BLEU to listOf("bleu"), GemColorCategory.VIOLET to listOf("viol", "pourpr", "mauv", "lilas"),
+        GemColorCategory.ROSE to listOf("rose", "rosé"), GemColorCategory.INCOLORE to listOf("incolor", "blanc"),
+        GemColorCategory.BRUN to listOf("brun", "marron"), GemColorCategory.NOIR to listOf("noir"),
+        GemColorCategory.MULTICOLORE to listOf("multicolor", "arc-en-ciel", "toutes les couleurs")
+    )
+
+    /** Couleurs que la fiche de la gemme ne lui donne nulle part : les seules mauvaises réponses honnêtes. */
+    internal fun wrongColors(gem: Gem): List<GemColorCategory> {
+        val text = listOf(gem.nom, gem.nomLatin, gem.descriptionCourte, gem.descriptionLongue, gem.particularites).joinToString(" ").lowercase()
+        return GemColorCategory.entries.filter { c -> c != gem.couleur && COLOR_WORDS.getValue(c).none { it in text } }
     }
 
     private fun generateQuestion(
@@ -133,7 +167,7 @@ object QuizEngine {
         }
         QuizQuestionType.COULEUR -> {
             val gem = gems.random()
-            val choices = (GemColorCategory.entries.filter { it != gem.couleur }.shuffled().take(3) + gem.couleur).shuffled()
+            val choices = (wrongColors(gem).shuffled().take(3) + gem.couleur).shuffled()
             QuizQuestion(
                 type = QuizQuestionType.COULEUR,
                 gemId = gem.id,
@@ -142,9 +176,10 @@ object QuizEngine {
             )
         }
         QuizQuestionType.FAMILLE -> {
-            val gem = gems.random()
+            // les gemmes organiques n'ont pas de famille minérale : elles ont leur propre question
+            val gem = GemsRepository.minerals().random()
             val correctFamille = GemFamilies.baseName(gem.famille)
-            val choices = (allFamilies.filter { it != correctFamille }.shuffled().take(3) + correctFamille).shuffled()
+            val choices = (allFamilies.filter { isWrongFamily(it, correctFamille) }.shuffled().take(3) + correctFamille).shuffled()
             QuizQuestion(
                 type = QuizQuestionType.FAMILLE,
                 gemId = gem.id,
@@ -153,9 +188,10 @@ object QuizEngine {
             )
         }
         QuizQuestionType.ORGANIQUE_FAMILLE -> {
-            val organique = GemsRepository.organiques().random()
+            // « Gemme organique » serait vrai pour toutes : ni question, ni mauvaise réponse
+            val organique = GemsRepository.organiques().filter { GemFamilies.baseName(it.famille) != GENERIC_ORGANIC }.random()
             val correctFamille = GemFamilies.baseName(organique.famille)
-            val choices = (allOrganiqueFamilies.filter { it != correctFamille }.shuffled().take(3) + correctFamille).shuffled()
+            val choices = (allOrganiqueFamilies.filter { it != GENERIC_ORGANIC && isWrongFamily(it, correctFamille) }.shuffled().take(3) + correctFamille).shuffled()
             QuizQuestion(
                 type = QuizQuestionType.ORGANIQUE_FAMILLE,
                 gemId = organique.id,
@@ -193,7 +229,7 @@ object QuizEngine {
         }
         QuizQuestionType.RING_SERTISSAGE -> {
             val sertissage = RingSertissage.entries.random()
-            val choices = (RingSertissage.entries.filter { it != sertissage }.shuffled().take(3) + sertissage).shuffled()
+            val choices = (RingSertissage.entries.filter { it != sertissage && !(it in BEAD_SETTINGS && sertissage in BEAD_SETTINGS) }.shuffled().take(3) + sertissage).shuffled()
             QuizQuestion(
                 type = QuizQuestionType.RING_SERTISSAGE,
                 correctIndex = choices.indexOf(sertissage),
