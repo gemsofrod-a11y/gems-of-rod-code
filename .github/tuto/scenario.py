@@ -27,6 +27,7 @@ def new_project(d, cell, name, client):
     d.say("Je valide avec « Créer ». L’atelier s’ouvre et le moteur 3D construit le bijou.")
     d.tap("Créer", zoom=True)
     d.settle(8, 120)
+    d.frame()
     d.project = name                      # pour le rouvrir si l'app retombe sur l'accueil
 
 
@@ -340,6 +341,211 @@ def collier(d):
     d.settle(3, 60)
     d.say("Le collier est terminé : chaîne, pendentif serti, pierres sur la chaîne, pont et médaille, finitions. Chaque geste peut être repris à votre rythme.")
     d.orbit(-450, 0, 5.0)
+
+
+# Points à toucher sur l'oreille (écran 1080 × 2400, vue d'ouverture), mesurés dans le moteur 3D à la taille de la vue
+EAR = {"2e trou": (556, 1238), "hélix": (726, 672), "tragus": (358, 980), "chaîne": (700, 900)}
+
+
+def touch(d, what, label):
+    """Toucher un bijou ou une chaîne dans la vue 3D, encadré et agrandi."""
+    x, y = EAR[what]; d.tap_xy(x, y, label=label, zoom=True, box=(x - 52, y - 52, x + 52, y + 52))
+
+
+def oreille(d):
+    """Piercings : relier deux bijoux par une chaîne, puis une chaîne à une autre (demande de Sébastien, 23/12/2026)."""
+    d.chapter("Piercings · relier avec une chaîne")
+    d.say("Dans cette démonstration, je relie deux piercings avec une chaîne, puis j’accroche une deuxième chaîne à la première.")
+    quick_project(d, "Oreille et piercings")
+    d.say("L’oreille s’ouvre avec quatre bijoux déjà posés. Les points gris sont les trous libres.")
+    d.pause(1)
+
+    d.chapter("1 · Ouvrir l’onglet Chaînes")
+    d.say("Je passe à l’étape deux, « Bijoux ».")
+    d.tap("Suivant : Bijoux", zoom=True)
+    d.settle(3, 60)
+    d.say("Je touche l’onglet « Chaînes ».")
+    d.tap("Chaînes (0)", region="panel", zoom=True)
+
+    d.say("Je me mets bien en face avec le bouton « Face ».")
+    d.tap("FACE", region="view", scroll=False); d.pause(1.5)
+
+    d.chapter("2 · Relier deux bijoux")
+    d.say("Puis « plus Chaîne, touchez deux points ». L’application attend maintenant deux touchers sur l’oreille.")
+    d.tap("+ Chaîne : touchez deux points", region="panel", zoom=True)
+    d.say("Premier point : je touche le bijou d’où part la chaîne, ici le deuxième trou du lobe.")
+    touch(d, "2e trou", "1er point : départ"); d.pause(1.5)
+    d.say("Deuxième point : je touche le bijou où elle arrive, le grimpeur de l’hélix.")
+    touch(d, "hélix", "2e point : arrivée")
+    d.settle(4, 60)
+    d.say("La chaîne se tend entre les deux bijoux. Les anneaux d’accroche s’ajoutent tout seuls, et ses réglages s’ouvrent en bas.")
+    d.pause(2)
+
+    d.chapter("3 · Régler la chaîne")
+    d.say("Le creux règle le tombé : plus il est grand, plus la chaîne pend.")
+    d.slider("Creux de la chaîne", 10, 0, 25, dur=3.0)
+    d.settle(3, 60)
+    d.say("Plus bas, j’accroche une médaille au milieu de la chaîne.")
+    d.tap("+ Médaille", region="panel", zoom=True)
+    d.settle(4, 60)
+
+    d.chapter("4 · Relier une chaîne à une autre")
+    d.say("Une chaîne peut aussi partir d’une autre chaîne. Je retouche l’onglet « Chaînes » pour revenir à la liste.")
+    d.tap("Chaînes (1)", region="panel", zoom=True, up=True)
+    d.say("Je touche de nouveau « plus Chaîne, touchez deux points ».")
+    d.tap("+ Chaîne : touchez deux points", region="panel", zoom=True)
+    d.say("Premier point : cette fois, je touche la chaîne elle-même.")
+    touch(d, "chaîne", "1er point : la chaîne"); d.pause(1.5)
+    d.say("Deuxième point : le saphir du tragus, de l’autre côté de l’oreille.")
+    touch(d, "tragus", "2e point : tragus")
+    d.settle(4, 60)
+    d.say("Les deux parties sont reliées. De profil, on voit que les chaînes reposent sur la peau.")
+    d.tap("PROFIL", region="view", scroll=False); d.pause(2.5); d.tap("FACE", region="view", scroll=False); d.pause(2)
+
+    d.chapter("5 · Corriger")
+    d.say("Je me suis trompé ? La flèche « Annuler », en haut, retire la dernière chaîne…")
+    d.tap_desc("Annuler", label="Annuler"); d.settle(3, 45)
+    d.say("… et « Rétablir » la remet.")
+    d.tap_desc("Rétablir", label="Rétablir"); d.settle(3, 45)
+
+    d.chapter("Rendu")
+    d.say("Pour finir, le bouton appareil photo montre le rendu réaliste.")
+    d.tap_desc("Rendu", label="Rendu")
+    d.settle(10, 120); d.pause(3)
+    d.say("À retenir : onglet « Chaînes », « plus Chaîne », puis le bijou de départ et le bijou d’arrivée.")
+    d.pause(2)
+
+
+# ---------------- Démos courtes, une par catégorie (23/12/2026) ----------------
+
+def quick_project(d, cell):
+    """Case de l'accueil, puis « Créer » avec le nom proposé : la saisie est montrée dans les tutoriels complets."""
+    if cell:
+        d.say(f"Je touche la case « {cell} », puis « Créer ».")
+        d.tap(cell, scroll=True)
+    else:
+        d.say("Je touche le bouton doré « plus », en bas à droite, puis « Créer ».")
+        d.tap_desc("Nouveau projet", label="Nouveau projet")
+    d.pause(1); d.tap("Créer")
+    d.settle(8, 120)
+    if cell: d.project = cell
+    d.frame("FACE" if cell == "Oreille et piercings" else "ISO")
+
+
+def demo(d, title, cell, intro, steps, view="ISO", views=("FACE", "PROFIL", "DESSUS", "ISO"), turn=None):
+    """Ouvre la case de l'accueil, enchaîne les gestes (phrase, geste), puis montre le rendu.
+    `view` : vue recadrée sans geste montré après chaque réglage, pour que le bijou qui grandit reste entier à l'écran."""
+    d.chapter(title); d.say(intro)
+    quick_project(d, cell)
+    if view != "ISO": d.frame(view)
+    for text, act in steps:
+        d.say(text); act(); d.settle(3, 90); d.frame(view)
+    if views:
+        d.say(turn or "Les boutons Face, Profil et Dessus montrent le bijou sous tous les angles.")
+        for v in views: d.tap(v, region="view", scroll=False); d.pause(1.8)
+    d.say("Et voici le rendu réaliste, avec le bouton appareil photo.")
+    d.tap_desc("Rendu", label="Rendu"); d.settle(10, 120); d.pause(3)
+
+
+def _p(d, label, **k): return lambda: d.tap(label, region="panel", zoom=True, **k)
+def _next(d, label): return lambda: d.tap("Suivant : " + label, zoom=True)
+def _slide(d, label, to, lo, hi): return lambda: d.slider(label, to, lo, hi, dur=3.0)
+def _pick(d, row, value): return lambda: (d.tap(row, region="panel"), d.tap(value))
+
+
+def creole(d):
+    demo(d, "Créole", "Créole (boucle)", "Une créole en quelques gestes : le modèle, la taille, puis les pierres.", [
+        ("Je pars d’un modèle tout prêt : « Goutte dégradée ».", _p(d, "Goutte dégradée")),
+        ("J’agrandis le diamètre intérieur à trente millimètres.", _slide(d, "Diamètre intérieur", 30, 7, 70)),
+        ("Puis la largeur de la bande.", _slide(d, "Largeur de la bande", 3, 1.2, 14)),
+        ("Et je passe à l’étape suivante.", _next(d, "Éléments"))])
+
+
+def pendante(d):
+    demo(d, "Boucles pendantes", "Boucles pendantes", "Une boucle pendante se construit étage par étage, chacun articulé sous le précédent.", [
+        ("Je pars du modèle « Trois pierres ».", _p(d, "Trois pierres")),
+        ("Je passe à l’étape « Étages ».", _next(d, "Étages")),
+        ("Chaque étage a sa pierre. Pour le premier, je choisis une émeraude.", _pick(d, "Pierre", "Émeraude")),
+        ("J’agrandis cette pierre à six millimètres.", _slide(d, "Largeur de la pierre", 6, 1.5, 25))], view="FACE", views=("ISO", "FACE"), turn="Les boutons ISO et Face montrent le bijou de trois quarts, puis de face.")
+
+
+def contour(d):
+    demo(d, "Contour d’oreille", "Contours d’oreille", "Un contour d’oreille suit la courbe du lobe. Je pars d’un modèle, puis je règle la courbe.", [
+        ("Je choisis « Grimpeur marquise ».", _p(d, "Grimpeur marquise")),
+        ("J’ajoute des pierres : neuf au total.", _slide(d, "Nombre de pierres", 9, 1, 15)),
+        ("Et j’accentue la courbure.", _slide(d, "Courbure", 80, -200, 200))], view="FACE", views=("ISO", "FACE"), turn="Les boutons ISO et Face montrent le bijou de trois quarts, puis de face.")
+
+
+def puces(d):
+    demo(d, "Puces d’oreilles", "Puces d’oreilles", "Une puce d’oreille : la pierre, le serti, puis l’attache.", [
+        ("Je touche la ligne « Pierre » et je choisis l’émeraude.", _pick(d, "Pierre", "Émeraude")),
+        ("Je règle la largeur de la pierre à six millimètres.", _slide(d, "Largeur de la pierre", 6, 2, 14)),
+        ("J’ajoute un halo : son siège en or apparaît autour de la pierre.", _p(d, "1 halo")),
+        ("Puis je passe à l’attache.", _next(d, "Attache")),
+        ("Je choisis la dormeuse, qui se referme derrière l’oreille.", _p(d, "Dormeuse")),
+        ("À l’étape « Décor », les diamants du halo se posent tout autour.", _next(d, "Décor"))], view="FACE", views=("ISO", "FACE"), turn="Les boutons ISO et Face montrent le bijou de trois quarts, puis de face.")
+
+
+def bracelet(d):
+    demo(d, "Bracelet", "Jonc ou bracelet", "Un bracelet rivière : je pars d’un modèle et je règle les pierres.", [
+        ("Je choisis « Rivière deux pierres ».", _p(d, "Rivière deux pierres")),
+        ("Le diamètre intérieur donne le tour de poignet : cinquante-huit millimètres.", _slide(d, "Diamètre intérieur", 58, 50, 75)),
+        ("Le dégradé réduit les pierres vers les bouts : les plus grosses restent au sommet.", _slide(d, "Dégradé vers les bouts", 40, 0, 65))])
+
+
+def pendentif(d):
+    demo(d, "Pendentif", "Pendentif", "Un pendentif : la pierre, sa taille, puis la bélière où passe la chaîne.", [
+        ("Je touche « Pierre » et je choisis la tanzanite.", _pick(d, "Pierre", "Tanzanite")),
+        ("Je touche « Taille » : la poire laisse place au cœur.", _pick(d, "Taille", "Cœur")),
+        ("Je passe à l’étape « Bélière ».", _next(d, "Bélière")),
+        ("Je choisis la bélière « Pavée », sertie de diamants.", _p(d, "Pavée"))], view="FACE", views=("ISO", "FACE"), turn="Les boutons ISO et Face montrent le bijou de trois quarts, puis de face.")
+
+
+def chevaliere(d):
+    demo(d, "Chevalière", "Chevalière", "Une chevalière : la forme du plateau, le corps, puis le bord perlé.", [
+        ("Je choisis un plateau « Coussin ».", _p(d, "Coussin")),
+        ("Je touche « Monobloc » : la tête est prise dans la masse.", _p(d, "Monobloc (tête dans la masse)")),
+        ("J’élargis le plateau à treize millimètres.", _slide(d, "Largeur du plateau", 13, 7, 18)),
+        ("Le perlage pose une rangée de petites billes au bord.", lambda: d.toggle("Perlage (millegrain) autour du plateau", want=True))])
+
+
+def baguelibre(d):
+    def motif():
+        d.tap("Ajouter un élément", region="panel", exact=False); d.tap("Feuille")
+    demo(d, "Bague libre", "Création libre", "La création libre part d’un anneau nu : on ajoute chaque élément soi-même.", [
+        ("Je passe à l’étape « Éléments ».", _next(d, "Éléments")),
+        ("Je touche « Ajouter un élément », puis « Feuille ».", motif),
+        ("La feuille est prise par les flèches. Je la fais avancer d’un cran sur l’anneau.", lambda: d.tap_axis("X", +1)),
+        ("Je reviens à l’outil « Choisir ».", lambda: d.tap("Choisir", region="view", zoom=True, scroll=False))])
+
+
+def baguecourte(d):
+    demo(d, "Bague", None, "Une bague en trois étapes : le chaton avec sa pierre, le corps, puis les pierres de décoration.", [
+        ("Je touche la ligne « Pierre » et je choisis le saphir bleu.", _pick(d, "Pierre", "Saphir bleu")),
+        ("Puis la ligne « Taille » : je prends l’ovale.", _pick(d, "Taille", "Ovale")),
+        ("À l’étape « Corps », l’anneau se construit sous le chaton.", _next(d, "Corps")),
+        ("Et à la troisième étape, les pierres de décoration se posent.", _next(d, "Pierres de décoration"))])
+
+
+def colliermodele(d):
+    demo(d, "Collier", "Collier", "Un collier : je pars d’un modèle, puis je règle la longueur et j’ajoute un rang.", [
+        ("Je choisis « Pendentif halo sur chaîne ».", _p(d, "Pendentif halo sur chaîne")),
+        ("Je règle la longueur à quarante-cinq centimètres, fermoir compris.", _slide(d, "Longueur", 450, 300, 900)),
+        ("« Plus Rang » ajoute une deuxième chaîne, un peu plus longue que la première.", _p(d, "+ Rang"))],
+        view="FACE", views=("ISO", "FACE"), turn="Les boutons ISO et Face montrent le collier de trois quarts, puis de face.")
+
+
+def collierlibre(d):
+    def pont():
+        d.tap("+ Pont de chaîne", region="panel", zoom=True); d.pause(1)
+        d.tap_xy(390, 960, label="1er point", zoom=True); d.pause(1.2)
+        d.tap_xy(690, 960, label="2e point", zoom=True)
+    demo(d, "Collier libre", "Collier libre", "Le collier libre part d’une chaîne nue : on accroche chaque élément soi-même, et on relie deux points par une chaîne.", [
+        ("Je passe à l’étape « Éléments ».", _next(d, "Éléments")),
+        ("Je touche « plus Pont de chaîne », puis deux points de la chaîne : un à gauche, un à droite.", pont),
+        ("La chaîne se tend entre les deux points. Je règle sa courbure.", _slide(d, "Courbure", 35, 0, 150)),
+        ("Et j’accroche une médaille au milieu du pont.", lambda: d.tap("+ Médaille", region="panel", zoom=True, last=True))],
+        view="FACE", views=("ISO", "FACE"), turn="Les boutons ISO et Face montrent le collier de trois quarts, puis de face.")
 
 
 def diag(d):

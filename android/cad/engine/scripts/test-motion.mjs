@@ -28,6 +28,8 @@ function shake(label, cfg) {
 }
 const P = (at, o = {}) => ({ at, type: 'puce', gem: 'diamant', size: 3, back: 'papillon', ...o }), ear = (holes, chains = []) => ({ jewel: 'oreille', ear: { side: 'droite', holes, chains } });
 for (const [id] of EAR_CHAINS) for (const ck of [0.7, 1.6]) shake(`chaîne ${id} ×${ck}`, ear([P('lobe1'), P('helix', { back: 'disque' })], [{ a: { hole: 'lobe1' }, b: { hole: 'helix' }, chain: id, ck, drop: 9, items: [{ kind: 'breloque', motif: 'etoile', t: 0.4, size: 5 }] }, { a: { hole: 'lobe1' }, chain: id, ck, len: 28, end: 'goutte', endSize: 4 }]));
+// chaîne tendue seule (23/12/2026) : l'attache part de côté, la breloque frôle la peau — elle ne doit ni rebondir ni trembler
+for (const [id] of EAR_CHAINS) for (const ck of [0.7, 1.6]) shake(`chaîne tendue ${id} ×${ck}`, ear([P('lobe1'), P('helix', { back: 'disque' })], [{ a: { hole: 'lobe1' }, b: { hole: 'helix' }, chain: id, ck, drop: 9, items: [{ kind: 'breloque', motif: 'etoile', t: 0.4, size: 5 }] }]));
 for (const style of ['barre', 'gland', 'eventail']) for (const k of [3, 7]) shake(`cascade ${style} ${k}`, ear([{ at: 'lobe1', type: 'cascade', style, n: k, len: 22, step: 3, chain: 'fine', end: 'bille', size: 3 }]));
 shake('chaîne sous le lobe', ear([P('lobe1')], [{ a: { hole: 'lobe1' }, b: { hole: 'lobe1', back: true }, chain: 'corde', drop: 12, strands: 2 }]));
 for (const kind of ['gland', 'medaille', 'cadenas', 'cabochon', 'grappe', 'pampille']) shake(`pièce ${kind}`, ear([P('lobe1'), P('helix', { back: 'disque' })], [{ a: { hole: 'lobe1' }, b: { hole: 'helix' }, chain: 'fine', drop: 9, items: [{ kind, t: 0.4, size: 4, len: 5 }] }]));

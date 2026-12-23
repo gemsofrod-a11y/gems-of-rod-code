@@ -164,7 +164,7 @@ class Driver:
         l'émulateur (le lanceur d'accueil, par exemple), on la ferme pour qu'elle ne recouvre plus l'app."""
         msg = next((n.text for n in nodes if "isn't responding" in n.text or "ne répond pas" in n.text), None)
         if not msg: return False
-        ours = "Studio" in msg or "CAO" in msg or "Gems" in msg
+        ours = "Studio" in msg or "CAO" in msg or "Gems" in msg or "System UI" in msg      # fermer l'interface du téléphone la relancerait en plein tournage
         want = ("Wait", "Attendre") if ours else ("Close app", "Fermer l'application")
         for n in nodes:
             if n.text in want:
@@ -181,10 +181,18 @@ class Driver:
             ss = [n.desc] if desc else [n.text, n.desc]       # un bouton-icône porte parfois son nom en description
             ok = any((s == text) if exact else (text.lower() in s.lower()) for s in ss if s)
             return ok and n.area > 0 and lo + 10 < n.cy < hi - 10
-        plan = [0] + ([] if not scroll or region not in ("panel", "any") else ([1] * 7 if up else [-1] * 4 + [1] * 9))
+        plan = [0] + ([] if not scroll or region not in ("panel", "any") else ([1] * 14 if up else [-1] * 12 + [1] * 16))
+        sig = None; stuck = 0
         for k, direction in enumerate(plan):
+            if direction and direction == stuck: continue        # bout du panneau atteint dans ce sens
             if direction: self.scroll(direction)
             ns = nodes if (nodes is not None and k == 0) else self.dump()
+            if direction and region == "panel" and any(re.match(r"^\d+ choix$", n.text or "") for n in ns):
+                # glissé pris pour un toucher par l'émulateur : une liste s'est ouverte, on la referme
+                self.note("  liste ouverte par erreur : refermée"); sh("shell", "input", "keyevent", "4"); time.sleep(2); ns = self.dump()
+            now = [(n.text, n.b) for n in ns if n.text and n.cy > PANEL[0]]
+            if direction and now and now == sig: stuck = direction
+            sig = now
             for _ in range(3):                     # écran illisible un instant (3D en calcul) : relire avant de conclure
                 if ns: break
                 time.sleep(2); ns = self.dump()
@@ -201,7 +209,8 @@ class Driver:
         self.diag(text)
         if not retry and self._resume():           # l'app est retombée sur l'accueil : projet rouvert, on recherche
             return self.find(text, region, exact, scroll, desc, None, up, last, retry=True)
-        return None
+        # un bouton manque : la suite ne montrerait plus ce que dit la voix — on arrête au lieu de tourner dans le vide
+        raise RuntimeError(f"bouton introuvable : « {text} »")
 
     def _resume(self):
         """L'app est revenue à l'accueil (processus relancé) : rouvrir le projet en cours par sa carte."""
@@ -211,7 +220,7 @@ class Driver:
         if not any(PKG in l for l in top.splitlines() if "topResumedActivity" in l):
             # l'app a été fermée (gel de plus de 5 s sous l'émulateur sans carte graphique) : la relancer
             self.note("  reprise : app relancée")
-            sh("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity", timeout=90); time.sleep(8)
+            sh("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity", "--es", "lang", "fr", timeout=90); time.sleep(8)   # l'émulateur est en anglais
         nodes = self.dump()
         if not any(n.text == "Nouveau projet" for n in nodes): return False
         card = next((n for n in nodes if n.text == name and n.area > 0), None)
@@ -344,7 +353,8 @@ class Driver:
 
     def callout_text(self, text, label, dur=4.0):
         if self.mode != "run": return
-        n = self.find(text, region="any", exact=False, scroll=False)
+        try: n = self.find(text, region="any", exact=False, scroll=False)
+        except RuntimeError: return                # simple encadré d'explication : la suite reste juste sans lui
         if n: self.callout(label, box=(max(0, n.b[0] - 10), n.b[1] - 8, min(W, n.b[2] + 10), n.b[3] + 8), dur=dur)
 
     def tap_view(self, points, expect):
@@ -382,18 +392,7 @@ class Driver:
         if self.mode != "run": return
         n = self.find(label, region="panel")
         if not n: return
-        ns = self.dump()
-        n = next((m for m in ns if m.text == label and PANEL[0] < m.cy < PANEL[1]), n)
-        # valeur affichée à droite du libellé (« 6,50 »)
-        val = None
-        for m in ns:
-            if m.b[0] > 600 and abs(m.cy - n.cy) < 40 and re.match(r"^[-+]?\d[\d\s  ]*([.,]\d+)?$", m.text):
-                val = float(re.sub(r"[\s  ]", "", m.text).replace(",", ".")); break
-        bars = [m for m in ns if "SeekBar" in m.cls and m.b[1] >= n.b[1] - 5 and m.b[1] < n.b[3] + 140]
-        if bars:
-            bar = min(bars, key=lambda m: m.b[1]); x1, x2, y = bar.b[0] + 26, bar.b[2] - 26, bar.cy
-        else:
-            x1, x2, y = 74, 1006, n.b[3] + 48
+        n, val, x1, x2, y = self._slider_row(label, n)
         if y > PANEL[1] - 20:           # curseur sous le bord : on fait défiler un peu
             self.scroll(-1); return self.slider(label, to, lo, hi, dur, zoom)
         f0 = 0.5 if val is None else (val - lo) / (hi - lo)
@@ -406,6 +405,38 @@ class Driver:
         self.ev("swipe", kind="slider", x1=xa, y1=y, x2=xb, y2=y, dur=dur)
         sh("shell", "input", "swipe", str(xa), str(y), str(xb), str(y), str(int(dur * 1000)), timeout=30)
         time.sleep(0.5)
+        # le début du glissé est « mangé » par Android : on ajuste jusqu'à la valeur annoncée par la voix
+        x, tol = xb, max(0.02, (hi - lo) * 0.0025)
+        for _ in range(4):
+            n, val, x1, x2, y = self._slider_row(label, n)
+            if val is None or abs(val - to) <= tol: break
+            sh("shell", "input", "tap", str(x), str(y)); time.sleep(1.2)
+            n, val, x1, x2, y = self._slider_row(label, n)
+            if val is None or abs(val - to) <= tol: break
+            x = max(int(x1), min(int(x2), x + int(round((to - val) / (hi - lo) * (x2 - x1)))))      # un toucher peut aller au bord, pas un glissé
+        if val is not None and abs(val - to) > tol: self.note(f"curseur « {label} » : {val} au lieu de {to}")
+
+    def _slider_row(self, label, n):
+        """Libellé, valeur affichée et étendue du curseur, relus à l'écran."""
+        ns = self.dump()
+        n = next((m for m in ns if m.text == label and PANEL[0] < m.cy < PANEL[1]), n)
+        val = None                      # valeur affichée à droite du libellé (« 6,50 »)
+        for m in ns:
+            if m.b[0] > 600 and abs(m.cy - n.cy) < 40 and re.match(r"^[-+−]?\d[\d\s]*([.,]\d+)?$", m.text):
+                val = float(re.sub(r"\s", "", m.text).replace(",", ".").replace("−", "-")); break
+        bars = [m for m in ns if "SeekBar" in m.cls and m.b[1] >= n.b[1] - 5 and m.b[1] < n.b[3] + 140]
+        if bars:
+            bar = min(bars, key=lambda m: m.b[1]); return n, val, bar.b[0] + 26, bar.b[2] - 26, bar.cy
+        return n, val, 74, 1006, n.b[3] + 48
+
+    def frame(self, view="ISO"):
+        """Bijou cadré en grand dès l'ouverture, sans geste montré (l'app publiée avant le 23/12/2026 l'ouvrait petit)."""
+        if self.mode != "run": return
+        for _ in range(3):              # position lue à l'écran : le bouton « MOUV. » des bijoux qui bougent décale les vues d'un cran
+            n = next((m for m in self.dump() if m.text == view and VIEW[0] < m.cy < VIEW[1]), None)
+            if n: sh("shell", "input", "tap", str(n.cx), str(n.cy)); time.sleep(1.5); return
+            time.sleep(2)
+        self.note(f"vue {view} non recadrée")
 
     def orbit(self, dx, dy, dur=2.5, x=560, y=900):
         """Fait tourner la vue 3D d'un glissé du doigt sur la bague."""
@@ -453,12 +484,35 @@ class Driver:
         if self.mode == "run": time.sleep(s)
 
     # ---------------- début et fin ----------------
+    def _calm(self, least=40, most=240, quiet=15):
+        """Attend que le téléphone ait fini de démarrer : aucun processus lancé ni arrêté depuis `quiet` secondes."""
+        t = time.time(); last, since = None, t
+        while time.time() - t < most:
+            evs = [l for l in sh("logcat", "-b", "events", "-d", timeout=30).splitlines() if re.search(r"am_proc_start|am_proc_died|am_kill", l)]
+            cur = evs[-1] if evs else ""
+            if cur != last: last, since = cur, time.time()
+            if time.time() - t > least and time.time() - since > quiet: break
+            time.sleep(3)
+        for _ in range(4):                          # fenêtres « ne répond pas » du démarrage : fermées avant de filmer
+            if not any("isn't responding" in n.text or "ne répond pas" in n.text for n in self.dump()): break
+            time.sleep(4)
+        print(f"téléphone prêt après {time.time() - t:.0f} s", flush=True)
+
     def start_app(self):
         if self.mode != "run": return
+        # Les services Google de l'émulateur se figent au démarrage ; Android les tue et ferme avec eux les apps qui
+        # s'en servent (polices), dont Studio CAO en plein tournage (23/12/2026) : coupés avant de filmer.
+        sh("shell", "pm", "disable-user", "--user", "0", "com.google.android.gms")
+        sh("shell", "settings", "put", "global", "heads_up_notifications_enabled", "0")
+        sh("shell", "cmd", "notification", "set_dnd", "none")
+        self._calm()
+        sh("shell", "settings", "put", "global", "sysui_demo_allowed", "1")          # barre d'état propre, sans icônes d'alerte
+        sh("shell", "am", "broadcast", "-a", "com.android.systemui.demo", "-e", "command", "enter")
+        sh("shell", "am", "broadcast", "-a", "com.android.systemui.demo", "-e", "command", "notifications", "-e", "visible", "false")
         sh("shell", "pm", "clear", PKG)                     # pas de projets d'un tournage précédent
         sh("shell", "settings", "put", "system", "screen_off_timeout", "1800000")
         sh("shell", "settings", "put", "secure", "show_ime_with_hard_keyboard", "1")
-        sh("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity", timeout=90)
+        sh("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity", "--es", "lang", "fr", timeout=90)   # l'émulateur est en anglais
         time.sleep(6)
         self.t0 = time.time()
 
@@ -486,5 +540,6 @@ if __name__ == "__main__":
     try:
         getattr(scenario, part)(d)
     except Exception as e:                    # le tournage déjà fait reste exploitable
-        import traceback; traceback.print_exc(); d.note(f"ARRÊT : {e!r}")
+        import traceback; traceback.print_exc(); d.note(f"ARRÊT : {e!r}"); d.stopped = True
     d.finish(part)
+    if getattr(d, "stopped", False): open(os.path.join(out, "ARRET"), "w").write(d.log[-1])

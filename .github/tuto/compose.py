@@ -3,7 +3,7 @@
 Montage du tutoriel filmé : tronçons screenrecord + journal des gestes (timeline.json) + voix.
   python3 compose.py <dossier> <sortie.mp4> [--from S --to S]   (extrait, pour vérifier)
 
-Sur l'image de l'app : curseur visible en permanence (il glisse jusqu'au bouton avant chaque
+Sur l'image de l'app : doigt visible en permanence (il glisse jusqu'au bouton avant chaque
 toucher), onde à chaque clic, encadré doré + nom du bouton visé, zoom sur les petits boutons,
 traînée sur les glissés (curseurs, rotation 3D), encadrés d'annotation. Au-dessus : le chapitre ;
 en dessous : le sous-titre de la phrase dite. Montage resserré : voix et gestes à
@@ -100,6 +100,15 @@ class TimeMap:
 
 
 # ---------------- images : lecture des tronçons ----------------
+def system_dialog(a):
+    """Fenêtre claire « … ne répond pas » d'Android au milieu de l'écran sombre de l'app (émulateur sans carte
+    graphique) : ces images sont remplacées par la dernière image propre."""
+    h, w = a.shape[:2]
+    mid = a[int(h * .48):int(h * .60):4, int(w * .12):int(w * .88):4].min(axis=2)
+    side = a[int(h * .30):int(h * .70):4, : max(2, int(w * .04))].mean()
+    return (mid > 215).mean() > 0.72 and side < 70
+
+
 class Frames:
     def __init__(self, folder, segments):
         self.folder = folder
@@ -117,7 +126,9 @@ class Frames:
     def _read(self):
         b = self.proc.stdout.read(FW * FH * 3)
         if len(b) < FW * FH * 3: self.done = True; return False
-        self.cur = np.frombuffer(b, np.uint8).reshape(FH, FW, 3); self.last = self.cur; self.i += 1; return True
+        self.cur = np.frombuffer(b, np.uint8).reshape(FH, FW, 3); self.i += 1
+        if not system_dialog(self.cur): self.last = self.cur
+        return True
 
     def get(self, t):
         if not self.segs: return self.last
@@ -170,6 +181,8 @@ class Gestures:
             elif e["type"] == "callout":
                 if e.get("box"): self.boxes.append((t, t + e["dur"], [v * K for v in e["box"]], e.get("text"), "callout"))
         self.keys.sort(key=lambda k: k[0])
+        acts = [e["t"] for e in events if e["type"] in ("aim", "tap", "swipe")]
+        self.shown = (min(acts), max(acts) + 2.5) if acts else (0, 0)      # pas de doigt posé au hasard avant le premier geste ni devant le rendu final
 
     def cursor(self, t):
         ks = self.keys
@@ -199,14 +212,30 @@ def rounded(d, box, r, outline, width):
     d.rounded_rectangle(box, r, outline=outline, width=width)
 
 
-def draw_cursor(d, x, y, pressed):
-    # flèche de pointeur blanche, contour noir ; cercle doré dessous quand le doigt appuie
-    if pressed: d.ellipse((x - 20, y - 20, x + 20, y + 20), fill=(212, 175, 106, 150), outline=GOLD2, width=3)
-    pts = [(0, 0), (0, 34), (9, 26), (15, 40), (21, 37), (15, 24), (27, 24)]
-    poly = [(x + px, y + py) for px, py in pts]
-    d.polygon([(px + 2, py + 2) for px, py in poly], fill=(0, 0, 0, 110))
-    d.polygon(poly, fill=WHITE, outline=INK)
-    d.line(poly + [poly[0]], fill=INK, width=2)
+_FINGER = {}
+def finger(pressed):
+    """Index vu de dessus, bout du doigt sur le point touché (23/12/2026, demande de Sébastien : « avec le doigt »)."""
+    if pressed not in _FINGER:
+        q = 4; w, h = 58 * q, 190 * q; im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.rounded_rectangle((3 * q, 0, w - 3 * q, h + 60 * q), 26 * q, fill=(150, 98, 74, 255))               # contour
+        d.rounded_rectangle((5 * q, 2 * q, w - 5 * q, h + 60 * q), 24 * q, fill=(233, 184, 154, 255))
+        d.rounded_rectangle((10 * q, 5 * q, 26 * q, h + 60 * q), 8 * q, fill=(243, 203, 177, 255))            # reflet
+        d.rounded_rectangle((15 * q, 9 * q, w - 15 * q, 43 * q), 13 * q, fill=(250, 226, 214, 255), outline=(205, 150, 126, 255), width=q)   # ongle
+        for y in (88, 94): d.arc((14 * q, (y - 7) * q, w - 14 * q, (y + 7) * q), 20, 160, fill=(198, 143, 115, 255), width=q)                # pli
+        fade = Image.linear_gradient("L").resize((w, h)).point(lambda v: 255 if v < 150 else max(0, 255 - int((v - 150) * 2.45)))            # s'efface vers la main
+        im.putalpha(Image.composite(im.getchannel("A"), Image.new("L", (w, h), 0), fade))
+        k = 0.92 if pressed else 1.0
+        im = im.resize((int(58 * k), int(190 * k)), Image.LANCZOS)
+        # rotation autour du bout du doigt : le doigt vient d'en bas à droite
+        box = Image.new("RGBA", (420, 420), (0, 0, 0, 0)); box.paste(im, (210 - im.width // 2, 210 - 6), im)
+        _FINGER[pressed] = box.rotate(28, Image.BICUBIC)
+    return _FINGER[pressed]
+
+
+def draw_cursor(o, x, y, pressed):
+    d = ImageDraw.Draw(o)
+    if pressed: d.ellipse((x - 32, y - 32, x + 32, y + 32), fill=(212, 175, 106, 120), outline=GOLD2, width=4)
+    lay = Image.new("RGBA", o.size, (0, 0, 0, 0)); lay.paste(finger(pressed), (int(x) - 210, int(y) - 210)); o.alpha_composite(lay)
 
 
 def pill(d, x, y, text, fnt, fg=INK, bg=GOLD, anchor="mm"):
@@ -252,7 +281,7 @@ def overlay(img, g, t):
     for a, b, text in g.badges:
         if a <= t <= b: pill(d, FW / 2, 905, text, F_BADGE, fg=WHITE, bg=(20, 22, 26, 215))
     x, y = g.cursor(t)
-    draw_cursor(d, x, y, g.pressed(t))
+    if g.shown[0] <= t <= g.shown[1]: draw_cursor(o, x, y, g.pressed(t))
     img = Image.alpha_composite(img.convert("RGBA"), o).convert("RGB")
     z, cx, cy = g.zoom(t)
     if z > 1.01:

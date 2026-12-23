@@ -70,6 +70,11 @@ class Catalog(
     /** Oreille composée : côté, nombre de trous, bijoux posés. */
     fun earSummary(r: Ring): String {
         val e = r.at("ear") as? JSONObject ?: JSONObject(); val h = e.optJSONArray("holes") ?: org.json.JSONArray()
+        if (e.optBoolean("free")) {                     // boucle libre : attache et éléments
+            val j = h.optJSONObject(0) ?: JSONObject(); val n = j.optJSONArray("els") ?: org.json.JSONArray()
+            val kinds = (0 until n.length()).map { n.getJSONObject(it).optString("kind", "pierre") }.groupingBy { it }.eachCount()
+            return (listOf(if (e.optBoolean("pair", true)) tr("Boucle libre (la paire)") else tr("Boucle libre"), label(ear.freeBacks, j.optString("back", "papillon"))) + kinds.map { (k, c) -> tr("{0} × {1}", c, label(ear.freeKinds, k).lowercase()) }).joinToString(" · ")
+        }
         val types = (0 until h.length()).map { h.getJSONObject(it).optString("type", "puce") }.groupingBy { it }.eachCount()
         return tr("Oreille {0} · {1} trou(s)", if (e.optString("side") == "gauche") tr("gauche") else tr("droite"), h.length()) +
             if (types.isEmpty()) "" else " · " + types.entries.joinToString(", ") { (t, n) -> tr("{0} × {1}", n, label(ear.types, t).lowercase()) }

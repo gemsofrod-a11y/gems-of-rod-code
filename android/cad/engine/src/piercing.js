@@ -14,6 +14,7 @@ import { BEADS, beadById, beadGeo, beadMat, beadLen } from './necklace.js';
 import { EAR_CHAINS, chainDef, segsFor, chainMeshes } from './chains.js';
 import { makeWorld } from './physics.js';
 import { motifParts } from './catalogue.js';
+import { tube } from './geom.js';
 import { Font } from 'three/examples/jsm/loaders/FontLoader.js';
 import FONTS from './fonts.json' with { type: 'json' };
 
@@ -32,6 +33,9 @@ export const CASCADE_STYLES = [['barre', 'Barrette'], ['gland', 'Gland (pompon)'
 export const CUFF_STYLES = [['lisse', 'Lisse'], ['perle', 'Perlée'], ['pave', 'Pavée'], ['pierre', 'Pierre au centre'], ['torsade', 'Torsadée']];
 export const EAR_BEADS = BEADS.map(b => [b.id, b.name]);
 export const EAR_BACKS = [['papillon', 'Poussette papillon'], ['disque', 'Disque plat (labret)'], ['bille', 'Bille vissée']];
+// Boucle libre (23/12/2026) : attaches en plus des trois fermoirs de tige ; « sans » = on compose d'abord, l'attache se choisit ensuite
+export const FREE_BACKS = [['papillon', 'Tige et poussette'], ['disque', 'Tige et disque plat'], ['bille', 'Tige et bille vissée'], ['crochet', 'Crochet'], ['dormeuse', 'Dormeuse'], ['sans', 'Sans attache']];
+export const FRAME_SHAPES = [['rond', 'Cercle'], ['ovale', 'Ovale'], ['poire', 'Goutte'], ['coeur', 'Cœur'], ['princesse', 'Carré'], ['losange', 'Losange'], ['marquise', 'Navette']];
 export const EAR_SKINS = [['claire', 'Peau claire', 0xeab79b], ['doree', 'Peau dorée', 0xd29a72], ['mate', 'Peau mate', 0xb07850], ['foncee', 'Peau foncée', 0x7a4e34], ['porcelaine', 'Porcelaine', 0xece6dc]];
 export const STUD_SETS = [['griffes', 'Griffes'], ['clos', 'Serti clos'], ['bille', 'Bille d’or']];
 export const EAR_HOLE_LIST = EAR_HOLES.map(h => [h.id, h.label]);
@@ -145,6 +149,7 @@ function stone(cutId, gemId, w, { prongs = 4, set = 'griffes', halo = 0, haloSto
   R.group.userData.size = 2 * R.outer; R.group.userData.head = R; return R.group;
 }
 /** Point du métal de la pièce S le plus avancé dans la direction dir (repère de `parent`), 0,1 mm à l'intérieur : une tige s'y soude. */
+const ROOT = new THREE.Group();
 function metalToward(S, parent, dir) {
   parent.updateMatrixWorld(true); const inv = parent.matrixWorld.clone().invert(), v = V(0, 0, 0); let best = null, bd = -Infinity;
   S.traverse(o => { if (!o.isMesh || o.userData.kind !== 'metal') return; const P = o.geometry.attributes.position, m = o.matrixWorld.clone().premultiply(inv);
@@ -160,7 +165,7 @@ function stemTo(S, at, role = 'chaine') {
 function ballLocal(r) { const g = new THREE.Group(), b = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 20), METAL); b.position.y = r * 0.92; g.add(tagM(b, 'metal', 'decor')); g.userData.size = 2 * r; return g; }
 function rodW(a, b, r, role = 'decor') { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, Math.max(0.01, a.distanceTo(b)), 18), METAL); m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()); return tagM(m, 'metal', role); }
 function ballW(p, r, role = 'decor') { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 18), METAL); m.position.copy(p); return tagM(m, 'metal', role); }
-function tubeW(pts, r, closed = false, role = 'decor') { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, closed), Math.max(16, pts.length * 3), r, 14, closed), METAL); return tagM(m, 'metal', role); }
+function tubeW(pts, r, closed = false, role = 'decor') { return tagM(tube(pts, r, METAL, closed), 'metal', role); }   // bouts fermés (geom.js) : un fil ouvert empêchait la fusion du métal pour la fonte
 
 // ---------- Repère sur la peau ----------
 /** Repère au point (x, y) mm : N hors de la peau (normale adoucie vers +z, comme une tige percée droit), U vers le haut tourné de rot°, X = N × U. */
@@ -168,6 +173,17 @@ function frame(x, y, rot = 0) {
   const s = earAt(x, y), n = earNormal(x, y).lerp(Z, 0.55).normalize(), a = rot * Math.PI / 180;
   const up = V(-Math.sin(a), Math.cos(a), 0), U = up.sub(n.clone().multiplyScalar(up.dot(n))).normalize(), X = n.clone().cross(U);
   return { o: V(x, y, s.front), N: n, U, X, s };
+}
+// Boucle libre : un élément peut dépasser de l'oreille (sous le lobe, à côté) ; hors de la peau il reste droit, à hauteur du
+// point de peau le plus proche en allant vers le trou. ORG = le trou de la boucle en cours, null hors de ce mode.
+let ORG = null;
+function frameAt(x, y, rot = 0) {
+  if (!ORG) return frame(x, y, rot);
+  const s = earAt(x, y); if (s.inside && s.edge >= 1) return frame(x, y, rot);
+  const L = Math.hypot(ORG.x - x, ORG.y - y), n = Math.max(1, Math.ceil(L / 0.2)); let z = earAt(ORG.x, ORG.y).front;
+  for (let k = 0; k <= n; k++) { const q = earAt(x + (ORG.x - x) * k / n, y + (ORG.y - y) * k / n); if (q.inside && q.edge >= 1) { z = q.front; break; } }
+  const a = rot * Math.PI / 180, U = V(-Math.sin(a), Math.cos(a), 0);
+  return { o: V(x, y, z), N: Z.clone(), U, X: Z.clone().cross(U), s: { ...s, front: z } };
 }
 const place = (obj, F, lift) => { obj.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(F.X, F.N, F.U)); obj.position.copy(F.o).addScaledVector(F.N, lift); return obj; };
 /** Écart à la peau d'un objet posé : côté avant (sg > 0) le plus haut enfoncement sous la face avant, côté arrière (sg < 0)
@@ -219,6 +235,29 @@ function postAndBack(J, F, base, out, info) {
   // point d'accroche derrière l'oreille (chaîne qui passe sous le lobe et remonte au fermoir) : boucle soudée sous le fermoir
   const bc = C.position.clone().addScaledVector(F.N, back === 'disque' ? -0.45 : -1.2);
   Object.assign(info, { gauge: g, post: len, skin: tOut - tIn, back, backAt: bc, backHook: bc.clone().addScaledVector(F.U, back === 'disque' ? -2.6 : -1.75) });
+}
+
+// ---------- Crochet et dormeuse (boucle libre) ----------
+/** Fil qui passe dans le trou : devant, il descend jusqu'à un anneau qui porte la boucle ; derrière, il redescend (crochet) ou
+ *  repasse sous le bord et se referme sur l'anneau (dormeuse). Rend le point où l'on soude la boucle (bas de l'anneau). */
+function earWire(J, x, y, out, info) {
+  const wr = 0.4, R = 0.95, under = edgeAlong(x, y, 0, -1), low = J.back === 'dormeuse', drop = Math.max(low ? under + 1.6 : 3.2, Math.min(25, +J.drop || (low ? 0 : 4.5)));
+  const s = earAt(x, y), fr = q => { const a = above(x, q, wr); return a === -Infinity ? s.front - 0.4 : a; }, bk = q => { const e = earAt(x, q); return e.inside ? e.back : s.back; };
+  // devant et derrière, le fil descend droit, au ras du point le plus bombé du lobe
+  const cy = y - drop, span = (f, a, b, m) => { let z = f(a); for (let k = 1; k <= 16; k++) z = m(z, f(a + (b - a) * k / 16)); return z; };
+  const cz = span(fr, y - 0.9, cy - R, Math.max) + wr + 0.25, front = [], back = [];
+  for (let k = 0; k <= 8; k++) front.push(V(x, cy + R + (y - 1.3 - cy - R) * k / 8, cz));
+  const mid = [V(x, y - 0.15, s.front + 0.35), V(x, y, (s.front + s.back) / 2), V(x, y - 0.15, s.back - 0.45)];
+  const zb = span(bk, y - 0.9, y - under + 0.2, Math.min) - wr - 0.3;
+  if (low) {                                          // le levier passe derrière le lobe, puis dessous, et rejoint l'anneau
+    for (let k = 0; k <= 5; k++) back.push(V(x, y - 1.3 - (under - 1.3) * k / 5, zb));
+    const yb = y - under - 0.9; back.push(V(x, yb, zb + 0.45)); for (let k = 1; k <= 4; k++) { const u = k / 4; back.push(V(x, yb + (cy + R * 0.2 - yb) * u, zb + 0.45 + (cz - R * 0.2 - zb - 0.45) * u)); }
+  } else for (let k = 0; k <= 8; k++) back.push(V(x, y - 1.3 - (Math.max(9, drop + 3) - 1.3) * k / 8, zb - 0.02 * k * k));
+  const c = V(x, cy, cz), eye = new THREE.Mesh(new THREE.TorusGeometry(R, wr, 12, 32), METAL); eye.position.copy(c);
+  const P = [...front, ...mid, ...back];
+  out.push(tubeW(P, wr, false, 'tige'), tagM(eye, 'metal', 'tige')); if (!low) out.push(ballW(P[P.length - 1], wr * 1.05, 'tige'));
+  Object.assign(info, { gauge: 2 * wr, skin: s.front - s.back, back: J.back });
+  return c.add(V(0, -R, 0));
 }
 
 // ---------- Décors posés sur la peau ----------
@@ -369,13 +408,29 @@ function buildChain(P, spec, out, stones, info, label, { key, a, b, both = false
 }
 
 // ---------- Point d'accroche d'un bijou (pour y suspendre des chaînes) ----------
-/** Anneau sous un décor posé (repère F) : relié au centre du serti par une barrette sous la pierre. Renvoie le point d'accroche. */
-function hookUnder(D, F, out) {
-  D.updateMatrixWorld(true); const c = D.position.clone().addScaledVector(F.N, 0.3), h = (D.userData.size || 3) / 2 + 0.5;
-  const ring = jumpRing(c.clone().addScaledVector(F.U, -h), 0.6, 0.2); ring.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(F.X, F.U, F.N)); ring.userData.role = 'decor';
-  lift(ring, 0.15); const top = ring.position.clone().addScaledVector(F.U, 0.55);
-  out.push(ring, rodW(c, top, 0.22));
-  return ring.position.clone().addScaledVector(F.U, -0.55);
+/**
+ * Anneau d'accroche soudé au bord d'un décor posé (repère F) ; renvoie le point d'accroche. Retour de Sébastien du 23/12/2026
+ * (« j'aime pas trop cette tige, j'aimerais pouvoir la sélectionner pour la rétrécir ») : l'anneau était placé d'après la plus
+ * grande dimension de la pièce, au bout d'une tige partie du centre, et tournait avec la pierre (pierre à 180° : tige en l'air).
+ * Il se soude maintenant contre le vrai bord du métal, vers le bas ou du côté où part la chaîne (`side`, hookSides), et se règle seul :
+ * O = { len : tige en plus (mm), a : angle autour de la pièce depuis cette position (°), w : Ø du fil }. Pièces à part (userData.att → « …:attache »).
+ */
+function hookUnder(D, F, out, O = {}, side = 0) {
+  O = O || {}; D.updateMatrixWorld(true);
+  const F0 = frameAt(F.o.x, F.o.y, side + (+O.a || 0)), d = F0.U.clone().addScaledVector(F.N, -F0.U.dot(F.N)).normalize().negate(), r = Math.max(0.15, Math.min(0.6, (+O.w || 0.4) / 2)), R = 0.4 + r;
+  const len = Math.max(0, Math.min(20, +O.len || 0)), H = D.userData.head, top = H ? (H.bezel ? H.girdleY + 0.1 : H.railY + 0.25) : 2.2;   // serti clos : le bord est la paroi, à hauteur du rondiste
+  // premier métal rencontré en venant du dehors, à chaque hauteur jusqu'au rail haut ; à bord égal, le plus près de la peau
+  const metal = []; D.traverse(o => { if (o.isMesh && o.userData.kind === 'metal') metal.push(o); });
+  const ray = new THREE.Raycaster(); let e = null, far = -Infinity;
+  for (let h = 0.15; h <= top; h += 0.15) {
+    ray.set(D.position.clone().addScaledVector(F.N, h).addScaledVector(d, 40), d.clone().negate());
+    const q = ray.intersectObjects(metal, false)[0]; if (q && 40 - q.distance > far + 0.08) { far = 40 - q.distance; e = q.point.clone(); }
+  }
+  if (!e) e = metalToward(D, ROOT, d);
+  const ring = jumpRing(e.clone().addScaledVector(d, R + r - 0.1 + len), R, r); ring.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(d.clone().cross(F.N), d, F.N)); ring.userData.role = 'decor';
+  lift(ring, 0.15); const rod = rodW(e.clone().addScaledVector(d, -0.15), ring.position.clone().addScaledVector(d, -R), Math.max(0.15, r));
+  ring.userData.att = rod.userData.att = true; ring.userData.dir = d.clone(); out.push(ring, rod);
+  return ring.position.clone().addScaledVector(d, R - 0.05);
 }
 
 // ---------- Pendant multi-chaînes ----------
@@ -475,12 +530,13 @@ function cuff(J, out, stones, info) {
 
 // ---------- Un bijou ----------
 // ---------- Création libre : éléments posés un à un ----------
-export const FREE_KINDS = [['pierre', 'Pierre'], ['bille', 'Bille d’or'], ['perle', 'Perle'], ['motif', 'Motif'], ['barrette', 'Barrette'], ['pampille', 'Pampille']];
+export const FREE_KINDS = [['pierre', 'Pierre'], ['bille', 'Bille d’or'], ['perle', 'Perle'], ['motif', 'Motif'], ['barrette', 'Barrette'], ['pampille', 'Pampille'], ['cadre', 'Cadre']];
 const freeName = k => (FREE_KINDS.find(x => x[0] === k) || FREE_KINDS[0])[1];
 function freeLabel(e, w) {
   const k = e.kind || 'pierre';
   if (k === 'barrette') return `Barrette ${fmt(+e.len || 8)} mm`;
   if (k === 'pampille') return `Pampille ${fmt(+e.len || 15, 0)} mm`;
+  if (k === 'cadre') return `Cadre ${fmt(w)} mm`;
   if (k === 'motif') return `Motif ${fmt(w)} mm`;
   return `${freeName(k)} ${fmt(w)} mm`;
 }
@@ -494,12 +550,23 @@ function freeEl(e, w, stones, J) {
     const m = new THREE.Mesh(beadGeo('ronde', w, b), beadMat(b, false)); m.position.y = 0.45 + w / 2; g.add(tagM(m, 'bead', 'decor'));
     g.userData.size = w; return g;
   }
+  if (k === 'cadre') {                                // fil d'or fermé posé à plat : cercle, ovale, goutte, cœur, carré, losange, navette
+    const g = new THREE.Group(), r = Math.max(0.35, Math.min(1, (+e.wire || 0.9) / 2)), id = e.shape || 'rond', c = cutById(id === 'losange' ? 'princesse' : id), R = Math.max(1, w / 2 - r);
+    let P = c.outline().map(([x, z]) => [x * R, z * R * (c.ratio || 1)]);
+    if (id === 'losange') P = P.map(([x, z]) => [(x - z) * 0.62, (x + z) * 0.95]);
+    // points régulièrement espacés : les angles restent nets (fil droit d'un angle à l'autre, boule à chaque pointe)
+    const Q = P.filter((p, i) => { const q = P[(i + 1) % P.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-3; }).map(([x, z]) => V(x, r, z)), path = new THREE.CurvePath();
+    Q.forEach((p, i) => path.add(new THREE.LineCurve3(p, Q[(i + 1) % Q.length])));
+    Q.forEach((p, i) => { const a = Q[(i + Q.length - 1) % Q.length], b = Q[(i + 1) % Q.length]; if (p.clone().sub(a).angleTo(b.clone().sub(p)) > 0.35) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), METAL); m.position.copy(p); g.add(tagM(m, 'metal', 'decor')); } });
+    g.add(tagM(new THREE.Mesh(new THREE.TubeGeometry(path, Math.max(96, Q.length * 4), r, 12, true), METAL), 'metal', 'decor'));
+    g.userData.size = w; return g;
+  }
   if (k === 'motif') {                                // motif du catalogue posé à plat sur la peau, sa pointe vers le haut
     const g = new THREE.Group(), inner = new THREE.Group();
     motifParts({ type: e.motif || 'feuille', size: w, thick: 0.6, gem: e.gem || 'diamant', cut: e.cut || 'rond' }, { ...M, metal: METAL }).forEach(p => {
       p.obj.traverse(o => { if (o.isMesh) tagM(o, p.kind === 'gem' ? 'gem' : 'metal', 'decor'); }); inner.add(p.obj); if (p.stone) stones.push(p.stone); });
-    inner.rotation.y = -Math.PI / 2; g.add(inner); g.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(g), c = box.getCenter(V(0, 0, 0)); inner.position.set(-c.x, -box.min.y, -c.z);
+    inner.rotation.y = -Math.PI / 2; g.add(inner); if (e.flip) g.scale.x = -1; g.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(g), c = box.getCenter(V(0, 0, 0)); inner.position.set(e.flip ? c.x : -c.x, -box.min.y, -c.z);
     g.userData.size = Math.max(box.max.z - box.min.z, 1); return g;
   }
   if (k === 'barrette') {                             // barrette lisse, ou sertie de pierres en serti clos sur toute sa longueur
@@ -513,6 +580,69 @@ function freeEl(e, w, stones, J) {
   stones.push(w);
   return stone(e.cut || 'rond', e.gem || 'diamant', w, { set: e.set || (J.set === 'clos' ? 'clos' : 'griffes'), prongs: +e.prongs || 4, halo: +e.halo || 0, haloStone: +e.haloStone || undefined, haloGem: e.haloGem });
 }
+/** Côté de chaque attache (° depuis le bas) : vers l'autre bout de la première chaîne tendue, pour qu'elle ne passe pas sur la pièce. */
+function hookSides(holes, chains) {
+  const out = {}, xy = e => { const J = holes.find(j => j.at === e.hole); if (!J || CUFFS.has(e.hole)) return null; const P = holePos(e.hole), o = J.off || [0, 0], a = (+J.rot || 0) * Math.PI / 180, q = { x: P.x + (+o[0] || 0), y: P.y + (+o[1] || 0) };
+    const i = J.type !== 'libre' ? -1 : e.el ?? (ORG ? -1 : (J.els || []).length - 1), E = (J.els || [])[i]; if (E) { const r = freeElXY(J, E); q.x += r.x * Math.cos(a) - r.y * Math.sin(a); q.y += r.x * Math.sin(a) + r.y * Math.cos(a); } return q; };
+  for (const c of chains) if (c.a.hole && (!c.b || c.b.back)) out[`${c.a.hole}:${c.a.el ?? ''}`] = 0;   // une chaîne qui pend part du bas : elle ne passe pas sur la pièce
+  for (const c of chains) { if (!c.b || !c.b.hole || !c.a.hole || c.b.back) continue; const A = xy(c.a), B = xy(c.b); if (!A || !B) continue;
+    for (const [e, P, Q] of [[c.a, A, B], [c.b, B, A]]) { const k = `${e.hole}:${e.el ?? ''}`, dx = Q.x - P.x, dy = Q.y - P.y; if (k in out || Math.hypot(dx, dy) < 1) continue;
+      out[k] = Math.hypot(dx, dy) < 12 ? 0 : Math.atan2(dx, -dy) * 180 / Math.PI; } }   // deux trous voisins : vers le bas, sinon les deux anneaux se feraient face et toucheraient le bijou d'à côté
+  return out;
+}
+/**
+ * Boucle libre (23/12/2026, demande de Sébastien : « construire ma propre boucle d'oreille librement », sur une oreille comme
+ * base de travail) : l'attache au trou, puis des éléments posés où l'on veut — même au-delà du bord — et soudés entre eux par
+ * un fil (`link: 'sans'` : pas de fil ; `to` : n° de l'élément auquel il est relié, ou « attache » ; sinon le plus proche).
+ */
+function freeEarring(J, x, y, rot, out, info, stones, needHook, hookEls) {
+  const a = rot * Math.PI / 180, st0 = stones.length, nodes = [], wire = J.back === 'crochet' || J.back === 'dormeuse', post = !wire && J.back !== 'sans';
+  const els = (J.els || []).map((e, i) => { const r = freeElXY(J, e); return { e, i, x: x + r.x * Math.cos(a) - r.y * Math.sin(a), y: y + r.x * Math.sin(a) + r.y * Math.cos(a) }; });
+  let fit = null;
+  if (wire) { const p = earWire(J, x, y, out, info); fit = { p, kind: 'attache' }; }
+  // la tige est soudée derrière l'élément posé sur le trou ; s'il n'y en a pas, une petite bille lui sert de tête
+  const on = post ? els.filter(q => Math.hypot(q.x - x, q.y - y) < 1.2 && q.e.kind !== 'cadre').sort((p, q) => Math.hypot(p.x - x, p.y - y) - Math.hypot(q.x - x, q.y - y))[0] : null;
+  if (post && !on) { const F = frame(x, y, rot), D = ballLocal(1.1), base = seat(D, F); out.push(D); fit = { p: base.clone().addScaledVector(F.N, 0.3), kind: 'attache', D, F }; postAndBack(J, F, base, out, info); }
+  els.forEach(q => {
+    const F = frameAt(q.x, q.y, (+q.e.rot || 0) + rot), D = freeEl(q.e, +q.e.size || 2.4, stones, J), own = o => o.traverse(m => { if (m.isMesh) m.userData.el = q.i; });
+    seat(D, F); const up = Math.max(0, Math.min(10, +q.e.z || 0)); if (up) D.position.addScaledVector(F.N, up);
+    D.updateMatrixWorld(true); own(D); out.push(D); const base = D.position.clone();
+    nodes[q.i] = { D, F, base, p: base.clone().addScaledVector(F.N, 0.3), kind: q.e.kind || 'pierre', w: +q.e.size || 2.4 };
+    if (q.e.kind === 'pampille') {
+      const sub = [], hook = hookUnder(D, F, sub, q.e.hook), c = q.e.chain || 'fine', P = hangPath(hook, Math.max(2, +q.e.len || 15), chainR(c, ckOf(q.e)));
+      buildChain(P, { ...q.e, chain: c, items: null, to: false }, sub, stones, info, `Pampille ${q.i + 1}`, { key: `${J.at}:p${q.i}` }); sub.forEach(o => { own(o); out.push(o); });
+    }
+    if (hookEls && hookEls.has(q.i)) { const n = out.length; (info.elHooks = info.elHooks || {})[q.i] = hookUnder(D, F, out, q.e.hook, SIDES[`${J.at}:${q.i}`]).clone(); out.slice(n).forEach(own); }
+    (info.elPos = info.elPos || {})[q.i] = base.clone();
+  });
+  // point de soudure d'un élément du côté de `t` : le métal le plus proche (un cadre est vide en son milieu), sinon son dessous
+  const joint = (n, t) => { if (!n.D || !['cadre', 'motif', 'barrette'].includes(n.kind)) return n.p.clone(); const v = V(0, 0, 0); let b = null, bd = Infinity;
+    // ce qui est au milieu d'un cadre s'y suspend : fil droit jusqu'au haut du cadre
+    const hang = n.kind === 'cadre' && Math.hypot(t.x - n.p.x, t.y - n.p.y) < n.w * 0.3;
+    n.D.traverse(o => { if (!o.isMesh || o.userData.kind !== 'metal') return; const P = o.geometry.attributes.position, st = Math.max(1, Math.floor(P.count / 4000)); for (let k = 0; k < P.count; k += st) { v.fromBufferAttribute(P, k).applyMatrix4(o.matrixWorld); const d = v.distanceTo(t) + (hang ? 4 * Math.abs(v.x - t.x) + (v.y < t.y ? 50 : 0) : 0); if (d < bd) { bd = d; b = v.clone(); } } }); return b || n.p.clone(); };
+  const order = els.map(q => q.i), done = fit ? [fit] : on ? [nodes[on.i]] : order.length ? [nodes[order[0]]] : [];
+  const wr = 0.35, pairs = new Set();
+  for (const i of order) {
+    const n = nodes[i], e = J.els[i]; if (n === done[0]) continue;
+    if (e.link === 'sans') { done.push(n); continue; }
+    const to = e.to === 'attache' ? fit || (on && nodes[on.i]) : e.to !== undefined && e.to !== null && +e.to !== i ? nodes[+e.to] : null;
+    let from = to; if (!from) { let bd = Infinity; for (const c of done) { const d = joint(c, n.p).distanceTo(joint(n, c.p)); if (d < bd) { bd = d; from = c; } } }
+    done.push(n); if (!from || from === n) continue;
+    const key = [nodes.indexOf(from), i].sort().join('-'); if (pairs.has(key)) continue; pairs.add(key);
+    let B = joint(n, from.p), A = joint(from, B); B = joint(n, A); const dir = B.clone().sub(A), L = dir.length(); if (L > 1e-3) dir.divideScalar(L); else dir.set(0, 1, 0);
+    A.addScaledVector(dir, -0.18); B.addScaledVector(dir, 0.18); const path = [];
+    for (let s = 0; s <= 24; s++) { const t = s / 24, q = A.clone().lerp(B, t), h = above(q.x, q.y, wr); if (t > 0 && t < 1) q.z = Math.max(q.z, h + wr + 0.1); path.push(q); }
+    const m = tubeW(path, wr); m.userData.el = i; out.push(m);
+  }
+  if (needHook) { const n = fit || (on && nodes[on.i]) || nodes[order[order.length - 1]]; if (n) info.hook = n.D ? hookUnder(n.D, n.F, out, J.hook, SIDES[`${J.at}:`]) : n.p.clone(); }
+  if (on) { const n = nodes[on.i];
+    // motif ajouré ou croissant : pas de métal au milieu, un petit pont rejoint la tige
+    if (n.kind === 'motif') { const c = joint(n, n.p), d = c.clone().sub(n.p), L = d.length(); if (L > 0.3) { const m = rodW(n.p, c.addScaledVector(d, 0.15 / L), 0.35, 'tige'); out.push(m); } }
+    postAndBack(J, n.F, n.base, out, info); }
+  info.desc.push(els.length ? `Création de ${els.length} éléments` : 'Aucun élément'); els.forEach(q => info.desc.push(freeLabel(q.e, +q.e.size || 2.4)));
+  info.stones = stones.length - st0;
+}
+let SIDES = {};
 function buildJewel(J, k, stones, needHook = false, hookEls = null) {
   const H = holeOf(J.at), P0 = holePos(J.at), off = J.off || [0, 0];
   if (CUFFS.has(J.at)) { const out = [], info = { label: H.label, type: 'manchette', desc: [] }; cuff(J, out, stones, info); return { out, info }; }
@@ -542,10 +672,12 @@ function buildJewel(J, k, stones, needHook = false, hookEls = null) {
       info.desc.push(`Pierre pendante ${fmt(dw)} mm`);
     }
     if (J.type === 'cascade') { cascade(J, F, D, out, stones, info); info.hook = info.chains[0].path[0].clone(); }
-    else if (needHook) info.hook = hookUnder(D, F, out);
+    else if (needHook) info.hook = hookUnder(D, F, out, J.hook, SIDES[`${J.at}:`]);
     postAndBack(J, F, base, out, info);
     info.desc.unshift(J.type === 'cascade' ? (J.set === 'bille' ? `Bille ${fmt(J.size || 3)} mm` : `Pierre ${fmt(J.size || 3)} mm`) : J.type === 'grappe' ? `Fleur de ${Math.round(J.n || 6) + 1} pierres` : J.type === 'eventail' ? `Éventail de ${Math.round(J.n || 5)} pierres` : (J.set === 'bille' ? `Bille ${fmt(J.size || 3)} mm` : `Pierre ${fmt(J.size || 3)} mm`));
     info.stones = stones.length - st0;
+  } else if (J.type === 'libre' && ORG) {
+    ORG = { x, y }; freeEarring(J, x, y, rot, out, info, stones, needHook, hookEls);
   } else if (J.type === 'grimpeur' || J.type === 'libre') {
     // posés un à un sur la peau (chacun sur sa propre normale), reliés par un fil d'or qui suit la peau
     const st0 = stones.length, pts = [];
@@ -583,11 +715,11 @@ function buildJewel(J, k, stones, needHook = false, hookEls = null) {
       bases.push({ F, D, base, p: base.clone().addScaledVector(F.N, 0.3), w: q.w, kind: q.e && q.e.kind });
       // pampille : une chaîne qui pend de l'élément, avec ses perles et sa pièce au bout
       if (J.type === 'libre' && q.e.kind === 'pampille') {
-        const sub = [], hook = hookUnder(D, F, sub), c = q.e.chain || 'fine', P = hangPath(hook, Math.max(2, +q.e.len || 15), chainR(c, ckOf(q.e)));
+        const sub = [], hook = hookUnder(D, F, sub, q.e.hook), c = q.e.chain || 'fine', P = hangPath(hook, Math.max(2, +q.e.len || 15), chainR(c, ckOf(q.e)));
         buildChain(P, { ...q.e, chain: c, items: null, to: false }, sub, stones, info, `Pampille ${q.i + 1}`, { key: `${J.at}:p${q.i}` });
         sub.forEach(o => { o.traverse(m => { if (m.isMesh) m.userData.el = q.i; }); out.push(o); });
       }
-      if (J.type === 'libre' && hookEls && hookEls.has(q.i)) (info.elHooks = info.elHooks || {})[q.i] = hookUnder(D, F, out);
+      if (J.type === 'libre' && hookEls && hookEls.has(q.i)) (info.elHooks = info.elHooks || {})[q.i] = hookUnder(D, F, out, q.e.hook, SIDES[`${J.at}:${q.i}`]).clone(), out.slice(-2).forEach(o => { o.userData.el = q.i; });
       if (J.type === 'libre') (info.elPos = info.elPos || {})[q.i] = base.clone();
     });
     // fil d'or : du premier (posé sur le trou) à chacun des suivants, en suivant la peau
@@ -600,7 +732,7 @@ function buildJewel(J, k, stones, needHook = false, hookEls = null) {
       // barrette couchée sur une pente : le fil, tenu au-dessus de la peau, peut finir à côté d'elle — un point de soudure les réunit
       if (bases[i].kind === 'barrette') { bases[i].D.updateMatrixWorld(true); const e = path[24], c = V(0, 0, 0); let cd = Infinity; bases[i].D.traverse(o => { if (!o.isMesh) return; const a = o.geometry.attributes.position; for (let k = 0; k < a.count; k++) { q3.fromBufferAttribute(a, k).applyMatrix4(o.matrixWorld); const d = q3.distanceTo(e); if (d < cd) { cd = d; c.copy(q3); } } }); if (cd > 0.02 && cd < 6) out.push(rodW(e, c.addScaledVector(q3.copy(c).sub(e).normalize(), 0.12), wr * 0.8)); }
     }
-    if (needHook) { const L = bases[bases.length - 1]; info.hook = hookUnder(L.D, L.F, out); }
+    if (needHook) { const L = bases[bases.length - 1]; info.hook = hookUnder(L.D, L.F, out, J.hook, SIDES[`${J.at}:`]); }
     const F0 = bases[0].F; postAndBack(J, F0, bases[0].base, out, info);
     info.desc.unshift(J.type === 'grimpeur' ? `Grimpeur de ${pts.length} pierres sur ${fmt(J.len || 12, 0)} mm` : `Création de ${pts.length} éléments`);
     if (J.type === 'libre') pts.forEach(q => info.desc.push(freeLabel(q.e, q.w)));
@@ -867,16 +999,17 @@ function chainItem(it, R, C, out, stones, info, key) {
 const locate = (R, s) => { let i = 0; while (i < R.n - 2 && R.cum[i + 1] < s) i++; return [i, Math.max(0, Math.min(1, (s - R.cum[i]) / R.segs[i]))]; };
 export function buildEar(cfg, mats, G, checkLinks) {
   M = mats; const world = W = makeWorld(earField), E = { ...EAR_DEFAULT, ...(cfg.ear || {}) }, holes = (E.holes || []).filter(j => j && j.at);
-  CUSTOM.clear(); holes.forEach(J => { const r = isCustom(J.at) && customXY(J.p); if (r) CUSTOM.set(J.at, r); });
+  ORG = E.free ? { x: 0, y: 0 } : null; CUSTOM.clear(); holes.forEach(J => { const r = isCustom(J.at) && customXY(J.p); if (r) CUSTOM.set(J.at, r); });
   const root = new THREE.Group(), group = new THREE.Group(); root.add(group);
   if (E.side === 'gauche') group.scale.x = -1;       // oreille gauche : miroir de la droite
   const parts = [], stones = [], infos = [], sel = cfg.select || [];
-  const support = new THREE.Mesh(earGeometry(), skinMat(E.skin, !!E.see)); support.userData.bust = true; support.renderOrder = E.see ? 5 : 0; group.add(support);
+  const support = new THREE.Mesh(earGeometry(), skinMat(E.skin, !!E.see)); support.userData.bust = true; support.renderOrder = E.see ? 5 : 0; support.visible = !E.hide; group.add(support);
   // Contrôles d'un bijou (repère de l'oreille) : décor au-dessus de la peau, fermoir derrière, anneau qui ne traverse
   // l'oreille qu'au trou, bijou d'un seul tenant
   const q = new THREE.Vector3();
   // une chaîne (articulée) se contrôle par son tracé : elle repose sur la peau, jamais dedans
   const chainInSkin = I => (I.chains || []).some(c => c.path.some((p, i) => { if (i < 2 || i > c.path.length - 3) return false; const s = earAt(p.x, p.y); return s.inside && p.z < s.front + c.r - 0.05 && p.z > s.back - c.r + 0.05; }));
+  const loose = new Set();                           // boucle libre : morceaux de métal qui ne tiennent à rien (en rouge)
   const jewelIssues = (I, mine, inv) => {
     const bad = [];
     const inSkin = role => mine.filter(p => p.role === role && p.kind !== 'marker').some(p => {
@@ -889,7 +1022,7 @@ export function buildEar(cfg, mats, G, checkLinks) {
     else if (I.type !== 'barre' && inSkin('decor')) bad.push(`${I.name} · ${MSG[0]}`);
     if (inSkin('fermoir')) bad.push(`${I.name} · ${MSG[1]}`);
     if (I.post && I.post < I.skin + 0.4) bad.push(`${I.name} · ${MSG[2]}`);
-    if (checkLinks) checkLinks(mine.filter(p => p.kind !== 'marker' && p.role !== 'fermoir' && p.role !== 'chaine')).floating.forEach(p => bad.push(p.name));
+    if (checkLinks) checkLinks(mine.filter(p => p.kind !== 'marker' && p.role !== 'fermoir' && p.role !== 'chaine')).floating.forEach(p => { bad.push(p.name); if (E.free) loose.add(p); });
     if (chainInSkin(I)) bad.push(`${I.name} · ${MSG[7]}`);
     return bad;
   };
@@ -898,23 +1031,24 @@ export function buildEar(cfg, mats, G, checkLinks) {
   const ends = chains.flatMap(c => [c.a, c.b].filter(Boolean)), elOf = e => e.el !== undefined && e.el !== null;
   const hooked = new Set(ends.filter(e => e.hole && !elOf(e) && !e.back).map(e => e.hole)), hookEls = new Map();
   ends.filter(e => e.hole && elOf(e)).forEach(e => { if (!hookEls.has(e.hole)) hookEls.set(e.hole, new Set()); hookEls.get(e.hole).add(+e.el); });
+  SIDES = hookSides(holes, chains);
   holes.forEach((J, k) => {
     METAL = mats.metalOf ? mats.metalOf(J.metal || cfg.metal || 'jaune') : mats.metal;
     const tag = `trou:${J.at}`, picked = sel.some(s => tag === s || tag.startsWith(s + ':'));
     // un décalage qui ferait entrer le bijou dans la peau (ou l'anneau dans un pli) est ramené vers le trou jusqu'à ce qu'il tienne
     let built, mine, moved = false;
     // (un anneau tourné en travers du bord est ensuite redressé vers le bord)
-    const offd = J.off && (+J.off[0] || +J.off[1]), rotd = RINGS.has(J.type) && +J.rot;
+    const offd = !E.free && J.off && (+J.off[0] || +J.off[1]), rotd = RINGS.has(J.type) && +J.rot;
     const tries0 = W.mark(), tries = [[1, 1], ...(offd ? [[0.6, 1], [0.3, 1], [0, 1]] : []), ...(rotd ? [[0, 0.5], [0, 0]] : [])];
     for (const [f, rf] of tries) {
       const last = f === tries[tries.length - 1][0] && rf === tries[tries.length - 1][1];
       const Jf = f === 1 && rf === 1 ? J : { ...J, off: J.off ? [J.off[0] * f, J.off[1] * f] : [0, 0], rot: (+J.rot || 0) * rf }, st0 = stones.length;
       built = buildJewel(Jf, k, stones, hooked.has(J.at), hookEls.get(J.at));
-      const name = `${built.info.label} · ${typeLabel(J.type)}`;
+      const name = E.free ? 'Boucle libre' : `${built.info.label} · ${typeLabel(J.type)}`;
       mine = [];
       built.out.forEach(o => { o.updateMatrixWorld(true); o.traverse(m => { if (!m.isMesh) return; const kind = m.userData.kind || 'metal', role = m.userData.role || 'decor';
-        const el = m.userData.el !== undefined ? `:e${m.userData.el}` : '';
-        mine.push({ mesh: m, stage: 1, kind, name: role === 'decor' ? name : `${name} · ${ROLE_NAME[role]}`, tag: role === 'decor' ? tag + el : `${tag}${el}:${role}`, picked, metal: kind === 'metal' ? (J.metal || cfg.metal || 'jaune') : null, cast: kind === 'metal' && role !== 'chaine', jewel: k, role }); }); });
+        const el = (m.userData.el !== undefined ? `:e${m.userData.el}` : '') + (m.userData.att ? ':attache' : '');
+        mine.push({ mesh: m, stage: 1, kind, name: E.free && m.userData.el !== undefined && !m.userData.att ? `Élément ${m.userData.el + 1}` : m.userData.att ? `${name} · Attache` : role === 'decor' ? name : `${name} · ${ROLE_NAME[role]}`, tag: role === 'decor' ? tag + el : `${tag}${el}:${role}`, picked, metal: kind === 'metal' ? (J.metal || cfg.metal || 'jaune') : null, cast: kind === 'metal' && role !== 'chaine' && !(E.free && role === 'fermoir'), jewel: k, role }); }); });
       built.info.name = name;
       if (last || !jewelIssues(built.info, mine, null).length) { moved = f !== 1 || rf !== 1; break; }
       stones.length = st0; W.reset(tries0);
@@ -964,7 +1098,7 @@ export function buildEar(cfg, mats, G, checkLinks) {
   });
   // trous libres : petits points sur la peau, qu'on touche pour y poser un bijou (étapes 1 et 2)
   const used = new Set(holes.map(j => j.at));
-  if ((cfg.stage || 3) < 3) for (const H of EAR_HOLES) {
+  if (!E.free && (cfg.stage || 3) < 3) for (const H of EAR_HOLES) {
     if (H.id === 'industriel' && (used.has('helix-avant'))) continue;
     const p = H.id === 'industriel' ? earPoint(H.p) : holePos(H.id), s = earAt(p.x, p.y), n = earNormal(p.x, p.y), on = used.has(H.id);
     if (on) continue;
@@ -974,7 +1108,7 @@ export function buildEar(cfg, mats, G, checkLinks) {
   W.settle(); root.updateMatrixWorld(true);
 
   const assembly = () => {
-    const floating = [], inv = new THREE.Matrix4().copy(group.matrixWorld).invert();
+    loose.clear(); const floating = [], inv = new THREE.Matrix4().copy(group.matrixWorld).invert();
     infos.forEach(I => {
       if (I.type === 'chaine') { if (I.missing) floating.push({ name: `${I.name} · ${MSG[6]}`, d: 0, tol: 0 }); else if (I.far) floating.push({ name: `${I.name} · ${FAR_MSG}`, d: 0, tol: 0 }); else if (chainInSkin(I)) floating.push({ name: `${I.name} · ${MSG[7]}`, d: 0, tol: 0 }); return; }
       jewelIssues(I, parts.filter(p => p.jewel === I.k), inv).forEach(name => floating.push({ name, d: 0, tol: 0 }));
@@ -989,20 +1123,21 @@ export function buildEar(cfg, mats, G, checkLinks) {
         if (checkLinks([...own[i], ...own[j]]).blocks < blocks[i] + blocks[j]) floating.push({ name: `${infos[i].name} · ${MSG[4]} · ${infos[j].label}`, d: 0, tol: 0 });
       }
     }
-    return { total: parts.filter(p => p.kind !== 'marker').length, blocks: infos.length, floating };
+    return { total: parts.filter(p => p.kind !== 'marker').length, blocks: infos.length, floating, loose: [...loose] };
   };
   const report = () => {
+    const Q = E.free && E.pair !== false ? '2' : '1';   // boucle libre : la paire
     const chainLine = c => [(EAR_CHAINS.find(x => x[0] === c.chain) || EAR_CHAINS[0])[1], `${fmt(c.len, 0)} mm`, ...(c.beads ? [`${c.beads} perles`] : []), ...(c.end ? [(CHAIN_ENDS.find(x => x[0] === c.end) || CHAIN_ENDS[0])[1]] : [])].join(' · ');
     const lines = infos.map(I => {
-      if (I.type === 'chaine') return [I.name, I.missing ? MSG[6] : I.far ? FAR_MSG : [...(I.back ? [BACK_NAME] : []), ...(I.chains || []).map(chainLine), ...I.desc].join(' · '), '1'];
+      if (I.type === 'chaine') return [I.name, I.missing ? MSG[6] : I.far ? FAR_MSG : [...(I.back ? [BACK_NAME] : []), ...(I.chains || []).map(chainLine), ...I.desc].join(' · '), Q];
       const extra = [];
       if (I.type !== 'cascade') (I.chains || []).forEach(c => extra.push(chainLine(c)));
       if (I.post) extra.push(`Tige Ø ${fmt(I.gauge)} × ${fmt(I.post)} mm`);
-      if (I.back && I.type !== 'barre' && !I.cuff) extra.push((EAR_BACKS.find(b => b[0] === I.back) || EAR_BACKS[0])[1]);
+      if (I.back && I.type !== 'barre' && !I.cuff) extra.push(((E.free ? FREE_BACKS : EAR_BACKS).find(b => b[0] === I.back) || EAR_BACKS[0])[1]);
       if (I.fitted) extra.push('Agrandi pour ne toucher la peau qu’au trou');
       if (I.moved) extra.push('Position corrigée pour ne pas toucher la peau');
-      extra.push(`Épaisseur de l’oreille ${fmt(I.skin)} mm`);
-      return [I.name, [...I.desc, ...extra].join(' · '), '1'];
+      if (I.skin) extra.push(`Épaisseur de l’oreille ${fmt(I.skin)} mm`);
+      return [I.name, [...I.desc, ...extra].join(' · '), Q];
     });
     return { lines, chains: infos.filter(I => I.type === 'chaine').map(I => ({ i: I.chainOf, a: I.a, b: I.b, aLabel: I.aLabel, bLabel: I.bLabel, missing: !!I.missing, far: !!I.far, back: !!I.back, len: +(chainPts[I.chainOf] ? chainPts[I.chainOf].L : 0).toFixed(1) })),
       holes: infos.filter(I => I.type !== 'chaine').map(I => ({ at: I.at, type: I.type, skin: +(I.skin ?? 0).toFixed(2), post: I.post ? +I.post.toFixed(1) : null, gauge: I.gauge, inner: I.inner ? +I.inner.toFixed(2) : null, fitted: !!I.fitted, moved: !!I.moved })) };
@@ -1021,5 +1156,5 @@ export function buildEar(cfg, mats, G, checkLinks) {
     return best ? { ...base, ...best.o } : (base.pt ? base : null);
   };
   const chainLen = i => chainPts[i] ? chainPts[i].L : 0;
-  return { group: root, parts, stones, G, head: new THREE.Group(), headR: 0, mode: 'oreille', hollowed: 0, splitGap: 0, ear: true, assembly: () => world.atRest(assembly), report, anchorAt, world, worldGroup: group, chainLen, mirror: E.side === 'gauche' };
+  return { group: root, parts, stones, G, head: new THREE.Group(), headR: 0, mode: 'oreille', hollowed: 0, splitGap: 0, ear: true, free: !!E.free, pair: !!E.free && E.pair !== false, hideEar: !!E.hide, home: E.free && holes[0] ? holePos(holes[0].at) : null, assembly: () => world.atRest(assembly), report, anchorAt, world, worldGroup: group, chainLen, mirror: E.side === 'gauche' };
 }

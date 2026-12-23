@@ -42,7 +42,7 @@ function ensureView() {
     camera = new THREE.PerspectiveCamera(32, w / h, 1, 500); camera.position.set(42, 26, 32);
     controls = new OrbitControls(camera, el); controls.target.set(0, 3, 0); controls.enableDamping = true; controls.minDistance = 12; controls.maxDistance = 140;
     controls.addEventListener('change', () => { dirty = true; if (touching) orbiting = true; });
-    controls.addEventListener('start', () => { touching = true; });   // un simple toucher ne change plus la définition : surface réallouée deux fois pour rien
+    controls.addEventListener('start', () => { touching = true; preset0 = null; });   // un simple toucher ne change plus la définition : surface réallouée deux fois pour rien
     controls.addEventListener('end', () => { touching = false; if (orbiting) { orbiting = false; busy(); } });
     installPointer(el);
   }
@@ -98,7 +98,7 @@ function rebuild({ check = true } = {}) {
   // contrôle des liaisons : une fois le geste fini (½ s sans nouvelle modification), plus à chaque cran de curseur
   clearTimeout(linkTimer);
   if (check && (ring.necklace || ring.ear)) { linkTimer = setTimeout(() => {   // collier : assemblage articulé, chaque accroche vérifiée
-    const L = ring.assembly(); dirty = true;
+    const L = ring.assembly(); (L.loose || []).forEach(p => { p.mesh.material = v.mats.float; }); dirty = true;
     send('onState', { ...state, checking: false, total: L.total, floating: [...new Set(L.floating.map(p => p.name))], floatingCount: L.floating.length, gemGap: null, gemCollisions: 0, thickness: null });
   }, 200); return; }
   if (check) { linkTimer = setTimeout(() => still(() => {
@@ -118,6 +118,7 @@ function rebuild({ check = true } = {}) {
 // ---------- Pesanteur et mouvement (22/12/2026, demande de Sébastien) ----------
 // Tourner la vue, c'est tourner la tête : ce qui pend prend du retard, balance et se calme (physics.js). Rien n'est redessiné
 // une fois immobile. Coupé sur les rendus logiciels (émulateur des captures), sauf vidéo de démonstration (__motion).
+let preset0 = null;                                   // dernière vue cadrée (ISO, Face…), tant que l'utilisateur n'a pas bougé la caméra
 let pull = null, camDir = null, camW = null, tickAt = 0, slow = 16, tilt = 0;
 const moving = () => !!(ring && ring.world && !ring.world.empty && view.motion !== false && (!globalThis.__softGL || globalThis.__motion));
 /** Exécute fn sur le bijou au repos (contrôles, cotes), puis rend la main au mouvement. */
@@ -200,10 +201,14 @@ function flushLoad() {
 }
 function dispose(o) { o.traverse(m => { if (m.isMesh && m.geometry && !m.geometry.userData.planes && !m.geometry.userData.keep) m.geometry.dispose(); }); }   // keep : calque gardé en mémoire
 
+/** Boucle libre : le lobe autour du trou, base de travail cadrée même quand la boucle est vide ou toute petite. */
+function homeBox() { const x = ring.home.x * (ring.mirror ? -1 : 1), y = ring.home.y; return new THREE.Box3(new THREE.Vector3(x - 9, y - 14, -4), new THREE.Vector3(x + 9, y + 6, 8)); }
 // Boîte du bijou lui-même (un collier est posé sur un buste de présentation, qui n'est pas cadré)
 function jewelBox() {
   if (!ring.necklace && !ring.ear) return new THREE.Box3().setFromObject(ring.group);
-  const b = new THREE.Box3(); ring.group.updateMatrixWorld(true); ring.parts.forEach(p => { if (p.kind !== 'marker') b.expandByObject(p.mesh); }); return b;
+  const b = new THREE.Box3(); ring.group.updateMatrixWorld(true); ring.parts.forEach(p => { if (p.kind !== 'marker') b.expandByObject(p.mesh); });
+  if (b.isEmpty() && ring.home) return homeBox();
+  return b;
 }
 // buste du collier (enfant direct) ou oreille (rangée dans un sous-groupe : 19/12/2026, « Percer ici » ne touchait jamais la peau)
 const bustOf = () => { if (!ring) return null; let b = ring.group.children.find(o => o.userData.bust); if (!b) ring.group.traverse(o => { if (!b && o.userData.bust) b = o; }); return b || null; };
@@ -226,7 +231,8 @@ function frame() {
   if (!dirty) return;
   const [w, h] = size(), full = Math.min(2, window.devicePixelRatio || 1), pr = low ? Math.min(full, 1) : full;
   const fresh = pr !== curPR || w !== curW || h !== curH;
-  if (fresh) { v.r.setPixelRatio(pr); v.r.setSize(w, h, false); curPR = pr; curW = w; curH = h; camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  const resized = w !== curW || h !== curH;          // vue mise en place, panneau ouvert, clavier : le bijou est recadré (23/12/2026)
+  if (fresh) { v.r.setPixelRatio(pr); v.r.setSize(w, h, false); curPR = pr; curW = w; curH = h; camera.aspect = w / h; camera.updateProjectionMatrix(); if (resized && preset0) { window.cad.camera(preset0); dirty = true; } }
   applyAmbiance(view.ambiance);
   if (!orbiting || ran) v.r.shadowMap.needsUpdate = true;   // on tourne seulement la vue : les ombres n'ont pas bougé
   paint(v.r, v.scene, camera, fresh || !(low || (moving() && ring.world.awake))); dirty = false; renderedLow = low;
@@ -247,6 +253,18 @@ function installPointer(el) {
   let down = null, drag = null;
   const at = e => { const r = el.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera); };
   const screenOf = (p, r) => { const q = p.clone().project(camera); return new THREE.Vector2((q.x + 1) / 2 * r.width + r.left, (1 - q.y) / 2 * r.height + r.top); };
+  // Oreille (23/12/2026) : un doigt est bien plus large qu'une chaîne de 1 mm — à côté, le bijou ou la chaîne visible le plus
+  // proche dans un rayon de 20 points d'écran est proposé à l'app (`near`), qui s'en sert pour choisir ou accrocher une chaîne.
+  const nearPart = (e, bust) => {
+    const list = ring.parts.filter(p => /^(trou|chaine):/.test(p.tag)), meshes = list.map(p => p.mesh);
+    for (const r of [5, 10, 15, 20]) for (let k = 0; k < 12; k++) {
+      const a = k * Math.PI / 6; at({ clientX: e.clientX + r * Math.cos(a), clientY: e.clientY + r * Math.sin(a) });
+      const h = ray.intersectObjects(meshes, false)[0]; if (!h) continue;
+      const skin = bust && ray.intersectObject(bust, false)[0]; if (skin && skin.distance < h.distance) continue;   // caché derrière l'oreille
+      const p = list.find(q => q.mesh === h.object); return { tag: p.tag, name: p.name, anchor: ring.anchorAt(h.point.toArray(), p.tag) };
+    }
+    return null;
+  };
   // Mode Dessin sur la bague (01/12/2026) : un trait commencé sur le métal suit la surface, le métal apparaît au lâcher
   let pen = null;
   const metalHit = e => { at(e); const h = ray.intersectObjects(ring.parts.filter(p => p.kind === 'metal').map(p => p.mesh), false)[0]; if (!h) return null;
@@ -338,12 +356,13 @@ function installPointer(el) {
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8 || !ring) return;   // un glissé fait tourner la vue
     at(e);
     const bust = ring.necklace || ring.ear ? bustOf() : null;
-    const hit = ray.intersectObjects([...ring.parts.map(p => p.mesh), ...(bust ? [bust] : [])], false)[0];
+    const hits = ray.intersectObjects([...ring.parts.map(p => p.mesh), ...(bust ? [bust] : [])], false), hit = (ring.hideEar && hits.find(h => h.object !== bust)) || hits[0];   // oreille masquée : on touche aussi ce qu'elle cache
     const part = hit && ring.parts.find(p => p.mesh === hit.object);
     if (hit && moving()) ring.world.poke(ring.worldGroup ? ring.worldGroup.worldToLocal(hit.point.clone()) : hit.point, toLocal(ray.ray.direction).multiplyScalar(-0.3).add(new THREE.Vector3(0.9, 0.1, 0)), 120);   // une pichenette
     // collier : point d'accroche le plus proche du toucher (rang, pont ou bout d'une chaîne droite) — sert à tendre un pont
     const anchor = hit && ring.anchorAt ? ring.anchorAt(hit.point.toArray(), part ? part.tag : '') : null;
-    send('onPick', part ? { tag: part.tag, name: part.name, anchor } : { tag: '', name: '', anchor });
+    const near = ring.ear && (!part || part.tag.startsWith('libre:')) ? nearPart(e, bust) : null;
+    send('onPick', { tag: part ? part.tag : '', name: part ? part.name : '', anchor, ...(near ? { near } : {}) });
   });
 }
 
@@ -355,6 +374,7 @@ function placeGizmo() {
   const t = view.moveTarget, group = new THREE.Group(), handles = [];
   const boxOf = tag => { const b = new THREE.Box3(); ring.parts.filter(p => p.tag === tag || p.tag.startsWith(tag + ':')).forEach(p => b.expandByObject(p.mesh)); return b.isEmpty() ? null : b; };
   let get, set, getR = null, setR = null, origin, axes = 'XYZ', ringAxes = 'XYZ';
+  let dirY = null;                                    // attache d'une chaîne : flèche verte dans l'axe de la tige
   let neckPiece = null;                               // collier : la pièce entière renvoyée à l'app (pont, pièce posée sur un pont…)
   const head = () => ({ ...(cfg.head || {}) });
   if (t === 'head') {
@@ -400,6 +420,19 @@ function placeGizmo() {
     axes = 'XY'; ringAxes = '';
     const tag = k < 0 ? 'focal' : `item:${k + 1}`;
     origin = () => { const b = new THREE.Box3(); ring.parts.filter(p => (p.tag === tag || p.tag.startsWith(tag + ':')) && !p.tag.startsWith(tag + ':b')).forEach(p => b.expandByObject(p.mesh)); return !b.isEmpty() ? new THREE.Vector3(b.getCenter(new THREE.Vector3()).x, b.max.y, b.max.z + 2) : new THREE.Vector3(); };
+  } else if (t.startsWith('earH:')) {
+    // oreille (23/12/2026) : l'attache seule (anneau et tige où pend une chaîne) — flèche Y = longueur de la tige, anneau bleu =
+    // la faire tourner autour de la pièce ; earH:<trou> bijou entier, earH:<trou>:<i> élément d'une création libre
+    const [, at, el] = t.split(':'), sx = ring.mirror ? -1 : 1, J = () => (cfg.ear?.holes || []).find(j => j.at === at) || {};
+    const O = () => (el === undefined ? J().hook : ((J().els || [])[+el] || {}).hook) || {};
+    const put = o => { const h = { ...O(), ...o }, e = { ...(cfg.ear || {}) }; e.holes = (e.holes || []).map(j => j.at !== at ? j : el === undefined ? { ...j, hook: h } : { ...j, els: (j.els || []).map((x, k) => k === +el ? { ...x, hook: h } : x) }); cfg.ear = e; };
+    neckPiece = J;
+    const tag = `trou:${at}${el === undefined ? '' : `:e${el}`}:attache`, q = ring.parts.find(p => p.tag === tag && p.mesh.userData.dir)?.mesh.userData.dir;
+    dirY = q ? new THREE.Vector3(q.x * sx, q.y, 0).normalize() : new THREE.Vector3(0, -1, 0); const D = dirY;   // la flèche suit la tige : tirer vers dehors l'allonge
+    get = () => [D.x * (+O().len || 0), D.y * (+O().len || 0), 0]; set = val => put({ len: Math.max(0, Math.min(20, +(val[0] * D.x + val[1] * D.y).toFixed(2))) });
+    getR = () => [0, 0, (+O().a || 0) * sx]; setR = val => { let a = val[2] * sx; a -= 360 * Math.round(a / 360); put({ a: +a.toFixed(1) }); };
+    axes = 'Y'; ringAxes = 'Z';
+    origin = () => { const b = boxOf(tag); if (!b) return new THREE.Vector3(); const c = b.getCenter(new THREE.Vector3()); return c.setZ(b.max.z + 1); };
   } else if (t.startsWith('earJ:') || t.startsWith('earE:')) {
     // oreille (19/12/2026) : un bijou, ou un élément d'une création libre, glisse sur la peau — flèches X/Y dans le plan de
     // l'oreille (le moteur le repose toujours sur la peau), anneau bleu = le tourner. Un trou percé où l'on veut se déplace
@@ -444,7 +477,7 @@ function placeGizmo() {
   const glow = m => { m.traverse(o => { if (o.material) { o.material.depthTest = false; o.material.transparent = true; } o.renderOrder = 10; }); return m; };
   const big = ring.necklace ? 3 : ring.ear ? 1.6 : 1;                 // un collier se regarde de loin : gizmo plus grand
   for (const [dir, col, nm] of [[[1, 0, 0], 0xff5a52, 'X'], [[0, 1, 0], 0x5fd17a, 'Y'], [[0, 0, 1], 0x4f9dff, 'Z']]) {
-    const d = new THREE.Vector3(...dir);
+    const d = nm === 'Y' && dirY ? dirY.clone() : new THREE.Vector3(...dir);
     if (axes.includes(nm)) {
     group.add(glow(new THREE.ArrowHelper(d, new THREE.Vector3(), 4.6, col, 1.2, 0.7)));
     const grab = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 5, 8), new THREE.MeshBasicMaterial({ visible: false }));
@@ -515,6 +548,12 @@ function metalSolid({ shrink = 0, sprue = false, only = null, seats = false } = 
 /** Métal à couler. Créole à charnière ou à breloque : pièces séparées, côte à côte (22/12/2026) ; `extra` = pièces prévues en plus de la première. */
 function castMetal(o = {}) {
   const seats = cfg.seats !== false;
+  if (ring.pair) {                                   // boucle libre : la paire, la 2e en miroir, côte à côte
+    const u = metalSolid({ ...o, seats }); let n = 1; try { const ps = u.decompose(); n = ps.filter(x => x.volume() > 0.01).length; free(...ps); } catch (e) { /* ancienne version */ }
+    if (!n) return { u, extra: 0, cast: [] };
+    const b = u.boundingBox(), m = u.mirror([1, 0, 0]), t = m.translate([2 * b.max[0] + 4, 0, 0]), w = manifold.Manifold.union([u, t]); free(u, m, t);
+    return { u: w, extra: n, cast: [] };
+  }
   if (!ring.castPieces) return { u: metalSolid({ ...o, seats }), extra: 0, cast: [] };
   const list = castSolids(manifold, ring, ps => metalSolid({ only: ps }), seats ? (u, src, gems) => cutSeats(manifold, u, gemSeats(gems || ring.parts), pred => { const ps = src.filter(q => q.kind === 'metal' && pred(q.tag)); return ps.length ? metalSolid({ only: ps }) : null; }) : null);
   const cast = list.map(c => c.name); let u = castLayout(manifold, list);
@@ -607,7 +646,7 @@ function orthoViews() {
     if (name === 'DESSUS' && !cfg.noHead) dims = [{ a: proj(-G.S.w / 2, 20, G.outerR + 1.5), b: proj(G.S.w / 2, 20, G.outerR + 1.5), t: 'pierre ' + G.S.w.toFixed(2) + ' × ' + G.S.L.toFixed(2) }];
     out.push({ name, png: img, w: W, h: H, dims });
   }
-  if (bust) bust.visible = true;
+  if (bust) bust.visible = !ring.hideEar;
   return out;
 }
 
@@ -619,11 +658,13 @@ window.cad = {
   setView(json) { if (pendingLoad) flushLoad(); const was = view; view = { ...view, ...JSON.parse(json) }; if (ring && !onlyView(cfg, was, view)) { rebuild({ check: false }); } },
   camera(preset) {
     if (pendingLoad) flushLoad();
-    // Direction de la vue, puis cadrage sur ce qui est réellement construit (à l'étape Chaton, la tête seule).
+    // Direction de la vue, puis cadrage sur ce qui est réellement construit (à l'étape Chaton, la tête seule),
+    // aux dimensions réelles de la vue : avec celles d'avant la mise en page, le bijou restait tout petit.
+    preset0 = preset; const [vw, vh] = size(), asp = vw / vh;
     const D = { iso: [42, 26, 32], face: [0, 4, 62], profil: [62, 4, 0], dessus: [0, 64, 0.01], tete: [16, 20, 18], dos: [0, 4, -62], ...(flatJewel() ? { iso: [17, 46, 24], face: [0, 64, 0.01], dessus: [0, 6, -62], profil: [62, 4, 0.01], dos: [0, -64, 0.01] } : {}) }[preset] || [42, 26, 32];   // bijou qui pend : toujours présenté de face, jamais couché
-    const box = still(jewelBox), c = box.getCenter(new THREE.Vector3());   // cadré sur le bijou d'aplomb, même s'il balance encore
+    const box = still(jewelBox); if (ring.home && !ring.hideEar) box.union(homeBox()); const c = box.getCenter(new THREE.Vector3());   // cadré sur le bijou d'aplomb, même s'il balance encore
     const r = Math.max(2, box.getSize(new THREE.Vector3()).length() / 2);
-    const half = Math.min(camera.fov, 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * (camera.aspect > 0 ? camera.aspect : 0.6)) * 180 / Math.PI) * Math.PI / 360;
+    const half = Math.min(camera.fov, 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * asp) * 180 / Math.PI) * Math.PI / 360;
     const d = Math.min(controls.maxDistance, Math.max(controls.minDistance, (cfg.jewel === 'jonc' ? 1.34 : 1.15) * r / Math.sin(half)));   // bracelet : le centre reste sous le bandeau « pièces reliées »
     if (cfg.jewel === 'jonc') c.y += 0.08 * r;
     camera.position.copy(c).add(new THREE.Vector3(...D).normalize().multiplyScalar(d));
@@ -646,7 +687,7 @@ window.cad = {
   world() { return ring && ring.world; },
   // cadrer une seule pièce (tag ou préfixe de tag), vue de face
   focus(tag) {
-    if (pendingLoad) flushLoad(); if (!ring) return;
+    if (pendingLoad) flushLoad(); if (!ring) return; preset0 = null;
     const b = new THREE.Box3(); ring.group.updateMatrixWorld(true);
     ring.parts.filter(p => p.tag === tag || p.tag.startsWith(tag + ':')).forEach(p => b.expandByObject(p.mesh));
     if (b.isEmpty()) return;
@@ -671,7 +712,7 @@ window.cad = {
       const gg = gemGaps(gemSeats(ring.parts)); let pieces = 1; try { const parts = u.decompose(); pieces = parts.filter(x => x.volume() > 0.01).length - extra; free(...parts); } catch (e) { /* ancienne version */ }
       let cuts = []; try { cuts = ring.ear ? [] : gemCutsOf(L.W ? L : checkLinks(ring.parts)); } catch (e) { /* contrôle indisponible */ }
       send('onReport', { cast, gemGap: gg.min, gemCollisions: gg.pairs.length, gemCuts: cutsJson(cuts), pieces, seats: cfg.seats !== false, volume: vol, grams, density: m.density, metal: metals.length > 1 ? metals.map(x => x.label).join(' + ') : (METALS[keys[0]] || m).label, metals, watertight: true, triangles: u.numTri(),
-        parts: L.total, floating: [...new Set(L.floating.map(p => p.name))], stones: ring.stones, topT: cfg.topT + (cfg.thick || 0), prongD: 2 * ((cfg.head?.prongR || 0.36) + (cfg.thick || 0) / 2), ...(ring.ear ? { ear: ring.report() } : {}) });
+        parts: L.total, floating: [...new Set(L.floating.map(p => p.name))], stones: ring.pair ? [...ring.stones, ...ring.stones] : ring.stones, topT: cfg.topT + (cfg.thick || 0), prongD: 2 * ((cfg.head?.prongR || 0.36) + (cfg.thick || 0) / 2), ...(ring.ear ? { ear: ring.report() } : {}) });
       free(u);
     } catch (e) { send('onError', 'rapport : ' + e); }
   },
