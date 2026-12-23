@@ -366,6 +366,9 @@ def oreille(d):
     d.say("Je touche l’onglet « Chaînes ».")
     d.tap("Chaînes (0)", region="panel", zoom=True)
 
+    d.say("Je me mets bien en face avec le bouton « Face ».")
+    d.tap("FACE", region="view", scroll=False); d.pause(1.5)
+
     d.chapter("2 · Relier deux bijoux")
     d.say("Puis « plus Chaîne, touchez deux points ». L’application attend maintenant deux touchers sur l’oreille.")
     d.tap("+ Chaîne : touchez deux points", region="panel", zoom=True)
@@ -487,7 +490,7 @@ def bracelet(d):
 def pendentif(d):
     demo(d, "Pendentif", "Pendentif", "Un pendentif : la pierre, sa taille, puis la bélière où passe la chaîne.", [
         ("Je touche « Pierre » et je choisis la tanzanite.", _pick(d, "Pierre", "Tanzanite")),
-        ("Je touche « Taille » et je choisis la poire.", _pick(d, "Taille", "Poire")),
+        ("Je touche « Taille » : la poire laisse place au cœur.", _pick(d, "Taille", "Cœur")),
         ("Je passe à l’étape « Bélière ».", _next(d, "Bélière")),
         ("Je choisis la bélière « Pavée », sertie de diamants.", _p(d, "Pavée"))])
 
@@ -502,7 +505,7 @@ def chevaliere(d):
 
 def baguelibre(d):
     def motif():
-        d.tap("Ajouter un élément", region="panel", exact=False, zoom=True); d.tap("Feuille")
+        d.tap("Ajouter un élément", region="panel", exact=False); d.tap("Feuille")
     demo(d, "Bague libre", "Création libre", "La création libre part d’un anneau nu : on ajoute chaque élément soi-même.", [
         ("Je passe à l’étape « Éléments ».", _next(d, "Éléments")),
         ("Je touche « Ajouter un élément », puis « Feuille ».", motif),

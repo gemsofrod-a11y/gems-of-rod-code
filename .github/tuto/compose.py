@@ -181,6 +181,8 @@ class Gestures:
             elif e["type"] == "callout":
                 if e.get("box"): self.boxes.append((t, t + e["dur"], [v * K for v in e["box"]], e.get("text"), "callout"))
         self.keys.sort(key=lambda k: k[0])
+        acts = [e["t"] for e in events if e["type"] in ("aim", "tap", "swipe")]
+        self.shown = (min(acts), max(acts) + 2.5) if acts else (0, 0)      # pas de doigt posé au hasard avant le premier geste ni devant le rendu final
 
     def cursor(self, t):
         ks = self.keys
@@ -279,7 +281,7 @@ def overlay(img, g, t):
     for a, b, text in g.badges:
         if a <= t <= b: pill(d, FW / 2, 905, text, F_BADGE, fg=WHITE, bg=(20, 22, 26, 215))
     x, y = g.cursor(t)
-    draw_cursor(o, x, y, g.pressed(t))
+    if g.shown[0] <= t <= g.shown[1]: draw_cursor(o, x, y, g.pressed(t))
     img = Image.alpha_composite(img.convert("RGBA"), o).convert("RGB")
     z, cx, cy = g.zoom(t)
     if z > 1.01:
