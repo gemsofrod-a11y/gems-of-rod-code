@@ -135,15 +135,15 @@ fi
 if [ "$PARCOURS" = articles ]; then
   cherche() { for i in 1 2 3 4 5 6 7 8 9; do tap_text "$1" && return; adb shell input swipe 360 1267 360 867 500; sleep 1; done; }
   vivante() { adb shell pidof $PKG >/dev/null || { echo "ATTENTION : app fermée après $1"; exit 1; }; }
-  launch; sleep 7; cherche "Gemmologie"; sleep 3; cherche "Roches mères"; sleep 4
+  launch; sleep 12; cherche "Gemmologie"; sleep 5; cherche "Roches mères"; sleep 4
   adb shell input swipe 360 1200 360 560 700; sleep 1
   rec_start v20_article_roches 18; rec_stop; shot 40_roches
   adb shell input swipe 120 620 600 620 1200; sleep 1; shot 41_roches_glissees; vivante "le glissement"
   for i in 1 2 3; do adb shell input swipe 360 1300 360 500 700; sleep 6; shot 42_roches_$i; done; vivante "les roches"
-  launch; sleep 7; cherche "Laboratoire"; sleep 4; cherche "Systèmes cristallins"; sleep 4
+  launch; sleep 12; cherche "Gemmologie"; sleep 5; shot 43_menu_gemmologie; cherche "Systèmes cristallins"; sleep 4
   adb shell input swipe 360 1200 360 700 700; rec_start v21_article_cristaux 14; rec_stop; shot 43_cristaux
   for i in 1 2 3; do adb shell input swipe 360 1300 360 500 600; sleep 5; shot 44_cristaux_$i; done; vivante "les cristaux"
-  adb shell input keyevent BACK; sleep 3; cherche "Formation des minéraux"; sleep 9; shot 47_formation; adb shell input swipe 360 1300 360 500 600; sleep 6; shot 47_formation_2; vivante "la formation"
+  launch; sleep 12; cherche "Laboratoire"; sleep 5; cherche "Formation des minéraux"; sleep 9; shot 47_formation; adb shell input swipe 360 1300 360 500 600; sleep 6; shot 47_formation_2; vivante "la formation"
   launch; sleep 7; cherche "Lapidaire"; sleep 5
   for i in 1 2 3; do adb shell input swipe 360 1300 360 700 600; sleep 5; shot 48_lapidaire_$i; done; vivante "le lapidaire"
 fi

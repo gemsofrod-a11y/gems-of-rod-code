@@ -102,7 +102,7 @@ class MotionScreenshotTest {
 
     @Test
     fun gemMenu() = both("06_menu_gemmologie") {
-        GemmologieMenuScreen({}, {}, {}, {}, {}, {}, {})
+        GemmologieMenuScreen({}, {}, {}, {}, {}, {}, {}, {})
     }
 
     @Test

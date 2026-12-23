@@ -630,6 +630,7 @@ fun GemsNavGraph(navController: NavHostController = rememberNavController()) {
                 onComparerClick = { navController.navigate(Routes.COMPARER) },
                 onGlobeGameClick = { navController.navigate(Routes.GLOBE_GAME) },
                 onRochesMeresClick = { navController.navigate(Routes.ROCHES_MERES) },
+                onCristauxClick = { navController.navigate(Routes.CRYSTAL_SYSTEMS) },
                 onGemClick = { gem -> navController.navigate(Routes.gemDetail(gem.id)) },
                 onBackClick = { navController.popBackStack() }
             )

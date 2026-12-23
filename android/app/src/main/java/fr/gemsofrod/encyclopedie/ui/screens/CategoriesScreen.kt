@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Hexagon
 import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Public
@@ -76,6 +77,7 @@ fun GemmologieMenuScreen(
     onComparerClick: () -> Unit,
     onGlobeGameClick: () -> Unit,
     onRochesMeresClick: () -> Unit,
+    onCristauxClick: () -> Unit,
     onGemClick: (Gem) -> Unit,
     onBackClick: () -> Unit
 ) {
@@ -153,6 +155,12 @@ fun GemmologieMenuScreen(
                         subtitle = stringResource(R.string.gemmologie_roches_meres_subtitle),
                         icon = Icons.Filled.Landscape,
                         onClick = onRochesMeresClick
+                    )
+                    MenuCard(
+                        title = stringResource(R.string.gemmologie_crystal_systems_title),
+                        subtitle = stringResource(R.string.gemmologie_crystal_systems_subtitle),
+                        icon = Icons.Filled.Hexagon,
+                        onClick = onCristauxClick
                     )
                 }
             } else if (results.isEmpty()) {
