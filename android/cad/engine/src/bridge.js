@@ -2,6 +2,7 @@
 // L'app appelle window.cad.* via evaluateJavascript ; le moteur répond par l'interface
 // Java « Android » (onReady, onState, onPick, onMove, onReport, onFile, onViews, onError).
 // Tout est local : aucun accès réseau, le WASM de fusion (manifold) est servi depuis les assets.
+import { paint, screenState } from './screen.js';
 import { castSolids, castLayout, shellsOf } from './cast.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -40,9 +41,9 @@ function ensureView() {
   if (!camera) {
     camera = new THREE.PerspectiveCamera(32, w / h, 1, 500); camera.position.set(42, 26, 32);
     controls = new OrbitControls(camera, el); controls.target.set(0, 3, 0); controls.enableDamping = true; controls.minDistance = 12; controls.maxDistance = 140;
-    controls.addEventListener('change', () => { dirty = true; });
-    controls.addEventListener('start', () => { orbiting = true; dirty = true; });
-    controls.addEventListener('end', () => { orbiting = false; busy(); });
+    controls.addEventListener('change', () => { dirty = true; if (touching) orbiting = true; });
+    controls.addEventListener('start', () => { touching = true; });   // un simple toucher ne change plus la définition : surface réallouée deux fois pour rien
+    controls.addEventListener('end', () => { touching = false; if (orbiting) { orbiting = false; busy(); } });
     installPointer(el);
   }
   dirty = true;
@@ -192,7 +193,7 @@ const bustOf = () => { if (!ring) return null; let b = ring.group.children.find(
 // ---------- Boucle d'affichage ----------
 // Fluidité (06/12/2026) : pendant un geste (vue qu'on tourne, flèche qu'on tire, curseur qu'on glisse), l'image est calculée
 // en définition réduite, puis refaite en pleine définition un instant après — sur toutes les catégories de l'app.
-let lowUntil = 0, renderedLow = false, curPR = 0, curW = 0, curH = 0, orbiting = false;
+let lowUntil = 0, renderedLow = false, curPR = 0, curW = 0, curH = 0, orbiting = false, touching = false;
 const busy = (ms = 260) => { lowUntil = Math.max(lowUntil, performance.now() + ms); dirty = true; };
 function frame() {
   requestAnimationFrame(frame);
@@ -205,9 +206,10 @@ function frame() {
   if (!low && renderedLow) dirty = true;            // geste fini : une image nette
   if (!dirty) return;
   const [w, h] = size(), full = Math.min(2, window.devicePixelRatio || 1), pr = low ? Math.min(full, 1) : full;
-  if (pr !== curPR || w !== curW || h !== curH) { v.r.setPixelRatio(pr); v.r.setSize(w, h, false); curPR = pr; curW = w; curH = h; camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  const fresh = pr !== curPR || w !== curW || h !== curH;
+  if (fresh) { v.r.setPixelRatio(pr); v.r.setSize(w, h, false); curPR = pr; curW = w; curH = h; camera.aspect = w / h; camera.updateProjectionMatrix(); }
   applyAmbiance(view.ambiance);
-  v.r.render(v.scene, camera); dirty = false; renderedLow = low;
+  paint(v.r, v.scene, camera, fresh || !(low || (moving() && ring.world.awake))); dirty = false; renderedLow = low;
 }
 requestAnimationFrame(frame);
 window.addEventListener('resize', () => { dirty = true; });
@@ -528,7 +530,7 @@ function snapshot(w, h, cam, amb = view.ambiance, jpeg = false) {
   const old = v.r.getPixelRatio(); v.r.setPixelRatio(1); v.r.setSize(w, h, false);
   const c = cam || camera.clone(); c.aspect = w / h; c.updateProjectionMatrix();
   const giz = gizmo && gizmo.group.visible; if (gizmo) gizmo.group.visible = false;
-  applyAmbiance(amb); v.r.render(v.scene, c);
+  applyAmbiance(amb); paint(v.r, v.scene, c, true);
   const url = jpeg ? v.r.domElement.toDataURL('image/jpeg', 0.9) : v.r.domElement.toDataURL('image/png');
   if (gizmo) gizmo.group.visible = giz; v.r.setPixelRatio(old); curPR = 0; dirty = true;
   return url.split(',')[1];
@@ -615,10 +617,10 @@ window.cad = {
   shake(power = 1) { if (!moving()) return; ring.world.kick(new THREE.Vector3(1.6, 4.2, 1.2).multiplyScalar(power), ring.world.centre || new THREE.Vector3(0, 10, -70), 0.7); dirty = true; },
   /** Démonstrations filmées image par image : avance de ms, dessine. Vue : azimut, hauteur (degrés), recul, cible. */
   filmStep(ms, o = {}) {
-    globalThis.__film = true;
+    globalThis.__film = true; window.cad.screen = screenState;
     if (o.az !== undefined) { const r = o.r || camera.position.distanceTo(controls.target), a = o.az * Math.PI / 180, e = (o.el || 0) * Math.PI / 180; if (o.at) controls.target.set(...o.at); const f = flatJewel(); camera.up.set(0, f ? 0 : 1, f ? -1 : 0); (f ? camera.position.set(Math.sin(a) * Math.cos(e), Math.cos(a) * Math.cos(e), -Math.sin(e)) : camera.position.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e))).multiplyScalar(r).add(controls.target); camera.lookAt(controls.target); camera.updateMatrixWorld(); }
     if (moving()) for (let t = 0; t < ms - 0.01; t += 1000 / 60) motion(1 / 60);
-    if (!o.skip) { applyAmbiance(view.ambiance); v.r.render(v.scene, camera); }
+    if (!o.skip) { applyAmbiance(view.ambiance); paint(v.r, v.scene, camera); }
   },
   world() { return ring && ring.world; },
   // cadrer une seule pièce (tag ou préfixe de tag), vue de face
