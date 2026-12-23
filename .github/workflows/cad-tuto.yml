@@ -79,13 +79,21 @@ jobs:
         with:
           python-version: "3.11"
 
+      - uses: actions/cache@v4          # voix gardée d'un tournage à l'autre (enregistrée seulement si tout s'est bien passé)
+        with:
+          path: voix
+          key: piper-fr-siwis-medium-1
+
       - name: Outils (ffmpeg, police, voix française Piper)
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null
           pip install -q pillow numpy piper-tts
           mkdir -p voix
-          curl -sSL -o voix/fr.onnx https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx
-          curl -sSL -o voix/fr.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json
+          base=https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx
+          # -f : une page d'erreur ne doit jamais passer pour le fichier de voix (23/12/2026)
+          for ext in .json ""; do
+            [ -s "voix/fr.onnx$ext" ] || { curl -fsSL --retry 6 --retry-delay 10 --retry-all-errors -o voix/dl "$base$ext" && mv voix/dl "voix/fr.onnx$ext"; }
+          done
           ls -la voix
           echo "Bonjour, ceci est un essai." | python3 -m piper -m voix/fr.onnx -f essai.wav; ls -la essai.wav
 
@@ -95,7 +103,7 @@ jobs:
           python3 .github/tuto/tts.py out voix/fr.onnx
 
       - name: APK publiée
-        run: curl -sSL -o studio-cao.apk https://github.com/gemsofrod-a11y/gems-of-rod/releases/download/cad-latest/gems-of-rod-studio-cao.apk && ls -la studio-cao.apk
+        run: curl -fsSL --retry 6 --retry-delay 10 --retry-all-errors -o studio-cao.apk https://github.com/gemsofrod-a11y/gems-of-rod/releases/download/cad-latest/gems-of-rod-studio-cao.apk && ls -la studio-cao.apk
 
       - name: Enable KVM
         run: |
