@@ -2,7 +2,8 @@
    le défilement taille la pierre facette par facette, on y entre, les photos des pièces se
    retournent facette par facette, la boutique se range par couleur, la bague se forme.
    Tout le contenu est déjà dans la page (build.py) ; ce script ne fait que l'animer.
-   Sans WebGL, ou si le téléphone demande moins d'animations : images fixes (classe g-still). */
+   Ordinateur sans carte graphique utilisable, ou trop lente : la même pierre en images calculées d'avance (classe g-lite,
+   tools/taille.cjs). Moins d'animations demandées, ou téléphone sans WebGL : images fixes (classe g-still). */
 {
 const $ = id => document.getElementById(id), root = document.documentElement;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -57,14 +58,30 @@ function ring(u) {                                                              
 }
 
 /* ---- canevas de la pierre ---- */
-const cv = $('gGl'); let cw = 0, ch = 0;
-function resize(force) { const w = cv.offsetWidth, h = cv.offsetHeight; if (!force && w === cw && Math.abs(h - ch) < 2) return; cw = w; ch = h;
+let cv = $('gGl'), lite = false; let cw = 0, ch = 0;
+function resize(force) { if (lite) return; const w = cv.offsetWidth, h = cv.offsetHeight; if (!force && w === cw && Math.abs(h - ch) < 2) return; cw = w; ch = h;
   const d = Math.min(devicePixelRatio || 1, 2) * q; gem.size(Math.max(2, Math.round(w * d)), Math.max(2, Math.round(h * d))); }
-const giveUp = () => { still = true; gem = null; root.classList.remove('g-on'); root.classList.add('g-still'); };
+const stills = () => { still = true; lite = false; gem = null; root.classList.remove('g-on', 'g-lite'); root.classList.add('g-still'); };
+/* images calculées d'avance : une sur 4 d'abord (1 Mo), le reste ensuite ; la plus proche déjà prête est affichée */
+const LITE = '5082f705';
+async function images() {
+  const base = (root.dataset.root || '') + 'img/taille/', pack = async n => { const r = await fetch(base + n + '.bin?v=' + LITE); if (!r.ok) throw 0; const b = await r.arrayBuffer(), l = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, l))); let o = 4 + l;
+    h.i.forEach((i, k) => { src[i] = new Blob([new Uint8Array(b, o, h.z[k])], { type: 'image/webp' }); info[i] = h.n[k]; o += h.z[k]; }); };
+  const src = [], info = [], ready = new Map(), wait = new Set(), c = document.createElement('canvas'); c.id = 'gGl'; c.width = 1280; c.height = 720; c.setAttribute('aria-hidden', 'true'); const x = c.getContext('2d', { alpha: false });
+  await pack('a'); pack('b').catch(() => {}); cv.replaceWith(c); cv = c; let shown = -1, at = 0, dir = 1;
+  const get = i => { if (!src[i] || ready.has(i) || wait.has(i) || wait.size > 5) return; wait.add(i); createImageBitmap(src[i]).then(b => { if (Math.abs(i - at) > 30) b.close(); else ready.set(i, b); }, () => {}).finally(() => wait.delete(i)); };
+  return { size() {}, atlas() {}, render(s) { const i = Math.round(s.n), lo = s.n < 240 && i < 240 ? 0 : 240, hi = lo ? 299 : 239; if (i !== at) dir = i > at ? 1 : -1; at = i;
+    for (let k = 0; k < 14; k++) for (const j of k < 5 ? [i + k * dir, i - k * dir] : [i + k * dir]) if (j >= lo && j <= hi) get(j);
+    ready.forEach((b, j) => { if (Math.abs(j - i) > 24 || j < lo || j > hi) { b.close(); ready.delete(j); } });
+    let n = -1; ready.forEach((b, j) => { if (n < 0 || Math.abs(j - i) < Math.abs(n - i)) n = j; }); if (n >= 0 && n !== shown) { x.drawImage(ready.get(n), 0, 0); shown = n; }
+    c.style.opacity = n < 0 && shown < 0 ? 0 : s.fade.toFixed(3); const f = info[i] || info[n] || [0, null]; return { done: f[0], ang: f[1] }; } };
+}
+async function giveUp() { gem = null; if (still || lite) return stills(); if (innerWidth / vh() < 1.25 || !window.createImageBitmap) return stills();
+  lite = true; root.classList.add('g-on', 'g-lite'); try { gem = await images(); frames = 0; slow = 16; } catch (e) { stills(); } }
 if (!still) (async () => {
   let g = null; try { g = window.Gem && await window.Gem(cv); } catch (e) {}
   if (!g) return giveUp(); gem = g; resize(true); root.classList.add('g-on');
-  cv.addEventListener('webglcontextlost', giveUp);
+  cv.addEventListener('webglcontextlost', () => { if (!lite) giveUp(); });
   /* photos des pièces reflétées dans les facettes : les mêmes que celles de la section suivante */
   const ims = [...document.querySelectorAll('#gFrame img')].slice(0, 6), at = document.createElement('canvas'); at.width = 1920; at.height = 1280; const a = at.getContext('2d'); a.fillStyle = '#3c1428'; a.fillRect(0, 0, 1920, 1280);
   ims.forEach(i => { i.loading = 'eager'; }); await Promise.all(ims.map(i => i.decode().catch(() => {})));
@@ -74,7 +91,7 @@ if (!still) (async () => {
 /* la pierre et la bague tournent sous le doigt ou la souris */
 for (const el of [hero, ringS]) if (el && !calm) { let x0 = null;
   el.addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; x0 = e.clientX; drag.on = true; });
-  addEventListener('pointermove', e => { if (x0 === null) return; const d = (e.clientX - x0) / Math.min(innerWidth, 700) * 4.2; x0 = e.clientX; drag.a += d; drag.v = d; });
+  addEventListener('pointermove', e => { if (x0 === null || lite) return; const d = (e.clientX - x0) / Math.min(innerWidth, 700) * 4.2; x0 = e.clientX; drag.a += d; drag.v = d; });
   for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { x0 = null; drag.on = false; }); }
 
 /* ---- pièces : la photo se retourne facette par facette ---- */
@@ -157,7 +174,7 @@ function frame(now) {
     if (vis) {
       play(t1, cl((intro - .5) / 1.6), lin(t, 4.2, 4.9)); $('gS1').style.opacity = 1 - lin(t, 4.4, 5.1); $('gS1').style.visibility = t > 5.1 ? 'hidden' : 'visible';
       const h = Math.min(lin(t, 5.4, 6), 1 - lin(t, 14.2, 14.7)); $('gHud').style.opacity = h; $('gHud').style.visibility = h <= 0 ? 'hidden' : 'visible';
-      play(t3, lin(t, 14.7, 15.9), lin(t, 17.5, 18.1)); $('gS3').style.visibility = t < 14.6 || t > 18.2 ? 'hidden' : 'visible'; draw = stone(t, intro);
+      play(t3, lin(t, 14.7, 15.9), lin(t, 17.5, 18.1)); $('gS3').style.visibility = t < 14.6 || t > 18.2 ? 'hidden' : 'visible'; draw = stone(t, intro); draw.n = cl(sHero / 5) * 239;
       if (pieces) { const jn = (y - pieces.offsetTop) / vh(); draw.fade = Math.min(draw.fade, 1 - cl(jn * 3)); }
     }
   }
@@ -165,16 +182,16 @@ function frame(now) {
     if (b.top < vh() && b.bottom > 0) { const p = -b.top / vh(), lead = still ? 0 : .7, n = slides.length; pieces.style.setProperty('--on', still ? 1 : sm(p * 2.6).toFixed(3)); pieces.classList.toggle('g-ready', still || p > .42);
       setPiece(Math.max(0, Math.min(n - 1, Math.floor((p - lead) / .8))), now); facets(still ? 1 : cl(p / .62), now); } }
   if (wheel) wheelStep(now, dt);
-  if (!still && ringS) { const b = ringS.getBoundingClientRect(); if (b.top < vh() && b.bottom > 0) { const u = (vh() * .55 - b.top) / (vh() * 1.35); sRing += (u - sRing) * soft; draw = ring(cl(sRing)); play(t7, lin(sRing, .8, 1.12), 0); $('gRingT').classList.toggle('g-in', sRing > .98); } }
+  if (!still && ringS) { const b = ringS.getBoundingClientRect(); if (b.top < vh() && b.bottom > 0) { const u = (vh() * .55 - b.top) / (vh() * 1.35); sRing += (u - sRing) * soft; draw = ring(cl(sRing)); draw.n = 240 + cl(sRing) * 59; play(t7, lin(sRing, .8, 1.12), 0); $('gRingT').classList.toggle('g-in', sRing > .98); } }
   cv.style.visibility = draw && gem ? 'visible' : 'hidden';
   if (draw && gem) {
     resize(); const info = gem.render(draw);
     if (!seen.f || seen.f !== info.done) { $('gFn').textContent = seen.f = info.done; } const an = info.ang === null ? '' : info.ang.toLocaleString(root.lang || 'fr', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '°'; if (an !== seen.a) $('gAng').textContent = seen.a = an;
     const st = Math.min(3, Math.floor(draw.cut)); if (st !== seen.s) { seen.s = st; [...$('gStages').children].forEach((e, i) => e.classList.toggle('on', i <= st)); }
     /* qualité ajustée au téléphone : on baisse la finesse si l'image saccade, puis on passe aux images fixes */
-    if (++frames > 20 && raw < 1000) { slow = slow * .9 + raw * .1; if (slow > (lock ? 45 : 26) && frames > 45) { frames = 20;
+    if (!lite && ++frames > 20 && raw < 1000) { slow = slow * .9 + raw * .1; if (slow > 70 && !/[?&]3d/.test(location.search) && innerWidth / vh() >= 1.25) giveUp(); else if (slow > (lock ? 45 : 26) && frames > 45) { frames = 20;
       if (!lock && was && slow < 38 && slow > was * .9) { lock = true; q = Math.min(1, q / .8); resize(true); }        // 30 images/s imposées (économie d'énergie) : inutile de baisser la finesse
-      else if (q > .45) { q *= .8; was = slow; slow = 16; resize(true); } else if (slow > 60 && !/[?&]3d/.test(location.search)) giveUp(); } }
+      else if (q > .45) { q *= .8; was = slow; slow = 16; resize(true); } else if (slow > (innerWidth / vh() >= 1.25 ? 34 : 60) && !/[?&]3d/.test(location.search)) giveUp(); } }
   }
 }
 requestAnimationFrame(frame);

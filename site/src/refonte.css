@@ -81,6 +81,7 @@ body.imm{--pad:max(5.5vw,24px)}
 body.imm main{position:relative}
 #gGl{position:fixed;inset:0;width:100%;height:100lvh;z-index:0;visibility:hidden}
 html.g-still #gGl{display:none}
+html.g-lite #gGl{object-fit:cover;object-position:64% 50%}html.g-lite .g-hero,html.g-lite .g-ring{cursor:auto}
 body.imm main>section{position:relative;z-index:1;background:var(--bg)}
 body.imm main>section.x-atl,body.imm main>section.x-cats,body.imm main>section.x-end,body.imm main>section.x-sm{max-width:none;padding-inline:max(var(--pad),calc((100vw - 1240px)/2))}
 .x-top a.x-shop{min-height:42px;padding:0 18px;font-size:14.5px}.x-top a.x-shop svg{display:none}

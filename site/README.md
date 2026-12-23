@@ -229,3 +229,7 @@ dans Cloudflare. Supprimer un compte n'efface pas les commandes (obligations com
 Sur la page commande, un visiteur non connecté avec un panier non vide voit une fenêtre « Créez votre compte
 avant de commander » (`#acAsk`, `commande()` dans `pages.py`, code dans `src/site.js`) : créer un compte, se
 connecter ou « Continuer sans compte ». Une seule fois par visite (`sessionStorage gor-acask`).
+
+Accueil sans carte graphique (ordinateur où WebGL manque ou reste trop lent) : même déroulé, avec 300 images calculées d'avance
+(`public/img/taille/a.bin` puis `b.bin`, 3,9 Mo) par `tools/taille.cjs` puis `tools/taille.py` ; à refaire si `gem.js` ou la chronologie
+de `home.js` change (reporter la version affichée dans `LITE`).
