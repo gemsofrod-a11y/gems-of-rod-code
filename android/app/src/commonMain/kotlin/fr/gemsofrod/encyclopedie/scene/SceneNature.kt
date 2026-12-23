@@ -1,6 +1,9 @@
 package fr.gemsofrod.encyclopedie.scene
 
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.sin
 
 // Matières de décor communes : roche, lave, ciel, mer. Tout est tiré au hasard mais toujours pareil.
 
@@ -52,4 +55,20 @@ internal fun ScenePen.sandTexture(top: (Float) -> Float, color: Int, a: Float = 
     val edge = ScenePath().move(0f, top(0f)); for (k in 1..24) edge.line(k * 15f, top(k * 15f)); stroke(edge, fade(light(color, 0.55f), 0.7f * a), 1.6f)
     val d = Dice(49)
     for (n in 0 until 34) { val x = d.range(0f, SCENE_W); val y = top(x) + d.range(4f, 40f); if (n % 3 == 0) stroke(ScenePath().move(x, y).quad(x + 11f, y - 3f, x + 22f, y), fade(dark(color, 0.4f), 0.35f * a), 1f) else disc(x, y, d.range(0.6f, 1.5f), fade(if (n % 2 == 0) light(color, 0.4f) else dark(color, 0.35f), 0.6f * a)) }
+}
+
+/** Bloc de roche ou de métal éclairé du haut à gauche, creusé de petits cratères. */
+internal fun ScenePen.boulder(x: Float, y: Float, rx: Float, ry: Float, seed: Int, rough: Float, count: Int, color: Int, a: Float = 1f, craters: Int = 0) {
+    if (a <= 0.02f || rx < 1f || ry < 1f) return
+    val shape = blob(x, y, rx, ry, seed, rough, count)
+    fill(shape, Ink.Radial(x - rx * 0.4f, y - ry * 0.45f, rx * 1.65f, intArrayOf(fade(light(color, 0.38f), a), fade(color, a), fade(dark(color, 0.66f), a))))
+    val d = Dice(seed * 7 + 3)
+    if (craters > 0) clip(shape) {
+        for (n in 0 until craters) {
+            val b = d.next() * 6.28f; val k = 0.22f + 0.68f * d.next(); val r = min(rx, ry) * d.range(0.05f, 0.15f)
+            val cx = x + rx * k * cos(b); val cy = y + ry * k * sin(b)
+            fill(oval(cx + r * 0.16f, cy + r * 0.18f, r * 1.08f, r * 0.94f), fade(light(color, 0.35f), 0.45f * a)); fill(oval(cx, cy, r, r * 0.84f), fade(dark(color, 0.42f), 0.6f * a))
+        }
+    }
+    stroke(shape, fade(dark(color, 0.6f), 0.55f * a), 0.9f)
 }

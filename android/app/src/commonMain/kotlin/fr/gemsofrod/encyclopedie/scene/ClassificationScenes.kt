@@ -64,19 +64,19 @@ private fun ScenePen.iron(t: Float) {
         val sort = ease(t, 0.15f, 0.9f); val a = 1f - slice
         val apart = 95f * ease(t, 1.3f, 2f)
         val d = Dice(8)
-        for (k in 0 until 7) { val b = k * 2 * PI.toFloat() / 7 + 0.4f; val x = 180f + cos(b) * (46f + apart); val y = 105f + sin(b) * (46f + apart); if (crash > 0) fill(blob(x, y, 32f, 27f, k + 2, 0.22f, 9), fade(mix(rgb(0x7C6A5C), rgb(0x5D4F45), k / 7f), a * ease(crash, 0.4f, 0.6f))) }
-        if (crash < 0.6f) { fill(blob(180f, 105f, 80f, 76f, 3, 0.05f, 18), fade(mix(rgb(0xC0562A), rgb(0x85705F), sort), a)); glow(180f, 105f, 78f, rgb(0xFFB45A), 0.6f * (1f - sort)) }
+        for (k in 0 until 7) { val b = k * 2 * PI.toFloat() / 7 + 0.4f; val x = 180f + cos(b) * (46f + apart); val y = 105f + sin(b) * (46f + apart); if (crash > 0) boulder(x, y, 32f, 27f, k + 2, 0.22f, 9, mix(rgb(0x7C6A5C), rgb(0x5D4F45), k / 7f), a * ease(crash, 0.4f, 0.6f), 3) }
+        if (crash < 0.6f) { boulder(180f, 105f, 80f, 76f, 3, 0.05f, 18, mix(rgb(0xC0562A), rgb(0x85705F), sort), a); glow(180f, 105f, 78f, rgb(0xFFB45A), 0.6f * (1f - sort)) }
         for (n in 0 until 46) { val b = d.next() * 6.28f; val r = 72f * kotlin.math.sqrt(d.next()); val u = ease(t, 0.12f + d.next() * 0.3f, 0.6f + d.next() * 0.3f); val rr = lerp(r, r * 0.28f, u); if (crash <= 0f) disc(180f + rr * cos(b), 105f + rr * sin(b), 3.2f, fade(rgb(0xE8ECEE), 1f - 0.6f * ease(t, 0.8f, 1f))) }
         val core = ease(t, 0.55f, 0.95f)
-        if (core > 0) for (k in 0..2) { val b = k * 2.09f + 0.3f; fill(blob(180f + cos(b) * (0.42f * apart + 4f * crash), 105f + sin(b) * (0.42f * apart + 4f * crash), lerp(28f, 17f, crash) * core, lerp(27f, 14f, crash) * core, 4 + k, 0.13f, 10), fade(IRON, a)) }
+        if (core > 0) for (k in 0..2) { val b = k * 2.09f + 0.3f; boulder(180f + cos(b) * (0.42f * apart + 4f * crash), 105f + sin(b) * (0.42f * apart + 4f * crash), lerp(28f, 17f, crash) * core, lerp(27f, 14f, crash) * core, 4 + k, 0.13f, 10, IRON, a) }
         // un autre corps le percute
-        val hit = ease(t, 0.95f, 1.25f); if (hit > 0 && hit < 1) fill(blob(lerp(390f, 262f, hit), lerp(-20f, 74f, hit), 22f, 20f, 9, 0.15f, 10), rgb(0x8C7A6A))
+        val hit = ease(t, 0.95f, 1.25f); if (hit > 0 && hit < 1) boulder(lerp(390f, 262f, hit), lerp(-20f, 74f, hit), 22f, 20f, 9, 0.15f, 10, rgb(0x8C7A6A), 1f, 5)
         glow(238f, 84f, 100f, rgb(0xFFD98A), during(t, 1.2f, 1.3f, 1.4f, 1.7f))
     }
     if (slice > 0f) {
         // étape 3 : tranche polie, puis l'acide révèle les lamelles
         val shape = blob(180f, 105f, 132f * slice, 86f * slice, 12, 0.10f, 16)
-        fill(shape, rgb(0xB9BFC2)); val etch = ease(t, 2.4f, 2.85f)
+        vertical(shape, 19f, 191f, rgb(0xDDE2E4), rgb(0xB4BBBF), rgb(0xC9CFD2), rgb(0x8D969B)); val etch = ease(t, 2.4f, 2.85f)
         clip(shape) {
             val d = Dice(44)
             for (k in 0 until 96) { val b = (k % 3) * PI.toFloat() / 3 + 0.25f; val x = d.range(40f, 320f); val y = d.range(15f, 195f); val l = d.range(18f, 62f) * ease(etch, d.next() * 0.5f, 0.5f + d.next() * 0.4f); val w = d.range(2.5f, 6f); if (l > 2f) { line(x - l * cos(b), y - l * sin(b), x + l * cos(b), y + l * sin(b), rgb(0x6E777B), w + 1.4f); line(x - l * cos(b), y - l * sin(b), x + l * cos(b), y + l * sin(b), mix(rgb(0xC9CED0), rgb(0x9BA4A8), d.next()), w) } }
@@ -123,7 +123,7 @@ private fun ScenePen.chondrite(t: Float) {
     // poussières fondues en gouttes, puis agglomérées
     val d = Dice(90)
     if (cut < 1f) {
-        if (gather > 0) fill(blob(190f, 105f, 82f * gather, 68f * gather, 14, 0.12f, 14), fade(rgb(0x4E4640), 1f - cut))
+        if (gather > 0) boulder(190f, 105f, 82f * gather, 68f * gather, 14, 0.12f, 14, rgb(0x4E4640), 1f - cut)
         for (n in 0 until 110) {
             val x0 = d.range(0f, 360f); val y0 = d.range(0f, 210f); val k = d.next(); val a = d.next() * 6.28f; val r = 74f * kotlin.math.sqrt(d.next())
             val go = ease(gather, k * 0.4f, 0.55f + k * 0.45f)
@@ -166,7 +166,7 @@ private fun ScenePen.achondrite(t: Float) {
         glow(ex, ey, 54f * e, rgb(0x7CC4FF), 0.6f); disc(ex, ey, 34f * e, rgb(0x2E6FA8)); clip(oval(ex, ey, 34f * e, 34f * e)) { fill(blob(ex - 12f, ey - 8f, 15f, 11f, 4, 0.3f), rgb(0x4F8A4E)); fill(blob(ex + 14f, ey + 12f, 12f, 13f, 6, 0.3f), rgb(0x6A9A54)); fill(blob(ex + 2f, ey - 26f, 22f, 6f, 8, 0.3f), rgb(0xF2F6F8)); fill(oval(ex, ey, 34f * e + 0.6f, 34f * e + 0.6f), Ink.Radial(ex - 12f, ey - 12f, 58f, intArrayOf(fade(rgb(0xFFFFFF), 0.22f), 0, fade(rgb(0x000814), 0.75f)))) }
         val x = lerp(cx + r * 0.7f, ex - 22f, fly); val y = lerp(cy - r * 0.7f, ey + 16f, fly) - 34f * sin(fly * PI.toFloat())
         val near = ease(fly, 0.75f, 0.92f) * (1f - ease(t, 2.82f, 2.95f)); if (near > 0) line(x - 30f, y - 6f, x, y, fade(rgb(0xFFB04A), 0.85f * near), 5f)
-        fill(blob(x, y, 8f, 6.5f, 5, 0.25f, 8), rgb(0x5A524C)); for (k in 1..3) disc(cx + r * 0.7f + fly * 40f * k * 0.6f, cy - r * 0.7f - fly * 30f + k * 13f, 2.4f, fade(rgb(0x8C7A6A), 1f - fly))
+        boulder(x, y, 8f, 6.5f, 5, 0.25f, 8, rgb(0x5A524C)); for (k in 1..3) disc(cx + r * 0.7f + fly * 40f * k * 0.6f, cy - r * 0.7f - fly * 30f + k * 13f, 2.4f, fade(rgb(0x8C7A6A), 1f - fly))
     }
 }
 
