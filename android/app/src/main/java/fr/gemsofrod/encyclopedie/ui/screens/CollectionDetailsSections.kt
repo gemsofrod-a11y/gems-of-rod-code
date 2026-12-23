@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import fr.gemsofrod.encyclopedie.R
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.localizedCollectionDetails
 
 /**
@@ -26,7 +27,7 @@ fun CollectionDetailsSections(id: String) {
 @Composable
 private fun CollectionDetailSection(title: String, text: String) {
     Column {
-        Text(
+        WholeWordText(
             text = title,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,

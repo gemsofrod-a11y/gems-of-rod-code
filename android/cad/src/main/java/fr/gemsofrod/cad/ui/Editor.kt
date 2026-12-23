@@ -1,5 +1,7 @@
 package fr.gemsofrod.cad.ui
 
+import fr.gemsofrod.cad.tr
+import fr.gemsofrod.cad.trName
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -28,9 +30,9 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Draw
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.OutlinedTextField
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.filled.FileDownload
@@ -81,9 +83,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 val TOOLS = listOf(
-    Triple("choisir", "Choisir", Icons.Outlined.NearMe), Triple("deplacer", "Déplacer", Icons.Outlined.OpenWith),
-    Triple("echelle", "Échelle", Icons.Outlined.OpenInFull), Triple("epaisseur", "Épaisseur", Icons.Outlined.LineWeight),
-    Triple("courber", "Courber", Icons.Outlined.Gesture), Triple("dessin", "Dessiner", Icons.Filled.Draw), Triple("mesurer", "Mesurer", Icons.Filled.Straighten),
+    Triple("choisir", tr("Choisir"), Icons.Outlined.NearMe), Triple("deplacer", tr("Déplacer"), Icons.Outlined.OpenWith),
+    Triple("echelle", tr("Échelle"), Icons.Outlined.OpenInFull), Triple("epaisseur", tr("Épaisseur"), Icons.Outlined.LineWeight),
+    Triple("courber", tr("Courber"), Icons.Outlined.Gesture), Triple("dessin", tr("Dessiner"), Icons.Filled.Draw), Triple("mesurer", tr("Mesurer"), Icons.Filled.Straighten),
 )
 private val CHATON = listOf("stone:main", "low:main", "top:main", "prong:main", "halo:main", "halostone", "halograin")
 
@@ -109,13 +111,106 @@ class EditorModel(start: Project) {
     var thickness by mutableStateOf(false)
     /** Photo de référence : relue quand elle change (fichier propre au projet). */
     var refVersion by mutableStateOf(0)
-    /** Copilote (lot 5) : échanges de la session et requête en cours. */
-    val copilotLog = mutableStateListOf<Pair<Boolean, String>>()
-    var copilotBusy by mutableStateOf(false)
     /** Mode Dessin sur la bague : rayon du fil tracé au doigt (mm). */
     var penR by mutableStateOf(0.5)
     /** Collier : rang dont les réglages sont affichés (étape 1). */
     var neckRow by mutableIntStateOf(0)
+    /** Oreille composée : trou dont le bijou est réglé (étape Bijoux). */
+    var earHole by mutableStateOf("")
+    /** Choisit le bijou du trou `at` : surligné, réglages ouverts à l'étape Bijoux. */
+    fun selectEarHole(at: String) {
+        earHole = at; earChain = -1; selTag = ""; prong = null; moveTarget = null
+        selectTags = if (at.isEmpty()) emptyList() else listOf("trou:$at"); selectName = ""
+    }
+    /** Oreille : chaîne posée (cfg.ear.chains) dont les réglages sont ouverts, -1 : aucune (liste des chaînes). */
+    var earChain by mutableIntStateOf(-1)
+    /** Ouvre l'onglet « Chaînes » de l'étape Bijoux, chaîne `i` dépliée et surlignée (-1 : aucune). */
+    fun selectEarChain(i: Int) {
+        earHole = CHAINS; earChain = i; selTag = ""; prong = null; moveTarget = null
+        selectTags = if (i >= 0) listOf("chaine:$i") else emptyList(); selectName = ""
+    }
+    /**
+     * Oreille : toucher un bijou ouvre ses réglages (étape Bijoux) ; toucher un trou libre (point gris) y pose un bijou ;
+     * toucher la peau près d'un trou percé choisit ce trou.
+     */
+    private fun pickEar(tag: String, anchor: org.json.JSONObject?) {
+        if (earChainPick > 0) { onEarChainPoint(anchor); return }
+        // « Percer ici » : un trou à soi là où l'on touche la peau, avec une puce pour commencer
+        if (earPierce) {
+            val pt = anchor?.optJSONArray("pt") ?: return
+            val cat = earCatalog ?: return
+            val holes = ring.earHoles(); val id = nextCustomHole(holes)
+            edit(ring.withEarHoles(holes + cat.first(id).put("p", org.json.JSONArray(listOf(pt.getDouble(0), pt.getDouble(1))))))
+            earPierce = false; selectEarHole(id); stage = 2; return
+        }
+        if (tool == "deplacer") {
+            // outil Déplacer : un bijou entier, un élément d'une création libre ou un élément posé sur une chaîne
+            val el = Regex("^trou:([^:]+):e(\\d+)").find(tag); val item = Regex("^chaine:(\\d+):k(\\d+)").find(tag); val jw = Regex("^trou:([^:]+)").find(tag)
+            when {
+                el != null -> { val (at, i) = el.destructured; earHole = at; selectTags = listOf("trou:$at:e$i"); selectName = tr("Élément {0}", i.toInt() + 1); moveTarget = "earE:$at:$i" }
+                item != null -> { val (c, k) = item.destructured; earHole = CHAINS; earChain = c.toInt(); selectTags = listOf("chaine:$c:k$k"); selectName = tr("Chaîne {0}", c.toInt() + 1); moveTarget = "earC:$c:$k" }
+                jw != null -> { val at = jw.groupValues[1]; earHole = at; selectTags = listOf("trou:$at"); selectName = earCatalog?.hole(at)?.label ?: at; moveTarget = "earJ:$at" }
+                else -> { selectTags = emptyList(); selectName = ""; moveTarget = null }
+            }
+            return
+        }
+        if (tag.startsWith("chaine:")) {
+            tag.removePrefix("chaine:").substringBefore(':').toIntOrNull()?.let { selectEarChain(it); if (tool == "choisir") stage = 2; return }
+        }
+        val holes = ring.earHoles(); val used = holes.map { it.optString("at") }
+        val at = when {
+            tag.startsWith("trou:") -> tag.removePrefix("trou:").substringBefore(':')
+            tag.startsWith("libre:") -> tag.removePrefix("libre:")
+            else -> anchor?.optString("hole")?.takeIf { it.isNotEmpty() && it in used }
+        }
+        if (at == null) { selectEarHole(""); return }
+        if (at !in used) {
+            val cat = earCatalog ?: return
+            edit(ring.withEarHoles(holes + cat.first(at)))
+        }
+        selectEarHole(at); if (tool == "choisir") stage = 2
+    }
+    /** Catalogue des trous (pour poser un bijou en touchant un trou libre), donné par l'écran. */
+    var earCatalog: EarCatalog? = null
+    /** Oreille : le prochain toucher sur la peau perce un trou à cet endroit (« Percer ici »). */
+    var earPierce by mutableStateOf(false)
+    /**
+     * Oreille : chaîne tendue en touchant deux points (comme le pont du collier libre) — 1 = on attend le premier point,
+     * 2 = le second ; earChainFor = chaîne qu'on retend (-1 : une nouvelle). Un point = un bijou, un élément d'une création
+     * libre ou un point d'une autre chaîne ; un second toucher sur la peau nue fait une chaîne qui pend jusque-là.
+     */
+    var earChainPick by mutableIntStateOf(0)
+    private var earChainA: org.json.JSONObject? = null
+    private var earChainAPt: org.json.JSONArray? = null
+    var earChainFor by mutableIntStateOf(-1)
+    fun startEarChain(forChain: Int = -1) { earChainPick = 1; earChainA = null; earChainAPt = null; earChainFor = forChain; earPierce = false; tool = "choisir" }
+    fun cancelEarChain() { earChainPick = 0; earChainA = null; earChainAPt = null; earChainFor = -1 }
+    private fun earEnd(a: org.json.JSONObject?): org.json.JSONObject? = when {
+        a == null -> null
+        a.has("chain") -> org.json.JSONObject().put("chain", a.getInt("chain")).put("t", a.optDouble("t", 0.5))
+        a.has("hole") && a.has("el") -> org.json.JSONObject().put("hole", a.getString("hole")).put("el", a.getInt("el"))
+        a.has("hole") && ring.earHoles().any { it.optString("at") == a.getString("hole") } -> org.json.JSONObject().put("hole", a.getString("hole"))
+        else -> null
+    }
+    private fun onEarChainPoint(anchor: org.json.JSONObject?) {
+        val e = earEnd(anchor)
+        if (earChainPick == 1) { if (e == null) return; earChainA = e; earChainAPt = anchor?.optJSONArray("pt"); earChainPick = 2; return }
+        val a = earChainA ?: return; val chains = ring.earChains()
+        // une chaîne ne s'accroche qu'à une chaîne déjà posée avant elle
+        val idx = if (earChainFor in chains.indices) earChainFor else chains.size
+        if (e != null && e.has("chain") && e.getInt("chain") >= idx) return
+        val c = if (earChainFor in chains.indices) org.json.JSONObject(chains[earChainFor].toString()) else
+            org.json.JSONObject().put("chain", "fine").put("drop", 5.0).put("items", org.json.JSONArray())
+        c.put("a", a)
+        if (e != null && e.toString() != a.toString()) c.put("b", e)
+        else {                                           // peau nue : la chaîne pend depuis le premier point jusqu'au toucher
+            val p0 = earChainAPt; val p1 = anchor?.optJSONArray("pt"); c.remove("b")
+            c.put("len", if (p0 != null && p1 != null) Math.round(Math.max(5.0, Math.hypot(p0.getDouble(0) - p1.getDouble(0), p0.getDouble(1) - p1.getDouble(1)))).toDouble() else 20.0)
+            if (!c.has("end")) c.put("end", "perle").put("endBead", "perle").put("endSize", 3.0)
+        }
+        edit(ring.withEarChains(if (earChainFor in chains.indices) chains.mapIndexed { k, x -> if (k == earChainFor) c else x } else chains + c))
+        cancelEarChain(); selectEarChain(idx); stage = 2
+    }
     /** Élément de collier en cours de réglage (cfg.necklace.items), -1 : aucun. */
     var neckItem by mutableIntStateOf(-1)
     /**
@@ -146,7 +241,13 @@ class EditorModel(start: Project) {
         cancelPont()
     }
     /** Pièce de collier renvoyée telle quelle par le moteur à la fin d'un geste aux flèches. */
-    fun setNeckPiece(target: String, o: org.json.JSONObject) { edit(ring.neckSet(neckPath(target), o)) }
+    fun setNeckPiece(target: String, o: org.json.JSONObject) {
+        when {
+            target.startsWith("earC:") -> { val i = target.removePrefix("earC:").substringBefore(':').toInt(); edit(ring.withEarChains(ring.earChains().mapIndexed { k, c -> if (k == i) o else c })) }
+            target.startsWith("ear") -> { val at = o.optString("at"); edit(ring.withEarHoles(ring.earHoles().map { if (it.optString("at") == at) o else it })) }
+            else -> edit(ring.neckSet(neckPath(target), o))
+        }
+    }
 
     val canUndo get() = index > 0
     val canRedo get() = index < history.size - 1
@@ -164,17 +265,18 @@ class EditorModel(start: Project) {
      */
     fun pick(tag: String, name: String, anchor: org.json.JSONObject? = null) {
         if (ring.jewel == "collier") { if (pontPick > 0) onPontPoint(anchor) else pickNecklace(tag, name); return }
+        if (ring.jewel == "oreille") { pickEar(tag, anchor); return }
         selTag = tag; prong = null
         if (tag.isEmpty()) { selectTags = emptyList(); selectName = ""; moveTarget = null; return }
         selectTags = listOf(tag)
         val side = Regex("side(\\d+)").find(tag)?.groupValues?.get(1)
         selectName = when {
-            tag.startsWith("elem:") -> ring.elements.getOrNull(elemIndex)?.optString("label")?.ifBlank { null } ?: name.substringBefore(" ·")
-            tag.startsWith("prong:main:") -> "Griffe ${tag.substringAfterLast(':')} du chaton central"
-            tag == "stone:main" -> "Pierre centrale"
-            side != null && tag.startsWith("stone:") -> "Pierre · " + (ring.sides.getOrNull(side.toInt() - 1)?.optString("label")?.ifBlank { null } ?: "Chaton ${side.toInt() + 1}")
-            tag.startsWith("pavestone") -> "Pierre de pavé"
-            else -> name.replaceFirstChar { it.uppercase() }
+            tag.startsWith("elem:") -> ring.elements.getOrNull(elemIndex)?.optString("label")?.ifBlank { null } ?: trName(name.substringBefore(" ·"))
+            tag.startsWith("prong:main:") -> tr("Griffe {0} du chaton central", tag.substringAfterLast(':'))
+            tag == "stone:main" -> tr("Pierre centrale")
+            side != null && tag.startsWith("stone:") -> tr("Pierre · ") + (ring.sides.getOrNull(side.toInt() - 1)?.optString("label")?.ifBlank { null } ?: tr("Chaton {0}", side.toInt() + 1))
+            tag.startsWith("pavestone") -> tr("Pierre de pavé")
+            else -> trName(name).replaceFirstChar { it.uppercase() }
         }
         moveTarget = when {
             tag.startsWith("prong:main:") -> { prong = tag.substringAfterLast(':').toIntOrNull(); "prong$prong" }
@@ -199,7 +301,7 @@ class EditorModel(start: Project) {
             tag.startsWith("item:") -> "item:" + tag.removePrefix("item:").substringBefore(':')   // le double en miroir (« item:k:b ») choisit l'élément
             else -> tag.substringBefore(':')
         }
-        selectTags = listOf(group); selectName = name.substringBefore(" ·").replaceFirstChar { it.uppercase() }
+        selectTags = listOf(group); selectName = trName(name.substringBefore(" ·")).replaceFirstChar { it.uppercase() }
         val free = ring.at("necklace.mode") == "libre"
         when (group.substringBefore(':')) {
             "row" -> { if (tool == "choisir") stage = 1; neckRow = (group.removePrefix("row:").toIntOrNull() ?: 1) - 1 }
@@ -214,7 +316,7 @@ class EditorModel(start: Project) {
     fun selectNeckItem(k: Int) {
         neckItem = k
         if (k < 0) { selectTags = emptyList(); selectName = ""; moveTarget = null; return }
-        selectTags = listOf("item:${k + 1}"); selectName = "Élément ${k + 1}"; moveTarget = "neckItem${k + 1}"
+        selectTags = listOf("item:${k + 1}"); selectName = tr("Élément {0}", k + 1); moveTarget = "neckItem${k + 1}"
     }
     /** Le chaton (central ou ajouté) auquel appartient l'élément sélectionné, ou null. */
     val chatonOfSelection: String? get() = when {
@@ -226,19 +328,19 @@ class EditorModel(start: Project) {
     fun widen() {
         val c = chatonOfSelection ?: return
         selTag = "chaton:$c"; prong = null
-        if (c == "main") { selectTags = CHATON; selectName = "Chaton central (entier)"; moveTarget = "head" }
-        else { selectTags = listOf("stone:$c", "low:$c", "top:$c", "prong:$c"); selectName = (ring.sides.getOrNull(c.removePrefix("side").toInt() - 1)?.optString("label") ?: "Chaton") + " (entier)"; moveTarget = c }
+        if (c == "main") { selectTags = CHATON; selectName = tr("Chaton central (entier)"); moveTarget = "head" }
+        else { selectTags = listOf("stone:$c", "low:$c", "top:$c", "prong:$c"); selectName = (ring.sides.getOrNull(c.removePrefix("side").toInt() - 1)?.optString("label") ?: tr("Chaton")) + tr(" (entier)"); moveTarget = c }
     }
     /**
      * Ce que « Supprimer » retirerait pour la sélection en cours (libellé de confirmation), ou null si l'élément
      * ne se supprime pas seul (pierre et griffes du chaton central, corps : ils se règlent, ils ne s'enlèvent pas).
      */
     val deleteLabel: String? get() = when {
-        selTag.startsWith("elem:") && ring.elements.getOrNull(elemIndex) != null -> "Supprimer « $selectName »"
-        sideIndex >= 0 && ring.sides.getOrNull(sideIndex) != null -> "Supprimer ce chaton ajouté"
-        selTag.startsWith("halo") -> "Supprimer le halo"
-        selTag.startsWith("pavestone") || selTag == "grain" -> "Supprimer le pavé"
-        (selTag == "gravure" || selTag.endsWith(":signet")) && ring.mode == "chevaliere" && (ring.at("signet.face") as? String ?: "gravure") != "lisse" -> "Effacer la face du plateau"
+        selTag.startsWith("elem:") && ring.elements.getOrNull(elemIndex) != null -> tr("Supprimer « {0} »", selectName)
+        sideIndex >= 0 && ring.sides.getOrNull(sideIndex) != null -> tr("Supprimer ce chaton ajouté")
+        selTag.startsWith("halo") -> tr("Supprimer le halo")
+        selTag.startsWith("pavestone") || selTag == "grain" -> tr("Supprimer le pavé")
+        (selTag == "gravure" || selTag.endsWith(":signet")) && ring.mode == "chevaliere" && (ring.at("signet.face") as? String ?: "gravure") != "lisse" -> tr("Effacer la face du plateau")
         else -> null
     }
     /** Supprime la sélection (annulable comme toute modification), puis désélectionne. */
@@ -331,17 +433,16 @@ fun EditorScreen(m: EditorModel, catalog: Catalog, state: EngineState, onViewpor
     Column(Modifier.fillMaxSize().background(C.bg)) {
         // ---- barre du haut ----
         Row(Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconBtn(Icons.AutoMirrored.Filled.ArrowBack, "Retour", onClick = onBack)
+            IconBtn(Icons.AutoMirrored.Filled.ArrowBack, tr("Retour"), onClick = onBack)
             Column(Modifier.weight(1f)) {
                 Text(m.project.name, color = C.text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(listOf(m.project.client, "enregistré").filter { it.isNotBlank() }.joinToString(" · "), color = C.text2, fontSize = 11.5.sp)
+                Text(listOf(m.project.client, tr("enregistré")).filter { it.isNotBlank() }.joinToString(" · "), color = C.text2, fontSize = 11.5.sp)
             }
-            IconBtn(Icons.AutoMirrored.Filled.Undo, "Annuler", enabled = m.canUndo) { m.undo() }
-            IconBtn(Icons.AutoMirrored.Filled.Redo, "Rétablir", enabled = m.canRedo) { m.redo() }
-            IconBtn(Icons.Filled.AutoAwesome, "Copilote") { m.tool = if (m.tool == "copilote") "choisir" else "copilote" }
-            IconBtn(Icons.Filled.Description, "Rapport") { onOpen("rapport") }
-            IconBtn(Icons.Filled.PhotoCamera, "Rendu") { onOpen("rendu") }
-            IconBtn(Icons.Filled.FileDownload, "Export") { onOpen("export") }
+            IconBtn(Icons.AutoMirrored.Filled.Undo, tr("Annuler"), enabled = m.canUndo) { m.undo() }
+            IconBtn(Icons.AutoMirrored.Filled.Redo, tr("Rétablir"), enabled = m.canRedo) { m.redo() }
+            IconBtn(Icons.Filled.Description, tr("Rapport")) { onOpen("rapport") }
+            IconBtn(Icons.Filled.PhotoCamera, tr("Rendu")) { onOpen("rendu") }
+            IconBtn(Icons.Filled.FileDownload, tr("Export")) { onOpen("export") }
         }
         Stepper(m.stage, m.ring.stageNames) { m.goStage(it) }
         // ---- vue 3D (la WebView du moteur est posée à cet endroit par l'écran racine) ----
@@ -359,7 +460,6 @@ fun EditorScreen(m: EditorModel, catalog: Catalog, state: EngineState, onViewpor
                     "epaisseur" -> ThickPanel(m)
                     "courber" -> BendPanel(m)
                     "mesurer" -> MeasurePanel(m, state, onPicker)
-                    "copilote" -> CopilotPanel(m, catalog)
                     "dessin" -> PenPanel(m)
                     else -> if (m.selKind.isNotEmpty()) SelectionPanel(m, catalog, state, onPicker) else StagePanel(m, catalog, state, onPicker)
                 }
@@ -384,10 +484,10 @@ fun EditorOverlay(m: EditorModel, state: EngineState, onCamera: (String) -> Unit
             val k = m.ring.numAt("reference.scale", 1.0).toFloat()
             Image(ref.asImageBitmap(), null, Modifier.fillMaxSize().graphicsLayer(scaleX = k, scaleY = k, alpha = m.ring.numAt("reference.opacity", 0.45).toFloat()), contentScale = ContentScale.Fit)
         }
-        ToolRail(m.tool, Modifier.align(Alignment.CenterStart).padding(start = 10.dp), necklace = m.ring.jewel == "collier") { t -> m.tool = t }
+        ToolRail(m.tool, Modifier.align(Alignment.CenterStart).padding(start = 10.dp), necklace = m.ring.jewel == "collier", ear = m.ring.jewel == "oreille") { t -> if (t == "dessin") fr.gemsofrod.cad.Pro.ask(tr("Dessiner sur la bague")) { m.tool = t } else m.tool = t }
         LinkChip(state, Modifier.align(Alignment.TopStart).padding(start = 82.dp, top = 10.dp, end = 78.dp))
         Column(Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("iso" to "ISO", "face" to "FACE", "profil" to "PROFIL", "dessus" to "DESSUS").forEach { (id, l) ->
+            listOf("iso" to tr("ISO"), "face" to tr("FACE"), "profil" to tr("PROFIL"), "dessus" to tr("DESSUS")).forEach { (id, l) ->
                 Text(l, color = C.text2, fontSize = 10.sp, modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(C.panel.copy(alpha = 0.85f)).border(1.dp, C.line, RoundedCornerShape(8.dp)).clickable { onCamera(id) }.padding(horizontal = 9.dp, vertical = 7.dp))
             }
         }
@@ -417,28 +517,42 @@ private fun Stepper(stage: Int, names: List<String>, onStage: (Int) -> Unit) {
     }
 }
 
+/** « Chaton 2 coupe le corps » / « ne laisse que 0,12 mm de métal sous elle » + quoi faire. */
+fun gemCutText(c: fr.gemsofrod.cad.GemCut) =
+    if (c.left <= 0.0) tr("{0} coupe le métal de « {1} » : remontez ou déplacez la pierre", c.gem, c.into)
+    else tr("{0} ne laisse que {1} mm de métal dans « {2} » : remontez ou déplacez la pierre", c.gem, fmt(c.left), c.into)
+
 @Composable
 private fun LinkChip(s: EngineState, modifier: Modifier) {
-    val bad = s.floating.isNotEmpty()
-    Row(modifier.clip(RoundedCornerShape(50)).background(C.panel.copy(alpha = 0.92f)).border(1.dp, if (bad) Color(0xFF7A2A24) else Color(0xFF2E5B45), RoundedCornerShape(50)).padding(horizontal = 11.dp, vertical = 6.dp),
+    val cut = s.gemCuts.firstOrNull()
+    val bad = s.floating.isNotEmpty() || cut != null
+    // message d'alerte en entier sur 3 lignes au plus (captures du 19/12/2026 : « …déplacez la pierre » était coupé à 2 lignes)
+    val shape = RoundedCornerShape(if (cut != null || s.floating.isNotEmpty()) 14.dp else 50.dp)
+    Row(modifier.clip(shape).background(C.panel.copy(alpha = 0.92f)).border(1.dp, if (bad) Color(0xFF7A2A24) else Color(0xFF2E5B45), shape).padding(horizontal = 11.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(if (bad) Icons.Filled.Warning else Icons.Filled.Link, null, tint = if (bad) C.err else C.ok, modifier = Modifier.size(15.dp))
         Text(
-            when { s.checking -> "  Contrôle des liaisons…"; bad -> "  ${s.floating.size} ${if (s.floating.size > 1) "pièces flottantes" else "pièce flottante"} : ${s.floating.joinToString(", ")}"; s.parts > 1 -> "  ${s.parts} pièces · toutes reliées"; else -> "  ${s.parts} pièce" },
-            color = if (bad) C.err else C.ok, fontSize = 11.5.sp, maxLines = 2,
+            when { s.checking -> tr("  Contrôle des liaisons…"); s.floating.isNotEmpty() -> "  ${s.floating.size} ${if (s.floating.size > 1) tr("pièces flottantes") else tr("pièce flottante")} : ${s.floating.joinToString(", ") { trName(it) }}"
+                // pierre qui coupe le métal (en rouge) : le fichier de fonte serait entamé
+                cut != null -> "  " + gemCutText(cut) + if (s.gemCuts.size > 1) " " + tr("(+{0})", s.gemCuts.size - 1) else ""
+                s.parts > 1 -> tr("  {0} pièces · toutes reliées", s.parts); else -> tr("  {0} pièce", s.parts) },
+            color = if (bad) C.err else C.ok, fontSize = 11.5.sp, lineHeight = 14.sp, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         )
     }
 }
 
 @Composable
-private fun ToolRail(tool: String, modifier: Modifier, necklace: Boolean = false, onTool: (String) -> Unit) {
+private fun ToolRail(tool: String, modifier: Modifier, necklace: Boolean = false, ear: Boolean = false, onTool: (String) -> Unit) {
     Column(modifier.clip(RoundedCornerShape(14.dp)).background(C.panel.copy(alpha = 0.85f)).border(1.dp, C.line, RoundedCornerShape(14.dp)).padding(5.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         // collier : assemblage articulé posé sur le buste — on choisit et on déplace (pièce centrale, éléments), sans étirer ni courber
-        TOOLS.filter { !necklace || it.first == "choisir" || it.first == "deplacer" }.forEach { (id, label, icon) ->
+        // oreille : chaque bijou se règle à ses curseurs, de part et d’autre de la peau ; on choisit le bijou à régler
+        TOOLS.filter { if (ear) it.first == "choisir" || it.first == "deplacer" else !necklace || it.first == "choisir" || it.first == "deplacer" }.forEach { (id, label, icon) ->
             val on = id == tool
             Column(Modifier.width(52.dp).clip(RoundedCornerShape(10.dp)).background(if (on) C.gold.copy(alpha = 0.15f) else Color.Transparent).clickable { onTool(id) }.padding(vertical = 5.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(icon, label, tint = if (on) C.gold2 else Color(0xFFBDB8AE), modifier = Modifier.size(19.dp))
+                // version gratuite : l'outil Dessiner est montré avec un cadenas (Studio Pro)
+                val locked = id == "dessin" && !fr.gemsofrod.cad.Pro.active
+                Icon(if (locked) Icons.Filled.Lock else icon, label, tint = if (on) C.gold2 else if (locked) C.gold else Color(0xFFBDB8AE), modifier = Modifier.size(19.dp))
                 Text(label, fontSize = 8.5.sp, color = if (on) C.gold2 else Color(0xFFBDB8AE))
             }
         }
@@ -448,25 +562,28 @@ private fun ToolRail(tool: String, modifier: Modifier, necklace: Boolean = false
 @Composable
 private fun InfoLine(m: EditorModel, s: EngineState, modifier: Modifier) {
     val r = m.ring; val size = r.num("size", 54.0)
-    val ring = r.sizeInfo?.let { if (r.jewel == "bague") "Tour de doigt ${fmt(size, 1)} · Ø int. ${fmt(RingSizes.diameterMm(size))} mm" else it.third.replaceFirstChar { c -> c.uppercase() } } ?: if (r.jewel == "boucle") "Boucles d’oreilles · la paire" else if (r.jewel == "dessin") "Dessin à plat" else "Bélière ${bailLabelUi(r)} · ouverture ${fmt(r.numAt("bail.size", 4.4))} mm"
-    val stones = s.stones.entries.sortedByDescending { it.key }.joinToString(" · ") { "${it.value} × ${fmt(it.key)} mm" }.ifEmpty { "aucune pierre" }
+    val ring = r.sizeInfo?.let { if (r.jewel == "bague") tr("Tour de doigt {0} · Ø int. {1} mm", fmt(size, 1), fmt(RingSizes.diameterMm(size))) else it.third.replaceFirstChar { c -> c.uppercase() } } ?: if (r.jewel == "boucle") tr("Boucles d’oreilles · la paire") else if (r.jewel == "dessin") tr("Dessin à plat") else tr("Bélière {0} · ouverture {1} mm", bailLabelUi(r), fmt(r.numAt("bail.size", 4.4)))
+    val stones = s.stones.entries.sortedByDescending { it.key }.joinToString(" · ") { tr("{0} × {1} mm", it.value, fmt(it.key)) }.ifEmpty { tr("aucune pierre") }
     val neck = s.necklace
-    val text = if (r.jewel == "collier") {
-        if (neck == null) "Collier" else when (m.stage) {
-            1 -> neck.lengths.joinToString(" + ") { "${fmt(it / 10, 1)} cm" } + " · ${neck.beads} perles"
-            2 -> "Largeur ${fmt(neck.width / 10, 1)} cm · tombée ${fmt(neck.drop / 10, 1)} cm"
-            else -> "${neck.beads} perles · ${fmt(neck.width / 10, 1)} × ${fmt(neck.drop / 10, 1)} cm"
+    val text = if (r.jewel == "oreille") {
+        val n = r.earHoles().size
+        tr("Oreille {0} · {1} bijou(x) · {2}", if (r.ear().optString("side") == "gauche") tr("gauche") else tr("droite"), n, stones)
+    } else if (r.jewel == "collier") {
+        if (neck == null) tr("Collier") else when (m.stage) {
+            1 -> neck.lengths.joinToString(" + ") { tr("{0} cm", fmt(it / 10, 1)) } + tr(" · {0} perles", neck.beads)
+            2 -> tr("Largeur {0} cm · tombée {1} cm", fmt(neck.width / 10, 1), fmt(neck.drop / 10, 1))
+            else -> tr("{0} perles · {1} × {2} cm", neck.beads, fmt(neck.width / 10, 1), fmt(neck.drop / 10, 1))
         }
     } else when (r.mode to m.stage) {
-        "chevaliere" to 1 -> "Plateau ${fmt(r.numAt("signet.w", 11.0), 1)} × ${fmt(if ((r.at("signet.shape") as? String) in listOf("rond", "carre")) r.numAt("signet.w", 11.0) else r.numAt("signet.l", 13.0), 1)} mm · hauteur ${fmt(r.numAt("signet.h", 2.4), 1)} mm"
+        "chevaliere" to 1 -> tr("Plateau {0} × {1} mm · hauteur {2} mm", fmt(r.numAt("signet.w", 11.0), 1), fmt(if ((r.at("signet.shape") as? String) in listOf("rond", "carre")) r.numAt("signet.w", 11.0) else r.numAt("signet.l", 13.0), 1), fmt(r.numAt("signet.h", 2.4), 1))
         "chevaliere" to 3 -> {
             val n = r.elements.count { isEngraving(it.optString("type")) }
-            val face = when (r.at("signet.face") as? String ?: "gravure") { "pierre" -> "Pierre du plateau · $stones"; "lisse" -> "Plateau lisse"; else -> "Monogramme « ${r.at("signet.text") as? String ?: ""} »" }
-            face + if (n > 0) " · $n gravure${if (n > 1) "s" else ""}" else ""
+            val face = when (r.at("signet.face") as? String ?: "gravure") { "pierre" -> tr("Pierre du plateau · {0}", stones); "lisse" -> tr("Plateau lisse"); else -> tr("Monogramme « {0} »", r.at("signet.text") as? String ?: "") }
+            face + if (n > 0) tr(" · {0} gravure{1}", n, if (n > 1) "s" else "") else ""
         }
         "libre" to 1, "chevaliere" to 2, "bague" to 2 -> ring
-        "libre" to 2 -> (r.elements.size + r.sides.size).let { n -> if (n == 0) "aucun élément posé" else if (n == 1) "1 élément posé" else "$n éléments posés" }
-        "bague" to 1 -> "${r.stageNames[0]} · pierre ${fmt(r.num("center", 6.5))} mm"
+        "libre" to 2 -> (r.elements.size + r.sides.size).let { n -> if (n == 0) tr("aucun élément posé") else if (n == 1) tr("1 élément posé") else tr("{0} éléments posés", n) }
+        "bague" to 1 -> tr("{0} · pierre {1} mm", r.stageNames[0], fmt(r.num("center", 6.5)))
         else -> stones
     }
     Text(text, color = Color(0xFFCFCAC0), fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -483,12 +600,12 @@ private fun NextBar(m: EditorModel, onDone: () -> Unit, onExport: () -> Unit) {
             Row(Modifier.padding(end = 8.dp).clip(RoundedCornerShape(14.dp)).border(1.dp, C.gold, RoundedCornerShape(14.dp)).clickable(onClick = onExport).padding(horizontal = 14.dp, vertical = 11.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.FileDownload, null, tint = C.gold2, modifier = Modifier.size(18.dp))
-                Text(" Exporter", color = C.gold2, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Text(tr(" Exporter"), color = C.gold2, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
             }
         }
         Row(Modifier.clip(RoundedCornerShape(14.dp)).background(C.gold).clickable { if (m.stage < 3) m.goStage(m.stage + 1) else onDone() }.padding(horizontal = 18.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            Text(if (m.stage < 3) "Suivant : ${names[m.stage]}" else "Rapport", color = Color(0xFF1A1408), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+            Text(if (m.stage < 3) tr("Suivant : {0}", names[m.stage]) else tr("Rapport"), color = Color(0xFF1A1408), fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
             Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = Color(0xFF1A1408), modifier = Modifier.padding(start = 8.dp).size(18.dp))
         }
     }
@@ -511,47 +628,47 @@ fun PickRow(label: String, value: String, thumb: Bitmap?, onClick: () -> Unit) {
 internal fun ChatonPanel(m: EditorModel, cat: Catalog, state: EngineState, onPicker: (String) -> Unit) {
     val ctx = LocalContext.current; val r = m.ring
     val gem = cat.gem(r.str("gem", "diamant")); val cut = cat.cut(r.str("cut", "rond")); val d = r.num("center", 6.5)
-    PickRow("Pierre", gem.name, Thumbs.get(ctx, "gems", gem.id)) { onPicker("gem") }
-    PickRow("Taille", cut.label, Thumbs.get(ctx, "cuts", cut.id)) { onPicker("cut") }
+    PickRow(tr("Pierre"), gem.name, Thumbs.get(ctx, "gems", gem.id)) { onPicker("gem") }
+    PickRow(tr("Taille"), cut.label, Thumbs.get(ctx, "cuts", cut.id)) { onPicker("cut") }
     val ct = carats(d, gem.sg) * cut.ratio * (if (cut.style == "step") 1.08 else 1.0)
-    ValueSlider("Largeur de la pierre", d, 2.0..14.0, "mm", hint = if (cut.style == "pearl") "perle" else "≈ ${fmt(ct)} ct (${gem.name.lowercase()}, estimation)") { m.edit(r.with("center", it)) }
-    PickRow("Serti", cat.label(cat.settings, r.str("setting", "griffes")), Thumbs.get(ctx, "settings", r.str("setting", "griffes"))) { onPicker("setting") }
+    ValueSlider(tr("Largeur de la pierre"), d, 2.0..14.0, "mm", hint = if (cut.style == "pearl") "perle" else tr("≈ {0} ct ({1}, estimation)", fmt(ct), gem.name.lowercase())) { m.edit(r.with("center", it)) }
+    PickRow(tr("Serti"), cat.label(cat.settings, r.str("setting", "griffes")), Thumbs.get(ctx, "settings", r.str("setting", "griffes"))) { onPicker("setting") }
     val set = r.str("setting", "griffes")
     if ((set.startsWith("griff") || set == "couronne" || set == "tulipe") && state.prongChoices.isNotEmpty()) {
-        val unit = if (set == "griffes-doubles") "paires de griffes" else if (set == "tulipe") "pétales" else "griffes"
-        Label("Griffes")
-        if (state.prongChoices.size == 1) Text("${state.prongCount} $unit, une par coin de la pierre (fixé par la taille ${cut.label.lowercase()})", color = Color(0xFFCFCAC0), fontSize = 13.sp)
+        val unit = if (set == "griffes-doubles") tr("paires de griffes") else if (set == "tulipe") tr("pétales") else "griffes"
+        Label(tr("Griffes"))
+        if (state.prongChoices.size == 1) Text(tr("{0} {1}, une par coin de la pierre (fixé par la taille {2})", state.prongCount, unit, cut.label.lowercase()), color = Color(0xFFCFCAC0), fontSize = 13.sp)
         else {
             Chips(state.prongChoices.map { it.toString() to "$it $unit" }, state.prongCount.toString()) { m.edit(r.with("prongs", it.toInt())) }
-            if (set == "couronne") Text("Une couronne compte au moins 6 griffes.", color = C.text2, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
-            else if (cut.pointed) Text("Une griffe en V sur chaque pointe de la pierre, les autres réparties en miroir.", color = C.text2, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+            if (set == "couronne") Text(tr("Une couronne compte au moins 6 griffes."), color = C.text2, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+            else if (cut.pointed) Text(tr("Une griffe en V sur chaque pointe de la pierre, les autres réparties en miroir."), color = C.text2, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
         }
     }
-    if (set in listOf("clos", "clos-ras", "invisible")) Toggle("Perlage (millegrain) sur le serti", r.at("head.millegrain") as? Boolean ?: false, "Rangée de petites billes au bord du muret, à l’ancienne") { m.edit(r.with("head.millegrain", it)) }
+    if (set in listOf("clos", "clos-ras", "invisible")) Toggle(tr("Perlage (millegrain) sur le serti"), r.at("head.millegrain") as? Boolean ?: false, tr("Rangée de petites billes au bord du muret, à l’ancienne")) { m.edit(r.with("head.millegrain", it)) }
     PartMetal(cat, r, r.at("head.metal") as? String) { m.edit(r.with("head.metal", it)) }
-    Label("Halo"); Chips(listOf("0" to "Aucun", "1" to "1 halo", "2" to "2 halos"), r.int("halo", 1).toString()) { m.edit(r.with("halo", it.toInt())) }
+    Label(tr("Halo")); Chips(listOf("0" to tr("Aucun"), "1" to tr("1 halo"), "2" to tr("2 halos")), r.int("halo", 1).toString()) { m.edit(r.with("halo", it.toInt())) }
 }
 
 @Composable
 internal fun CorpsPanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Unit, withSides: Boolean = true, state: EngineState? = null) {
     val ctx = LocalContext.current; val r = m.ring; val size = r.num("size", 54.0)
-    PickRow("Style du corps", cat.label(cat.shanks, r.str("shankStyle", "fendu")), Thumbs.get(ctx, "shanks", r.str("shankStyle", "fendu"))) { onPicker("shank") }
-    Label("Profil"); Chips(cat.profiles.map { it.id to it.label }, r.str("profile", "confort")) { m.edit(r.with("profile", it)) }
+    PickRow(tr("Style du corps"), cat.label(cat.shanks, r.str("shankStyle", "fendu")), Thumbs.get(ctx, "shanks", r.str("shankStyle", "fendu"))) { onPicker("shank") }
+    Label(tr("Profil")); Chips(cat.profiles.map { it.id to it.label }, r.str("profile", "confort")) { m.edit(r.with("profile", it)) }
     if (r.at("innerD") != null) {
         val jonc = r.jewel == "jonc"
-        ValueSlider(if (jonc) "Diamètre intérieur du jonc" else "Diamètre intérieur de la créole", r.num("innerD", 60.0), if (jonc) 50.0..75.0 else 8.0..60.0, "mm", 1, if (jonc) "poignet : 55 à 65 mm le plus souvent" else "une paire : poids et chiffrage à doubler", step = 0.5) { m.edit(r.with("innerD", it)) }
-    } else ValueSlider("Tour de doigt (taille FR)", size, 40.0..72.0, "", 1, "US ${RingSizes.usLabel(size)} · UK ${RingSizes.uk(size)} · Ø ${fmt(RingSizes.diameterMm(size))} mm", step = 0.5) { m.edit(r.with("size", it)) }
-    ValueSlider("Largeur dessous", r.num("bottomW", 2.2), 1.4..4.5, "mm") { m.edit(r.with("bottomW", it)) }
-    ValueSlider("Largeur sous la tête", r.num("topW", 1.7), 1.2..4.5, "mm") { m.edit(r.with("topW", it)) }
-    ValueSlider("Épaisseur dessous", r.num("bottomT", 1.8), 1.0..3.0, "mm", hint = if (r.num("bottomT", 1.8) < 1.2) "sous le minimum conseillé de 1,20 mm" else null) { m.edit(r.with("bottomT", it)) }
-    ValueSlider("Épaisseur sous la tête", r.num("topT", 1.5), 1.0..3.0, "mm") { m.edit(r.with("topT", it)) }
-    Label("Métal"); Chips(cat.metals.map { it.id to it.label }, r.str("metal", "jaune")) { m.edit(r.with("metal", it)) }
+        ValueSlider(if (jonc) tr("Diamètre intérieur du jonc") else tr("Diamètre intérieur de la créole"), r.num("innerD", 60.0), if (jonc) 50.0..75.0 else 8.0..60.0, "mm", 1, if (jonc) tr("poignet : 55 à 65 mm le plus souvent") else tr("une paire : poids et chiffrage à doubler"), step = 0.5) { m.edit(r.with("innerD", it)) }
+    } else ValueSlider(tr("Tour de doigt (taille FR)"), size, 40.0..72.0, "", 1, tr("US {0} · UK {1} · Ø {2} mm", RingSizes.usLabel(size), RingSizes.uk(size), fmt(RingSizes.diameterMm(size))), step = 0.5) { m.edit(r.with("size", it)) }
+    ValueSlider(tr("Largeur dessous"), r.num("bottomW", 2.2), 1.4..4.5, "mm") { m.edit(r.with("bottomW", it)) }
+    ValueSlider(tr("Largeur sous la tête"), r.num("topW", 1.7), 1.2..4.5, "mm") { m.edit(r.with("topW", it)) }
+    ValueSlider(tr("Épaisseur dessous"), r.num("bottomT", 1.8), 1.0..3.0, "mm", hint = if (r.num("bottomT", 1.8) < 1.2) tr("sous le minimum conseillé de 1,20 mm") else null) { m.edit(r.with("bottomT", it)) }
+    ValueSlider(tr("Épaisseur sous la tête"), r.num("topT", 1.5), 1.0..3.0, "mm") { m.edit(r.with("topT", it)) }
+    Label(tr("Métal")); Chips(cat.metals.map { it.id to it.label }, r.str("metal", "jaune")) { m.edit(r.with("metal", it)) }
     // évidement intérieur (Drakon « Hollow Ring ») : moins d'or, même allure de l'extérieur
     val hollow = r.at("hollow.on") as? Boolean ?: false
-    Toggle("Évider l’intérieur", hollow, "Canal creusé côté doigt, parois gardées partout : bague plus légère, moins de métal") { m.edit(r.with("hollow.on", it)) }
+    Toggle(tr("Évider l’intérieur"), hollow, tr("Canal creusé côté doigt, parois gardées partout : bague plus légère, moins de métal")) { m.edit(r.with("hollow.on", it)) }
     if (hollow) {
-        ValueSlider("Épaisseur des parois", r.numAt("hollow.wall", 0.8), 0.5..1.5, "mm", hint = if (r.numAt("hollow.wall", 0.8) < 0.7) "fin : à valider avec le fondeur" else null) { m.edit(r.with("hollow.wall", it)) }
-        if (state != null && !state.checking && state.hollowed == 0) Text("Corps trop fin pour être évidé avec ces parois : élargissez ou épaississez le dessous, ou réduisez les parois.", color = C.warn, fontSize = 12.sp)
+        ValueSlider(tr("Épaisseur des parois"), r.numAt("hollow.wall", 0.8), 0.5..1.5, "mm", hint = if (r.numAt("hollow.wall", 0.8) < 0.7) tr("fin : à valider avec le fondeur") else null) { m.edit(r.with("hollow.wall", it)) }
+        if (state != null && !state.checking && state.hollowed == 0) Text(tr("Corps trop fin pour être évidé avec ces parois : élargissez ou épaississez le dessous, ou réduisez les parois."), color = C.warn, fontSize = 12.sp)
     }
     if (withSides) AddChatons(m)
 }
@@ -560,26 +677,26 @@ internal fun CorpsPanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Unit
 @Composable
 internal fun AddChatons(m: EditorModel) {
     val r = m.ring
-    Label("Chatons posés sur le corps")
+    Label(tr("Chatons posés sur le corps"))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Chip("+ Ajouter un chaton", false) {
+        Chip(tr("+ Ajouter un chaton"), false) {
             val n = r.sides.size; val th = if (n % 2 == 0) 0.6 + 0.25 * (n / 2) else -(0.6 + 0.25 * (n / 2))
-            m.edit(r.withSides(r.sides + Ring.side(th, 3.5, "Chaton ${n + 2}")))
+            m.edit(r.withSides(r.sides + Ring.side(th, 3.5, tr("Chaton {0}", n + 2))))
         }
-        if (r.sides.isNotEmpty()) Chip("Retirer le dernier", false) { m.edit(r.withSides(r.sides.dropLast(1))) }
+        if (r.sides.isNotEmpty()) Chip(tr("Retirer le dernier"), false) { m.edit(r.withSides(r.sides.dropLast(1))) }
     }
 }
 
 @Composable
 internal fun DecorPanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Unit) {
     val ctx = LocalContext.current; val r = m.ring
-    if (r.mode == "bague" && r.int("halo", 1) > 0) ValueSlider("Ø pierres de halo", r.num("haloStone", 1.3), 0.8..2.2, "mm", hint = "${fmt(carats(r.num("haloStone", 1.3)), 3)} ct / pierre") { m.edit(r.with("haloStone", it)) }
-    Toggle("Pavé sur les épaules", r.bool("pave", true), if (r.mode == "bague") "Commence à la sortie du chaton, s’arrête à 60°" else "Laisse la place aux motifs et au plateau") { m.edit(r.with("pave", it)) }
-    if (r.bool("pave", true)) ValueSlider("Ø pierres de pavé", r.num("paveStone", 1.2), 0.8..2.2, "mm") { m.edit(r.with("paveStone", it)) }
-    Label("Serti d’accompagnement"); Chips(cat.accents.map { it.id to it.label }, r.str("accent", "grains")) { m.edit(r.with("accent", it)) }
-    Label("Taille des pierres d’accompagnement"); Chips(cat.accentCuts.map { it.id to it.label }, r.str("accentCut", "rond")) { m.edit(r.with("accentCut", it)) }
+    if (r.mode == "bague" && r.int("halo", 1) > 0) ValueSlider(tr("Ø pierres de halo"), r.num("haloStone", 1.3), 0.8..2.2, "mm", hint = tr("{0} ct / pierre", fmt(carats(r.num("haloStone", 1.3)), 3))) { m.edit(r.with("haloStone", it)) }
+    Toggle(tr("Pavé sur les épaules"), r.bool("pave", true), if (r.mode == "bague") tr("Commence à la sortie du chaton, s’arrête à 60°") else tr("Laisse la place aux motifs et au plateau")) { m.edit(r.with("pave", it)) }
+    if (r.bool("pave", true)) ValueSlider(tr("Ø pierres de pavé"), r.num("paveStone", 1.2), 0.8..2.2, "mm") { m.edit(r.with("paveStone", it)) }
+    Label(tr("Serti d’accompagnement")); Chips(cat.accents.map { it.id to it.label }, r.str("accent", "grains")) { m.edit(r.with("accent", it)) }
+    Label(tr("Taille des pierres d’accompagnement")); Chips(cat.accentCuts.map { it.id to it.label }, r.str("accentCut", "rond")) { m.edit(r.with("accentCut", it)) }
     val ag = cat.gem(r.str("accentGem", "diamant"))
-    PickRow("Pierre d’accompagnement", ag.name, Thumbs.get(ctx, "gems", ag.id)) { onPicker("accentGem") }
+    PickRow(tr("Pierre d’accompagnement"), ag.name, Thumbs.get(ctx, "gems", ag.id)) { onPicker("accentGem") }
 }
 
 // ---------------- Panneaux des outils ----------------
@@ -589,14 +706,14 @@ internal fun SelBar(m: EditorModel, hint: String) {
     Row(Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(12.dp)).background(Color(0x5516304D)).border(1.dp, Color(0xFF2B4F78), RoundedCornerShape(12.dp)).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Dot(C.sel); HGap(10)
-        Column(Modifier.weight(1f)) { Text(m.selectName.ifEmpty { "Aucune sélection" }, color = C.text, fontWeight = FontWeight.SemiBold); Text(hint, color = C.text2, fontSize = 11.5.sp) }
+        Column(Modifier.weight(1f)) { Text(m.selectName.ifEmpty { tr("Aucune sélection") }, color = C.text, fontWeight = FontWeight.SemiBold); Text(hint, color = C.text2, fontSize = 11.5.sp) }
         m.deleteLabel?.let { label ->
             Box(Modifier.size(34.dp).clip(CircleShape).clickable { m.deleteSelection() }, contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.Delete, label, tint = C.err, modifier = Modifier.size(19.dp))
             }
         }
         if (m.selTag.isNotEmpty()) Box(Modifier.size(34.dp).clip(CircleShape).clickable { m.pick("", "") }, contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.Close, "Désélectionner", tint = C.text2, modifier = Modifier.size(18.dp))
+            Icon(Icons.Filled.Close, tr("Désélectionner"), tint = C.text2, modifier = Modifier.size(18.dp))
         }
     }
 }
@@ -616,19 +733,20 @@ private fun Stepper2(text: String, modifier: Modifier, onStep: (Int) -> Unit) {
 @Composable
 private fun MovePanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Unit) {
     if (m.ring.jewel == "collier") { NeckMovePanel(m); return }
+    if (m.ring.jewel == "oreille") { EarMovePanel(m); return }
     val target = m.moveTarget
-    SelBar(m, if (target == null) "Touchez un élément : motif, chaton, pierre, griffe…" else "Glissez une flèche pour déplacer, un anneau pour tourner")
+    SelBar(m, if (target == null) tr("Touchez un élément : motif, chaton, pierre, griffe…") else tr("Glissez une flèche pour déplacer, un anneau pour tourner"))
     if (target == null) return
-    if (target == "head" && m.selKind !in listOf("chaton", "")) Text(if (m.ring.mode == "chevaliere") "Le plateau se déplace en entier : le corps le suit." else "Cet élément se déplace avec tout son chaton.", color = C.text2, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp))
+    if (target == "head" && m.selKind !in listOf("chaton", "")) Text(if (m.ring.mode == "chevaliere") tr("Le plateau se déplace en entier : le corps le suit.") else tr("Cet élément se déplace avec tout son chaton."), color = C.text2, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp))
     val engraving = target.startsWith("elem") && isEngraving(m.ring.elements.getOrNull(m.elemIndex)?.optString("type") ?: "")
-    if (engraving) { EngraveButton(m, m.elemIndex); Text(if (m.ring.elements.getOrNull(m.elemIndex)?.optString("on") == "libre") "Partout : flèches = déplacer le projecteur, anneaux = l’orienter ; le dessin épouse le métal qu’il touche (flancs, côtés, épaules…)." else "Le calque glisse sur le métal : flèches X, Y, Z ; anneau vert = tourner le dessin, bleu = faire le tour du doigt (du plateau vers le corps), rouge = glisser en travers de l’anneau. Pour graver n’importe où, choisissez « Posé sur : Partout ».", color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(bottom = 4.dp)) }
-    if (target.startsWith("elem") && !engraving) Row(Modifier.padding(bottom = 4.dp)) { Chip("+ Ajouter un élément", false) { onPicker("motif") } }   // en haut : visible sans faire défiler
+    if (engraving) { EngraveButton(m, m.elemIndex); Text(if (m.ring.elements.getOrNull(m.elemIndex)?.optString("on") == "libre") tr("Partout : flèches = déplacer le projecteur, anneaux = l’orienter ; le dessin épouse le métal qu’il touche (flancs, côtés, épaules…).") else tr("Le calque glisse sur le métal : flèches X, Y, Z ; anneau vert = tourner le dessin, bleu = faire le tour du doigt (du plateau vers le corps), rouge = glisser en travers de l’anneau. Pour graver n’importe où, choisissez « Posé sur : Partout »."), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(bottom = 4.dp)) }
+    if (target.startsWith("elem") && !engraving) Row(Modifier.padding(bottom = 4.dp)) { Chip(tr("+ Ajouter un élément"), false) { onPicker("motif") } }   // en haut : visible sans faire défiler
     if (target.startsWith("elem") && !engraving) ElementLook(m, cat, m.elemIndex)          // miroir et métal aussi avec l'outil Déplacer
     if (target.startsWith("side")) SideMetal(m, cat)
     val (off, rot) = m.transformOf(target)
     // une ligne par axe : position (mm) et, pour ce qui tourne, rotation (°) côte à côte — tout reste visible sans défiler
     val stepDeg = if (m.step >= 0.5) 15.0 else if (m.step >= 0.1) 5.0 else 1.0
-    Label(if (rot != null) "Position (mm) · rotation (°)" else "Position (mm)")
+    Label(if (rot != null) tr("Position (mm) · rotation (°)") else tr("Position (mm)"))
     listOf(Triple("X", C.axisX, 0), Triple("Y", C.axisY, 1), Triple("Z", C.axisZ, 2)).forEach { (n, c, i) ->
         Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(10.dp)).background(C.panel2).border(1.dp, C.line, RoundedCornerShape(10.dp)).padding(start = 10.dp, end = 4.dp, top = 3.dp, bottom = 3.dp),
             verticalAlignment = Alignment.CenterVertically) {
@@ -637,32 +755,32 @@ private fun MovePanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Unit) 
             if (rot != null) Stepper2(fmt(rot[i], 0) + "°", Modifier.weight(1f)) { d -> m.setTransform(target, null, rot.toMutableList().also { it[i] = ((rot[i] + d * stepDeg + 540) % 360) - 180 }) }
         }
     }
-    Label("Pas"); Chips(listOf("0.01", "0.05", "0.1", "0.5").map { it to it.replace('.', ',') + " mm" + when (it) { "0.5" -> " · 15°"; "0.1" -> " · 5°"; "0.05", "0.01" -> " · 1°"; else -> "" } }, m.step.toString()) { m.step = it.toDouble() }
+    Label(tr("Pas")); Chips(listOf("0.01", "0.05", "0.1", "0.5").map { it to it.replace('.', ',') + tr(" mm") + when (it) { "0.5" -> " · 15°"; "0.1" -> " · 5°"; "0.05", "0.01" -> " · 1°"; else -> "" } }, m.step.toString()) { m.step = it.toDouble() }
     Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Chip("Remettre à zéro", false) { m.setTransform(target, listOf(0.0, 0.0, 0.0), if (rot != null) listOf(0.0, 0.0, 0.0) else null) }
-        if (m.chatonOfSelection != null) Chip("Tout le chaton", false) { m.widen() }
+        Chip(tr("Remettre à zéro"), false) { m.setTransform(target, listOf(0.0, 0.0, 0.0), if (rot != null) listOf(0.0, 0.0, 0.0) else null) }
+        if (m.chatonOfSelection != null) Chip(tr("Tout le chaton"), false) { m.widen() }
     }
-    if (target.startsWith("prong")) Text("Seule la pointe de la griffe se déplace ; son pied reste soudé au rail bas.", color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp))
-    if (target.startsWith("elem") && !engraving) Text("Pour le glisser le long de l’anneau en épousant le corps : outil Choisir → Position sur l’anneau.", color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp))
-    if (target == "head") Toggle("Le corps suit le chaton", m.ring.bool("follow", true), "Les épaules se déforment en douceur pour rester soudées") { m.edit(m.ring.with("follow", it)) }
+    if (target.startsWith("prong")) Text(tr("Seule la pointe de la griffe se déplace ; son pied reste soudé au rail bas."), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp))
+    if (target.startsWith("elem") && !engraving) Text(tr("Pour le glisser le long de l’anneau en épousant le corps : outil Choisir → Position sur l’anneau."), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp))
+    if (target == "head") Toggle(tr("Le corps suit le chaton"), m.ring.bool("follow", true), tr("Les épaules se déforment en douceur pour rester soudées")) { m.edit(m.ring.with("follow", it)) }
 }
 
 @Composable
 private fun ScalePanel(m: EditorModel) {
     val r = m.ring; val p = m.prong
     when (m.selKind) {
-        "elem" -> { SelBar(m, "Taille du motif"); ElementSize(m, m.elemIndex); return }
-        "stone" -> { SelBar(m, "Taille de la pierre"); StoneSize(m); return }
-        "pave" -> { SelBar(m, "Pierres d’accompagnement"); ValueSlider("Ø pierres de pavé", r.num("paveStone", 1.2), 0.8..2.2, "mm") { m.edit(r.with("paveStone", it)) }; return }
-        "halo" -> { SelBar(m, "Halo"); ValueSlider("Ø pierres de halo", r.num("haloStone", 1.3), 0.8..2.2, "mm") { m.edit(r.with("haloStone", it)) }; return }
-        "plateau" -> { SelBar(m, "Dimensions du plateau"); PlateauSize(m); return }
-        "side" -> { SelBar(m, "Taille du chaton ajouté"); StoneSize(m); ChatonParts(m, top = true, low = true); return }
+        "elem" -> { SelBar(m, tr("Taille du motif")); ElementSize(m, m.elemIndex); return }
+        "stone" -> { SelBar(m, tr("Taille de la pierre")); StoneSize(m); return }
+        "pave" -> { SelBar(m, tr("Pierres d’accompagnement")); ValueSlider(tr("Ø pierres de pavé"), r.num("paveStone", 1.2), 0.8..2.2, "mm") { m.edit(r.with("paveStone", it)) }; return }
+        "halo" -> { SelBar(m, tr("Halo")); ValueSlider(tr("Ø pierres de halo"), r.num("haloStone", 1.3), 0.8..2.2, "mm") { m.edit(r.with("haloStone", it)) }; return }
+        "plateau" -> { SelBar(m, tr("Dimensions du plateau")); PlateauSize(m); return }
+        "side" -> { SelBar(m, tr("Taille du chaton ajouté")); StoneSize(m); ChatonParts(m, top = true, low = true); return }
     }
-    SelBar(m, if (p == null && m.selKind !in listOf("top", "low")) "Touchez une griffe, le rail haut ou le rail bas pour le régler seul" else "Réglé seul")
+    SelBar(m, if (p == null && m.selKind !in listOf("top", "low")) tr("Touchez une griffe, le rail haut ou le rail bas pour le régler seul") else tr("Réglé seul"))
     if (p != null) { ProngControls(m, p, bend = false); return }
     if (m.selKind !in listOf("top", "low")) {
-        ValueSlider("Longueur de toutes les griffes", m.hNum("len", 1.0) * 100, 70.0..160.0, "%", 0, step = 5.0) { m.hSet("len", it / 100) }
-        ValueSlider("Épaisseur de toutes les griffes", 2 * m.hNum("prongR", 0.36), 0.6..1.4, "mm Ø", hint = "minimum conseillé 0,70 mm") { m.hSet("prongR", it / 2) }
+        ValueSlider(tr("Longueur de toutes les griffes"), m.hNum("len", 1.0) * 100, 70.0..160.0, "%", 0, step = 5.0) { m.hSet("len", it / 100) }
+        ValueSlider(tr("Épaisseur de toutes les griffes"), 2 * m.hNum("prongR", 0.36), 0.6..1.4, tr("mm Ø"), hint = tr("minimum conseillé 0,70 mm")) { m.hSet("prongR", it / 2) }
     }
     ChatonParts(m, top = m.selKind != "low", low = m.selKind != "top", thickness = false)
 }
@@ -671,57 +789,57 @@ private fun ScalePanel(m: EditorModel) {
 @Composable
 internal fun ChatonParts(m: EditorModel, top: Boolean, low: Boolean, thickness: Boolean = true) {
     if (top) {
-        ValueSlider("Partie haute du chaton", m.hNum("top", 1.0) * 100, 70.0..140.0, "%", 0, "rail sous le rondiste", step = 5.0) { m.hSet("top", it / 100) }
-        if (thickness) ValueSlider("Diamètre du rail haut", 2 * m.hNum("railR", 0.3), 0.4..1.4, "mm Ø") { m.hSet("railR", it / 2) }
+        ValueSlider(tr("Partie haute du chaton"), m.hNum("top", 1.0) * 100, 70.0..140.0, "%", 0, tr("rail sous le rondiste"), step = 5.0) { m.hSet("top", it / 100) }
+        if (thickness) ValueSlider(tr("Diamètre du rail haut"), 2 * m.hNum("railR", 0.3), 0.4..1.4, tr("mm Ø")) { m.hSet("railR", it / 2) }
     }
     if (low) {
-        ValueSlider("Partie basse du chaton", m.hNum("bottom", 1.0) * 100, 50.0..150.0, "%", 0, "largeur du pied du panier", step = 5.0) { m.hSet("bottom", it / 100) }
-        if (thickness) ValueSlider("Diamètre du rail bas", 2 * m.hNum("lowRailR", 0.32), 0.4..1.6, "mm Ø") { m.hSet("lowRailR", it / 2) }
+        ValueSlider(tr("Partie basse du chaton"), m.hNum("bottom", 1.0) * 100, 50.0..150.0, "%", 0, tr("largeur du pied du panier"), step = 5.0) { m.hSet("bottom", it / 100) }
+        if (thickness) ValueSlider(tr("Diamètre du rail bas"), 2 * m.hNum("lowRailR", 0.32), 0.4..1.6, tr("mm Ø")) { m.hSet("lowRailR", it / 2) }
     }
 }
 
 /** Une griffe du chaton visé : longueur, diamètre et courbure, réglés pour elle seule. */
 @Composable
 internal fun ProngControls(m: EditorModel, p: Int, len: Boolean = true, thick: Boolean = true, bend: Boolean = true) {
-    if (len) ValueSlider("Longueur de la griffe $p", m.hNum("prong.$p.len", m.hNum("len", 1.0)) * 100, 70.0..160.0, "%", 0, step = 5.0) { m.hSet("prong.$p.len", it / 100) }
-    if (thick) ValueSlider("Diamètre de la griffe $p", 2 * m.hNum("prong.$p.r", m.hNum("prongR", 0.36)), 0.6..1.4, "mm Ø", hint = "minimum conseillé 0,70 mm") { m.hSet("prong.$p.r", it / 2) }
-    if (bend) ValueSlider("Courbure de la griffe $p (pétale)", m.hNum("prong.$p.bend", m.hNum("bend", 0.0)), 0.0..0.8, "mm") { m.hSet("prong.$p.bend", it) }
+    if (len) ValueSlider(tr("Longueur de la griffe {0}", p), m.hNum("prong.$p.len", m.hNum("len", 1.0)) * 100, 70.0..160.0, "%", 0, step = 5.0) { m.hSet("prong.$p.len", it / 100) }
+    if (thick) ValueSlider(tr("Diamètre de la griffe {0}", p), 2 * m.hNum("prong.$p.r", m.hNum("prongR", 0.36)), 0.6..1.4, tr("mm Ø"), hint = tr("minimum conseillé 0,70 mm")) { m.hSet("prong.$p.r", it / 2) }
+    if (bend) ValueSlider(tr("Courbure de la griffe {0} (pétale)", p), m.hNum("prong.$p.bend", m.hNum("bend", 0.0)), 0.0..0.8, "mm") { m.hSet("prong.$p.bend", it) }
 }
 
 @Composable
 private fun ThickPanel(m: EditorModel) {
     val r = m.ring; val p = m.prong
     when {
-        p != null -> { SelBar(m, "Épaisseur de cette griffe seule"); ProngControls(m, p, len = false, bend = false); return }
-        m.selKind == "top" -> { SelBar(m, "Épaisseur du rail haut"); ValueSlider("Diamètre du rail haut", 2 * m.hNum("railR", 0.3), 0.4..1.4, "mm Ø") { m.hSet("railR", it / 2) }; return }
-        m.selKind == "low" -> { SelBar(m, "Épaisseur du rail bas"); ValueSlider("Diamètre du rail bas", 2 * m.hNum("lowRailR", 0.32), 0.4..1.6, "mm Ø") { m.hSet("lowRailR", it / 2) }; return }
-        m.selKind == "elem" -> { SelBar(m, "Épaisseur du métal du motif"); ElementThick(m, m.elemIndex); return }
-        m.selKind == "side" -> { SelBar(m, "Épaisseur du chaton ajouté"); ValueSlider("Diamètre des griffes", 2 * m.hNum("prongR", 0.36), 0.6..1.4, "mm Ø") { m.hSet("prongR", it / 2) }; ChatonParts(m, top = true, low = true); return }
+        p != null -> { SelBar(m, tr("Épaisseur de cette griffe seule")); ProngControls(m, p, len = false, bend = false); return }
+        m.selKind == "top" -> { SelBar(m, tr("Épaisseur du rail haut")); ValueSlider(tr("Diamètre du rail haut"), 2 * m.hNum("railR", 0.3), 0.4..1.4, tr("mm Ø")) { m.hSet("railR", it / 2) }; return }
+        m.selKind == "low" -> { SelBar(m, tr("Épaisseur du rail bas")); ValueSlider(tr("Diamètre du rail bas"), 2 * m.hNum("lowRailR", 0.32), 0.4..1.6, tr("mm Ø")) { m.hSet("lowRailR", it / 2) }; return }
+        m.selKind == "elem" -> { SelBar(m, tr("Épaisseur du métal du motif")); ElementThick(m, m.elemIndex); return }
+        m.selKind == "side" -> { SelBar(m, tr("Épaisseur du chaton ajouté")); ValueSlider(tr("Diamètre des griffes"), 2 * m.hNum("prongR", 0.36), 0.6..1.4, tr("mm Ø")) { m.hSet("prongR", it / 2) }; ChatonParts(m, top = true, low = true); return }
         m.selKind == "shank" -> {
-            SelBar(m, "Épaisseur du corps")
-            ValueSlider("Épaisseur dessous", r.num("bottomT", 1.8), 1.0..3.0, "mm", hint = if (r.num("bottomT", 1.8) < 1.2) "sous le minimum conseillé de 1,20 mm" else null) { m.edit(r.with("bottomT", it)) }
-            ValueSlider("Épaisseur sous la tête", r.num("topT", 1.5), 1.0..3.0, "mm") { m.edit(r.with("topT", it)) }
+            SelBar(m, tr("Épaisseur du corps"))
+            ValueSlider(tr("Épaisseur dessous"), r.num("bottomT", 1.8), 1.0..3.0, "mm", hint = if (r.num("bottomT", 1.8) < 1.2) tr("sous le minimum conseillé de 1,20 mm") else null) { m.edit(r.with("bottomT", it)) }
+            ValueSlider(tr("Épaisseur sous la tête"), r.num("topT", 1.5), 1.0..3.0, "mm") { m.edit(r.with("topT", it)) }
             return
         }
-        m.selKind == "plateau" -> { SelBar(m, "Hauteur du plateau"); ValueSlider("Hauteur du plateau", r.numAt("signet.h", 2.4), 1.0..5.0, "mm") { m.edit(r.with("signet.h", it)) }; return }
+        m.selKind == "plateau" -> { SelBar(m, tr("Hauteur du plateau")); ValueSlider(tr("Hauteur du plateau"), r.numAt("signet.h", 2.4), 1.0..5.0, "mm") { m.edit(r.with("signet.h", it)) }; return }
     }
     val t = r.num("thick", 0.0)
-    SelBar(m, "Rien de sélectionné : le réglage vaut pour tout le métal")
-    ValueSlider("Épaisseur ajoutée à tout le métal", t, -0.3..0.5, "mm", hint = "Le tour de doigt ne change pas · le poids se recalcule dans le Rapport") { m.edit(r.with("thick", it)) }
-    Text("Corps sous la tête : ${fmt(r.num("topT", 1.5) + t)} mm · griffes Ø ${fmt(0.72 + t)} mm", color = C.text2, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+    SelBar(m, tr("Rien de sélectionné : le réglage vaut pour tout le métal"))
+    ValueSlider(tr("Épaisseur ajoutée à tout le métal"), t, -0.3..0.5, "mm", hint = tr("Le tour de doigt ne change pas · le poids se recalcule dans le Rapport")) { m.edit(r.with("thick", it)) }
+    Text(tr("Corps sous la tête : {0} mm · griffes Ø {1} mm", fmt(r.num("topT", 1.5) + t), fmt(0.72 + t)), color = C.text2, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
 }
 
 @Composable
 private fun BendPanel(m: EditorModel) {
     val r = m.ring; val p = m.prong
     when {
-        p != null -> { SelBar(m, "Courbure de cette griffe seule"); ProngControls(m, p, len = false, thick = false); return }
-        m.selKind == "elem" -> { SelBar(m, "Inclinaison du motif"); ElementTilt(m, m.elemIndex); return }
-        m.selKind == "side" -> { SelBar(m, "Courbure des griffes du chaton ajouté"); ValueSlider("Courbure des griffes (pétale)", m.hNum("bend", 0.0), 0.0..0.8, "mm") { m.hSet("bend", it) }; return }
+        p != null -> { SelBar(m, tr("Courbure de cette griffe seule")); ProngControls(m, p, len = false, thick = false); return }
+        m.selKind == "elem" -> { SelBar(m, tr("Inclinaison du motif")); ElementTilt(m, m.elemIndex); return }
+        m.selKind == "side" -> { SelBar(m, tr("Courbure des griffes du chaton ajouté")); ValueSlider(tr("Courbure des griffes (pétale)"), m.hNum("bend", 0.0), 0.0..0.8, "mm") { m.hSet("bend", it) }; return }
     }
-    SelBar(m, if (m.selKind == "shank") "Courbure du corps" else "Touchez une griffe ou un motif pour le courber seul")
-    ValueSlider("Courbure du corps (en S)", r.num("shankBend", 0.0), -3.0..3.0, "mm", hint = "Courbe douce sur tout le tour, le sommet reste sous la tête") { m.edit(r.with("shankBend", it)) }
-    if (r.mode == "bague" && m.selKind != "shank") ValueSlider("Courbure de toutes les griffes (pétale)", r.numAt("head.bend", 0.0), 0.0..0.8, "mm") { m.edit(r.with("head.bend", it)) }
+    SelBar(m, if (m.selKind == "shank") tr("Courbure du corps") else tr("Touchez une griffe ou un motif pour le courber seul"))
+    ValueSlider(tr("Courbure du corps (en S)"), r.num("shankBend", 0.0), -3.0..3.0, "mm", hint = tr("Courbe douce sur tout le tour, le sommet reste sous la tête")) { m.edit(r.with("shankBend", it)) }
+    if (r.mode == "bague" && m.selKind != "shank") ValueSlider(tr("Courbure de toutes les griffes (pétale)"), r.numAt("head.bend", 0.0), 0.0..0.8, "mm") { m.edit(r.with("head.bend", it)) }
 }
 
 @Composable
@@ -729,27 +847,27 @@ private fun MeasurePanel(m: EditorModel, s: EngineState, onPicker: (String) -> U
     val size = m.ring.num("size", 54.0); val rr = m.ring
     val sizeRows = when (rr.jewel) {
         "pendentif" -> emptyList()
-        "jonc", "creole" -> listOf("Diamètre intérieur" to "${fmt(rr.num("innerD", 60.0), 1)} mm") + (if (rr.jewel == "jonc") listOf("Tour de poignet" to "≈ ${fmt(rr.num("innerD", 60.0) * Math.PI, 0)} mm") else emptyList())
-        else -> listOf("Diamètre intérieur" to "${fmt(RingSizes.diameterMm(size))} mm", "Tour de doigt" to "${fmt(size, 1)} mm (FR ${fmt(size, 1)} · US ${RingSizes.usLabel(size)} · UK ${RingSizes.uk(size)})")
+        "jonc", "creole" -> listOf(tr("Diamètre intérieur") to tr("{0} mm", fmt(rr.num("innerD", 60.0), 1))) + (if (rr.jewel == "jonc") listOf(tr("Tour de poignet") to tr("≈ {0} mm", fmt(rr.num("innerD", 60.0) * Math.PI, 0))) else emptyList())
+        else -> listOf(tr("Diamètre intérieur") to tr("{0} mm", fmt(RingSizes.diameterMm(size))), tr("Tour de doigt") to tr("{0} mm (FR {1} · US {2} · UK {3})", fmt(size, 1), fmt(size, 1), RingSizes.usLabel(size), RingSizes.uk(size)))
     }
     val rows = sizeRows + listOf(
-        "Largeur de la tête" to if (s.headWidth > 0) "${fmt(s.headWidth)} mm" else "—", (if (rr.jewel == "bague") "Hauteur au-dessus du doigt" else "Hauteur de la pièce") to "${fmt(s.headHeight)} mm",
-        "Encombrement (L × H × P)" to "${fmt(s.size[0])} × ${fmt(s.size[1])} × ${fmt(s.size[2])} mm",
-    ) + (if (s.splitGap > 0) listOf("Écart des branches" to "${fmt(s.splitGap)} mm") else emptyList())
+        tr("Largeur de la tête") to if (s.headWidth > 0) tr("{0} mm", fmt(s.headWidth)) else "—", (if (rr.jewel == "bague") tr("Hauteur au-dessus du doigt") else tr("Hauteur de la pièce")) to tr("{0} mm", fmt(s.headHeight)),
+        tr("Encombrement (L × H × P)") to tr("{0} × {1} × {2} mm", fmt(s.size[0]), fmt(s.size[1]), fmt(s.size[2])),
+    ) + (if (s.splitGap > 0) listOf(tr("Écart des branches") to tr("{0} mm", fmt(s.splitGap))) else emptyList())
     rows.forEach { (a, b) ->
         Row(Modifier.fillMaxWidth().padding(vertical = 7.dp)) { Text(a, color = Color(0xFFCFCAC0), fontSize = 13.5.sp, modifier = Modifier.weight(1f)); Text(b, color = C.text, fontSize = 13.5.sp) }
     }
     // fabrication (d'après Drakon) : écart entre pierres, carte des épaisseurs
     s.gemGap?.let { g ->
         Row(Modifier.fillMaxWidth().padding(vertical = 7.dp)) {
-            Text("Écart mini entre pierres", color = Color(0xFFCFCAC0), fontSize = 13.5.sp, modifier = Modifier.weight(1f))
-            Text(if (g < 0) "chevauchement ${fmt(-g)} mm" else "${fmt(g)} mm", color = if (s.gemCollisions > 0) C.err else C.text, fontSize = 13.5.sp)
+            Text(tr("Écart mini entre pierres"), color = Color(0xFFCFCAC0), fontSize = 13.5.sp, modifier = Modifier.weight(1f))
+            Text(if (g < 0) tr("chevauchement {0} mm", fmt(-g)) else tr("{0} mm", fmt(g)), color = if (s.gemCollisions > 0) C.err else C.text, fontSize = 13.5.sp)
         }
-        if (s.gemCollisions > 0) Text("${s.gemCollisions} paire${if (s.gemCollisions > 1) "s" else ""} de pierres se touchent (moins de 0,08 mm) : elles sont en rouge. Écartez-les ou réduisez leur taille.", color = C.err, fontSize = 12.sp)
+        if (s.gemCollisions > 0) Text(tr("{0} paire{1} de pierres se touchent (moins de 0,08 mm) : elles sont en rouge. Écartez-les ou réduisez leur taille.", s.gemCollisions, if (s.gemCollisions > 1) "s" else ""), color = C.err, fontSize = 12.sp)
     }
-    Toggle("Carte des épaisseurs", m.thickness, "Rouge : moins de 0,60 mm (risque à la fonte) · orange : 0,60 à 0,80 mm · vert puis bleu : confortable à massif") { m.thickness = it }
+    Toggle(tr("Carte des épaisseurs"), m.thickness, tr("Rouge : moins de 0,60 mm (risque à la fonte) · orange : 0,60 à 0,80 mm · vert puis bleu : confortable à massif")) { m.thickness = it }
     ReferencePanel(m, onPicker)
-    if (m.thickness) Text(s.thickMin?.let { "Épaisseur mini ${fmt(it)} mm · ${fmt(s.thickShare * 100, 1)} % de la surface sous 0,60 mm" } ?: "Calcul de la carte…", color = if ((s.thickMin ?: 1.0) < 0.6) C.warn else C.text2, fontSize = 12.sp)
+    if (m.thickness) Text(s.thickMin?.let { tr("Épaisseur mini {0} mm · {1} % de la surface sous 0,60 mm", fmt(it), fmt(s.thickShare * 100, 1)) } ?: tr("Calcul de la carte…"), color = if ((s.thickMin ?: 1.0) < 0.6) C.warn else C.text2, fontSize = 12.sp)
 }
 
 /** Photo ou croquis de référence (Drakon « Blueprint ») : affiché en transparence sur la vue 3D. */
@@ -757,64 +875,15 @@ private fun MeasurePanel(m: EditorModel, s: EngineState, onPicker: (String) -> U
 private fun ReferencePanel(m: EditorModel, onPicker: (String) -> Unit) {
     val ctx = LocalContext.current
     val has = remember(m.project.id, m.refVersion) { fr.gemsofrod.cad.Images.reference(ctx, m.project.id) != null }
-    Label("Photo ou croquis de référence")
-    if (!has) { Row { Chip("Choisir une photo ou un croquis", false) { onPicker("reference") } }; Text("Affiché en transparence sur la bague pour dessiner d’après lui (croquis du client, photo d’une bague).", color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 4.dp)); return }
+    Label(tr("Photo ou croquis de référence"))
+    if (!has) { Row { Chip(tr("Choisir une photo ou un croquis"), false) { onPicker("reference") } }; Text(tr("Affiché en transparence sur la bague pour dessiner d’après lui (croquis du client, photo d’une bague)."), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 4.dp)); return }
     val r = m.ring
-    Toggle("Afficher la référence", r.at("reference.on") as? Boolean != false) { m.edit(r.with("reference.on", it)) }
-    ValueSlider("Transparence", r.numAt("reference.opacity", 0.45) * 100, 10.0..90.0, "%", 0, step = 5.0) { m.edit(r.with("reference.opacity", it / 100)) }
-    ValueSlider("Taille", r.numAt("reference.scale", 1.0) * 100, 30.0..250.0, "%", 0, step = 5.0) { m.edit(r.with("reference.scale", it / 100)) }
+    Toggle(tr("Afficher la référence"), r.at("reference.on") as? Boolean != false) { m.edit(r.with("reference.on", it)) }
+    ValueSlider(tr("Transparence"), r.numAt("reference.opacity", 0.45) * 100, 10.0..90.0, "%", 0, step = 5.0) { m.edit(r.with("reference.opacity", it / 100)) }
+    ValueSlider(tr("Taille"), r.numAt("reference.scale", 1.0) * 100, 30.0..250.0, "%", 0, step = 5.0) { m.edit(r.with("reference.scale", it / 100)) }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Chip("Changer", false) { onPicker("reference") }
-        Chip("Retirer", false) { fr.gemsofrod.cad.Images.deleteReference(ctx, m.project.id); m.refVersion++ }
-    }
-}
-
-/**
- * Copilote (lot 5, d'après Drakon) : une demande en français, tapée ou dictée ; Claude renvoie la création modifiée,
- * appliquée comme n'importe quelle retouche (« Annuler » la défait). Clé API Anthropic de Sébastien, payée à l'usage.
- */
-@Composable
-private fun CopilotPanel(m: EditorModel, cat: fr.gemsofrod.cad.Catalog) {
-    val ctx = LocalContext.current; val scope = androidx.compose.runtime.rememberCoroutineScope()
-    var hasKey by remember { mutableStateOf(fr.gemsofrod.cad.Copilot.apiKey(ctx) != null) }
-    var keyEdit by remember { mutableStateOf(!hasKey) }
-    var keyText by remember { mutableStateOf("") }
-    var ask by remember { mutableStateOf("") }
-    fun send() {
-        val q = ask.trim(); if (q.isEmpty() || m.copilotBusy) return
-        m.copilotLog.add(true to q); ask = ""; m.copilotBusy = true
-        scope.launch {
-            val a = fr.gemsofrod.cad.Copilot.ask(ctx, cat, m.ring, q)
-            a.ring?.let { m.edit(it) }
-            m.copilotLog.add(false to a.reply); m.copilotBusy = false
-        }
-    }
-    val speech = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { res ->
-        res.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { ask = it; send() }
-    }
-    Label("Copilote")
-    if (keyEdit) {
-        Text("Décrivez la retouche en français ; Claude (Anthropic) la fait. Il faut une clé API Anthropic (console.anthropic.com), payée à l’usage : quelques centimes par demande. La clé reste sur ce téléphone, seule la description de la bague est envoyée.", color = C.text2, fontSize = 12.sp)
-        OutlinedTextField(keyText, { keyText = it }, label = { Text("Clé API Anthropic") }, singleLine = true, visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
-        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Chip("Enregistrer la clé", false) { fr.gemsofrod.cad.Copilot.saveKey(ctx, keyText); hasKey = fr.gemsofrod.cad.Copilot.apiKey(ctx) != null; keyEdit = !hasKey; keyText = "" }
-            if (hasKey) Chip("Garder l’ancienne", false) { keyEdit = false }
-        }
-        return
-    }
-    if (m.copilotLog.isEmpty()) Text("Exemples : « ajoute trois diamants de 1,5 mm sur l’épaule gauche », « passe le corps en or rose », « grave Pour toujours à l’intérieur en anglaise ».", color = C.text2, fontSize = 12.sp)
-    m.copilotLog.takeLast(6).forEach { (mine, t) ->
-        Text(t, color = if (mine) C.gold2 else C.text, fontSize = 13.sp, modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(10.dp)).background(if (mine) C.panel2 else Color.Transparent).padding(8.dp))
-    }
-    if (m.copilotBusy) Text("Le copilote réfléchit…", color = C.text2, fontSize = 12.sp, modifier = Modifier.padding(vertical = 4.dp))
-    OutlinedTextField(ask, { ask = it }, label = { Text("Votre demande") }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp), maxLines = 3)
-    Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Chip(if (m.copilotBusy) "…" else "Envoyer", false) { send() }
-        Chip("Dicter", false) {
-            runCatching { speech.launch(android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "fr-FR")) }
-        }
-        if (m.canUndo) Chip("Annuler", false) { m.undo() }
-        Chip("Clé API", false) { keyEdit = true }
+        Chip(tr("Changer"), false) { onPicker("reference") }
+        Chip(tr("Retirer"), false) { fr.gemsofrod.cad.Images.deleteReference(ctx, m.project.id); m.refVersion++ }
     }
 }
 
@@ -824,8 +893,8 @@ internal fun bailLabelUi(r: Ring): String = BAILS.firstOrNull { it.first == ((r.
 @Composable
 private fun PenPanel(m: EditorModel) {
     val wires = m.ring.elements.withIndex().filter { it.value.optString("type") == "fil" }
-    Text("Tracez directement sur le métal, au doigt ou au stylet : le trait suit la surface et devient un fil soudé, à moitié noyé dans le métal. Un trait commencé hors du métal fait tourner la vue.",
+    Text(tr("Tracez directement sur le métal, au doigt ou au stylet : le trait suit la surface et devient un fil soudé, à moitié noyé dans le métal. Un trait commencé hors du métal fait tourner la vue."),
         color = C.text2, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp))
-    ValueSlider("Épaisseur du fil", m.penR * 2, 0.5..3.0, "mm Ø", step = 0.05) { m.penR = it / 2 }
-    Text("${wires.size} fil(s) dessiné(s) · « Annuler » en haut retire le dernier trait. Chaque fil se sélectionne ensuite pour être déplacé, tourné ou supprimé.", color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp))
+    ValueSlider(tr("Épaisseur du fil"), m.penR * 2, 0.5..3.0, tr("mm Ø"), step = 0.05) { m.penR = it / 2 }
+    Text(tr("{0} fil(s) dessiné(s) · « Annuler » en haut retire le dernier trait. Chaque fil se sélectionne ensuite pour être déplacé, tourné ou supprimé.", wires.size), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp))
 }

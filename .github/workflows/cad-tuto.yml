@@ -32,6 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
+      PUBLIC_TOKEN: ${{ github.repository == 'gemsofrod-a11y/gems-of-rod' && secrets.GITHUB_TOKEN || secrets.PUBLIC_REPO_TOKEN }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -57,7 +58,7 @@ jobs:
         run: |
           files=$(find art -type f -size +0 \( -name 'tuto-*.mp4' -o -path '*/apercu/*' \) | sort)
           echo "$files"
-          gh release upload cad-tuto $files --clobber -R ${{ github.repository }}
+          GH_TOKEN="$PUBLIC_TOKEN" GH_REPO=gemsofrod-a11y/gems-of-rod gh release upload cad-tuto $files --clobber
 
   tuto:
     if: github.event.inputs.from_run == ''
@@ -69,6 +70,7 @@ jobs:
         part: ${{ fromJSON(github.event.inputs.parts || '["bague", "collier"]') }}
     env:
       GH_TOKEN: ${{ github.token }}
+      PUBLIC_TOKEN: ${{ github.repository == 'gemsofrod-a11y/gems-of-rod' && secrets.GITHUB_TOKEN || secrets.PUBLIC_REPO_TOKEN }}
       PART: ${{ matrix.part }}
     steps:
       - uses: actions/checkout@v4
@@ -147,6 +149,7 @@ jobs:
 
       - name: Publier (release cad-tuto)
         run: |
+          export GH_TOKEN="$PUBLIC_TOKEN" GH_REPO=gemsofrod-a11y/gems-of-rod
           gh release view cad-tuto > /dev/null 2>&1 || gh release create cad-tuto --title "Studio CAO — tutoriels filmés" --notes "Tutoriels vidéo de Studio CAO tournés dans l'app réelle (bague, collier)." --prerelease || true
           # fichiers vides (journal sans incident) refusés par GitHub : on ne les envoie pas
           files=$(find . -maxdepth 2 \( -name "tuto-$PART.mp4" -o -path "./apercu/*" \) -type f -size +0 | sort)

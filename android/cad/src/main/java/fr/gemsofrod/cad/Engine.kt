@@ -34,6 +34,8 @@ data class EngineState(
     /** Fabrication : plus petit écart entre deux pierres (mm, négatif = chevauchement), pierres qui se touchent. */
     val gemGap: Double? = null,
     val gemCollisions: Int = 0,
+    /** Pierres qui coupent le métal d'une autre pièce (corps, motif, bélière) : le fichier de fonte serait entamé. */
+    val gemCuts: List<GemCut> = emptyList(),
     /** Carte des épaisseurs (si affichée) : épaisseur mini du métal fusionné et part de la surface sous le minimum. */
     val thickMin: Double? = null,
     val thickShare: Double = 0.0,
@@ -41,6 +43,8 @@ data class EngineState(
     val hollowed: Int = 0,
     /** Collier (05/12/2026) : nomenclature de montage, longueurs des rangs, largeur et tombée. */
     val necklace: NeckInfo? = null,
+    /** Oreille composée (13/12/2026) : bijoux posés et ce que le moteur mesure à chaque trou. */
+    val ear: fr.gemsofrod.cad.ui.EarInfo? = null,
 )
 
 /** Collier : lignes de nomenclature (élément, description, quantité), poids des perles, encombrement. */
@@ -50,7 +54,7 @@ data class NeckInfo(val lines: List<Triple<String, String, String>>, val lengths
                     val rows: List<NeckRow> = emptyList()) {
     companion object {
         fun parse(o: JSONObject?): NeckInfo? = o?.let { n -> NeckInfo(
-            lines = n.optJSONArray("lines")?.let { a -> (0 until a.length()).map { a.getJSONArray(it).let { l -> Triple(l.optString(0), l.optString(1), l.optString(2)) } } } ?: emptyList(),
+            lines = n.optJSONArray("lines")?.let { a -> (0 until a.length()).map { a.getJSONArray(it).let { l -> Triple(trName(l.optString(0)), trName(l.optString(1)), l.optString(2)) } } } ?: emptyList(),
             lengths = n.optJSONArray("lengths")?.let { a -> (0 until a.length()).map { a.getDouble(it) } } ?: emptyList(),
             width = n.optDouble("width", 0.0), drop = n.optDouble("drop", 0.0), beads = n.optInt("beads"), stoneGrams = n.optDouble("stoneGrams", 0.0),
             rows = n.optJSONArray("rows")?.let { a -> (0 until a.length()).map { a.getJSONObject(it).let { r -> NeckRow(r.optInt("beads"), r.optInt("max"), r.optDouble("cover", 0.0)) } } } ?: emptyList()) }
@@ -68,10 +72,18 @@ data class Report(
     /** Poids par métal quand la bague en mélange plusieurs (une seule ligne sinon). */
     val metals: List<MetalWeight> = emptyList(),
     val gemGap: Double? = null, val gemCollisions: Int = 0,
+    val gemCuts: List<GemCut> = emptyList(),
     /** Morceaux de métal après les sièges des pierres (1 attendu) ; sièges creusés ou non. */
     val pieces: Int = 1, val seats: Boolean = true,
     val necklace: NeckInfo? = null,
+    val ear: fr.gemsofrod.cad.ui.EarInfo? = null,
 )
+/** Pierre qui coupe le métal d'une pièce (`left` : métal restant sous elle en mm, 0 = pièce tranchée). */
+data class GemCut(val gem: String, val into: String, val left: Double) {
+    companion object {
+        fun list(a: org.json.JSONArray?) = a?.let { (0 until it.length()).map { i -> it.getJSONObject(i).let { j -> GemCut(trName(j.getString("gem")), trName(j.getString("into")), j.optDouble("left", 0.0)) } } } ?: emptyList()
+    }
+}
 /** Une image de la vidéo 360° (JPEG). */
 class VideoFrame(val index: Int, val total: Int, val w: Int, val h: Int, val jpeg: ByteArray)
 data class MetalWeight(val key: String, val label: String, val grams: Double)
@@ -81,7 +93,7 @@ data class OrthoView(val name: String, val png: ByteArray, val w: Int, val h: In
 
 sealed class EngineFile {
     /** Métal fusionné pour l'impression 3D : format « stl », « obj » ou « 3mf » (l'OBJ reçu du moteur, converti par l'app). */
-    class Mesh(val bytes: ByteArray, val format: String, val triangles: Int, val volume: Double) : EngineFile()
+    class Mesh(val bytes: ByteArray, val format: String, val triangles: Int, val volume: Double, val pieces: Int = 1, val cuts: List<GemCut> = emptyList()) : EngineFile()
     class Png(val bytes: ByteArray, val purpose: String) : EngineFile()
 }
 
@@ -94,19 +106,19 @@ class EngineBridge(private val engine: Engine) {
     @JavascriptInterface fun onMove(json: String) = engine.post { JSONObject(json).let { o ->
         fun vec(k: String) = o.optJSONArray(k)?.let { a -> listOf(a.getDouble(0), a.getDouble(1), a.getDouble(2)) }
         engine.moves.tryEmit(Move(o.getString("path"), vec("value") ?: listOf(0.0, 0.0, 0.0), vec("rot"), o.optBoolean("final"), o.optJSONObject("neck"))) } }
-    @JavascriptInterface fun onReport(json: String) = engine.post { engine.reports.tryEmit(parseReport(JSONObject(json))) }
-    @JavascriptInterface fun onFile(json: String) = engine.post {
+    @JavascriptInterface fun onReport(json: String) = engine.post("rapport") { engine.reports.tryEmit(parseReport(JSONObject(json))) }
+    @JavascriptInterface fun onFile(json: String) = engine.post("export") {
         val o = JSONObject(json); val bytes = android.util.Base64.decode(o.getString("data"), android.util.Base64.DEFAULT)
         if (o.optString("kind") == "frame") { engine.frames.tryEmit(VideoFrame(o.getInt("index"), o.getInt("total"), o.getInt("w"), o.getInt("h"), bytes)); return@post }
-        engine.files.tryEmit(if (o.getString("kind") in listOf("stl", "mesh")) EngineFile.Mesh(bytes, o.optString("format", "stl"), o.optInt("triangles"), o.optDouble("volume")) else EngineFile.Png(bytes, o.optString("purpose")))
+        engine.files.tryEmit(if (o.getString("kind") in listOf("stl", "mesh")) EngineFile.Mesh(bytes, o.optString("format", "stl"), o.optInt("triangles"), o.optDouble("volume"), o.optInt("pieces", 1), GemCut.list(o.optJSONArray("gemCuts"))) else EngineFile.Png(bytes, o.optString("purpose")))
     }
-    @JavascriptInterface fun onViews(json: String) = engine.post {
+    @JavascriptInterface fun onViews(json: String) = engine.post("vues") {
         val a = JSONArray(json)
         engine.views.tryEmit((0 until a.length()).map { i -> a.getJSONObject(i).let { v ->
             val dims = v.getJSONArray("dims").let { d -> (0 until d.length()).map { k -> d.getJSONObject(k).let { x ->
                 val p = x.getJSONArray("a"); val q = x.getJSONArray("b")
                 Dim(p.getDouble(0).toFloat(), p.getDouble(1).toFloat(), q.getDouble(0).toFloat(), q.getDouble(1).toFloat(), x.getString("t").replace('.', ','), x.optBoolean("v")) } } }
-            OrthoView(v.getString("name"), android.util.Base64.decode(v.getString("png"), android.util.Base64.DEFAULT), v.getInt("w"), v.getInt("h"), dims) } })
+            OrthoView(trName(v.getString("name")), android.util.Base64.decode(v.getString("png"), android.util.Base64.DEFAULT), v.getInt("w"), v.getInt("h"), dims) } })
     }
     @JavascriptInterface fun onError(msg: String) = engine.post { engine.errors.tryEmit(msg) }
 
@@ -115,25 +127,25 @@ class EngineBridge(private val engine: Engine) {
             val st = o.optJSONObject("stones") ?: JSONObject()
             return EngineState(
                 parts = o.optInt("total", o.optInt("parts")), checking = o.optBoolean("checking"),
-                floating = o.optJSONArray("floating")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),
+                floating = o.optJSONArray("floating")?.let { a -> (0 until a.length()).map { trName(a.getString(it)) } } ?: emptyList(),
                 stones = st.keys().asSequence().associate { it.toDouble() to st.getInt(it) },
                 rin = o.optDouble("rin"), splitGap = o.optDouble("splitGap", 0.0),
                 size = o.optJSONArray("size")?.let { a -> (0 until a.length()).map { a.getDouble(it) } } ?: listOf(0.0, 0.0, 0.0),
                 headWidth = o.optDouble("headWidth", 0.0), headHeight = o.optDouble("headHeight", 0.0),
                 prongCount = o.optJSONObject("prongs")?.optInt("count") ?: 0,
                 prongChoices = o.optJSONObject("prongs")?.optJSONArray("choices")?.let { a -> (0 until a.length()).map { a.getInt(it) } } ?: emptyList(),
-                gemGap = if (o.isNull("gemGap") || !o.has("gemGap")) null else o.optDouble("gemGap"), gemCollisions = o.optInt("gemCollisions"),
+                gemGap = if (o.isNull("gemGap") || !o.has("gemGap")) null else o.optDouble("gemGap"), gemCollisions = o.optInt("gemCollisions"), gemCuts = GemCut.list(o.optJSONArray("gemCuts")),
                 thickMin = o.optJSONObject("thickness")?.let { t -> if (t.isNull("min")) null else t.optDouble("min") }, thickShare = o.optJSONObject("thickness")?.optDouble("thinShare") ?: 0.0,
-                hollowed = o.optInt("hollowed"), necklace = NeckInfo.parse(o.optJSONObject("necklace")),
+                hollowed = o.optInt("hollowed"), necklace = NeckInfo.parse(o.optJSONObject("necklace")), ear = fr.gemsofrod.cad.ui.EarInfo.parse(o.optJSONObject("ear")),
             )
         }
         fun parseReport(o: JSONObject) = Report(
-            volume = o.getDouble("volume"), grams = o.getDouble("grams"), metal = o.getString("metal"), triangles = o.optInt("triangles"),
-            parts = o.optInt("parts"), floating = o.optJSONArray("floating")?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(),
+            volume = o.getDouble("volume"), grams = o.getDouble("grams"), metal = trName(o.getString("metal")), triangles = o.optInt("triangles"),
+            parts = o.optInt("parts"), floating = o.optJSONArray("floating")?.let { a -> (0 until a.length()).map { trName(a.getString(it)) } } ?: emptyList(),
             stones = o.getJSONArray("stones").let { a -> (0 until a.length()).map { a.getDouble(it) } }, topT = o.optDouble("topT"), prongD = o.optDouble("prongD"),
-            metals = o.optJSONArray("metals")?.let { a -> (0 until a.length()).map { a.getJSONObject(it).let { j -> MetalWeight(j.getString("key"), j.getString("label"), j.getDouble("grams")) } } } ?: emptyList(),
-            gemGap = if (o.isNull("gemGap") || !o.has("gemGap")) null else o.optDouble("gemGap"), gemCollisions = o.optInt("gemCollisions"),
-            pieces = o.optInt("pieces", 1), seats = o.optBoolean("seats", true), necklace = NeckInfo.parse(o.optJSONObject("necklace")),
+            metals = o.optJSONArray("metals")?.let { a -> (0 until a.length()).map { a.getJSONObject(it).let { j -> MetalWeight(j.getString("key"), trName(j.getString("label")), j.getDouble("grams")) } } } ?: emptyList(),
+            gemGap = if (o.isNull("gemGap") || !o.has("gemGap")) null else o.optDouble("gemGap"), gemCollisions = o.optInt("gemCollisions"), gemCuts = GemCut.list(o.optJSONArray("gemCuts")),
+            pieces = o.optInt("pieces", 1), seats = o.optBoolean("seats", true), necklace = NeckInfo.parse(o.optJSONObject("necklace")), ear = fr.gemsofrod.cad.ui.EarInfo.parse(o.optJSONObject("ear")),
         )
     }
 }
@@ -191,7 +203,20 @@ class Engine(context: Context) {
         loadUrl("https://appassets.androidplatform.net/assets/engine/index.html")
     }
 
-    fun post(block: () -> Unit) { main.post(block) }
+    /**
+     * Les messages du moteur sont lus sur le fil principal : une valeur inattendue (poids non calculable envoyé en null,
+     * champ manquant) levait une JSONException qui fermait toute l'app (audit du 19/12/2026). Elle est maintenant
+     * attrapée et signalée comme une erreur du moteur ; l'atelier reste ouvert.
+     */
+    fun post(what: String = "", block: () -> Unit) {
+        main.post {
+            try { block() } catch (e: Exception) {
+                android.util.Log.e("StudioCAO", "message du moteur illisible ($what)", e)
+                // « rapport » / « export » en tête : l'écran concerné arrête d'attendre (voir App.kt, engine.errors)
+                errors.tryEmit((if (what.isEmpty()) "" else "$what : ") + tr("réponse illisible ({0})", e.message ?: e.javaClass.simpleName))
+            }
+        }
+    }
 
     private fun js(code: String) {
         if (!ready.value) { pending += code; return }

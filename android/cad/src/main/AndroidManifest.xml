@@ -1,8 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Réseau pour le seul copilote (lot 5, appel à l'API Anthropic avec la clé de Sébastien) :
+    <!-- Aucun accès réseau (le copilote IA a été retiré le 09/12/2026 à la demande de Sébastien) :
          le moteur 3D, le catalogue et les vignettes restent dans l'APK, les projets sur le téléphone. -->
-    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="true"

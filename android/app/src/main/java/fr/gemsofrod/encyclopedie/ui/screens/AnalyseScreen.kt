@@ -11,23 +11,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -44,8 +39,12 @@ import fr.gemsofrod.encyclopedie.data.AnalysisVocabulary
 import fr.gemsofrod.encyclopedie.data.GemAnalyzer
 import fr.gemsofrod.encyclopedie.data.GemColorCategory
 import fr.gemsofrod.encyclopedie.data.QuickAnalysisState
+import fr.gemsofrod.encyclopedie.data.toDecimalOrNull
 import fr.gemsofrod.encyclopedie.ui.components.AnalysisResultRow
 import fr.gemsofrod.encyclopedie.ui.components.DropdownField
+import fr.gemsofrod.encyclopedie.ui.components.GemCard
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localizedLabel
 
@@ -58,7 +57,6 @@ import fr.gemsofrod.encyclopedie.ui.localizedLabel
  * correspondants. Une carte donne accès à une page présentant les
  * instruments gemmologiques utilisés pour mesurer ces caractéristiques.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AnalyseScreen(
     onGemClick: (String) -> Unit,
@@ -81,7 +79,7 @@ fun AnalyseScreen(
 
     val systemesCristallins = remember { GemAnalyzer.systemesCristallins() }
 
-    fun parseDecimal(input: String): Double? = input.trim().replace(',', '.').toDoubleOrNull()
+    fun parseDecimal(input: String): Double? = input.toDecimalOrNull()
 
     fun runAnalysis() {
         val criteria = AnalysisCriteria(
@@ -117,18 +115,7 @@ fun AnalyseScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.gemmologie_analyse_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = stringResource(R.string.gemmologie_analyse_title), onBackClick = onBackClick)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
@@ -146,7 +133,7 @@ fun AnalyseScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            Card(
+            GemCard(
                 onClick = onInstrumentsClick,
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
@@ -165,7 +152,7 @@ fun AnalyseScreen(
                         tint = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
+                        WholeWordText(
                             text = stringResource(R.string.analyse_instruments_card_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
@@ -185,7 +172,7 @@ fun AnalyseScreen(
                 }
             }
 
-            Card(
+            GemCard(
                 onClick = onGlossaireClick,
                 shape = RoundedCornerShape(16.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
@@ -204,7 +191,7 @@ fun AnalyseScreen(
                         tint = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
+                        WholeWordText(
                             text = stringResource(R.string.analyse_glossaire_card_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
@@ -334,7 +321,7 @@ fun AnalyseScreen(
                     )
                 }
                 else -> {
-                    Text(
+                    WholeWordText(
                         text = stringResource(R.string.analyse_results_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,

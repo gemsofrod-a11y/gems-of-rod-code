@@ -34,6 +34,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          # bibliothèques gardées d'une compilation à l'autre : plus rapide, et Maven refuse les rafales (429)
+          cache: gradle
 
       - name: Set up Android SDK
         # Voir android-build.yml : seul platform-tools est nécessaire.
@@ -50,6 +52,7 @@ jobs:
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
         with:
+          retention-days: ${{ github.event.repository.private && 2 || 90 }}
           name: gestion-screenshots
           path: android/gestion/build/outputs/screenshots/*.png
           if-no-files-found: error

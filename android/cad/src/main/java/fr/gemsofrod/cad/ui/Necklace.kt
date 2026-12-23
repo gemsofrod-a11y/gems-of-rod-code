@@ -2,6 +2,7 @@
 
 package fr.gemsofrod.cad.ui
 
+import fr.gemsofrod.cad.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -73,7 +74,7 @@ internal fun Ring.neckSet(path: String, v: Any?): Ring {
 private fun JSONArray.objects(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
 
 /** Longueurs usuelles des colliers (nom de bijoutier → mm, fermoir compris). */
-private val LENGTHS = listOf(360 to "Ras-de-cou", 420 to "Princesse", 500 to "Matinée", 600 to "Matinée longue", 760 to "Opéra", 900 to "Sautoir")
+private val LENGTHS = listOf(360 to tr("Ras-de-cou"), 420 to tr("Princesse"), 500 to tr("Matinée"), 600 to tr("Matinée longue"), 760 to tr("Opéra"), 900 to tr("Sautoir"))
 private fun lengthName(mm: Double) = LENGTHS.minByOrNull { kotlin.math.abs(it.first - mm) }!!.second
 
 /** Panneau de l'étape en cours pour un collier. */
@@ -101,7 +102,7 @@ private fun BeadRow(label: String, cat: Catalog, gem: String, onClick: () -> Uni
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(12.dp)).background(C.panel2).clickable(onClick = onClick).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
         BeadDot(b.color, 26)
         Column(Modifier.weight(1f).padding(start = 10.dp)) { Text(label, color = C.text2, fontSize = 11.sp); Text(b.label, color = C.text, fontSize = 14.sp) }
-        Text("Changer", color = C.gold2, fontSize = 12.sp)
+        Text(tr("Changer"), color = C.gold2, fontSize = 12.sp)
     }
 }
 
@@ -111,11 +112,11 @@ private fun BeadRow(label: String, cat: Catalog, gem: String, onClick: () -> Uni
 private fun RowsPanel(m: EditorModel, cat: Catalog, state: EngineState, onPicker: (String) -> Unit) {
     val r = m.ring; val rows = (r.neckAt("rows") as? JSONArray)?.objects() ?: emptyList()
     val k = m.neckRow.coerceIn(0, (rows.size - 1).coerceAtLeast(0))
-    Text(if (r.at("necklace.mode") == "libre") "La chaîne de départ suit le cou sur le buste. Posez ensuite ce que vous voulez dessus à l’étape Éléments (chaînes droites, perles, grappes, glands, breloques, cabochons)."
-        else "Chaque rang suit le cou sur le buste. Les perles de pierre se montent sur clous à œil (chapelet), entre des bouts de chaîne, ou enfilées.", color = C.text2, fontSize = 12.sp, modifier = Modifier.padding(bottom = 4.dp))
+    Text(if (r.at("necklace.mode") == "libre") tr("La chaîne de départ suit le cou sur le buste. Posez ensuite ce que vous voulez dessus à l’étape Éléments (chaînes droites, perles, grappes, glands, breloques, cabochons).")
+        else tr("Chaque rang suit le cou sur le buste. Les perles de pierre se montent sur clous à œil (chapelet), entre des bouts de chaîne, ou enfilées."), color = C.text2, fontSize = 12.sp, modifier = Modifier.padding(bottom = 4.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-        rows.forEachIndexed { i, _ -> Chip("Rang ${i + 1}", i == k) { m.neckRow = i } }
-        if (rows.size < 4) Chip("+ Rang", false) {
+        rows.forEachIndexed { i, _ -> Chip(tr("Rang {0}", i + 1), i == k) { m.neckRow = i } }
+        if (rows.size < 4) Chip(tr("+ Rang"), false) {
             val last = rows.lastOrNull() ?: JSONObject()
             // un rang de plus, un peu plus long que le précédent (colliers superposés)
             val add = JSONObject(last.toString()).put("length", (last.optDouble("length", 420.0) + 50).coerceAtMost(900.0))
@@ -125,48 +126,48 @@ private fun RowsPanel(m: EditorModel, cat: Catalog, state: EngineState, onPicker
     val row = rows.getOrNull(k) ?: return
     val p = "rows.$k"; val type = row.optString("type", "chapelet")
     fun set(key: String, v: Any?) = m.edit(r.neckSet("$p.$key", v))
-    Label("Montage"); Chips(cat.neck.rows.map { it.id to it.label }, type) { set("type", it) }
+    Label(tr("Montage")); Chips(cat.neck.rows.map { it.id to it.label }, type) { set("type", it) }
     val len = row.optDouble("length", 420.0)
-    ValueSlider("Longueur", len, 300.0..900.0, "mm", 0, "${lengthName(len)} · fermoir compris", step = 5.0) { set("length", it) }
-    if (type == "espacees") ValueSlider("Chaîne entre deux perles", row.optDouble("step", 14.0), 4.0..40.0, "mm", 0, step = 1.0) { set("step", it) }
+    ValueSlider(tr("Longueur"), len, 300.0..900.0, "mm", 0, tr("{0} · fermoir compris", lengthName(len)), step = 5.0) { set("length", it) }
+    if (type == "espacees") ValueSlider(tr("Chaîne entre deux perles"), row.optDouble("step", 14.0), 4.0..40.0, "mm", 0, step = 1.0) { set("step", it) }
     if (type != "chaine") {
         // nombre de perles : imposé (le moteur dit combien la longueur du rang en contient vraiment avec ces Ø), ou selon la partie perlée
         val info = state.necklace?.rows?.getOrNull(k); val count = row.optInt("count", 0)
         val max = (info?.max ?: 0).coerceAtLeast(count).coerceAtLeast(1)
-        Label("Nombre de perles")
-        Chips(listOf("auto" to "Selon la partie perlée", "fixe" to "Nombre choisi"), if (count > 0) "fixe" else "auto") {
+        Label(tr("Nombre de perles"))
+        Chips(listOf("auto" to tr("Selon la partie perlée"), "fixe" to tr("Nombre choisi")), if (count > 0) "fixe" else "auto") {
             set("count", if (it == "fixe") (info?.beads ?: 15).coerceAtLeast(1) else 0)
         }
-        if (count > 0) ValueSlider("Perles sur le rang", count.toDouble(), 1.0..max.toDouble(), "perles", 0,
-            info?.let { "au plus ${it.max} perles de ce motif sur ${fmt(len / 10, 0)} cm · perles sur ${fmt(it.cover / 10, 1)} cm" + (if (count > it.max) " — trop : ${it.beads} posées" else "") + (if (count % 2 == 1) " · une perle au milieu" else "") },
+        if (count > 0) ValueSlider(tr("Perles sur le rang"), count.toDouble(), 1.0..max.toDouble(), "perles", 0,
+            info?.let { tr("au plus {0} perles de ce motif sur {1} cm · perles sur {2} cm", it.max, fmt(len / 10, 0), fmt(it.cover / 10, 1)) + (if (count > it.max) tr(" — trop : {0} posées", it.beads) else "") + (if (count % 2 == 1) tr(" · une perle au milieu") else "") },
             step = 1.0) { set("count", it.toInt()) }
         else {
-            ValueSlider("Partie perlée devant", row.optDouble("front", 0.6) * 100, 10.0..100.0, "%", 0, "le reste du tour est en chaîne jusqu’au fermoir", step = 5.0) { set("front", it / 100) }
-            info?.let { Text("${it.beads} perles posées sur ${fmt(it.cover / 10, 1)} cm (au plus ${it.max} sur ce rang)", color = C.text2, fontSize = 11.5.sp) }
+            ValueSlider(tr("Partie perlée devant"), row.optDouble("front", 0.6) * 100, 10.0..100.0, "%", 0, tr("le reste du tour est en chaîne jusqu’au fermoir"), step = 5.0) { set("front", it / 100) }
+            info?.let { Text(tr("{0} perles posées sur {1} cm (au plus {2} sur ce rang)", it.beads, fmt(it.cover / 10, 1), it.max), color = C.text2, fontSize = 11.5.sp) }
         }
     }
-    Label("Chaîne"); Chips(cat.neck.chains.map { it.id to it.label }, row.optString("chain", "forcat")) { set("chain", it) }
+    Label(tr("Chaîne")); Chips(cat.neck.chains.map { it.id to it.label }, row.optString("chain", "forcat")) { set("chain", it) }
     if (type != "chaine") {
-        Toggle("Perles intercalaires", row.optBoolean("spacer"), "Petite perle de métal de chaque côté de chaque perle de pierre") { set("spacer", it) }
-        Label("Motif de perles (répété)")
+        Toggle(tr("Perles intercalaires"), row.optBoolean("spacer"), tr("Petite perle de métal de chaque côté de chaque perle de pierre")) { set("spacer", it) }
+        Label(tr("Motif de perles (répété)"))
         val pat = row.optJSONArray("pattern")?.objects() ?: emptyList()
         pat.forEachIndexed { j, b ->
             val q = "$p.pattern.$j"
             Column(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(14.dp)).border(1.dp, C.line, RoundedCornerShape(14.dp)).padding(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) { BeadRow("Perle ${j + 1}", cat, b.optString("gem", "perle")) { onPicker("neck:bead:$q.gem") } }
-                    if (pat.size > 1) Icon(Icons.Filled.Delete, "Retirer", tint = C.text2, modifier = Modifier.padding(start = 6.dp).size(22.dp).clickable { m.edit(r.neckSet("$p.pattern", JSONArray(pat.filterIndexed { i, _ -> i != j }))) })
+                    Box(Modifier.weight(1f)) { BeadRow(tr("Perle {0}", j + 1), cat, b.optString("gem", "perle")) { onPicker("neck:bead:$q.gem") } }
+                    if (pat.size > 1) Icon(Icons.Filled.Delete, tr("Retirer"), tint = C.text2, modifier = Modifier.padding(start = 6.dp).size(22.dp).clickable { m.edit(r.neckSet("$p.pattern", JSONArray(pat.filterIndexed { i, _ -> i != j }))) })
                 }
                 Chips(cat.neck.shapes.map { it.id to it.label.substringBefore(" (") }, b.optString("shape", "ronde")) { m.edit(r.neckSet("$q.shape", it)) }
-                ValueSlider("Ø", b.optDouble("d", 6.0), 2.0..20.0, "mm", 1, step = 0.5) { m.edit(r.neckSet("$q.d", it)) }
+                ValueSlider(tr("Ø"), b.optDouble("d", 6.0), 2.0..20.0, "mm", 1, step = 0.5) { m.edit(r.neckSet("$q.d", it)) }
             }
         }
-        if (pat.size < 6) Row(Modifier.padding(top = 4.dp)) { Chip("+ Perle dans le motif", false) {
+        if (pat.size < 6) Row(Modifier.padding(top = 4.dp)) { Chip(tr("+ Perle dans le motif"), false) {
             val last = pat.lastOrNull() ?: JSONObject().put("gem", "perle").put("d", 6.0).put("shape", "ronde")
             m.edit(r.neckSet("$p.pattern", JSONArray(pat + JSONObject(last.toString())))); onPicker("neck:bead:$p.pattern.${pat.size}.gem")
         } }
     }
-    if (rows.size > 1) Row(Modifier.padding(top = 10.dp)) { Chip("Supprimer le rang ${k + 1}", false) {
+    if (rows.size > 1) Row(Modifier.padding(top = 10.dp)) { Chip(tr("Supprimer le rang {0}", k + 1), false) {
         var n = r.neckSet("rows", JSONArray(rows.filterIndexed { i, _ -> i != k }))
         // festons et pièce centrale accrochés à un rang qui disparaît : repris sur le 1er rang
         listOf("swags.row", "focal.row").forEach { key -> if ((n.neckNum(key, 0.0)).toInt() >= rows.size - 1) n = n.neckSet(key, 0) }
@@ -180,40 +181,40 @@ private fun RowsPanel(m: EditorModel, cat: Catalog, state: EngineState, onPicker
 private fun SwagsPanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Unit) {
     val r = m.ring; val n = r.neckNum("swags.count", 0.0).toInt(); val rows = (r.neckAt("rows") as? JSONArray)?.length() ?: 1
     fun set(key: String, v: Any?) = m.edit(r.neckSet("swags.$key", v))
-    Label("Festons")
-    Text("Chaînes drapées entre deux points du rang, sur un à trois étages.", color = C.text2, fontSize = 12.sp)
-    ValueSlider("Nombre de festons", n.toDouble(), 0.0..9.0, if (n == 0) "(aucun)" else "", 0, step = 1.0) { set("count", it.toInt()) }
+    Label(tr("Festons"))
+    Text(tr("Chaînes drapées entre deux points du rang, sur un à trois étages."), color = C.text2, fontSize = 12.sp)
+    ValueSlider(tr("Nombre de festons"), n.toDouble(), 0.0..9.0, if (n == 0) tr("(aucun)") else "", 0, step = 1.0) { set("count", it.toInt()) }
     if (n == 0) return
-    ValueSlider("Étages", r.neckNum("swags.levels", 2.0), 1.0..3.0, "", 0, step = 1.0) { set("levels", it.toInt()) }
-    ValueSlider("Tombée", r.neckNum("swags.drop", 14.0), 4.0..40.0, "mm", 0, step = 1.0) { set("drop", it) }
-    ValueSlider("Largeur couverte", r.neckNum("swags.span", 0.42) * 100, 10.0..90.0, "% du tour", 0, step = 5.0) { set("span", it / 100) }
-    if (rows > 1) { Label("Accrochés au"); Chips((0 until rows).map { "$it" to "Rang ${it + 1}" }, "${r.neckNum("swags.row", 0.0).toInt()}") { set("row", it.toInt()) } }
+    ValueSlider(tr("Étages"), r.neckNum("swags.levels", 2.0), 1.0..3.0, "", 0, step = 1.0) { set("levels", it.toInt()) }
+    ValueSlider(tr("Tombée"), r.neckNum("swags.drop", 14.0), 4.0..40.0, "mm", 0, step = 1.0) { set("drop", it) }
+    ValueSlider(tr("Largeur couverte"), r.neckNum("swags.span", 0.42) * 100, 10.0..90.0, "% du tour", 0, step = 5.0) { set("span", it / 100) }
+    if (rows > 1) { Label(tr("Accrochés au")); Chips((0 until rows).map { "$it" to tr("Rang {0}", it + 1) }, "${r.neckNum("swags.row", 0.0).toInt()}") { set("row", it.toInt()) } }
     val style = r.neckStr("swags.style", "chaine")
-    Label("Style"); Chips(listOf("chaine" to "Chaîne", "mixte" to "Chaîne et perles", "perles" to "Tout en perles"), style) { set("style", it) }
-    if (style != "perles") { Label("Chaîne des festons"); Chips(cat.neck.chains.map { it.id to it.label }, r.neckStr("swags.chain", "fine")) { set("chain", it) } }
+    Label(tr("Style")); Chips(listOf("chaine" to tr("Chaîne"), "mixte" to tr("Chaîne et perles"), "perles" to tr("Tout en perles")), style) { set("style", it) }
+    if (style != "perles") { Label(tr("Chaîne des festons")); Chips(cat.neck.chains.map { it.id to it.label }, r.neckStr("swags.chain", "fine")) { set("chain", it) } }
     if (style != "chaine" || r.neckNum("swags.beads", 1.0) > 0) {
-        if (style != "perles") ValueSlider("Perles par feston", r.neckNum("swags.beads", 1.0), 0.0..5.0, "", 0, step = 1.0) { set("beads", it.toInt()) }
-        BeadRow("Perles des festons", cat, r.neckStr("swags.gem", "perle")) { onPicker("neck:bead:swags.gem") }
-        ValueSlider("Ø des perles", r.neckNum("swags.d", 4.0), 2.0..12.0, "mm", 1, step = 0.5) { set("d", it) }
-    } else Row { Chip("+ Perles sur les festons", false) { set("beads", 1) } }
+        if (style != "perles") ValueSlider(tr("Perles par feston"), r.neckNum("swags.beads", 1.0), 0.0..5.0, "", 0, step = 1.0) { set("beads", it.toInt()) }
+        BeadRow(tr("Perles des festons"), cat, r.neckStr("swags.gem", "perle")) { onPicker("neck:bead:swags.gem") }
+        ValueSlider(tr("Ø des perles"), r.neckNum("swags.d", 4.0), 2.0..12.0, "mm", 1, step = 0.5) { set("d", it) }
+    } else Row { Chip(tr("+ Perles sur les festons"), false) { set("beads", 1) } }
 }
 
 @Composable
 private fun DanglesPanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Unit) {
     val r = m.ring; val n = r.neckNum("dangles.count", 0.0).toInt()
     fun set(key: String, v: Any?) = m.edit(r.neckSet("dangles.$key", v))
-    Label("Pampilles")
-    Text("Chaînettes terminées par une perle sur clou à tête.", color = C.text2, fontSize = 12.sp)
-    ValueSlider("Nombre de pampilles", n.toDouble(), 0.0..15.0, if (n == 0) "(aucune)" else "", 0, step = 1.0) { set("count", it.toInt()) }
+    Label(tr("Pampilles"))
+    Text(tr("Chaînettes terminées par une perle sur clou à tête."), color = C.text2, fontSize = 12.sp)
+    ValueSlider(tr("Nombre de pampilles"), n.toDouble(), 0.0..15.0, if (n == 0) tr("(aucune)") else "", 0, step = 1.0) { set("count", it.toInt()) }
     if (n == 0) return
     val hasFocal = r.neckStr("focal.type", "cabochon") != "aucun"
-    Label("Accrochées"); Chips(listOf("centre" to "Au centre du rang", "rang" to "Le long du rang", "festons" to "Sous les festons") + (if (hasFocal) listOf("focal" to "Sous la pièce centrale") else emptyList()), r.neckStr("dangles.at", "centre")) { set("at", it) }
-    ValueSlider("Longueur", r.neckNum("dangles.len", 30.0), 4.0..80.0, "mm", 0, step = 1.0) { set("len", it) }
-    Toggle("Longueurs en dégradé", r.neckAt("dangles.graded") as? Boolean ?: true, "Plus longues au milieu, plus courtes vers les côtés") { set("graded", it) }
-    Label("Chaînette"); Chips(cat.neck.chains.map { it.id to it.label }, r.neckStr("dangles.chain", "fine")) { set("chain", it) }
-    BeadRow("Perle au bout", cat, r.neckStr("dangles.gem", "perle")) { onPicker("neck:bead:dangles.gem") }
+    Label(tr("Accrochées")); Chips(listOf("centre" to tr("Au centre du rang"), "rang" to tr("Le long du rang"), "festons" to tr("Sous les festons")) + (if (hasFocal) listOf("focal" to tr("Sous la pièce centrale")) else emptyList()), r.neckStr("dangles.at", "centre")) { set("at", it) }
+    ValueSlider(tr("Longueur"), r.neckNum("dangles.len", 30.0), 4.0..80.0, "mm", 0, step = 1.0) { set("len", it) }
+    Toggle(tr("Longueurs en dégradé"), r.neckAt("dangles.graded") as? Boolean ?: true, tr("Plus longues au milieu, plus courtes vers les côtés")) { set("graded", it) }
+    Label(tr("Chaînette")); Chips(cat.neck.chains.map { it.id to it.label }, r.neckStr("dangles.chain", "fine")) { set("chain", it) }
+    BeadRow(tr("Perle au bout"), cat, r.neckStr("dangles.gem", "perle")) { onPicker("neck:bead:dangles.gem") }
     Chips(cat.neck.shapes.map { it.id to it.label.substringBefore(" (") }, r.neckStr("dangles.shape", "goutte")) { set("shape", it) }
-    ValueSlider("Ø de la perle", r.neckNum("dangles.d", 5.0), 2.0..14.0, "mm", 1, step = 0.5) { set("d", it) }
+    ValueSlider(tr("Ø de la perle"), r.neckNum("dangles.d", 5.0), 2.0..14.0, "mm", 1, step = 0.5) { set("d", it) }
 }
 
 // ---------------- Étape 3 : pièce centrale, breloques, finitions ----------------
@@ -222,68 +223,68 @@ private fun DanglesPanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Uni
 private fun FocalPanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Unit) {
     val r = m.ring; val ctx = LocalContext.current; val type = r.neckStr("focal.type", "cabochon")
     fun set(key: String, v: Any?) = m.edit(r.neckSet("focal.$key", v))
-    Label("Pièce centrale")
-    Chips(listOf("aucun" to "Sans", "cabochon" to "Pierre sertie", "breloque" to "Breloque"), type) { set("type", it) }
+    Label(tr("Pièce centrale"))
+    Chips(listOf("aucun" to tr("Sans"), "cabochon" to tr("Pierre sertie"), "breloque" to tr("Breloque")), type) { set("type", it) }
     when (type) {
         "cabochon" -> {
             val g = cat.gem(r.neckStr("focal.gem", "labradorite")); val c = cat.cut(r.neckStr("focal.cut", "cabochon-poire"))
-            PickRow("Pierre", g.name, Thumbs.get(ctx, "gems", g.id)) { onPicker("neck:gem:focal.gem") }
-            PickRow("Taille", c.label, Thumbs.get(ctx, "cuts", c.id)) { onPicker("neck:cut:focal.cut") }
-            ValueSlider("Largeur de la pierre", r.neckNum("focal.w", 9.0), 5.0..30.0, "mm", 1, "longueur ${fmt(r.neckNum("focal.w", 9.0) * c.ratio, 1)} mm", step = 0.5) { set("w", it) }
-            if (c.id == "briolette") Text("Briolette : coiffée d’une calotte à pétales sous la bélière, elle pend toujours en goutte, pointe en haut.", color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 2.dp))
-            else { Label("Cadre"); Chips(cat.neck.frames.map { it.id to it.label }, r.neckStr("focal.frame", "dentelle")) { set("frame", it) } }
-            if (c.id != "briolette") { Label("Sens"); Chips(TURNS, "${(((r.neckNum("focal.turn", if (r.neckAt("focal.flip") == true) 180.0 else 0.0)).toInt() % 360) + 360) % 360}") { m.edit(r.neckSet("focal.turn", it.toInt()).neckSet("focal.flip", null)) } }
-            Text("Le serti (muret, fond, cadre, bélière) sort en un seul morceau à couler : c’est la pièce exportée en STL.", color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 2.dp))
+            PickRow(tr("Pierre"), g.name, Thumbs.get(ctx, "gems", g.id)) { onPicker("neck:gem:focal.gem") }
+            PickRow(tr("Taille"), c.label, Thumbs.get(ctx, "cuts", c.id)) { onPicker("neck:cut:focal.cut") }
+            ValueSlider(tr("Largeur de la pierre"), r.neckNum("focal.w", 9.0), 5.0..30.0, "mm", 1, tr("longueur {0} mm", fmt(r.neckNum("focal.w", 9.0) * c.ratio, 1)), step = 0.5) { set("w", it) }
+            if (c.id == "briolette") Text(tr("Briolette : coiffée d’une calotte à pétales sous la bélière, elle pend toujours en goutte, pointe en haut."), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 2.dp))
+            else { Label(tr("Cadre")); Chips(cat.neck.frames.map { it.id to it.label }, r.neckStr("focal.frame", "dentelle")) { set("frame", it) } }
+            if (c.id != "briolette") { Label(tr("Sens")); Chips(TURNS, "${(((r.neckNum("focal.turn", if (r.neckAt("focal.flip") == true) 180.0 else 0.0)).toInt() % 360) + 360) % 360}") { m.edit(r.neckSet("focal.turn", it.toInt()).neckSet("focal.flip", null)) } }
+            Text(tr("Le serti (muret, fond, cadre, bélière) sort en un seul morceau à couler : c’est la pièce exportée en STL."), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 2.dp))
         }
         "breloque" -> {
             val mo = cat.motif(r.neckStr("focal.motif", "libellule"))
-            PickRow("Motif", mo.label, Thumbs.get(ctx, "motifs", mo.id)) { onPicker("neck:motif:focal.motif") }
-            ValueSlider("Taille", r.neckNum("focal.size", 22.0), 8.0..45.0, "mm", 0, step = 1.0) { set("size", it) }
-            Label("Sens"); Chips(TURNS, "${((r.neckNum("focal.turn", 0.0).toInt() % 360) + 360) % 360}") { set("turn", it.toInt()) }
+            PickRow(tr("Motif"), mo.label, Thumbs.get(ctx, "motifs", mo.id)) { onPicker("neck:motif:focal.motif") }
+            ValueSlider(tr("Taille"), r.neckNum("focal.size", 22.0), 8.0..45.0, "mm", 0, step = 1.0) { set("size", it) }
+            Label(tr("Sens")); Chips(TURNS, "${((r.neckNum("focal.turn", 0.0).toInt() % 360) + 360) % 360}") { set("turn", it.toInt()) }
         }
     }
     val rows = (r.neckAt("rows") as? JSONArray)?.length() ?: 1
-    if (type != "aucun" && rows > 1) { Label("Accrochée au"); Chips((0 until rows).map { "$it" to "Rang ${it + 1}" }, "${r.neckNum("focal.row", 0.0).toInt()}") { set("row", it.toInt()) } }
+    if (type != "aucun" && rows > 1) { Label(tr("Accrochée au")); Chips((0 until rows).map { "$it" to tr("Rang {0}", it + 1) }, "${r.neckNum("focal.row", 0.0).toInt()}") { set("row", it.toInt()) } }
 }
 
 @Composable
 private fun DecoPanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Unit) {
     val r = m.ring; val ctx = LocalContext.current; val type = r.neckStr("deco.type", "aucun")
     fun set(key: String, v: Any?) = m.edit(r.neckSet("deco.$key", v))
-    Label("Petites breloques")
-    Chips(listOf("non" to "Sans", "oui" to "Avec"), if (type == "aucun") "non" else "oui") { if (it == "non") set("type", "aucun") else onPicker("neck:motif:deco.type") }
+    Label(tr("Petites breloques"))
+    Chips(listOf("non" to tr("Sans"), "oui" to tr("Avec")), if (type == "aucun") "non" else "oui") { if (it == "non") set("type", "aucun") else onPicker("neck:motif:deco.type") }
     if (type == "aucun") return
     val mo = cat.motif(type)
-    PickRow("Motif", mo.label, Thumbs.get(ctx, "motifs", mo.id)) { onPicker("neck:motif:deco.type") }
-    ValueSlider("Taille", r.neckNum("deco.size", 7.0), 4.0..16.0, "mm", 0, step = 1.0) { set("size", it) }
-    Label("Posées"); Chips(listOf("festons" to "Entre les festons", "rang" to "Le long du rang"), r.neckStr("deco.at", "festons")) { set("at", it) }
-    if (r.neckStr("deco.at", "festons") == "festons" && r.neckNum("swags.count", 0.0) < 2) Text("Ajoutez au moins deux festons (étape 2) : les breloques se posent à leurs points d’accroche.", color = C.gold2, fontSize = 11.5.sp)
+    PickRow(tr("Motif"), mo.label, Thumbs.get(ctx, "motifs", mo.id)) { onPicker("neck:motif:deco.type") }
+    ValueSlider(tr("Taille"), r.neckNum("deco.size", 7.0), 4.0..16.0, "mm", 0, step = 1.0) { set("size", it) }
+    Label(tr("Posées")); Chips(listOf("festons" to tr("Entre les festons"), "rang" to tr("Le long du rang")), r.neckStr("deco.at", "festons")) { set("at", it) }
+    if (r.neckStr("deco.at", "festons") == "festons" && r.neckNum("swags.count", 0.0) < 2) Text(tr("Ajoutez au moins deux festons (étape 2) : les breloques se posent à leurs points d’accroche."), color = C.gold2, fontSize = 11.5.sp)
 }
 
 @Composable
 private fun FinishPanel(m: EditorModel, cat: Catalog) {
     val r = m.ring
-    Label("Fermoir")
-    ValueSlider("Chaînette de rallonge", r.neckNum("clasp.ext", 50.0), 0.0..120.0, "mm", 0, "terminée par une petite goutte de la 1re perle du motif", step = 5.0) { m.edit(r.neckSet("clasp.ext", it)) }
-    Label("Métal des apprêts")
+    Label(tr("Fermoir"))
+    ValueSlider(tr("Chaînette de rallonge"), r.neckNum("clasp.ext", 50.0), 0.0..120.0, "mm", 0, tr("terminée par une petite goutte de la 1re perle du motif"), step = 5.0) { m.edit(r.neckSet("clasp.ext", it)) }
+    Label(tr("Métal des apprêts"))
     Chips(cat.neck.metals.map { it.id to it.label }, r.str("metal", "acier-dore")) { m.edit(r.with("metal", it)) }
-    Toggle("Buste de présentation", r.neckAt("bust") as? Boolean ?: true, "Le collier reste posé à l’identique ; le buste n’est ni pesé ni exporté") { m.edit(r.neckSet("bust", it)) }
+    Toggle(tr("Buste de présentation"), r.neckAt("bust") as? Boolean ?: true, tr("Le collier reste posé à l’identique ; le buste n’est ni pesé ni exporté")) { m.edit(r.neckSet("bust", it)) }
 }
 
 // ---------------- Éléments posés un à un (collier libre, ou en plus à l'étape 3) ----------------
 
 /** Types d'éléments (même liste que ITEM_TYPES dans engine/src/necklace.js). */
-private val ITEM_TYPES = listOf("chaine" to "Chaîne droite", "pont" to "Pont de chaîne", "perle" to "Perle sur clou", "perle-rang" to "Perle enfilée sur la chaîne",
-    "grappe" to "Grappe de perles", "gland" to "Gland", "breloque" to "Breloque", "cabochon" to "Pendentif serti", "station" to "Pierre sertie sur la chaîne",
-    "medaille" to "Médaille", "initiale" to "Initiale", "barrette" to "Barrette", "cadenas" to "Cadenas")
+private val ITEM_TYPES = listOf("chaine" to tr("Chaîne droite"), "pont" to tr("Pont de chaîne"), "perle" to tr("Perle sur clou"), "perle-rang" to tr("Perle enfilée sur la chaîne"),
+    "grappe" to tr("Grappe de perles"), "gland" to tr("Gland"), "breloque" to tr("Breloque"), "cabochon" to tr("Pendentif serti"), "station" to tr("Pierre sertie sur la chaîne"),
+    "medaille" to tr("Médaille"), "initiale" to tr("Initiale"), "barrette" to tr("Barrette"), "cadenas" to tr("Cadenas"))
 /** Ce qui peut se poser sur un pont (tout sauf un autre pont). */
 private val ON_PONT = ITEM_TYPES.filter { it.first != "pont" }
 private fun itemLabel(type: String) = ITEM_TYPES.firstOrNull { it.first == type }?.second ?: type
 /** Perles qu'une chaîne droite de len mm peut porter (Ø d) : une tous les d + 1,5 mm, bouts libres — même règle que beadsMax du moteur. */
 private fun beadsMax(len: Double, d: Double) = kotlin.math.floor((len - 4) / (d.coerceAtLeast(2.0) + 1.5)).toInt().coerceAtLeast(0)
 /** Sens d'un pendentif (quart de tour) : une goutte ou un cœur pointe en bas, en haut, ou de côté. */
-private val TURNS = listOf("0" to "Normal", "180" to "Retourné", "90" to "Quart à droite", "270" to "Quart à gauche")
-private val INITIAL_FONTS = listOf("didot" to "Didot", "classique" to "Classique", "baton" to "Bâton", "anglaise" to "Anglaise", "art-deco" to "Art déco", "gothique" to "Gothique")
+internal val TURNS = listOf("0" to tr("Normal"), "180" to tr("Retourné"), "90" to tr("Quart à droite"), "270" to tr("Quart à gauche"))
+internal val INITIAL_FONTS = listOf("didot" to tr("Didot"), "classique" to tr("Classique"), "baton" to tr("Bâton"), "anglaise" to tr("Anglaise"), "art-deco" to tr("Art déco"), "gothique" to tr("Gothique"))
 
 /** Nouvel élément de type id, avec ses réglages de départ ; on = pont qui le porte (numéro 1-based), sinon posé sur le rang. */
 private fun newItem(id: String, row: Int, s: Double, on: Int = 0): JSONObject {
@@ -332,8 +333,8 @@ private fun removeItem(items: List<JSONObject>, k: Int): JSONArray {
 /** Description d'une extrémité de pont. */
 private fun endLabel(e: JSONObject?, rows: Int): String = when {
     e == null -> "—"
-    e.has("item") -> "bout de la chaîne ${e.optInt("item")}"
-    else -> (if (rows > 1) "rang ${e.optInt("row") + 1}, " else "") + "${fmt(e.optDouble("s", 0.0), 0)} mm du milieu"
+    e.has("item") -> tr("bout de la chaîne {0}", e.optInt("item"))
+    else -> (if (rows > 1) tr("rang {0}, ", e.optInt("row") + 1) else "") + tr("{0} mm du milieu", fmt(e.optDouble("s", 0.0), 0))
 }
 
 /** Bandeau du choix des deux points d'un pont : affiché par-dessus les réglages tant qu'on touche les points. */
@@ -341,10 +342,10 @@ private fun endLabel(e: JSONObject?, rows: Int): String = when {
 internal fun PontPickBanner(m: EditorModel) {
     if (m.pontPick == 0) return
     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).clip(RoundedCornerShape(14.dp)).background(C.gold.copy(alpha = 0.14f)).border(1.dp, C.gold, RoundedCornerShape(14.dp)).padding(12.dp)) {
-        Text(if (m.pontPick == 1) "Pont de chaîne · 1er point" else "Pont de chaîne · 2e point", color = C.gold, fontSize = 15.sp)
-        Text(if (m.pontPick == 1) "Touchez sur le buste le point de départ : un endroit d’un rang, ou le bout d’une chaîne droite."
-             else "Touchez maintenant le point d’arrivée. La chaîne se tend entre les deux ; vous réglerez ensuite sa courbure.", color = C.text2, fontSize = 12.5.sp)
-        Row(Modifier.padding(top = 8.dp)) { Chip("Annuler", false) { m.cancelPont() } }
+        Text(if (m.pontPick == 1) tr("Pont de chaîne · 1er point") else tr("Pont de chaîne · 2e point"), color = C.gold, fontSize = 15.sp)
+        Text(if (m.pontPick == 1) tr("Touchez sur le buste le point de départ : un endroit d’un rang, ou le bout d’une chaîne droite.")
+             else tr("Touchez maintenant le point d’arrivée. La chaîne se tend entre les deux ; vous réglerez ensuite sa courbure."), color = C.text2, fontSize = 12.5.sp)
+        Row(Modifier.padding(top = 8.dp)) { Chip(tr("Annuler"), false) { m.cancelPont() } }
     }
 }
 
@@ -353,9 +354,9 @@ private fun ItemsPanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Unit)
     val r = m.ring; val items = (r.neckAt("items") as? JSONArray)?.objects() ?: emptyList()
     val free = r.at("necklace.mode") == "libre"
     PontPickBanner(m)
-    Label(if (free) "Éléments" else "Éléments en plus")
-    Text("Chaque élément s’accroche à un rang ou à un pont : touchez-le sur le buste ou dans la liste, puis réglez-le ici ou déplacez-le aux flèches (outil Déplacer). Un pont se tend entre deux points que vous touchez.", color = C.text2, fontSize = 12.sp)
-    Label("Ajouter")
+    Label(if (free) tr("Éléments") else tr("Éléments en plus"))
+    Text(tr("Chaque élément s’accroche à un rang ou à un pont : touchez-le sur le buste ou dans la liste, puis réglez-le ici ou déplacez-le aux flèches (outil Déplacer). Un pont se tend entre deux points que vous touchez."), color = C.text2, fontSize = 12.sp)
+    Label(tr("Ajouter"))
     androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
         ITEM_TYPES.forEach { (id, label) -> Chip("+ $label", id == "pont" && m.pontPick > 0) {
             if (id == "pont") { m.startPont(); return@Chip }
@@ -366,9 +367,9 @@ private fun ItemsPanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Unit)
         } }
     }
     if (items.isEmpty()) return
-    Label("Posés")
+    Label(tr("Posés"))
     androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        items.forEachIndexed { i, o -> Chip("${i + 1} · ${itemLabel(o.optString("type"))}" + (if (o.optInt("on", 0) > 0) " (pont ${o.optInt("on")})" else ""), i == m.neckItem) { m.selectNeckItem(if (i == m.neckItem) -1 else i) } }
+        items.forEachIndexed { i, o -> Chip("${i + 1} · ${itemLabel(o.optString("type"))}" + (if (o.optInt("on", 0) > 0) tr(" (pont {0})", o.optInt("on")) else ""), i == m.neckItem) { m.selectNeckItem(if (i == m.neckItem) -1 else i) } }
     }
     val k = m.neckItem; val it0 = items.getOrNull(k) ?: return
     ItemEditor(m, cat, k, it0, items, onPicker)
@@ -383,94 +384,94 @@ private fun ItemEditor(m: EditorModel, cat: Catalog, k: Int, o: JSONObject, item
     val on = o.optInt("on", 0)
     val half = ((rows.getOrNull(o.optInt("row", 0))?.optDouble("length", 420.0) ?: 420.0) / 2 - 20).coerceAtLeast(40.0)
     Column(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(14.dp)).border(1.dp, C.gold.copy(alpha = 0.5f), RoundedCornerShape(14.dp)).padding(10.dp)) {
-        Text("Élément ${k + 1} · ${itemLabel(type)}", color = C.text, fontSize = 15.sp)
+        Text(tr("Élément {0} · {1}", k + 1, itemLabel(type)), color = C.text, fontSize = 15.sp)
         if (type == "pont") { PontEditor(m, cat, k, o, items, rows.size, onPicker); return@Column }
         // accroche : un rang, ou un pont déjà posé
         if (rows.size > 1 || ponts.isNotEmpty()) {
-            Label("Accroché à")
-            Chips(rows.indices.map { "r$it" to "Rang ${it + 1}" } + ponts.map { "p$it" to "Pont $it" }, if (on > 0) "p$on" else "r${o.optInt("row", 0)}") { v ->
+            Label(tr("Accroché à"))
+            Chips(rows.indices.map { "r$it" to tr("Rang {0}", it + 1) } + ponts.map { "p$it" to tr("Pont {0}", it) }, if (on > 0) "p$on" else "r${o.optInt("row", 0)}") { v ->
                 val c = JSONObject(o.toString())
                 if (v.startsWith("p")) c.put("on", v.drop(1).toInt()).put("t", c.optDouble("t", 0.5)) else { c.remove("on"); c.put("row", v.drop(1).toInt()) }
                 m.edit(r.neckSet(p, c))
             }
         }
-        if (on > 0) ValueSlider("Position sur le pont", o.optDouble("t", 0.5) * 100, 3.0..97.0, "%", 0, "0 = 1er point, 100 = 2e point", step = 1.0) { set("t", it / 100) }
-        else ValueSlider("Position le long du rang", o.optDouble("s", 0.0), -half..half, "mm", 0, "0 = milieu devant, positif vers la droite", step = 1.0) { set("s", it) }
+        if (on > 0) ValueSlider(tr("Position sur le pont"), o.optDouble("t", 0.5) * 100, 3.0..97.0, "%", 0, tr("0 = 1er point, 100 = 2e point"), step = 1.0) { set("t", it / 100) }
+        else ValueSlider(tr("Position le long du rang"), o.optDouble("s", 0.0), -half..half, "mm", 0, tr("0 = milieu devant, positif vers la droite"), step = 1.0) { set("s", it) }
         val len = o.optDouble("len", if (type == "chaine") 40.0 else 0.0)
         if (type != "perle-rang" && type != "station") {
-            ValueSlider(if (type == "chaine") "Longueur de la chaîne" else "Chaîne d’accroche", len, (if (type == "chaine") 5.0 else 0.0)..300.0, "mm", 0,
-                if (type == "chaine") "elle pend d’aplomb" else "0 = accroché directement à la chaîne", step = 1.0) { set("len", it) }
-            if (len > 0.5 || type == "chaine") { Label("Chaîne"); Chips(cat.neck.chains.map { it.id to it.label }, o.optString("chain", "fine")) { set("chain", it) } }
+            ValueSlider(if (type == "chaine") tr("Longueur de la chaîne") else tr("Chaîne d’accroche"), len, (if (type == "chaine") 5.0 else 0.0)..300.0, "mm", 0,
+                if (type == "chaine") tr("elle pend d’aplomb") else tr("0 = accroché directement à la chaîne"), step = 1.0) { set("len", it) }
+            if (len > 0.5 || type == "chaine") { Label(tr("Chaîne")); Chips(cat.neck.chains.map { it.id to it.label }, o.optString("chain", "fine")) { set("chain", it) } }
         }
-        Toggle("Doubler en miroir", o.optBoolean("mirror"), if (on > 0) "Le même élément sur le pont jumeau, ou à l’autre bout de ce pont" else "Le même élément de l’autre côté (position opposée)") { set("mirror", it) }
+        Toggle(tr("Doubler en miroir"), o.optBoolean("mirror"), if (on > 0) tr("Le même élément sur le pont jumeau, ou à l’autre bout de ce pont") else tr("Le même élément de l’autre côté (position opposée)")) { set("mirror", it) }
         val d = o.optDouble("d", 6.0)
         when (type) {
             "chaine" -> {
                 val nMax = beadsMax(len, d); val nb = o.optInt("beads", 0)
-                ValueSlider("Perles enfilées sur la chaîne", nb.coerceAtMost(nMax).toDouble(), 0.0..nMax.coerceAtLeast(1).toDouble(), "perles", 0,
-                    "au plus $nMax perles de Ø ${fmt(d, 1)} mm sur ${fmt(len, 0)} mm de chaîne", step = 1.0) { set("beads", it.toInt()) }
-                Label("Au bout"); Chips(listOf("aucun" to "Rien", "perle" to "Une perle", "breloque" to "Une breloque"), o.optString("end", "perle")) { set("end", it) }
+                ValueSlider(tr("Perles enfilées sur la chaîne"), nb.coerceAtMost(nMax).toDouble(), 0.0..nMax.coerceAtLeast(1).toDouble(), "perles", 0,
+                    tr("au plus {0} perles de Ø {1} mm sur {2} mm de chaîne", nMax, fmt(d, 1), fmt(len, 0)), step = 1.0) { set("beads", it.toInt()) }
+                Label(tr("Au bout")); Chips(listOf("aucun" to tr("Rien"), "perle" to tr("Une perle"), "breloque" to tr("Une breloque")), o.optString("end", "perle")) { set("end", it) }
                 if (nb > 0 || o.optString("end", "perle") == "perle") BeadControls(m, cat, p, o, onPicker)
                 if (o.optString("end") == "breloque") { MotifControls(m, cat, p, o, onPicker); TurnChips(o) { set("turn", it) } }
-                Text("Le bout de cette chaîne peut servir de point de départ à un pont.", color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 4.dp))
+                Text(tr("Le bout de cette chaîne peut servir de point de départ à un pont."), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 4.dp))
             }
             "perle", "perle-rang", "grappe" -> {
                 BeadControls(m, cat, p, o, onPicker)
-                if (type == "grappe") ValueSlider("Perles dans la grappe", o.optDouble("n", 5.0), 2.0..12.0, "", 0, step = 1.0) { set("n", it.toInt()) }
+                if (type == "grappe") ValueSlider(tr("Perles dans la grappe"), o.optDouble("n", 5.0), 2.0..12.0, "", 0, step = 1.0) { set("n", it.toInt()) }
             }
             "gland" -> {
-                ValueSlider("Chaînettes", o.optDouble("n", 7.0), 3.0..15.0, "", 0, step = 1.0) { set("n", it.toInt()) }
-                ValueSlider("Longueur des chaînettes", o.optDouble("tl", 25.0), 8.0..120.0, "mm", 0, step = 1.0) { set("tl", it) }
+                ValueSlider(tr("Chaînettes"), o.optDouble("n", 7.0), 3.0..15.0, "", 0, step = 1.0) { set("n", it.toInt()) }
+                ValueSlider(tr("Longueur des chaînettes"), o.optDouble("tl", 25.0), 8.0..120.0, "mm", 0, step = 1.0) { set("tl", it) }
             }
             "breloque" -> { MotifControls(m, cat, p, o, onPicker); TurnChips(o) { set("turn", it) } }
             "cabochon" -> {
                 val g = cat.gem(o.optString("gem", "labradorite")); val c = cat.cut(o.optString("cut", "cabochon-ovale"))
-                PickRow("Pierre", g.name, Thumbs.get(ctx, "gems", g.id)) { onPicker("neck:gem:$p.gem") }
-                PickRow("Taille", c.label, Thumbs.get(ctx, "cuts", c.id)) { onPicker("neck:cut:$p.cut") }
-                ValueSlider("Largeur de la pierre", o.optDouble("w", 8.0), 5.0..25.0, "mm", 1, step = 0.5) { set("w", it) }
-                if (c.id == "briolette") Text("Briolette : calotte à pétales et bélière, toujours en goutte, pointe en haut.", color = C.text2, fontSize = 11.5.sp)
-                else { Label("Cadre"); Chips(cat.neck.frames.map { it.id to it.label }, o.optString("frame", "clos")) { set("frame", it) }; TurnChips(o) { set("turn", it) } }
-                Text("Pendentif : sa bélière prend directement la chaîne, sans anneau en plus.", color = C.text2, fontSize = 11.5.sp)
+                PickRow(tr("Pierre"), g.name, Thumbs.get(ctx, "gems", g.id)) { onPicker("neck:gem:$p.gem") }
+                PickRow(tr("Taille"), c.label, Thumbs.get(ctx, "cuts", c.id)) { onPicker("neck:cut:$p.cut") }
+                ValueSlider(tr("Largeur de la pierre"), o.optDouble("w", 8.0), 5.0..25.0, "mm", 1, step = 0.5) { set("w", it) }
+                if (c.id == "briolette") Text(tr("Briolette : calotte à pétales et bélière, toujours en goutte, pointe en haut."), color = C.text2, fontSize = 11.5.sp)
+                else { Label(tr("Cadre")); Chips(cat.neck.frames.map { it.id to it.label }, o.optString("frame", "clos")) { set("frame", it) }; TurnChips(o) { set("turn", it) } }
+                Text(tr("Pendentif : sa bélière prend directement la chaîne, sans anneau en plus."), color = C.text2, fontSize = 11.5.sp)
             }
             "station" -> {
                 val g = cat.gem(o.optString("stone", "diamant")); val c = cat.cut(o.optString("cut", "rond"))
-                PickRow("Pierre", g.name, Thumbs.get(ctx, "gems", g.id)) { onPicker("neck:gem:$p.stone") }
-                PickRow("Taille", c.label, Thumbs.get(ctx, "cuts", c.id)) { onPicker("neck:cut:$p.cut") }
-                ValueSlider("Largeur de la pierre", o.optDouble("w", 3.5), 2.0..10.0, "mm", 1, step = 0.5) { set("w", it) }
-                Text("Serti clos posé sur la chaîne, deux boucles de part et d’autre (chaîne « à stations »).", color = C.text2, fontSize = 11.5.sp)
+                PickRow(tr("Pierre"), g.name, Thumbs.get(ctx, "gems", g.id)) { onPicker("neck:gem:$p.stone") }
+                PickRow(tr("Taille"), c.label, Thumbs.get(ctx, "cuts", c.id)) { onPicker("neck:cut:$p.cut") }
+                ValueSlider(tr("Largeur de la pierre"), o.optDouble("w", 3.5), 2.0..10.0, "mm", 1, step = 0.5) { set("w", it) }
+                Text(tr("Serti clos posé sur la chaîne, deux boucles de part et d’autre (chaîne « à stations »)."), color = C.text2, fontSize = 11.5.sp)
             }
             "medaille" -> {
-                ValueSlider("Diamètre", o.optDouble("w", 14.0), 6.0..30.0, "mm", 1, step = 0.5) { set("w", it) }
-                Label("Style"); Chips(listOf("lisse" to "Lisse", "rebord" to "À rebord", "perle" to "Perlée", "pierre" to "Pierre au centre"), o.optString("style", "perle")) { set("style", it) }
-                if (o.optString("style") == "pierre") { val g = cat.gem(o.optString("stone", "diamant")); PickRow("Pierre", g.name, Thumbs.get(ctx, "gems", g.id)) { onPicker("neck:gem:$p.stone") } }
+                ValueSlider(tr("Diamètre"), o.optDouble("w", 14.0), 6.0..30.0, "mm", 1, step = 0.5) { set("w", it) }
+                Label(tr("Style")); Chips(listOf("lisse" to tr("Lisse"), "rebord" to tr("À rebord"), "perle" to tr("Perlée"), "pierre" to tr("Pierre au centre")), o.optString("style", "perle")) { set("style", it) }
+                if (o.optString("style") == "pierre") { val g = cat.gem(o.optString("stone", "diamant")); PickRow(tr("Pierre"), g.name, Thumbs.get(ctx, "gems", g.id)) { onPicker("neck:gem:$p.stone") } }
             }
             "initiale" -> {
-                Label("Lettre")
+                Label(tr("Lettre"))
                 Chips(('A'..'Z').map { "$it" to "$it" }, o.optString("letter", "A")) { set("letter", it) }
-                Label("Police"); Chips(INITIAL_FONTS, o.optString("font", "didot")) { set("font", it) }
-                ValueSlider("Hauteur", o.optDouble("size", 14.0), 6.0..30.0, "mm", 0, step = 1.0) { set("size", it) }
+                Label(tr("Police")); Chips(INITIAL_FONTS, o.optString("font", "didot")) { set("font", it) }
+                ValueSlider(tr("Hauteur"), o.optDouble("size", 14.0), 6.0..30.0, "mm", 0, step = 1.0) { set("size", it) }
             }
             "barrette" -> {
-                ValueSlider("Longueur", o.optDouble("size", 20.0), 8.0..45.0, "mm", 0, step = 1.0) { set("size", it) }
-                Label("Sens"); Chips(listOf("0" to "Verticale", "90" to "Horizontale"), "${o.optInt("turn", 0)}") { set("turn", it.toInt()) }
+                ValueSlider(tr("Longueur"), o.optDouble("size", 20.0), 8.0..45.0, "mm", 0, step = 1.0) { set("size", it) }
+                Label(tr("Sens")); Chips(listOf("0" to tr("Verticale"), "90" to tr("Horizontale")), "${o.optInt("turn", 0)}") { set("turn", it.toInt()) }
             }
-            "cadenas" -> ValueSlider("Largeur", o.optDouble("size", 10.0), 6.0..20.0, "mm", 0, step = 1.0) { set("size", it) }
+            "cadenas" -> ValueSlider(tr("Largeur"), o.optDouble("size", 10.0), 6.0..20.0, "mm", 0, step = 1.0) { set("size", it) }
         }
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Chip("Déplacer aux flèches", m.tool == "deplacer") { m.tool = "deplacer"; m.selectNeckItem(k) }
-            Chip("Dupliquer", false) {
+            Chip(tr("Déplacer aux flèches"), m.tool == "deplacer") { m.tool = "deplacer"; m.selectNeckItem(k) }
+            Chip(tr("Dupliquer"), false) {
                 val c = JSONObject(o.toString()).put("mirror", false)
                 if (on > 0) c.put("t", (o.optDouble("t", 0.5) + 0.15).coerceAtMost(0.95)) else c.put("s", (o.optDouble("s", 0.0) + 10).coerceAtMost(half))
                 m.edit(r.neckSet("items", JSONArray(items + c))); m.selectNeckItem(items.size)
             }
-            Chip("Supprimer", false) { m.edit(r.neckSet("items", removeItem(items, k))); m.selectNeckItem(-1) }
+            Chip(tr("Supprimer"), false) { m.edit(r.neckSet("items", removeItem(items, k))); m.selectNeckItem(-1) }
         }
     }
 }
 
 @Composable
-private fun TurnChips(o: JSONObject, onSet: (Int) -> Unit) {
-    Label("Sens"); Chips(TURNS, "${((o.optInt("turn", 0) % 360) + 360) % 360}") { onSet(it.toInt()) }
+internal fun TurnChips(o: JSONObject, onSet: (Int) -> Unit) {
+    Label(tr("Sens")); Chips(TURNS, "${((o.optInt("turn", 0) % 360) + 360) % 360}") { onSet(it.toInt()) }
 }
 
 /** Réglages d'un pont : ses deux points, sa courbure, sa chaîne et ses perles ; les pièces qu'on y accroche. */
@@ -478,15 +479,15 @@ private fun TurnChips(o: JSONObject, onSet: (Int) -> Unit) {
 private fun PontEditor(m: EditorModel, cat: Catalog, k: Int, o: JSONObject, items: List<JSONObject>, rowCount: Int, onPicker: (String) -> Unit) {
     val r = m.ring; val p = "items.$k"
     fun set(key: String, v: Any?) = m.edit(r.neckSet("$p.$key", v))
-    Text("De : ${endLabel(o.optJSONObject("a"), rowCount)}\nÀ : ${endLabel(o.optJSONObject("b"), rowCount)}", color = C.text2, fontSize = 12.5.sp, modifier = Modifier.padding(top = 4.dp))
-    Row(Modifier.padding(top = 6.dp)) { Chip(if (m.pontPick > 0 && m.pontFor == k) "Touchez les deux points…" else "Choisir à nouveau les deux points", m.pontPick > 0 && m.pontFor == k) { m.startPont(k) } }
+    Text(tr("De : {0}\nÀ : {1}", endLabel(o.optJSONObject("a"), rowCount), endLabel(o.optJSONObject("b"), rowCount)), color = C.text2, fontSize = 12.5.sp, modifier = Modifier.padding(top = 4.dp))
+    Row(Modifier.padding(top = 6.dp)) { Chip(if (m.pontPick > 0 && m.pontFor == k) tr("Touchez les deux points…") else tr("Choisir à nouveau les deux points"), m.pontPick > 0 && m.pontFor == k) { m.startPont(k) } }
     if (m.pontPick > 0 && m.pontFor == k) PontPickBanner(m)
-    ValueSlider("Courbure", o.optDouble("drop", 10.0), 0.0..150.0, "mm", 0, "creux du pont sous la ligne droite ; 0 = tendu", step = 1.0) { set("drop", it) }
-    Label("Chaîne"); Chips(cat.neck.chains.map { it.id to it.label }, o.optString("chain", "fine")) { set("chain", it) }
-    ValueSlider("Perles enfilées sur le pont", o.optDouble("beads", 0.0), 0.0..30.0, "perles", 0, "réparties sur sa longueur (le moteur s’arrête à ce que la chaîne contient)", step = 1.0) { set("beads", it.toInt()) }
+    ValueSlider(tr("Courbure"), o.optDouble("drop", 10.0), 0.0..150.0, "mm", 0, tr("creux du pont sous la ligne droite ; 0 = tendu"), step = 1.0) { set("drop", it) }
+    Label(tr("Chaîne")); Chips(cat.neck.chains.map { it.id to it.label }, o.optString("chain", "fine")) { set("chain", it) }
+    ValueSlider(tr("Perles enfilées sur le pont"), o.optDouble("beads", 0.0), 0.0..30.0, "perles", 0, tr("réparties sur sa longueur (le moteur s’arrête à ce que la chaîne contient)"), step = 1.0) { set("beads", it.toInt()) }
     if (o.optInt("beads", 0) > 0) BeadControls(m, cat, p, o, onPicker)
-    Toggle("Doubler en miroir", o.optBoolean("mirror"), "Le même pont de l’autre côté (points sur un rang ou bouts de chaînes doublées)") { set("mirror", it) }
-    Label("Accrocher sur ce pont")
+    Toggle(tr("Doubler en miroir"), o.optBoolean("mirror"), tr("Le même pont de l’autre côté (points sur un rang ou bouts de chaînes doublées)")) { set("mirror", it) }
+    Label(tr("Accrocher sur ce pont"))
     androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
         ON_PONT.forEach { (id, label) -> Chip("+ $label", false) {
             val sameT = items.count { it.optInt("on", 0) == k + 1 }
@@ -496,27 +497,27 @@ private fun PontEditor(m: EditorModel, cat: Catalog, k: Int, o: JSONObject, item
         } }
     }
     val hung = items.withIndex().filter { it.value.optInt("on", 0) == k + 1 }
-    if (hung.isNotEmpty()) Text("Sur ce pont : " + hung.joinToString(", ") { "${it.index + 1} · ${itemLabel(it.value.optString("type")).lowercase()}" }, color = C.text2, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+    if (hung.isNotEmpty()) Text(tr("Sur ce pont : ") + hung.joinToString(", ") { "${it.index + 1} · ${itemLabel(it.value.optString("type")).lowercase()}" }, color = C.text2, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
     Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Chip("Déplacer aux flèches", m.tool == "deplacer") { m.tool = "deplacer"; m.selectNeckItem(k) }
-        Chip("Supprimer", false) { m.edit(r.neckSet("items", removeItem(items, k))); m.selectNeckItem(-1) }
+        Chip(tr("Déplacer aux flèches"), m.tool == "deplacer") { m.tool = "deplacer"; m.selectNeckItem(k) }
+        Chip(tr("Supprimer"), false) { m.edit(r.neckSet("items", removeItem(items, k))); m.selectNeckItem(-1) }
     }
-    if (hung.isNotEmpty()) Text("Supprimer le pont retire aussi ce qui y est accroché.", color = C.text2, fontSize = 11.sp)
+    if (hung.isNotEmpty()) Text(tr("Supprimer le pont retire aussi ce qui y est accroché."), color = C.text2, fontSize = 11.sp)
 }
 
 @Composable
 private fun BeadControls(m: EditorModel, cat: Catalog, p: String, o: JSONObject, onPicker: (String) -> Unit) {
     val r = m.ring
-    BeadRow("Perle", cat, o.optString("gem", "perle")) { onPicker("neck:bead:$p.gem") }
+    BeadRow(tr("Perle"), cat, o.optString("gem", "perle")) { onPicker("neck:bead:$p.gem") }
     Chips(cat.neck.shapes.map { it.id to it.label.substringBefore(" (") }, o.optString("shape", "ronde")) { m.edit(r.neckSet("$p.shape", it)) }
-    ValueSlider("Ø de la perle", o.optDouble("d", 6.0), 2.0..20.0, "mm", 1, step = 0.5) { m.edit(r.neckSet("$p.d", it)) }
+    ValueSlider(tr("Ø de la perle"), o.optDouble("d", 6.0), 2.0..20.0, "mm", 1, step = 0.5) { m.edit(r.neckSet("$p.d", it)) }
 }
 
 @Composable
 private fun MotifControls(m: EditorModel, cat: Catalog, p: String, o: JSONObject, onPicker: (String) -> Unit) {
     val mo = cat.motif(o.optString("motif", "libellule")); val ctx = LocalContext.current
-    PickRow("Motif", mo.label, Thumbs.get(ctx, "motifs", mo.id)) { onPicker("neck:motif:$p.motif") }
-    ValueSlider("Taille", o.optDouble("size", 14.0), 6.0..40.0, "mm", 0, step = 1.0) { m.edit(m.ring.neckSet("$p.size", it)) }
+    PickRow(tr("Motif"), mo.label, Thumbs.get(ctx, "motifs", mo.id)) { onPicker("neck:motif:$p.motif") }
+    ValueSlider(tr("Taille"), o.optDouble("size", 14.0), 6.0..40.0, "mm", 0, step = 1.0) { m.edit(m.ring.neckSet("$p.size", it)) }
 }
 
 /** Outil Déplacer sur un collier : la pièce centrale ou un élément glissé le long de sa chaîne et descendu d'aplomb ; un pont glissé et courbé. */
@@ -528,15 +529,15 @@ internal fun NeckMovePanel(m: EditorModel) {
     val o = if (target == "neckFocal") (m.ring.neckAt("focal") as? JSONObject ?: JSONObject()) else items.getOrNull(k)
     val type = if (target == "neckFocal") "focal" else o?.optString("type") ?: ""
     SelBar(m, when {
-        target == null -> "Touchez la pièce centrale, un élément ou un pont"
-        type == "pont" -> "Flèche rouge : faire glisser le pont · verte : sa courbure"
-        else -> "Flèche rouge : le long de la chaîne · verte : plus haut ou plus bas (la pièce pend toujours d’aplomb)"
+        target == null -> tr("Touchez la pièce centrale, un élément ou un pont")
+        type == "pont" -> tr("Flèche rouge : faire glisser le pont · verte : sa courbure")
+        else -> tr("Flèche rouge : le long de la chaîne · verte : plus haut ou plus bas (la pièce pend toujours d’aplomb)")
     })
     if (items.isNotEmpty() || m.ring.neckStr("focal.type", "aucun") != "aucun") androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.padding(bottom = 6.dp)) {
-        if (m.ring.at("necklace.mode") != "libre" && m.ring.neckStr("focal.type", "aucun") != "aucun") Chip("Pièce centrale", target == "neckFocal") { m.selectNeckItem(-1); m.selectTags = listOf("focal"); m.selectName = "Pièce centrale"; m.moveTarget = "neckFocal" }
+        if (m.ring.at("necklace.mode") != "libre" && m.ring.neckStr("focal.type", "aucun") != "aucun") Chip(tr("Pièce centrale"), target == "neckFocal") { m.selectNeckItem(-1); m.selectTags = listOf("focal"); m.selectName = tr("Pièce centrale"); m.moveTarget = "neckFocal" }
         items.forEachIndexed { i, x -> Chip("${i + 1} · ${itemLabel(x.optString("type"))}", target == "neckItem${i + 1}") { m.selectNeckItem(i) } }
     }
-    if (target == null || o == null) { if (items.isEmpty() && m.ring.at("necklace.mode") == "libre") Text("Ajoutez d’abord des éléments (étape 2).", color = C.text2, fontSize = 12.sp); return }
+    if (target == null || o == null) { if (items.isEmpty() && m.ring.at("necklace.mode") == "libre") Text(tr("Ajoutez d’abord des éléments (étape 2)."), color = C.text2, fontSize = 12.sp); return }
     val p = if (target == "neckFocal") "focal" else "items.$k"
     fun set(key: String, v: Any?) = m.edit(m.ring.neckSet("$p.$key", v))
     val rowLen = (m.ring.neckAt("rows.0.length") as? Number)?.toDouble() ?: 450.0
@@ -544,30 +545,30 @@ internal fun NeckMovePanel(m: EditorModel) {
     when {
         type == "pont" -> {
             for (e in listOf("a", "b")) { val end = o.optJSONObject(e) ?: continue
-                if (!end.has("item")) ValueSlider(if (e == "a") "1er point (X)" else "2e point (X)", end.optDouble("s", 0.0), -lim..lim, "mm", 1, "le long du rang", step = m.step.coerceAtLeast(0.1)) { v -> m.edit(m.ring.neckSet("$p.$e", JSONObject(end.toString()).put("s", v))) } }
-            ValueSlider("Courbure (Y)", o.optDouble("drop", 10.0), 0.0..150.0, "mm", 1, "0 = tendu", step = m.step.coerceAtLeast(0.1)) { set("drop", it) }
+                if (!end.has("item")) ValueSlider(if (e == "a") tr("1er point (X)") else tr("2e point (X)"), end.optDouble("s", 0.0), -lim..lim, "mm", 1, tr("le long du rang"), step = m.step.coerceAtLeast(0.1)) { v -> m.edit(m.ring.neckSet("$p.$e", JSONObject(end.toString()).put("s", v))) } }
+            ValueSlider(tr("Courbure (Y)"), o.optDouble("drop", 10.0), 0.0..150.0, "mm", 1, tr("0 = tendu"), step = m.step.coerceAtLeast(0.1)) { set("drop", it) }
         }
         o.optInt("on", 0) > 0 -> {
-            ValueSlider("Le long du pont (X)", o.optDouble("t", 0.5) * 100, 3.0..97.0, "%", 0, step = 1.0) { set("t", it / 100) }
-            ValueSlider("Chaîne d’accroche (Y)", o.optDouble("len", 0.0), 0.0..300.0, "mm", 1, "plus longue = la pièce descend", step = m.step.coerceAtLeast(0.1)) { set("len", it) }
+            ValueSlider(tr("Le long du pont (X)"), o.optDouble("t", 0.5) * 100, 3.0..97.0, "%", 0, step = 1.0) { set("t", it / 100) }
+            ValueSlider(tr("Chaîne d’accroche (Y)"), o.optDouble("len", 0.0), 0.0..300.0, "mm", 1, tr("plus longue = la pièce descend"), step = m.step.coerceAtLeast(0.1)) { set("len", it) }
         }
         else -> {
             val (off, _) = m.transformOf(target)
             val isChain = type == "chaine"
-            ValueSlider("Le long du rang (X)", off[0], -lim..lim, "mm", 1, "0 = milieu devant", step = m.step.coerceAtLeast(0.1)) { m.setTransform(target, listOf(it, off[1], 0.0), null) }
-            ValueSlider(if (isChain) "Longueur de la chaîne (Y)" else "Chaîne d’accroche (Y)", -off[1], (if (isChain) 5.0 else 0.0)..300.0, "mm", 1, "plus longue = la pièce descend", step = m.step.coerceAtLeast(0.1)) { m.setTransform(target, listOf(off[0], -it, 0.0), null) }
+            ValueSlider(tr("Le long du rang (X)"), off[0], -lim..lim, "mm", 1, tr("0 = milieu devant"), step = m.step.coerceAtLeast(0.1)) { m.setTransform(target, listOf(it, off[1], 0.0), null) }
+            ValueSlider(if (isChain) tr("Longueur de la chaîne (Y)") else tr("Chaîne d’accroche (Y)"), -off[1], (if (isChain) 5.0 else 0.0)..300.0, "mm", 1, tr("plus longue = la pièce descend"), step = m.step.coerceAtLeast(0.1)) { m.setTransform(target, listOf(off[0], -it, 0.0), null) }
             if (type in listOf("cabochon", "breloque", "focal", "barrette") && o.optString("cut") != "briolette") TurnChips(o) { set("turn", it) }
         }
     }
-    Label("Pas des flèches"); Chips(listOf("0.1", "0.5", "1.0", "5.0").map { it to it.replace('.', ',').removeSuffix(",0") + " mm" }, m.step.toString()) { m.step = it.toDouble() }
-    Text("Un collier pend : la pesanteur tient chaque pièce d’aplomb sous son accroche, rien ne penche. Toutes les valeurs se tapent aussi au clavier (touchez le nombre).", color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp))
+    Label(tr("Pas des flèches")); Chips(listOf("0.1", "0.5", "1.0", "5.0").map { it to it.replace('.', ',').removeSuffix(",0") + tr(" mm") }, m.step.toString()) { m.step = it.toDouble() }
+    Text(tr("Un collier pend : la pesanteur tient chaque pièce d’aplomb sous son accroche, rien ne penche. Toutes les valeurs se tapent aussi au clavier (touchez le nombre)."), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp))
 }
 
 /** Liste des perles de pierre (perlerie) : pastille de couleur, nom. */
 @Composable
 internal fun BeadPickerScreen(cat: Catalog, current: String, onBack: () -> Unit, onPick: (String) -> Unit) {
     Column(Modifier.fillMaxSize().background(C.bg)) {
-        TopBar("Perle de pierre", "${cat.neck.beads.size} pierres", onBack)
+        TopBar(tr("Perle de pierre"), tr("{0} pierres", cat.neck.beads.size), onBack)
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
             cat.neck.beads.forEach { b ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 3.dp).clip(RoundedCornerShape(10.dp)).background(C.panel).border(1.dp, if (b.id == current) C.gold else Color(0xFF1F232A), RoundedCornerShape(10.dp))

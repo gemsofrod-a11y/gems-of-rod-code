@@ -96,6 +96,12 @@ internal fun DrawScope.drawFacetedStone(shape: RingCutShape, frame: StoneFrame, 
         drawPath(path, edgeColor, style = Stroke(width = edgeWidth))
     }
 
+    if (RingStoneGeometry.facetKind(shape) == RingStoneGeometry.FacetKind.DROP) {
+        drawDropFacets(raw, frame, color, edgeColor, edgeWidth)
+        drawPath(outlinePath, lerp(color, Color.Black, 0.55f).copy(alpha = 0.9f), style = Stroke(width = max(0.8f, frame.minSide * 0.02f)))
+        return
+    }
+
     val table: List<Offset>
     if (RingStoneGeometry.facetKind(shape) == RingStoneGeometry.FacetKind.STEP) {
         val ringBase = if (poly.size <= 8) poly else RingStoneGeometry.byAngle(poly, 16)
@@ -155,6 +161,43 @@ internal fun DrawScope.drawFacetedStone(shape: RingCutShape, frame: StoneFrame, 
         close()
     }
     drawPath(star, Color.White.copy(alpha = 0.9f))
+}
+
+/** Briolette : une goutte sans table, couverte de triangles tout autour. */
+private fun DrawScope.drawDropFacets(poly: List<Offset>, frame: StoneFrame, color: Color, edge: Color, width: Float) {
+    // demi-largeur du contour à une hauteur donnée
+    fun half(y: Float): Float {
+        var w = 0f
+        for (i in poly.indices) {
+            val a = poly[i]
+            val b = poly[(i + 1) % poly.size]
+            if (a.x < 0f || b.x < 0f || (a.y - y) * (b.y - y) > 0f) continue
+            val t = if (a.y == b.y) 0f else (y - a.y) / (b.y - a.y)
+            w = max(w, a.x + (b.x - a.x) * t)
+        }
+        return w
+    }
+    val rows = floatArrayOf(-1f, -0.62f, -0.30f, 0f, 0.28f, 0.54f, 0.78f, 1f)
+    val count = 12
+    // sommets répartis sur le tour de la goutte, décalés d'un demi-pas un rang sur deux
+    fun vertex(row: Int, k: Int): Triple<Offset, Float, Float> {
+        val a = (k + if (row % 2 == 0) 0f else 0.5f) / count * 2f * PI.toFloat()
+        return Triple(Offset(half(rows[row]) * sin(a), rows[row]), cos(a), sin(a))
+    }
+    for (row in 0 until rows.lastIndex) for (k in 0 until count) {
+        val s = if (row % 2 == 0) 0 else 1
+        val up = listOf(vertex(row, k), vertex(row + 1, k - 1 + s), vertex(row + 1, k + s))
+        val down = listOf(vertex(row + 1, k + s), vertex(row, k), vertex(row, k + 1))
+        for (tri in listOf(up, down)) {
+            // face visible seulement
+            if (tri.any { it.second < -0.02f }) continue
+            val path = polygonPath(tri.map { frame.map(it.first) })
+            val nx = tri.sumOf { it.third.toDouble() }.toFloat() / 3f
+            val ny = tri.sumOf { it.first.y.toDouble() }.toFloat() / 3f
+            drawPath(path, shade(color, nx, ny, if (tri === up) 0.14f else -0.10f))
+            drawPath(path, edge, style = Stroke(width = width))
+        }
+    }
 }
 
 /** Petite bille de métal avec reflet (griffe ronde, grain, pavé). */
@@ -227,7 +270,7 @@ internal fun DrawScope.drawSettingOnStone(
             val r = m * 0.085f
             for (prong in RingStoneGeometry.prongs(shape)) {
                 if (prong.style == RingStoneGeometry.ProngStyle.CENTER_NOTCH) {
-                    drawMetalBead(frame.map(Offset(0f, -0.3f)), r * 0.8f, metalStart, metalEnd)
+                    drawMetalBead(frame.map(Offset(0f, RingStoneGeometry.HEART_CLEFT)), r * 0.8f, metalStart, metalEnd)
                     continue
                 }
                 val sp = RingStoneGeometry.supportPoint(poly, prong.dx, prong.dy)

@@ -4,7 +4,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,23 +12,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.PrecisionManufacturing
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -43,6 +39,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -62,15 +59,21 @@ import fr.gemsofrod.encyclopedie.data.LapidaireInfo
 import fr.gemsofrod.encyclopedie.data.LapidaireMachineCategorie
 import fr.gemsofrod.encyclopedie.data.LapidaireMachineFiche
 import fr.gemsofrod.encyclopedie.data.LapidaireOptiqueEntry
+import fr.gemsofrod.encyclopedie.data.FacetPresets
 import fr.gemsofrod.encyclopedie.data.LapidairePoidsCalculator
 import fr.gemsofrod.encyclopedie.data.LapidaireTip
 import fr.gemsofrod.encyclopedie.data.LapidaireWeightEstimator
+import fr.gemsofrod.encyclopedie.data.matchesSearch
+import fr.gemsofrod.encyclopedie.data.toDecimalOrNull
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.DropdownField
-import fr.gemsofrod.encyclopedie.ui.rememberSampledDrawablePainter
-import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 import fr.gemsofrod.encyclopedie.ui.components.FullscreenDrawablePhoto
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.MenuCard
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
+import fr.gemsofrod.encyclopedie.ui.rememberSampledDrawablePainter
+import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 /**
  * Section éditoriale dédiée au métier de lapidaire (taille des facettes) :
@@ -82,32 +85,27 @@ import fr.gemsofrod.encyclopedie.ui.components.FullscreenDrawablePhoto
  * (angles, diagrammes, conseils, avertissement) pendant une recherche active,
  * comme sur les autres pages de référence.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LapidaireScreen(onBackClick: () -> Unit) {
     val languageCode = LocalConfiguration.current.locales[0].language
     val page = LapidaireInfo.page(languageCode)
+    var showMachine by remember { mutableStateOf(false) }
+    if (showMachine) {
+        val context = LocalContext.current
+        val designs = remember { FacetPresets.all + loadDesigns(context).filter { it.tiers.isNotEmpty() } }
+        FacetProScreen(designs.first(), onBack = { showMachine = false }, choices = designs)
+        return
+    }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.lapidaire_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = stringResource(R.string.lapidaire_title), onBackClick = onBackClick)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         var query by remember { mutableStateOf("") }
-        val displayedMachines = if (query.isBlank()) page.machines else page.machines.filter { it.nom.contains(query, ignoreCase = true) }
-        val displayedDisques = if (query.isBlank()) page.disques else page.disques.filter { it.nom.contains(query, ignoreCase = true) }
+        val displayedMachines = if (query.isBlank()) page.machines else page.machines.filter { it.nom.matchesSearch(query) }
+        val displayedDisques = if (query.isBlank()) page.disques else page.disques.filter { it.nom.matchesSearch(query) }
         val isSearching = query.isNotBlank()
         val noResults = isSearching && displayedMachines.isEmpty() && displayedDisques.isEmpty()
 
@@ -160,6 +158,7 @@ fun LapidaireScreen(onBackClick: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 if (!isSearching) {
+                    MenuCard(stringResource(R.string.pro_lapidaire_title), stringResource(R.string.pro_lapidaire_subtitle), Icons.Filled.PrecisionManufacturing) { showMachine = true }
                     Text(
                         text = page.intro,
                         style = MaterialTheme.typography.bodyLarge,
@@ -377,7 +376,7 @@ private fun LapidaireToc(entries: List<Pair<String, String>>, onEntryClick: (Str
 
 @Composable
 private fun SectionHeader(title: String, modifier: Modifier = Modifier) {
-    Text(
+    WholeWordText(
         text = title,
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.SemiBold,
@@ -394,7 +393,7 @@ private fun ComponentCard(component: LapidaireComponent) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
+            WholeWordText(
                 text = component.nom,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -417,7 +416,7 @@ private fun DiscCard(disc: LapidaireDisc) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
+            WholeWordText(
                 text = disc.nom,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -445,7 +444,7 @@ private fun AnglesCard(angles: LapidaireAngles) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
+            WholeWordText(
                 text = angles.coupe,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -489,7 +488,7 @@ private fun IndexCard(entry: LapidaireIndexEntry) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
+            WholeWordText(
                 text = stringResource(R.string.lapidaire_index_title_format, entry.index),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -515,7 +514,7 @@ private fun PoidsCalculatorCard(calculator: LapidairePoidsCalculator) {
     var resultText by remember { mutableStateOf<String?>(null) }
     var errorShown by remember { mutableStateOf(false) }
 
-    fun parse(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()
+    fun parse(text: String): Double? = text.toDecimalOrNull()
 
     Card(
         shape = RoundedCornerShape(16.dp),
@@ -600,7 +599,7 @@ private fun PoidsCalculatorCard(calculator: LapidairePoidsCalculator) {
                 Text(calculator.computeLabel)
             }
             resultText?.let {
-                Text(
+                WholeWordText(
                     text = it,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -631,7 +630,7 @@ private fun OptiqueCard(entry: LapidaireOptiqueEntry) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
+            WholeWordText(
                 text = entry.pierre,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -651,7 +650,7 @@ private fun DefautCard(defaut: LapidaireDefaut) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
+            WholeWordText(
                 text = defaut.probleme,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -679,7 +678,7 @@ private fun EspeceCard(espece: LapidaireEspeceFiche) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
+            WholeWordText(
                 text = espece.pierre,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -712,7 +711,7 @@ private fun ConservationCard(tip: LapidaireConservationTip) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
+            WholeWordText(
                 text = tip.titre,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -757,7 +756,7 @@ private fun MachineFicheCard(
                         .clickable { showFullscreen = true }
                 )
             }
-            Text(
+            WholeWordText(
                 text = machine.nom,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -890,7 +889,7 @@ private fun LapidaireDisclaimer(title: String, body: String) {
                 tint = MaterialTheme.colorScheme.onTertiaryContainer
             )
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
+                WholeWordText(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,

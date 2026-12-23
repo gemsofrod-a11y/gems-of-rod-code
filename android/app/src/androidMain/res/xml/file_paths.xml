@@ -4,4 +4,5 @@
     <cache-path name="stock_exports" path="stock_exports/" />
     <cache-path name="ring_simulations" path="ring_simulations/" />
     <cache-path name="facet_renders" path="facet_renders/" />
+    <cache-path name="birth_cards" path="birth_cards/" />
 </paths>

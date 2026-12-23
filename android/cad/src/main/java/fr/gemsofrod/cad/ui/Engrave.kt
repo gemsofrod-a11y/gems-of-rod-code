@@ -1,5 +1,6 @@
 package fr.gemsofrod.cad.ui
 
+import fr.gemsofrod.cad.tr
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -59,11 +60,11 @@ private fun defaultOn(r: Ring) = if (r.jewel == "pendentif" || r.jewel == "dessi
 internal fun addEngraving(m: EditorModel, cat: Catalog, pattern: String?) {
     val r = m.ring; val text = pattern == null
     val n = r.elements.count { it.optString("type") == if (text) "texte" else "gravure" }
-    val label = (if (text) "Texte" else cat.engraving(pattern!!).label) + if (n > 0) " ${n + 1}" else ""
+    val label = (if (text) tr("Texte") else cat.engraving(pattern!!).label) + if (n > 0) " ${n + 1}" else ""
     val on = defaultOn(r)
     val e = JSONObject().put("type", if (text) "texte" else "gravure").put("label", label).put("on", on).put("engraved", false)
         .put("th", if (on == "anneau") 0.9 else 0.0)
-    if (text) e.put("text", if (r.mode == "chevaliere") "Gems of Rod" else "Pour toujours").put("font", "anglaise").put("textSize", if (on == "plateau") 2.0 else 1.4)
+    if (text) e.put("text", if (r.mode == "chevaliere") (if (fr.gemsofrod.cad.BuildConfig.FLAVOR == "play") tr("Initiales") else tr("Gems of Rod")) else tr("Pour toujours")).put("font", "anglaise").put("textSize", if (on == "plateau") 2.0 else 1.4)
     else e.put("pattern", pattern).put("size", if (on == "plateau") 8.0 else 5.0)
     m.edit(r.withElements(r.elements + e))
     m.pick("elem:${r.elements.size + 1}", label)
@@ -74,7 +75,7 @@ internal fun addImageEngraving(m: EditorModel, img: JSONObject, k: Int = -1) {
     val r = m.ring
     if (k >= 0 && k < r.elements.size) { m.edit(r.withElement(k, "img", img)); return }
     val n = r.elements.count { it.optString("type") == "image" }
-    val label = "Image gravée" + if (n > 0) " ${n + 1}" else ""
+    val label = tr("Image gravée") + if (n > 0) " ${n + 1}" else ""
     val on = defaultOn(r)
     val e = JSONObject().put("type", "image").put("label", label).put("on", on).put("engraved", false).put("img", img)
         .put("th", if (on == "anneau") 0.9 else 0.0).put("size", if (on == "plateau") 8.0 else 4.0).put("threshold", 128)
@@ -90,14 +91,14 @@ private fun imagePreview(e: JSONObject) = remember(e.optJSONObject("img")?.optSt
 @Composable
 internal fun EngravePanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Unit) {
     val ctx = LocalContext.current; val r = m.ring
-    Label("Gravures et textes")
+    Label(tr("Gravures et textes"))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        GoldButton("Motif à graver (${cat.engravings.size})", Modifier.weight(1f)) { onPicker("gravure") }
-        GoldButton("Écrire un texte", Modifier.weight(1f)) { addEngraving(m, cat, null) }
+        GoldButton(tr("Motif à graver ({0})", cat.engravings.size), Modifier.weight(1f)) { onPicker("gravure") }
+        GoldButton(tr("Écrire un texte"), Modifier.weight(1f)) { addEngraving(m, cat, null) }
     }
-    Row(Modifier.padding(top = 8.dp)) { GoldButton("Graver une image (logo, blason, dessin)", Modifier.fillMaxWidth()) { onPicker("image") } }
+    Row(Modifier.padding(top = 8.dp)) { GoldButton(tr("Graver une image (logo, blason, dessin)"), Modifier.fillMaxWidth()) { onPicker("image") } }
     val list = r.elements.withIndex().filter { isEngraving(it.value.optString("type")) }
-    if (list.isEmpty()) Text("Le motif ou le texte se pose d’abord en calque bleu, que l’on place sur la bague ; « Graver » l’incruste ensuite dans le métal.",
+    if (list.isEmpty()) Text(tr("Le motif ou le texte se pose d’abord en calque bleu, que l’on place sur la bague ; « Graver » l’incruste ensuite dans le métal."),
         color = C.text2, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
     list.forEach { (k, e) ->
         val done = e.optBoolean("engraved")
@@ -107,16 +108,16 @@ internal fun EngravePanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Un
             bmp?.let { Image(it.asImageBitmap(), null, Modifier.size(40.dp, 34.dp).clip(RoundedCornerShape(6.dp))) }
             Column(Modifier.weight(1f).padding(start = 10.dp)) {
                 Text(if (e.optString("type") == "texte") "« ${e.optString("text").replace('\n', ' ')} »" else e.optString("label"), color = C.text, fontSize = 13.5.sp, maxLines = 1)
-                Text((if (done) (if (e.optBoolean("relief")) "En relief" else "Gravé en creux") else "Calque, pas encore gravé") + " · " + onLabel(e.optString("on", defaultOn(r))),
+                Text((if (done) (if (e.optBoolean("relief")) tr("En relief") else tr("Gravé en creux")) else tr("Calque, pas encore gravé")) + " · " + onLabel(e.optString("on", defaultOn(r))),
                     color = if (done) C.gold2 else C.text2, fontSize = 11.sp)
             }
             Box(Modifier.size(36.dp).clip(CircleShape).clickable { m.pick("", ""); m.edit(r.withElements(r.elements.filterIndexed { i, _ -> i != k })) }, contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.Delete, "Retirer", tint = C.text2, modifier = Modifier.size(18.dp))
+                Icon(Icons.Filled.Delete, tr("Retirer"), tint = C.text2, modifier = Modifier.size(18.dp))
             }
         }
     }
 }
-private fun onLabel(on: String) = when (on) { "plateau" -> "plateau"; "interieur" -> "intérieur de l’anneau"; "libre" -> "posé librement"; else -> "dessus de l’anneau" }
+private fun onLabel(on: String) = when (on) { "plateau" -> "plateau"; "interieur" -> tr("intérieur de l’anneau"); "libre" -> tr("posé librement"); else -> tr("dessus de l’anneau") }
 
 @Composable
 private fun GoldButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
@@ -132,10 +133,10 @@ internal fun EngraveButton(m: EditorModel, k: Int) {
     val e = m.ring.elements.getOrNull(k) ?: return
     val done = e.optBoolean("engraved")
     if (!done) Row(Modifier.fillMaxWidth().padding(bottom = 6.dp).clip(RoundedCornerShape(12.dp)).background(C.gold).clickable { m.edit(m.ring.withElement(k, "engraved", true)) }.padding(vertical = 13.dp),
-        horizontalArrangement = Arrangement.Center) { Text("Graver", color = Color(0xFF1A1408), fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+        horizontalArrangement = Arrangement.Center) { Text(tr("Graver"), color = Color(0xFF1A1408), fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
     else Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(if (e.optBoolean("relief")) "✓ Incrusté en relief" else "✓ Gravé dans le métal", color = C.gold2, fontSize = 14.sp, modifier = Modifier.weight(1f))
-        Chip("Revenir au calque", false) { m.edit(m.ring.withElement(k, "engraved", false)) }
+        Text(if (e.optBoolean("relief")) tr("✓ Incrusté en relief") else tr("✓ Gravé dans le métal"), color = C.gold2, fontSize = 14.sp, modifier = Modifier.weight(1f))
+        Chip(tr("Revenir au calque"), false) { m.edit(m.ring.withElement(k, "engraved", false)) }
     }
 }
 
@@ -149,9 +150,9 @@ internal fun EngraveEditor(m: EditorModel, cat: Catalog, onPicker: (String) -> U
     EngraveButton(m, k)
     if (text) {
         var value by remember(k, e.optString("text")) { mutableStateOf(e.optString("text")) }
-        OutlinedTextField(value, { v -> value = v.take(60).lines().take(3).joinToString("\n"); set("text", value) }, label = { Text("Texte à graver (3 lignes au plus)") },
+        OutlinedTextField(value, { v -> value = v.take(60).lines().take(3).joinToString("\n"); set("text", value) }, label = { Text(tr("Texte à graver (3 lignes au plus)")) },
             modifier = Modifier.fillMaxWidth(), maxLines = 3)
-        Label("Police")
+        Label(tr("Police"))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             cat.fonts.forEach { f ->
                 val on = f.id == e.optString("font", "anglaise")
@@ -162,25 +163,25 @@ internal fun EngraveEditor(m: EditorModel, cat: Catalog, onPicker: (String) -> U
                 }
             }
         }
-        ValueSlider("Hauteur des lettres", e.d("textSize", 1.6), 0.8..6.0, "mm", 1, hint = if (e.d("textSize", 1.6) < 1.0) "petit : lisible à la loupe" else null, step = 0.1) { set("textSize", it) }
-        if (e.optString("font") in listOf("fleurie", "anglaise", "parisienne", "calligraphie")) Text("Écriture fine : préférer 1,5 mm de hauteur ou plus pour une gravure nette à la fonte.", color = C.text2, fontSize = 11.sp)
+        ValueSlider(tr("Hauteur des lettres"), e.d("textSize", 1.6), 0.8..6.0, "mm", 1, hint = if (e.d("textSize", 1.6) < 1.0) tr("petit : lisible à la loupe") else null, step = 0.1) { set("textSize", it) }
+        if (e.optString("font") in listOf("fleurie", "anglaise", "parisienne", "calligraphie")) Text(tr("Écriture fine : préférer 1,5 mm de hauteur ou plus pour une gravure nette à la fonte."), color = C.text2, fontSize = 11.sp)
     } else if (e.optString("type") == "image") {
-        imagePreview(e)?.let { Image(it.asImageBitmap(), "Image telle qu’elle sera gravée", Modifier.fillMaxWidth().height(130.dp).clip(RoundedCornerShape(10.dp)).background(C.panel2), contentScale = ContentScale.Fit) }
-        Row(Modifier.padding(top = 6.dp)) { Chip("Changer d’image", false) { onPicker("image:$k") } }
-        Text("Sombre = gravé. Une image en noir et blanc bien contrastée (logo, armoiries, dessin au trait) donne la gravure la plus nette.", color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 4.dp))
-        ValueSlider("Seuil clair / foncé", e.d("threshold", 128.0), 10.0..245.0, "", 0, step = 1.0) { set("threshold", it.toInt()) }
-        Toggle("Inverser", e.optBoolean("invert"), "Grave le clair au lieu du foncé") { set("invert", it) }
-        ValueSlider("Largeur de l’image", e.d("size", 8.0), 1.5..20.0, "mm", 1, step = 0.1) { set("size", it) }
-        ValueSlider("Lissage des bords", e.d("smooth", 0.5) * 100, 0.0..150.0, "%", 0, step = 10.0) { set("smooth", it / 100) }
+        imagePreview(e)?.let { Image(it.asImageBitmap(), tr("Image telle qu’elle sera gravée"), Modifier.fillMaxWidth().height(130.dp).clip(RoundedCornerShape(10.dp)).background(C.panel2), contentScale = ContentScale.Fit) }
+        Row(Modifier.padding(top = 6.dp)) { Chip(tr("Changer d’image"), false) { onPicker("image:$k") } }
+        Text(tr("Sombre = gravé. Une image en noir et blanc bien contrastée (logo, armoiries, dessin au trait) donne la gravure la plus nette."), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 4.dp))
+        ValueSlider(tr("Seuil clair / foncé"), e.d("threshold", 128.0), 10.0..245.0, "", 0, step = 1.0) { set("threshold", it.toInt()) }
+        Toggle(tr("Inverser"), e.optBoolean("invert"), tr("Grave le clair au lieu du foncé")) { set("invert", it) }
+        ValueSlider(tr("Largeur de l’image"), e.d("size", 8.0), 1.5..20.0, "mm", 1, step = 0.1) { set("size", it) }
+        ValueSlider(tr("Lissage des bords"), e.d("smooth", 0.5) * 100, 0.0..150.0, "%", 0, step = 10.0) { set("smooth", it / 100) }
     } else {
         val g = cat.engraving(e.optString("pattern"))
-        PickRow("Motif", g.label, Thumbs.get(ctx, "gravures", g.id)) { onPicker("gravureType:$k") }
-        ValueSlider("Largeur du motif", e.d("size", 8.0), 1.5..20.0, "mm", 1, step = 0.1) { set("size", it) }
-        ValueSlider("Étirer en hauteur", e.d("stretch", 1.0) * 100, 50.0..200.0, "%", 0, step = 5.0) { set("stretch", it / 100) }
-        ValueSlider("Épaisseur du trait", e.d("line", 0.3), 0.15..0.8, "mm", hint = if (e.d("line", 0.3) < 0.25) "trait fin : à valider avec le graveur" else null, step = 0.01) { set("line", it) }
+        PickRow(tr("Motif"), g.label, Thumbs.get(ctx, "gravures", g.id)) { onPicker("gravureType:$k") }
+        ValueSlider(tr("Largeur du motif"), e.d("size", 8.0), 1.5..20.0, "mm", 1, step = 0.1) { set("size", it) }
+        ValueSlider(tr("Étirer en hauteur"), e.d("stretch", 1.0) * 100, 50.0..200.0, "%", 0, step = 5.0) { set("stretch", it / 100) }
+        ValueSlider(tr("Épaisseur du trait"), e.d("line", 0.3), 0.15..0.8, "mm", hint = if (e.d("line", 0.3) < 0.25) tr("trait fin : à valider avec le graveur") else null, step = 0.01) { set("line", it) }
     }
-    Label("Posé sur")
-    val supports = listOfNotNull("libre" to "Partout", if (r.mode == "chevaliere") "plateau" to "Plateau" else null, "anneau" to "Dessus de l’anneau", "interieur" to "Intérieur de l’anneau")
+    Label(tr("Posé sur"))
+    val supports = listOfNotNull("libre" to tr("Partout"), if (r.mode == "chevaliere") "plateau" to tr("Plateau") else null, "anneau" to tr("Dessus de l’anneau"), "interieur" to tr("Intérieur de l’anneau"))
     val on = e.optString("on", defaultOn(r))
     Chips(supports, on) { v ->
         // « Partout » : le calque devient un projecteur placé au gizmo ; il part de là où il était (plateau ou anneau)
@@ -190,35 +191,35 @@ internal fun EngraveEditor(m: EditorModel, cat: Catalog, onPicker: (String) -> U
         if (v == "libre") m.tool = "deplacer"
     }
     if (on == "libre") {
-        Text("Partout : le calque est un projecteur. Les flèches X, Y, Z le déplacent, les trois anneaux l’orientent ; le dessin épouse le métal qu’il rencontre — dessus, flancs, côtés du plateau, épaules, bélière.",
+        Text(tr("Partout : le calque est un projecteur. Les flèches X, Y, Z le déplacent, les trois anneaux l’orientent ; le dessin épouse le métal qu’il rencontre — dessus, flancs, côtés du plateau, épaules, bélière."),
             color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 4.dp, bottom = 2.dp))
     } else if (on == "plateau") {
-        ValueSlider("Position en largeur", e.d("px", 0.0), -8.0..8.0, "mm", step = 0.05) { set("px", it) }
-    } else ValueSlider("Position sur l’anneau", Math.toDegrees(e.d("th", if (on == "interieur") PI else 0.0)), -180.0..180.0, "° du sommet", 0, step = 1.0) { set("th", Math.toRadians(it)) }
-    if (on != "libre") ValueSlider("Décalage le long du doigt", e.d("z", 0.0), -8.0..8.0, "mm", step = 0.05) { set("z", it) }
-    ValueSlider("Rotation du dessin", e.d("rot", 0.0), -180.0..180.0, "°", 0, step = 5.0) { set("rot", it) }
+        ValueSlider(tr("Position en largeur"), e.d("px", 0.0), -8.0..8.0, "mm", step = 0.05) { set("px", it) }
+    } else ValueSlider(tr("Position sur l’anneau"), Math.toDegrees(e.d("th", if (on == "interieur") PI else 0.0)), -180.0..180.0, tr("° du sommet"), 0, step = 1.0) { set("th", Math.toRadians(it)) }
+    if (on != "libre") ValueSlider(tr("Décalage le long du doigt"), e.d("z", 0.0), -8.0..8.0, "mm", step = 0.05) { set("z", it) }
+    ValueSlider(tr("Rotation du dessin"), e.d("rot", 0.0), -180.0..180.0, "°", 0, step = 5.0) { set("rot", it) }
     // Déformations (demande de Sébastien, 01/12/2026) : le dessin se plie avant d'être posé sur le métal
-    Label("Déformer")
-    ValueSlider("Courbure", e.d("bend", 0.0) * 100, -100.0..100.0, "%", 0, "100 % = le dessin s’enroule en demi-cercle", step = 5.0) { set("bend", if (it == 0.0) null else it / 100) }
-    ValueSlider("Ondulation", e.d("wave", 0.0), 0.0..2.5, "mm", 2, step = 0.05) { set("wave", if (it == 0.0) null else it) }
-    if (e.d("wave", 0.0) > 0) ValueSlider("Nombre d’ondes", e.d("waveN", 2.0), 0.5..8.0, "", 1, step = 0.5) { set("waveN", it) }
-    ValueSlider("Inclinaison", e.d("shear", 0.0), -50.0..50.0, "°", 0, step = 1.0) { set("shear", if (it == 0.0) null else it) }
-    ValueSlider("Évasement", e.d("taper", 0.0) * 100, -90.0..90.0, "%", 0, "le haut s’élargit, le bas se resserre (ou l’inverse)", step = 5.0) { set("taper", if (it == 0.0) null else it / 100) }
-    if (listOf("bend", "wave", "shear", "taper").any { e.has(it) }) Chip("Annuler les déformations", false) {
+    Label(tr("Déformer"))
+    ValueSlider(tr("Courbure"), e.d("bend", 0.0) * 100, -100.0..100.0, "%", 0, tr("100 % = le dessin s’enroule en demi-cercle"), step = 5.0) { set("bend", if (it == 0.0) null else it / 100) }
+    ValueSlider(tr("Ondulation"), e.d("wave", 0.0), 0.0..2.5, "mm", 2, step = 0.05) { set("wave", if (it == 0.0) null else it) }
+    if (e.d("wave", 0.0) > 0) ValueSlider(tr("Nombre d’ondes"), e.d("waveN", 2.0), 0.5..8.0, "", 1, step = 0.5) { set("waveN", it) }
+    ValueSlider(tr("Inclinaison"), e.d("shear", 0.0), -50.0..50.0, "°", 0, step = 1.0) { set("shear", if (it == 0.0) null else it) }
+    ValueSlider(tr("Évasement"), e.d("taper", 0.0) * 100, -90.0..90.0, "%", 0, tr("le haut s’élargit, le bas se resserre (ou l’inverse)"), step = 5.0) { set("taper", if (it == 0.0) null else it / 100) }
+    if (listOf("bend", "wave", "shear", "taper").any { e.has(it) }) Chip(tr("Annuler les déformations"), false) {
         var rr = m.ring; listOf("bend", "wave", "waveN", "shear", "taper").forEach { key -> rr = rr.withElement(k, key, null) }; m.edit(rr)
     }
-    Toggle("Miroir", e.optBoolean("mirror"), if (text) "Lettres inversées pour cachet : l’empreinte se lit à l’endroit" else "Motif retourné gauche ↔ droite") { set("mirror", it) }
-    Label("Gravure")
-    Chips(listOf("creux" to "En creux", "relief" to "En relief"), if (e.optBoolean("relief")) "relief" else "creux") { set("relief", it == "relief") }
-    if (!e.optBoolean("relief")) Toggle("Ajourer (percer de part en part)", e.optBoolean("through"), "Les creux traversent le métal : dentelle, voronoï, quadrillage… à vérifier : la bague doit rester d’un seul bloc") { set("through", it) }
-    ValueSlider(if (e.optBoolean("relief")) "Hauteur du relief" else "Profondeur de gravure", e.d("depth", 0.3), 0.1..1.0, "mm", step = 0.05) { set("depth", it) }
+    Toggle(tr("Miroir"), e.optBoolean("mirror"), if (text) tr("Lettres inversées pour cachet : l’empreinte se lit à l’endroit") else tr("Motif retourné gauche ↔ droite")) { set("mirror", it) }
+    Label(tr("Gravure"))
+    Chips(listOf("creux" to tr("En creux"), "relief" to tr("En relief")), if (e.optBoolean("relief")) "relief" else "creux") { set("relief", it == "relief") }
+    if (!e.optBoolean("relief")) Toggle(tr("Ajourer (percer de part en part)"), e.optBoolean("through"), tr("Les creux traversent le métal : dentelle, voronoï, quadrillage… à vérifier : la bague doit rester d’un seul bloc")) { set("through", it) }
+    ValueSlider(if (e.optBoolean("relief")) tr("Hauteur du relief") else tr("Profondeur de gravure"), e.d("depth", 0.3), 0.1..1.0, "mm", step = 0.05) { set("depth", it) }
     Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        KeepChip("element", e.optString("label").ifBlank { "Gravure" }, e, "Garder")
-        Chip("Dupliquer", false) {
-            val c = JSONObject(e.toString()).put("label", e.optString("label") + " (copie)").put("z", e.d("z", 0.0) + 1.5)
+        KeepChip("element", e.optString("label").ifBlank { tr("Gravure") }, e, tr("Garder"))
+        Chip(tr("Dupliquer"), false) {
+            val c = JSONObject(e.toString()).put("label", e.optString("label") + tr(" (copie)")).put("z", e.d("z", 0.0) + 1.5)
             m.edit(m.ring.withElements(m.ring.elements + c)); m.pick("elem:${m.ring.elements.size}", c.optString("label"))
         }
-        Chip("Retirer", false) { val rr = m.ring; m.pick("", ""); m.edit(rr.withElements(rr.elements.filterIndexed { i, _ -> i != k })) }
+        Chip(tr("Retirer"), false) { val rr = m.ring; m.pick("", ""); m.edit(rr.withElements(rr.elements.filterIndexed { i, _ -> i != k })) }
     }
 }
 
@@ -229,7 +230,7 @@ internal fun SignetBody(m: EditorModel, cat: Catalog) {
     val ctx = LocalContext.current; val r = m.ring
     if (cat.bodies.isEmpty() || r.str("shankStyle", "chevaliere") != "chevaliere") return
     val body = r.at("signet.body") as? String ?: "pose"
-    Label("Forme de l’anneau")
+    Label(tr("Forme de l’anneau"))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         cat.bodies.forEach { b ->
             val on = b.id == body
@@ -244,7 +245,7 @@ internal fun SignetBody(m: EditorModel, cat: Catalog) {
             }
         }
     }
-    if (body != "pose") Text("Anneau plein : le corps s’élargit jusqu’à la longueur du plateau et monte sous son bord, la tête est prise dans la masse.", color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp))
+    if (body != "pose") Text(tr("Anneau plein : le corps s’élargit jusqu’à la longueur du plateau et monte sous son bord, la tête est prise dans la masse."), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp))
 }
 
 /** Pierres et motifs d'une chevalière : posés sur le plateau ou sur l'anneau. */
@@ -252,8 +253,8 @@ internal fun SignetBody(m: EditorModel, cat: Catalog) {
 internal fun PlateOrRing(m: EditorModel, k: Int) {
     val e = m.ring.elements.getOrNull(k) ?: return
     if (m.ring.mode != "chevaliere") return
-    Label("Posé sur")
-    Chips(listOf("plateau" to "Le plateau", "anneau" to "L’anneau"), if (e.optString("on") == "plateau") "plateau" else "anneau") {
+    Label(tr("Posé sur"))
+    Chips(listOf("plateau" to tr("Le plateau"), "anneau" to tr("L’anneau")), if (e.optString("on") == "plateau") "plateau" else "anneau") {
         m.edit(m.ring.withElement(k, "on", if (it == "plateau") "plateau" else null).withElement(k, "th", if (it == "plateau") 0.0 else 0.75))
     }
 }

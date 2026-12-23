@@ -5,7 +5,7 @@ package fr.gemsofrod.encyclopedie.data
  * la pierre centrale et les pierres annexes. [isSingleDimension] indique
  * si la forme est symétrique (un seul champ "diamètre" dans le
  * formulaire) ou allongée (longueur + largeur séparées) ; le dessin
- * réel de chaque forme vit dans `RingStoneShapes.kt` (androidMain).
+ * réel de chaque forme vit dans `RingStoneGeometry.kt` (androidMain).
  */
 enum class RingCutShape(val label: String, val labelKey: String, val isSingleDimension: Boolean) {
     RONDE("Ronde", "ring_cut_ronde", isSingleDimension = true),

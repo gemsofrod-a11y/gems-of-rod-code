@@ -1,7 +1,6 @@
 package fr.gemsofrod.encyclopedie.ui.screens
 
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Paint
 import android.graphics.RectF
@@ -12,9 +11,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
-import fr.gemsofrod.encyclopedie.ui.components.Ring3DView
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,22 +22,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -55,6 +45,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -62,23 +53,25 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.RingConfiguration
 import fr.gemsofrod.encyclopedie.data.RingPricingResult
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.Ring3DView
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.components.drawRingFrontView
 import fr.gemsofrod.encyclopedie.ui.components.drawRingPerspective
 import fr.gemsofrod.encyclopedie.ui.components.drawRingSideView
 import fr.gemsofrod.encyclopedie.ui.components.ringBandWidthMm
 import fr.gemsofrod.encyclopedie.ui.components.ringOuterDiameterMm
 import fr.gemsofrod.encyclopedie.ui.labelRes
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import fr.gemsofrod.encyclopedie.ui.reportingFailure
+import fr.gemsofrod.encyclopedie.ui.shareGeneratedFile
 import java.io.File
 import java.io.FileOutputStream
 import java.text.DateFormat
@@ -87,6 +80,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Fiche de simulation d'une bague (bouton « Simuler la bague » du
@@ -308,28 +304,19 @@ fun RingSimulationScreen(config: RingConfiguration, pricing: RingPricingResult, 
     val saveLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            withContext(Dispatchers.IO) {
-                val file = RingSimulationPdfGenerator.generate(context, config, pricing, reference, sheet)
-                context.contentResolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } }
+            val saved = context.reportingFailure {
+                withContext(Dispatchers.IO) {
+                    val file = RingSimulationPdfGenerator.generate(context, config, pricing, reference, sheet)
+                    context.contentResolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } }
+                }
             }
-            Toast.makeText(context, savedMessage, Toast.LENGTH_SHORT).show()
+            if (saved) Toast.makeText(context, savedMessage, Toast.LENGTH_SHORT).show()
         }
     }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.ring_simulation_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = stringResource(R.string.ring_simulation_title), onBackClick = onBackClick)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
@@ -437,7 +424,7 @@ fun RingSimulationScreen(config: RingConfiguration, pricing: RingPricingResult, 
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.ring_sim_composition), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        WholeWordText(stringResource(R.string.ring_sim_composition), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         ringSimulationRows(context, config, pricing).forEach { (label, value) ->
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                                 Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(0.42f))
@@ -447,7 +434,7 @@ fun RingSimulationScreen(config: RingConfiguration, pricing: RingPricingResult, 
                         }
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(stringResource(R.string.ring_sim_row_estimate), style = MaterialTheme.typography.bodyLarge)
-                            Text(ringPriceRange(pricing), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            WholeWordText(ringPriceRange(pricing), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                         }
                         Text(stringResource(R.string.ring_sim_pdf_footer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -459,15 +446,8 @@ fun RingSimulationScreen(config: RingConfiguration, pricing: RingPricingResult, 
                             if (busy) return@Button
                             busy = true
                             scope.launch {
-                                val file = withContext(Dispatchers.IO) { RingSimulationPdfGenerator.generate(context, config, pricing, reference, sheet) }
+                                context.shareGeneratedFile("application/pdf", chooserTitle) { RingSimulationPdfGenerator.generate(context, config, pricing, reference, sheet) }
                                 busy = false
-                                val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-                                val send = Intent(Intent.ACTION_SEND).apply {
-                                    type = "application/pdf"
-                                    putExtra(Intent.EXTRA_STREAM, uri)
-                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                }
-                                context.startActivity(Intent.createChooser(send, chooserTitle))
                             }
                         },
                         enabled = !busy && (sheet != null || unavailable3d),

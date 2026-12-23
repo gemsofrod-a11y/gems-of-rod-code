@@ -390,6 +390,28 @@ private fun GestionApp(viewModel: GestionViewModel) {
         )
     }
 
+    // Données abîmées au démarrage : le fichier est mis de côté, jamais écrasé ; on prévient et on propose de l'enregistrer
+    // ailleurs pour le récupérer (audit du 19/12/2026 : avant, l'app repartait à vide et effaçait tout à la première saisie).
+    var unreadable by remember { mutableStateOf(viewModel.unreadableFile) }
+    val rescueLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        val f = unreadable
+        if (uri != null && f != null) {
+            val ok = runCatching { context.contentResolver.openOutputStream(uri)!!.use { out -> f.inputStream().use { it.copyTo(out) } } }.isSuccess
+            toast(if (ok) "Fichier enregistré" else "Échec de l'enregistrement")
+        }
+        viewModel.dismissUnreadable(); unreadable = null
+    }
+    unreadable?.let { f ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { viewModel.dismissUnreadable(); unreadable = null },
+            containerColor = Palette.Card,
+            title = { Text("Données illisibles") },
+            text = { Text("Le fichier de données de l'app était abîmé : il a été mis de côté (${f.name}), rien n'a été effacé. Enregistrez-le pour le récupérer, ou importez votre dernière sauvegarde depuis le menu ⋮.") },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { rescueLauncher.launch(f.name) }) { Text("Enregistrer le fichier") } },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { viewModel.dismissUnreadable(); unreadable = null }) { Text("Plus tard") } },
+        )
+    }
+
     when (pending) {
         Pending.IMPORT -> ConfirmDialog(
             title = "Importer",

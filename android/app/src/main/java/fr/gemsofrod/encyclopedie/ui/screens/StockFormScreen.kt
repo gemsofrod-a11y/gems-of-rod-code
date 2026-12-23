@@ -9,6 +9,7 @@ import android.graphics.Matrix
 import android.media.ExifInterface
 import android.net.Uri
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.Camera
@@ -36,7 +37,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Check
@@ -55,8 +55,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -64,6 +62,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,14 +70,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.core.content.ContextCompat
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.GemLocalization
@@ -87,18 +85,22 @@ import fr.gemsofrod.encyclopedie.data.StockItem
 import fr.gemsofrod.encyclopedie.data.StockPhotoStorage
 import fr.gemsofrod.encyclopedie.data.StockRepository
 import fr.gemsofrod.encyclopedie.data.StockStatus
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withContext
+import fr.gemsofrod.encyclopedie.data.matchesSearch
+import fr.gemsofrod.encyclopedie.data.toDecimalOrNull
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.reportingFailure
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 
 /** Normalise la virgule décimale (clavier français) avant analyse — voir la leçon du réflectomètre. */
-private fun parseDecimalOrNull(input: String): Double? = input.trim().replace(',', '.').toDoubleOrNull()
+private fun parseDecimalOrNull(input: String): Double? = input.toDecimalOrNull()
 
 private val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.FRANCE)
 
@@ -109,31 +111,38 @@ fun StockFormScreen(itemId: String?, onSaveComplete: () -> Unit, onBackClick: ()
     val scope = rememberCoroutineScope()
     val existing = remember(itemId) { itemId?.let { StockRepository.itemById(it) } }
 
-    var nom by remember { mutableStateOf(existing?.nom ?: "") }
-    var reference by remember { mutableStateOf(existing?.reference ?: "") }
-    var catalogGemId by remember { mutableStateOf(existing?.catalogGemId) }
-    var poidsCarats by remember { mutableStateOf(existing?.poidsCarats?.toString() ?: "") }
-    var taille by remember { mutableStateOf(existing?.taille ?: "") }
-    var couleur by remember { mutableStateOf(existing?.couleur ?: "") }
-    var purete by remember { mutableStateOf(existing?.purete ?: "") }
-    var traitement by remember { mutableStateOf(existing?.traitement ?: "") }
-    var certificatNumero by remember { mutableStateOf(existing?.certificatNumero ?: "") }
-    var laboratoire by remember { mutableStateOf(existing?.laboratoire ?: "") }
-    var fournisseur by remember { mutableStateOf(existing?.fournisseur ?: "") }
-    var dateAchat by remember { mutableStateOf(existing?.dateAchatMillis?.let { dateFormat.format(it) } ?: "") }
-    var coutAchat by remember { mutableStateOf(existing?.coutAchat?.toString() ?: "") }
-    var prixVente by remember { mutableStateOf(existing?.prixVente?.toString() ?: "") }
-    var statut by remember { mutableStateOf(existing?.statut ?: StockStatus.EN_STOCK) }
-    var notes by remember { mutableStateOf(existing?.notes ?: "") }
+    var nom by rememberSaveable { mutableStateOf(existing?.nom ?: "") }
+    var reference by rememberSaveable { mutableStateOf(existing?.reference ?: "") }
+    var catalogGemId by rememberSaveable { mutableStateOf(existing?.catalogGemId) }
+    var poidsCarats by rememberSaveable { mutableStateOf(existing?.poidsCarats?.toString() ?: "") }
+    var taille by rememberSaveable { mutableStateOf(existing?.taille ?: "") }
+    var couleur by rememberSaveable { mutableStateOf(existing?.couleur ?: "") }
+    var purete by rememberSaveable { mutableStateOf(existing?.purete ?: "") }
+    var traitement by rememberSaveable { mutableStateOf(existing?.traitement ?: "") }
+    var certificatNumero by rememberSaveable { mutableStateOf(existing?.certificatNumero ?: "") }
+    var laboratoire by rememberSaveable { mutableStateOf(existing?.laboratoire ?: "") }
+    var fournisseur by rememberSaveable { mutableStateOf(existing?.fournisseur ?: "") }
+    var dateAchat by rememberSaveable { mutableStateOf(existing?.dateAchatMillis?.let { dateFormat.format(it) } ?: "") }
+    var coutAchat by rememberSaveable { mutableStateOf(existing?.coutAchat?.toString() ?: "") }
+    var prixVente by rememberSaveable { mutableStateOf(existing?.prixVente?.toString() ?: "") }
+    var statut by rememberSaveable { mutableStateOf(existing?.statut ?: StockStatus.EN_STOCK) }
+    var notes by rememberSaveable { mutableStateOf(existing?.notes ?: "") }
 
     var photoUri by remember { mutableStateOf<Uri?>(null) }
     var photoBitmap by remember {
-        mutableStateOf(StockPhotoStorage.loadSampledBitmap(context, existing?.photoFileName, 800))
+        mutableStateOf<Bitmap?>(null)
     }
-    var photoFileName by remember { mutableStateOf(existing?.photoFileName) }
+    val photoFileName = existing?.photoFileName
     var photoChanged by remember { mutableStateOf(false) }
     var isSaving by remember { mutableStateOf(false) }
     var showCamera by remember { mutableStateOf(false) }
+
+    // Photo déjà enregistrée : décodée hors du fil principal, sans écraser
+    // une nouvelle photo choisie entre-temps.
+    LaunchedEffect(existing?.photoFileName) {
+        val saved = withContext(Dispatchers.IO) { StockPhotoStorage.loadSampledBitmap(context, existing?.photoFileName, 800) }
+        if (!photoChanged) photoBitmap = saved
+    }
 
     val photoPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -141,8 +150,14 @@ fun StockFormScreen(itemId: String?, onSaveComplete: () -> Unit, onBackClick: ()
 
     LaunchedEffect(photoUri) {
         val uri = photoUri ?: return@LaunchedEffect
-        photoBitmap = withContext(Dispatchers.IO) { runCatching { decodeSampledStockPhoto(context, uri) }.getOrNull() }
-        photoChanged = true
+        // Une image illisible ne doit pas effacer la photo déjà en place.
+        val picked = withContext(Dispatchers.IO) { runCatching { decodeSampledStockPhoto(context, uri) }.getOrNull() }
+        if (picked == null) {
+            Toast.makeText(context, R.string.action_failed, Toast.LENGTH_LONG).show()
+        } else {
+            photoBitmap = picked
+            photoChanged = true
+        }
     }
 
     if (showCamera) {
@@ -164,34 +179,34 @@ fun StockFormScreen(itemId: String?, onSaveComplete: () -> Unit, onBackClick: ()
     val suggestions = remember(nom, catalogGems) {
         if (nom.length < 2) emptyList()
         else catalogGems
-            .filter { it.nom.contains(nom, ignoreCase = true) }
+            .filter { it.nom.matchesSearch(nom) }
             .take(5)
     }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(if (existing == null) R.string.stock_add_title else R.string.stock_edit_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
+            GemTopBar(
+                title = stringResource(if (existing == null) R.string.stock_add_title else R.string.stock_edit_title),
+                onBackClick = onBackClick,
                 actions = {
                     IconButton(
-                        enabled = !isSaving,
+                        enabled = !isSaving && nom.isNotBlank(),
                         onClick = {
                             isSaving = true
                             scope.launch {
-                                val finalPhotoFileName = withContext(Dispatchers.IO) {
+                                // La nouvelle photo est écrite avant de toucher à l'ancienne :
+                                // un stockage plein ne fait perdre ni la photo ni la saisie.
+                                var finalPhotoFileName = photoFileName
+                                val photoSaved = context.reportingFailure {
                                     if (photoChanged) {
-                                        if (existing?.photoFileName != null) {
-                                            StockPhotoStorage.deletePhoto(context, existing.photoFileName)
+                                        finalPhotoFileName = withContext(Dispatchers.IO) {
+                                            photoBitmap?.let { StockPhotoStorage.savePhoto(context, it) }
                                         }
-                                        photoBitmap?.let { StockPhotoStorage.savePhoto(context, it) }
-                                    } else {
-                                        photoFileName
                                     }
+                                }
+                                if (!photoSaved) {
+                                    isSaving = false
+                                    return@launch
                                 }
                                 val item = StockItem(
                                     id = existing?.id ?: "",
@@ -218,6 +233,9 @@ fun StockFormScreen(itemId: String?, onSaveComplete: () -> Unit, onBackClick: ()
                                     factureNotes = existing?.factureNotes ?: ""
                                 )
                                 if (existing == null) StockRepository.addItem(item) else StockRepository.updateItem(item)
+                                if (photoChanged && existing?.photoFileName != null) {
+                                    withContext(Dispatchers.IO) { StockPhotoStorage.deletePhoto(context, existing.photoFileName) }
+                                }
                                 isSaving = false
                                 onSaveComplete()
                             }
@@ -229,11 +247,7 @@ fun StockFormScreen(itemId: String?, onSaveComplete: () -> Unit, onBackClick: ()
                             Icon(Icons.Filled.Check, contentDescription = stringResource(R.string.stock_save_button))
                         }
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
+                }
             )
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -309,7 +323,7 @@ fun StockFormScreen(itemId: String?, onSaveComplete: () -> Unit, onBackClick: ()
                 label = stringResource(R.string.stock_field_purchase_date_label),
                 value = dateAchat,
                 onValueChange = { dateAchat = it },
-                placeholder = "JJ/MM/AAAA"
+                placeholder = stringResource(R.string.stock_date_placeholder)
             )
             StockField(
                 label = stringResource(R.string.stock_field_purchase_cost_label),

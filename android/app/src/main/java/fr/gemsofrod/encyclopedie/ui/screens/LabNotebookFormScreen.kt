@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -39,7 +40,9 @@ import fr.gemsofrod.encyclopedie.data.AnalysisVocabulary
 import fr.gemsofrod.encyclopedie.data.GemAnalyzer
 import fr.gemsofrod.encyclopedie.data.GemColorCategory
 import fr.gemsofrod.encyclopedie.data.LabNotebookRepository
+import fr.gemsofrod.encyclopedie.data.toDecimalOrNull
 import fr.gemsofrod.encyclopedie.ui.components.DropdownField
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localizedLabel
 
@@ -60,25 +63,25 @@ fun LabNotebookFormScreen(
 ) {
     val existing = remember(sampleId) { sampleId?.let { LabNotebookRepository.sampleById(it) } }
 
-    var label by remember { mutableStateOf(existing?.label ?: "") }
-    var notes by remember { mutableStateOf(existing?.notes ?: "") }
-    var couleur by remember { mutableStateOf(existing?.criteria?.couleur) }
-    var transparence by remember { mutableStateOf(existing?.criteria?.transparence) }
-    var eclat by remember { mutableStateOf(existing?.criteria?.eclat) }
-    var clivage by remember { mutableStateOf(existing?.criteria?.clivage) }
-    var systemeCristallin by remember { mutableStateOf(existing?.criteria?.systemeCristallin) }
-    var dureteInput by remember { mutableStateOf(existing?.criteria?.durete?.let { formatMeasurement(it) } ?: "") }
-    var densiteInput by remember { mutableStateOf(existing?.criteria?.densite?.let { formatMeasurement(it) } ?: "") }
+    var label by rememberSaveable { mutableStateOf(existing?.label ?: "") }
+    var notes by rememberSaveable { mutableStateOf(existing?.notes ?: "") }
+    var couleur by rememberSaveable { mutableStateOf(existing?.criteria?.couleur) }
+    var transparence by rememberSaveable { mutableStateOf(existing?.criteria?.transparence) }
+    var eclat by rememberSaveable { mutableStateOf(existing?.criteria?.eclat) }
+    var clivage by rememberSaveable { mutableStateOf(existing?.criteria?.clivage) }
+    var systemeCristallin by rememberSaveable { mutableStateOf(existing?.criteria?.systemeCristallin) }
+    var dureteInput by rememberSaveable { mutableStateOf(existing?.criteria?.durete?.let { formatMeasurement(it) } ?: "") }
+    var densiteInput by rememberSaveable { mutableStateOf(existing?.criteria?.densite?.let { formatMeasurement(it) } ?: "") }
     var indiceRefractionInput by remember {
         mutableStateOf(existing?.criteria?.indiceRefraction?.let { formatMeasurement(it) } ?: "")
     }
-    var pleochroisme by remember { mutableStateOf(existing?.criteria?.pleochroisme) }
-    var fluorescence by remember { mutableStateOf(existing?.criteria?.fluorescence) }
-    var typeInclusion by remember { mutableStateOf(existing?.criteria?.typeInclusion) }
+    var pleochroisme by rememberSaveable { mutableStateOf(existing?.criteria?.pleochroisme) }
+    var fluorescence by rememberSaveable { mutableStateOf(existing?.criteria?.fluorescence) }
+    var typeInclusion by rememberSaveable { mutableStateOf(existing?.criteria?.typeInclusion) }
 
     val systemesCristallins = remember { GemAnalyzer.systemesCristallins() }
 
-    fun parseDecimal(input: String): Double? = input.trim().replace(',', '.').toDoubleOrNull()
+    fun parseDecimal(input: String): Double? = input.toDecimalOrNull()
 
     fun save() {
         if (label.isBlank()) return
@@ -151,7 +154,7 @@ fun LabNotebookFormScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Text(
+            WholeWordText(
                 text = stringResource(R.string.notebook_criteria_section_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,

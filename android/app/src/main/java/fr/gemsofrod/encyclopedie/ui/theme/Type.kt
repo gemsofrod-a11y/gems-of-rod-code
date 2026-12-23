@@ -29,11 +29,29 @@ val GorMonoFont = FontFamily(
     Font(R.font.plexmono_medium, FontWeight.Medium)
 )
 
+private fun display(weight: FontWeight, size: Int, line: Int) = TextStyle(
+    fontFamily = GorDisplayFont, fontWeight = weight, fontStyle = FontStyle.Italic, fontSize = size.sp, lineHeight = line.sp
+)
+
+private fun body(weight: FontWeight, size: Int, line: Int) = TextStyle(
+    fontFamily = GorBodyFont, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp
+)
+
+// Tous les styles Material sont définis : un style oublié s'afficherait en Roboto.
 val GorTypography = Typography(
-    headlineMedium = TextStyle(fontFamily = GorDisplayFont, fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Italic, fontSize = 27.sp),
-    titleLarge = TextStyle(fontFamily = GorDisplayFont, fontWeight = FontWeight.Medium, fontStyle = FontStyle.Italic, fontSize = 22.sp),
-    titleMedium = TextStyle(fontFamily = GorBodyFont, fontWeight = FontWeight.SemiBold, fontSize = 18.sp),
-    bodyLarge = TextStyle(fontFamily = GorBodyFont, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 24.sp),
-    bodyMedium = TextStyle(fontFamily = GorBodyFont, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
-    labelLarge = TextStyle(fontFamily = GorBodyFont, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+    displayLarge = display(FontWeight.Medium, 48, 54),
+    displayMedium = display(FontWeight.Medium, 40, 46),
+    displaySmall = display(FontWeight.SemiBold, 34, 40),
+    headlineLarge = display(FontWeight.SemiBold, 30, 36),
+    headlineMedium = display(FontWeight.SemiBold, 27, 33),
+    headlineSmall = display(FontWeight.SemiBold, 23, 29),
+    titleLarge = display(FontWeight.Medium, 22, 28),
+    titleMedium = body(FontWeight.SemiBold, 18, 24),
+    titleSmall = body(FontWeight.SemiBold, 15, 20),
+    bodyLarge = body(FontWeight.Normal, 16, 24),
+    bodyMedium = body(FontWeight.Normal, 14, 20),
+    bodySmall = body(FontWeight.Normal, 12, 17),
+    labelLarge = body(FontWeight.SemiBold, 14, 20),
+    labelMedium = body(FontWeight.Medium, 12, 16),
+    labelSmall = body(FontWeight.Medium, 11, 15)
 )

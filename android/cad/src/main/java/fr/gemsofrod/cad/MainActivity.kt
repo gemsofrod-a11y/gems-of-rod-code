@@ -16,6 +16,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        I18n.init(this, intent.getStringExtra("lang"))
         enableEdgeToEdge()
         engine = Engine(this)
         val store = ProjectStore(File(filesDir, "projets"))

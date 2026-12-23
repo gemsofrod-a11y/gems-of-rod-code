@@ -2,7 +2,6 @@ package fr.gemsofrod.encyclopedie
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.os.Looper
 import android.view.View
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
@@ -27,12 +26,11 @@ import fr.gemsofrod.encyclopedie.data.FacetSide
 import fr.gemsofrod.encyclopedie.ui.screens.FacetDesignScreen
 import fr.gemsofrod.encyclopedie.ui.screens.FacetLibraryScreen
 import fr.gemsofrod.encyclopedie.ui.screens.FacetRenderScreen
+import fr.gemsofrod.encyclopedie.ui.screens.padHeight
 import fr.gemsofrod.encyclopedie.ui.theme.GemsEncyclopedieTheme
 import org.junit.Assume
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -43,13 +41,13 @@ import kotlin.math.sin
 
 /**
  * Vidéo explicative de l'atelier (bouton « Démo ») filmée image par image dans
- * l'app compilée : écrans réels, curseurs qui bougent, doigt qui touche les
+ * l'app compilée : écrans réels, pierre qui roule sous le doigt, doigt qui touche les
  * boutons. 12 images/s ; le workflow « Facet demo video » les assemble en MP4.
  * Lancé seulement quand FACET_VIDEO=1 (long : plusieurs centaines d'images).
  *
  * Chapitres (début en images, à garder en phase avec FacetDemoScreen.CHAPTERS_MS) :
  * bibliothèque 0, cube brut 36, coupe 66, outils 256, inclinaison 286,
- * pierres 334, teinte 390, éclairage 426, fin 482 (total 494).
+ * pierres 334, couleur 390, éclairage 426, fin 482 (total 494).
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -80,12 +78,12 @@ class FacetDemoVideoTest {
                 }
             }
         }
-        repeat(3) { shadowOf(Looper.getMainLooper()).idle() }
+        settle(48)
         val root: View = activity.window.decorView
         val dm = activity.resources.displayMetrics
         root.measure(View.MeasureSpec.makeMeasureSpec(dm.widthPixels, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(dm.heightPixels, View.MeasureSpec.EXACTLY))
         root.layout(0, 0, dm.widthPixels, dm.heightPixels)
-        shadowOf(Looper.getMainLooper()).idle()
+        settle(48)
         val bmp = Bitmap.createBitmap(dm.widthPixels, dm.heightPixels, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bmp))
         FileOutputStream(File(out, "f%04d.png".format(n++))).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -109,10 +107,10 @@ class FacetDemoVideoTest {
         FacetRenderScreen(d, {}, synchronous = true, initial = s, syncSize = 400, syncSamples = 2, initialScroll = scroll)
     }
 
-    // repères mesurés sur les captures (dp) : curseurs des réglages du rendu
-    private fun sliderX(frac: Double) = (136 + 193 * frac).toFloat()
-    private fun hueX(h: Double) = (135 + 173 * h / 360).toFloat()
-    private val depthY = 432f
+    // repères mesurés sur les captures (dp) : la pierre qu'on roule au doigt et la palette de couleur
+    private fun onStone(tiltX: Double, tiltY: Double) = Finger((206 + tiltY * 6).toFloat(), (247 - tiltX * 6).toFloat(), 1f)
+    private fun onPad(s: FacetRenderSettings) = Finger((24 + 364 * s.hue / 360).toFloat(), (700 + 150 * padHeight(s.colors[0])).toFloat(), 1f)
+    private val depthY = 454f
     private fun depthX(cut: Double, span: Double) = (74 + 213 * cut / span).toFloat()
     private val toolY = 887f
     private val rest = Finger(300f, 760f)
@@ -123,11 +121,11 @@ class FacetDemoVideoTest {
     @Test
     fun video() {
         Assume.assumeTrue(System.getenv("FACET_VIDEO") == "1")
-        activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        activity = launchForCapture()
         val bril = FacetPresets.brilliantRound
 
         // 1. bibliothèque → « Nouvelle taille » (36)
-        for (i in 0 until 36) frame(if (i >= 10) tap(rest, Finger(106f, 514f), 26, i - 10) else null) {
+        for (i in 0 until 36) frame(if (i >= 10) tap(rest, Finger(306f, 535f), 26, i - 10) else null) {
             FacetLibraryScreen(designs = emptyList(), onOpenPreset = {}, onOpen = {}, onNew = {}, onBack = {})
         }
         // 2. cube brut → outil « Couper » (30)
@@ -149,41 +147,44 @@ class FacetDemoVideoTest {
         }
         // 4. pierre finie → outil « Rendu » (30)
         for (i in 0 until 30) design(bril, f = if (i >= 6) tap(rest, Finger(308f, toolY), 24, i - 6) else null)
-        // 5. rendu : inclinaison avant / arrière au curseur (48)
+        // 5. rendu : la pierre roule sous le doigt, en boucle (48)
         val dia = FacetRenderSettings.forMaterial(FacetMaterial.DIAMANT)
         for (i in 0 until 48) {
-            val t = i / 47.0
-            val tilt = when { t < 0.4 -> -28 * ease(t / 0.4); t < 0.8 -> -28 + 40 * ease((t - 0.4) / 0.4); else -> 12 - 12 * ease((t - 0.8) / 0.2) }
-            render(bril, dia.copy(tiltX = tilt), Finger(sliderX((tilt + 40) / 80), 873f, 1f))
+            val a = 2 * PI * ease(i / 47.0)
+            val x = -22 * sin(a)
+            val y = 24 * (1 - cos(a)) / 2 - 24 * sin(a) * 0.6
+            render(bril, dia.copy(tiltX = x, tiltY = y), onStone(x, y))
         }
         // 6. liste des pierres : diamant → rubis, saphir, émeraude, tanzanite (56)
         for (m in listOf(FacetMaterial.RUBIS, FacetMaterial.CORINDON, FacetMaterial.EMERAUDE, FacetMaterial.TANZANITE)) {
             val s = FacetRenderSettings.forMaterial(m).copy(tiltX = -10.0)
             for (i in 0 until 14) {
-                val f = if (i < 4) Finger(300f, 541f, (i + 1) / 4f) else null
+                val f = if (i < 4) Finger(300f, 519f, (i + 1) / 4f) else null
                 render(bril.copy(material = m), s, f)
             }
         }
-        // 7. teinte au curseur, sur le saphir (36)
+        // 7. couleur sur la palette, à partir du saphir (36)
         val saphir = bril.copy(material = FacetMaterial.CORINDON)
         val base = FacetRenderSettings.forMaterial(FacetMaterial.CORINDON).copy(tiltX = -10.0)
         for (i in 0 until 36) {
             val t = i / 35.0
             val hue = if (t < 0.5) 222 + 123 * ease(t / 0.5) else 345 - 205 * ease((t - 0.5) / 0.5)
-            render(saphir, base.copy(hue = hue), Finger(hueX(hue), 681f, 1f))
+            val depth = 0.10 * sin(2 * PI * t)
+            val s = base.copy(hue = hue, lightness = (base.lightness + depth).coerceIn(0.3, 0.8))
+            render(saphir, s, onPad(s))
         }
-        // 8. éclairages : défilement puis soleil, lumière douce, studio (56)
+        // 8. éclairages : soleil, lumière douce, studio (56)
         val emerald = base.copy(hue = 140.0)
-        for (i in 0 until 8) render(saphir, emerald, scroll = (ease(i / 7.0) * 160 * 2).toInt())
-        val chipsY = 991f - 160f
+        for (i in 0 until 8) render(saphir, emerald, scroll = (ease(i / 7.0) * 90 * 2).toInt())
+        val chipsY = 806f
         for ((light, x) in listOf(FacetLighting.SUN to 141f, FacetLighting.SOFT to 247f, FacetLighting.STUDIO to 62f)) {
             for (i in 0 until 16) {
                 val f = if (i < 4) Finger(x, chipsY, (i + 1) / 4f) else null
-                render(saphir, emerald.copy(lighting = light), f, scroll = 320)
+                render(saphir, emerald.copy(lighting = light), f, scroll = 180)
             }
         }
         // fin (12)
-        for (i in 0 until 12) render(saphir, emerald, scroll = 320)
+        for (i in 0 until 12) render(saphir, emerald, scroll = 180)
         File(out, "frames.txt").writeText("$n\n")
     }
 }

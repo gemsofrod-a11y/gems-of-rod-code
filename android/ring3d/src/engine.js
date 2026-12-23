@@ -28,12 +28,22 @@ function roundedRect(c) {
 }
 const stepRect = (c) => [[-1 + c, -1], [1 - c, -1], [1, -1 + c], [1, 1 - c], [1 - c, 1], [-1 + c, 1], [-1, 1 - c], [-1, -1 + c]];
 const plainRect = () => [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-function marquise() { const o = [[0, -1]]; cubic([0, -1], [0.55, -1], [1, -0.45], [1, 0], 16, o); cubic([1, 0], [1, 0.45], [0.55, 1], [0, 1], 16, o); cubic([0, 1], [-0.55, 1], [-1, 0.45], [-1, 0], 16, o); cubic([-1, 0], [-1, -0.45], [-0.55, -1], [0, -1], 16, o); o.pop(); return o; }
-function poire() { const o = [[0, -1]]; cubic([0, -1], [0.62, -0.82], [1, -0.1], [1, 0.32], 16, o); cubic([1, 0.32], [1, 0.74], [0.5, 1], [0, 1], 16, o); cubic([0, 1], [-0.5, 1], [-1, 0.74], [-1, 0.32], 16, o); cubic([-1, 0.32], [-1, -0.1], [-0.62, -0.82], [0, -1], 16, o); o.pop(); return o; }
-function briolette() { const o = [[0, -1]]; cubic([0, -1], [0.42, -1.05], [1.05, -0.28], [0.72, 0.42], 16, o); cubic([0.72, 0.42], [0.5, 0.9], [-0.5, 0.9], [-0.72, 0.42], 16, o); cubic([-0.72, 0.42], [-1.05, -0.28], [-0.42, -1.05], [0, -1], 16, o); o.pop(); return o; }
-function coeur() { const o = [[0, 0.78]]; cubic([0, 0.78], [-1, 0.12], [-1, -0.68], [0, -0.28], 24, o); cubic([0, -0.28], [1, -0.68], [1, 0.12], [0, 0.78], 24, o); o.pop(); return o; }
+function marquise() { const h = (y) => Math.max(0, Math.sqrt(6.25 - 4 * y * y) - 1.5), r = Array.from({ length: 33 }, (_, i) => [h(-1 + i / 16), -1 + i / 16]); return [...r, ...r.slice(1, 32).reverse().map(([x, y]) => [-x, y])]; }
+function drop(ratio) {
+  const cy = ratio - 1, reach = ratio + cy, r = (1 + reach * reach) / 2;
+  const side = Array.from({ length: 24 }, (_, i) => { const y = -ratio + reach * i / 24; return [Math.max(0, Math.sqrt(r * r - (y - cy) ** 2) - (r - 1)), y / ratio]; });
+  const bottom = Array.from({ length: 25 }, (_, i) => { const a = Math.PI * i / 24; return [Math.cos(a), (cy + Math.sin(a)) / ratio]; });
+  return [...side, ...bottom, ...side.slice(1).reverse().map(([x, y]) => [-x, y])];
+}
+const poire = () => drop(1.5);
+const briolette = () => drop(1.8);
+const CLEFT = -0.58;
+function coeur() {
+  const r = [[0, CLEFT]]; cubic([0, CLEFT], [0.10, -0.86], [0.27, -1], [0.52, -1], 12, r); cubic([0.52, -1], [0.80, -1], [1, -0.78], [1, -0.46], 12, r); cubic([1, -0.46], [1, 0.06], [0.52, 0.50], [0, 1], 20, r);
+  return [...r, ...r.slice(1, -1).reverse().map(([x, y]) => [-x, y])];
+}
 const kite = () => [[0, -1], [0.85, -0.1], [0, 1], [-0.85, -0.1]];
-function trillion() { const o = [[0, -1]]; quad([0, -1], [1.05, 0.35], [1, 0.75], 14, o); quad([1, 0.75], [0, 0.55], [-1, 0.75], 14, o); quad([-1, 0.75], [-1.05, 0.35], [0, -1], 14, o); o.pop(); return o; }
+function trillion() { const o = [[0, -1]]; quad([0, -1], [0.76, -0.32], [1, 0.68], 14, o); quad([1, 0.68], [0, 1.32], [-1, 0.68], 14, o); quad([-1, 0.68], [-0.76, -0.32], [0, -1], 14, o); o.pop(); return o; }
 
 const OUTLINES = {
   RONDE: ellipse, OVALE: ellipse, COUSSIN: () => roundedRect(0.42), PRINCESSE: plainRect, BAGUETTE: plainRect,
@@ -48,7 +58,7 @@ const PRONGS = {
   MARQUISE: [[0, -1, 'v'], [0, 1, 'v'], [1, 0.35], [-1, 0.35], [1, -0.35], [-1, -0.35]],
   POIRE: [[0, -1, 'v'], [1, 0.35], [-1, 0.35], [0.55, 1], [-0.55, 1]],
   BRIOLETTE: [[0, -1, 'v'], [1, 0.4], [-1, 0.4]],
-  COEUR: [[0, 1, 'v'], [1, -0.2], [-1, -0.2], [0, -0.3, 'in']],
+  COEUR: [[0, 1, 'v'], [1, -0.2], [-1, -0.2], [0, CLEFT, 'in']],
   KITE: [[0, -1, 'v'], [1, -0.1, 'v'], [0, 1, 'v'], [-1, -0.1, 'v']],
   TRILLION: [[0, -1, 'v'], [1, 0.8, 'v'], [-1, 0.8, 'v']],
 };
@@ -196,7 +206,7 @@ function setStone(group, s, metal, seatY, mini) {
   if (sert === 'GRIFFES') {
     const pr = mini ? Math.max(0.16, dRef * 0.09) : Math.max(0.38, dRef * 0.055);
     for (const [dx, dy, style] of PRONGS[s.cut] || DIAG) {
-      if (style === 'in') { const b = bead(pr * 1.1, metal); b.position.copy(at([0, -0.3 - 0], 1, crown * 0.4)); holder.add(b); continue; }
+      if (style === 'in') { const b = bead(pr * 1.1, metal); b.position.copy(at([0, CLEFT], 1, crown * 0.4)); holder.add(b); continue; }
       const sp = supportPoint(poly, dx, dy);
       const r = style === 'v' ? pr * 1.25 : pr;
       if (mini) { const b = bead(r, metal); b.position.copy(at(sp, 1.0, crown * 0.35)); holder.add(b); continue; }

@@ -1,7 +1,6 @@
 package fr.gemsofrod.encyclopedie.ui.screens
 
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
@@ -24,28 +23,24 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,17 +51,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.CertificateInfo
 import fr.gemsofrod.encyclopedie.data.CertificatePdfGenerator
 import fr.gemsofrod.encyclopedie.data.GemsRepository
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.localized
+import fr.gemsofrod.encyclopedie.ui.shareGeneratedFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CertificateScreen(gemId: String, onBackClick: () -> Unit) {
     val gem = GemsRepository.byId(gemId)?.localized()
@@ -74,7 +70,7 @@ fun CertificateScreen(gemId: String, onBackClick: () -> Unit) {
     val scope = rememberCoroutineScope()
 
     val prefs = remember { context.getSharedPreferences("certificate_prefs", Context.MODE_PRIVATE) }
-    var emetteur by remember { mutableStateOf(prefs.getString(PREF_EMETTEUR, "") ?: "") }
+    var emetteur by rememberSaveable { mutableStateOf(prefs.getString(PREF_EMETTEUR, "") ?: "") }
     val exportChooserTitle = stringResource(R.string.certificate_export_chooser)
     var photoUri by remember(gemId) { mutableStateOf<Uri?>(null) }
     var photoBitmap by remember(gemId) { mutableStateOf<Bitmap?>(null) }
@@ -101,18 +97,7 @@ fun CertificateScreen(gemId: String, onBackClick: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.certificate_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
-            )
+            GemTopBar(title = stringResource(R.string.certificate_title), onBackClick = onBackClick)
         },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
@@ -134,7 +119,7 @@ fun CertificateScreen(gemId: String, onBackClick: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             Column {
-                Text(
+                WholeWordText(
                     text = gem.nom,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.SemiBold,
@@ -197,7 +182,7 @@ fun CertificateScreen(gemId: String, onBackClick: () -> Unit) {
                     isGenerating = true
                     prefs.edit().putString(PREF_EMETTEUR, emetteur).apply()
                     scope.launch {
-                        val file = withContext(Dispatchers.IO) {
+                        context.shareGeneratedFile("application/pdf", exportChooserTitle) {
                             CertificatePdfGenerator.generate(
                                 context = context,
                                 gem = gem,
@@ -212,17 +197,6 @@ fun CertificateScreen(gemId: String, onBackClick: () -> Unit) {
                             )
                         }
                         isGenerating = false
-                        val uri = FileProvider.getUriForFile(
-                            context,
-                            "${context.packageName}.fileprovider",
-                            file
-                        )
-                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                            type = "application/pdf"
-                            putExtra(Intent.EXTRA_STREAM, uri)
-                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        }
-                        context.startActivity(Intent.createChooser(sendIntent, exportChooserTitle))
                     }
                 },
                 enabled = !isGenerating,

@@ -48,7 +48,7 @@ class Ring(private val o: JSONObject = JSONObject()) {
     val mode: String get() = str("mode", "bague")
     /** Bijou (lot 4) : bague, jonc, créole ou pendentif ; jonc et créole se dessinent en création libre. */
     val jewel: String get() = str("jewel", "bague")
-    val stageNames: List<String> get() = when (jewel) { "collier" -> if (at("necklace.mode") == "libre") listOf("Chaîne", "Éléments", "Finitions") else listOf("Rangs de perles", "Festons et pampilles", "Pièce centrale et éléments"); "pendentif" -> listOf("Chaton", "Bélière", "Décor"); "dessin" -> listOf("Dessin", "Attache", "Décor"); "boucle" -> listOf("Chaton", "Attache", "Décor"); else -> stageNames(mode) }
+    val stageNames: List<String> get() = when (jewel) { "collier" -> if (at("necklace.mode") == "libre") listOf(tr("Chaîne"), tr("Éléments"), tr("Finitions")) else listOf(tr("Rangs de perles"), tr("Festons et pampilles"), tr("Pièce centrale et éléments")); "pendentif" -> listOf(tr("Chaton"), tr("Bélière"), tr("Décor")); "dessin" -> listOf(tr("Dessin"), tr("Attache"), tr("Décor")); "boucle" -> listOf(tr("Chaton"), tr("Attache"), tr("Décor")); "oreille" -> listOf(tr("Trous"), tr("Bijoux"), tr("Finitions")); else -> stageNames(mode) }
 
     /**
      * Taille selon le bijou (demande de Sébastien, 01/12/2026 : pas de « tour de doigt » sur un pendentif) :
@@ -56,14 +56,14 @@ class Ring(private val o: JSONObject = JSONObject()) {
      * (libellé, valeur longue, valeur courte)
      */
     val sizeInfo: Triple<String, String, String>? get() {
-        fun f(v: Double, d: Int = 1) = String.format(java.util.Locale.FRANCE, "%.${d}f", v)
+        fun f(v: Double, d: Int = 1) = String.format(fr.gemsofrod.cad.I18n.locale, "%.${d}f", v)
         val size = num("size", 54.0); val d = num("innerD", 60.0)
         return when (jewel) {
-            "pendentif", "boucle", "dessin" -> null
-            "collier" -> (at("necklace.rows") as? JSONArray)?.optJSONObject(0)?.optInt("length", 420)?.let { Triple("Longueur", "$it mm, fermoir compris", "$it mm") }
-            "jonc" -> Triple("Diamètre intérieur", "${f(d)} mm (tour de poignet ≈ ${f(d * PI, 0)} mm)", "Ø int. ${f(d)} mm")
-            "creole" -> Triple("Diamètre intérieur", "${f(d)} mm (une paire)", "Ø int. ${f(d)} mm")
-            else -> Triple("Tour de doigt", "${f(size)} (Ø intérieur ${f(RingSizes.diameterMm(size), 2)} mm · US ${RingSizes.usLabel(size)} · UK ${RingSizes.uk(size)})", "tour de doigt ${f(size)}")
+            "pendentif", "boucle", "dessin", "oreille" -> null
+            "collier" -> (at("necklace.rows") as? JSONArray)?.optJSONObject(0)?.optInt("length", 420)?.let { Triple(tr("Longueur"), tr("{0} mm, fermoir compris", it), tr("{0} mm", it)) }
+            "jonc" -> Triple(tr("Diamètre intérieur"), tr("{0} mm (tour de poignet ≈ {1} mm)", f(d), f(d * PI, 0)), tr("Ø int. {0} mm", f(d)))
+            "creole" -> Triple(tr("Diamètre intérieur"), tr("{0} mm (une paire)", f(d)), tr("Ø int. {0} mm", f(d)))
+            else -> Triple(tr("Tour de doigt"), tr("{0} (Ø intérieur {1} mm · US {2} · UK {3})", f(size), f(RingSizes.diameterMm(size), 2), RingSizes.usLabel(size), RingSizes.uk(size)), tr("tour de doigt {0}", f(size)))
         }
     }
 
@@ -93,16 +93,16 @@ class Ring(private val o: JSONObject = JSONObject()) {
         val TEMPLATES: List<Triple<String, String, Ring>> by lazy {
             val d = default()
             listOf(
-                Triple("solitaire", "Solitaire", d.with("halo", 0).with("pave", false).with("shankStyle", "effile")),
-                Triple("halo", "Halo", d.with("shankStyle", "effile").with("pave", false)),
-                Triple("halo-pave", "Halo pavé", d.with("shankStyle", "effile")),
-                Triple("corps-fendu", "Corps fendu", d),
-                Triple("double-halo", "Double halo", d.with("halo", 2).with("metal", "gris")),
-                Triple("trilogie", "Trilogie", d.with("shankStyle", "effile").with("halo", 0).with("pave", false)
-                    .withSides(listOf(side(-0.5, 4.0, "Chaton gauche"), side(0.5, 4.0, "Chaton droit")))),
-                Triple("toi-et-moi", "Toi et moi", d.with("shankStyle", "toi-et-moi").with("gem2", "saphir").with("cut", "poire")),
-                Triple("saphir-cathedrale", "Saphir cathédrale", d.with("metal", "platine").with("gem", "saphir").with("cut", "coussin").with("center", 7.0).with("shankStyle", "cathedrale")),
-                Triple("emeraude", "Émeraude", d.with("gem", "emeraude").with("cut", "emeraude").with("halo", 0).with("setting", "griffes-doubles").with("shankStyle", "effile").with("accent", "rail")),
+                Triple("solitaire", tr("Solitaire"), d.with("halo", 0).with("pave", false).with("shankStyle", "effile")),
+                Triple("halo", tr("Halo"), d.with("shankStyle", "effile").with("pave", false)),
+                Triple("halo-pave", tr("Halo pavé"), d.with("shankStyle", "effile")),
+                Triple("corps-fendu", tr("Corps fendu"), d),
+                Triple("double-halo", tr("Double halo"), d.with("halo", 2).with("metal", "gris")),
+                Triple("trilogie", tr("Trilogie"), d.with("shankStyle", "effile").with("halo", 0).with("pave", false)
+                    .withSides(listOf(side(-0.5, 4.0, tr("Chaton gauche")), side(0.5, 4.0, tr("Chaton droit"))))),
+                Triple("toi-et-moi", tr("Toi et moi"), d.with("shankStyle", "toi-et-moi").with("gem2", "saphir").with("cut", "poire")),
+                Triple("saphir-cathedrale", tr("Saphir cathédrale"), d.with("metal", "platine").with("gem", "saphir").with("cut", "coussin").with("center", 7.0).with("shankStyle", "cathedrale")),
+                Triple("emeraude", tr("Émeraude"), d.with("gem", "emeraude").with("cut", "emeraude").with("halo", 0).with("setting", "griffes-doubles").with("shankStyle", "effile").with("accent", "rail")),
             )
         }
 
@@ -114,9 +114,9 @@ class Ring(private val o: JSONObject = JSONObject()) {
         fun free() = default().with("mode", "libre").with("shankStyle", "effile").with("halo", 0).with("pave", false).withElements(emptyList())
         fun element(type: String, th: Double, label: String): JSONObject = JSONObject().put("type", type).put("th", th).put("label", label)
         fun stageNames(mode: String) = when (mode) {
-            "chevaliere" -> listOf("Plateau", "Corps", "Gravure et décor")
-            "libre" -> listOf("Corps", "Éléments", "Pierres de décoration")
-            else -> listOf("Chaton", "Corps", "Pierres de décoration")
+            "chevaliere" -> listOf(tr("Plateau"), tr("Corps"), tr("Gravure et décor"))
+            "libre" -> listOf(tr("Corps"), tr("Éléments"), tr("Pierres de décoration"))
+            else -> listOf(tr("Chaton"), tr("Corps"), tr("Pierres de décoration"))
         }
 
         /** « Créer de A à Z » : section à part sur l'écran Projets (vignettes assets/thumbs/templates). */
@@ -146,8 +146,14 @@ class Ring(private val o: JSONObject = JSONObject()) {
         fun necklaceFree() = Ring(JSONObject().put("jewel", "collier").put("metal", "acier-dore").put("necklace", JSONObject("""{"mode":"libre",
             "rows":[{"type":"chaine","length":450,"front":0.6,"chain":"forcat","pattern":[{"gem":"perle","d":6,"shape":"ronde"}]}],
             "swags":{"count":0},"dangles":{"count":0},"focal":{"type":"aucun"},"deco":{"type":"aucun"},"clasp":{"ext":50},"bust":true,"items":[]}""")))
-        val CREATIONS: List<Triple<String, String, Ring>> by lazy { listOf(Triple("libre", "Création libre", free()), Triple("chevaliere", "Chevalière", signet()),
-            Triple("pendentif", "Pendentif", pendant()), Triple("jonc", "Jonc ou bracelet", bangle()), Triple("creole", "Créole (boucle)", hoop()), Triple("boucle", "Boucles d’oreilles", earring()), Triple("dessin", "Dessin", drawing()), Triple("collier", "Collier", necklace()), Triple("collier-libre", "Collier libre", necklaceFree())) }
+        /**
+         * Oreille composée (13/12/2026, demande de Sébastien : « un support oreille avec plusieurs trous ») : une oreille
+         * de présentation en 3D et un bijou par trou (puce, fleur, grimpeur, anneau, barre industrielle…), posés de part
+         * et d'autre de la peau. Lu par engine/src/piercing.js (cfg.ear) ; l'oreille n'est ni pesée ni exportée.
+         */
+        fun ear() = Ring(JSONObject().put("jewel", "oreille").put("metal", "jaune").put("ear", JSONObject("""{"side": "droite", "skin": "claire", "see": false, "holes": [{"at": "lobe1", "type": "grappe", "gem": "saphir", "cut": "rond", "size": 2.8, "set": "griffes", "back": "papillon", "off": [0, 0], "rot": 0, "petalGem": "diamant", "petal": 2.1, "n": 6}, {"at": "lobe2", "type": "puce", "gem": "diamant", "cut": "rond", "size": 3.2, "set": "griffes", "back": "papillon", "off": [0, 0], "rot": 0}, {"at": "helix", "type": "grimpeur", "gem": "diamant", "cut": "rond", "size": 2.6, "set": "griffes", "back": "disque", "off": [0, 0], "rot": 0, "n": 5, "small": 1.6, "len": 12, "dir": -96, "bend": 10, "middle": "poire"}, {"at": "tragus", "type": "puce", "gem": "saphir", "cut": "rond", "size": 2.8, "set": "griffes", "back": "disque", "off": [0, 0], "rot": 0}]}""")))
+        val CREATIONS: List<Triple<String, String, Ring>> by lazy { listOf(Triple("libre", tr("Création libre"), free()), Triple("chevaliere", tr("Chevalière"), signet()),
+            Triple("pendentif", tr("Pendentif"), pendant()), Triple("jonc", tr("Jonc ou bracelet"), bangle()), Triple("creole", tr("Créole (boucle)"), hoop()), Triple("boucle", tr("Boucles d’oreilles"), earring()), Triple("dessin", tr("Dessin"), drawing()), Triple("collier", tr("Collier"), necklace()), Triple("collier-libre", tr("Collier libre"), necklaceFree()), Triple("oreille", tr("Oreille et piercings"), ear())) }
 
         fun side(th: Double, d: Double, label: String): JSONObject = JSONObject().put("th", th).put("d", d).put("label", label).put("cut", "rond")
     }
@@ -168,6 +174,17 @@ object RingSizes {
     fun usLabel(fr: Double): String { val u = us(fr); return if (u % 1.0 == 0.0) u.toInt().toString() else u.toString().replace('.', ',') }
 }
 
+/**
+ * Écrit un fichier d'un seul coup (audit du 19/12/2026) : le texte part d'abord dans un fichier temporaire, qui remplace
+ * l'ancien seulement une fois complet. Avant, une app fermée pendant l'écriture laissait un projet tronqué, illisible,
+ * qui disparaissait de la liste sans prévenir (et la bibliothèque entière était effacée au prochain ajout).
+ */
+fun writeAtomically(f: File, text: String) {
+    val tmp = File(f.parentFile, f.name + ".tmp")
+    tmp.writeText(text)
+    if (!tmp.renameTo(f)) { f.delete(); if (!tmp.renameTo(f)) { f.writeText(text); tmp.delete() } }
+}
+
 /** Projet enregistré sur le téléphone (filesDir/projets/<id>.json + vignette <id>.png). */
 data class Project(
     val id: String = UUID.randomUUID().toString(),
@@ -183,7 +200,7 @@ data class Project(
 
     companion object {
         fun fromJson(o: JSONObject) = Project(
-            id = o.getString("id"), name = o.optString("name", "Sans nom"), client = o.optString("client"),
+            id = o.getString("id"), name = o.optString("name", tr("Sans nom")), client = o.optString("client"),
             ring = Ring(o.optJSONObject("ring") ?: Ring.default().json()).upgraded(), stage = o.optInt("stage", 1),
             ready = o.optBoolean("ready"), updatedAt = o.optLong("updatedAt"),
         )
@@ -195,31 +212,84 @@ class ProjectStore(private val dir: File) {
     fun list(): List<Project> = dir.listFiles { f -> f.extension == "json" }.orEmpty()
         .mapNotNull { f -> runCatching { Project.fromJson(JSONObject(f.readText())) }.getOrNull() }
         .sortedByDescending { it.updatedAt }
-    fun save(p: Project) { File(dir, "${p.id}.json").writeText(p.toJson().toString()) }
+    fun save(p: Project) { writeAtomically(File(dir, "${p.id}.json"), p.toJson().toString()) }
     fun delete(p: Project) { File(dir, "${p.id}.json").delete(); thumb(p).delete() }
     fun thumb(p: Project) = File(dir, "${p.id}.png")
 }
 
 /**
- * Chiffrage indicatif d'après la grille tarifaire Gems of Rod (backend/app/pricing.py, relevé du 13/09/2026).
- * Le cours des métaux se met à jour dans l'app (Rapport → cours du jour).
+ * Tarifs de l'utilisateur pour le chiffrage indicatif (écran « Mes tarifs », gardés dans les préférences).
+ * Variante atelier : grille Gems of Rod préremplie (TariffDefaults, src/atelier). Version Play : tout est
+ * vierge, chacun saisit ses propres prix — la grille de Gems of Rod n'est jamais dans l'APK publique.
+ * null = « à chiffrer ».
  */
-object Pricing {
-    const val GRID_DATE = "13/09/2026"
-    /** €/g par métal (titre de la bague). */
-    val metalPerGram = mapOf("jaune" to 90.50, "gris" to 90.50, "rose" to 90.50, "platine" to 49.75, "palladium" to 36.13, "argent" to 1.64)
-    /** Or : prix au gramme d'après le cours de l'or 18 ct saisi, ramené au titre (585 ‰ pour le 14 ct, 375 ‰ pour le 9 ct). */
-    val goldFineness = mapOf("jaune" to 750, "gris" to 750, "rose" to 750, "vert" to 750, "jaune14" to 585, "jaune9" to 375)
-    fun pricePerGram(metal: String, gold18: Double): Double? = goldFineness[metal]?.let { gold18 * it / 750 } ?: metalPerGram[metal]
-    const val QUOTE_VALIDITY_DAYS = 15
-    const val DEPOSIT_PERCENT = 30
+data class Tariffs(
+    /** Cours de l'or 18 ct (€/g) : les autres titres d'or s'en déduisent (585 ‰, 375 ‰). */
+    val gold18: Double? = null,
+    val platine: Double? = null,
+    val palladium: Double? = null,
+    val argent: Double? = null,
+    /** Serti de la pierre centrale à griffes : moins de 5 mm, 5 à 10 mm, plus de 10 mm. */
+    val prongSmall: Double? = null,
+    val prongMid: Double? = null,
+    val prongLarge: Double? = null,
+    /** Serti clos : moins de 8 mm, 8 mm et plus. */
+    val bezelSmall: Double? = null,
+    val bezelLarge: Double? = null,
+    /** Main d'œuvre fixe ajoutée à chaque chiffrage (impression, fonte, polissage). */
+    val labour: Double? = null,
+    /** Pierres (demande de Sébastien, 09/12/2026) : pierre centrale et pierres d'accompagnement au carat
+     *  (poids équivalent diamant d'après le diamètre), serti de chaque pierre d'accompagnement. */
+    val centerPerCt: Double? = null,
+    val accentPerCt: Double? = null,
+    val accentSetting: Double? = null,
+    /** Perles de pierre d'un collier (€ la perle) et montage d'un collier (clous, anneaux, fermoir, forfait). */
+    val bead: Double? = null,
+    val neckMounting: Double? = null,
+    val depositPercent: Int = 30,
+    val validityDays: Int = 15,
+    /** Date du relevé, affichée sous le chiffrage (« cours du … »). */
+    val date: String = "",
+    /** Nom affiché sous le chiffrage (« Mes tarifs », « Grille tarifaire Gems of Rod »…). */
+    val label: String = tr("Mes tarifs"),
+) {
+    val isEmpty get() = listOf(gold18, platine, palladium, argent, prongSmall, prongMid, prongLarge, bezelSmall, bezelLarge, labour, centerPerCt, accentPerCt, accentSetting, bead, neckMounting).all { it == null }
 
-    /** Serti de la pierre centrale (main d'œuvre, milieu de fourchette), null si la grille ne le couvre pas. */
-    fun centerSetting(setting: String, diameterMm: Double): Int? = when (setting) {
-        "griffes", "griffes-doubles", "griffes-v", "griffe-aigle", "couronne" -> when {
-            diameterMm < 5 -> 33; diameterMm <= 10 -> 55; else -> 95
+    fun toJson(): JSONObject = JSONObject().apply {
+        fun opt(k: String, v: Double?) { if (v != null) put(k, v) }
+        opt("gold18", gold18); opt("platine", platine); opt("palladium", palladium); opt("argent", argent)
+        opt("prongSmall", prongSmall); opt("prongMid", prongMid); opt("prongLarge", prongLarge)
+        opt("bezelSmall", bezelSmall); opt("bezelLarge", bezelLarge); opt("labour", labour)
+        opt("centerPerCt", centerPerCt); opt("accentPerCt", accentPerCt); opt("accentSetting", accentSetting); opt("bead", bead); opt("neckMounting", neckMounting)
+        put("depositPercent", depositPercent); put("validityDays", validityDays); put("date", date); put("label", label)
+    }
+
+    companion object {
+        fun fromJson(o: JSONObject): Tariffs {
+            fun d(k: String) = if (o.has(k) && !o.isNull(k)) o.optDouble(k).takeIf { !it.isNaN() } else null
+            return Tariffs(d("gold18"), d("platine"), d("palladium"), d("argent"), d("prongSmall"), d("prongMid"), d("prongLarge"),
+                d("bezelSmall"), d("bezelLarge"), d("labour"), d("centerPerCt"), d("accentPerCt"), d("accentSetting"), d("bead"), d("neckMounting"),
+                o.optInt("depositPercent", 30), o.optInt("validityDays", 15), o.optString("date", ""), o.optString("label", tr("Mes tarifs")))
         }
-        "clos", "demi-clos", "clos-ras" -> if (diameterMm < 8) 48 else 80
+    }
+}
+
+/** Chiffrage indicatif d'après les tarifs de l'utilisateur. */
+object Pricing {
+    /** Or : prix au gramme d'après le cours de l'or 18 ct, ramené au titre (585 ‰ pour le 14 ct, 375 ‰ pour le 9 ct). */
+    val goldFineness = mapOf("jaune" to 750, "gris" to 750, "rose" to 750, "vert" to 750, "jaune14" to 585, "jaune9" to 375)
+
+    /** €/g d'un métal, null s'il n'a pas de prix (« à chiffrer »). */
+    fun pricePerGram(metal: String, t: Tariffs): Double? = goldFineness[metal]?.let { f -> t.gold18?.let { it * f / 750 } } ?: when (metal) {
+        "platine" -> t.platine; "palladium" -> t.palladium; "argent" -> t.argent; else -> null
+    }
+
+    /** Serti de la pierre centrale (main d'œuvre), null si non couvert par les tarifs. */
+    fun centerSetting(setting: String, diameterMm: Double, t: Tariffs): Double? = when (setting) {
+        "griffes", "griffes-doubles", "griffes-v", "griffe-aigle", "couronne" -> when {
+            diameterMm < 5 -> t.prongSmall; diameterMm <= 10 -> t.prongMid; else -> t.prongLarge
+        }
+        "clos", "demi-clos", "clos-ras" -> if (diameterMm < 8) t.bezelSmall else t.bezelLarge
         else -> null
     }
 }

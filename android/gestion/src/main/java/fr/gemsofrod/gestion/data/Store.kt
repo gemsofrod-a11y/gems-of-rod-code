@@ -13,14 +13,31 @@ class Store(context: Context) {
 
     private val file = File(context.filesDir, "gestion.json")
 
-    fun load(): AppData =
-        if (file.exists()) runCatching { fromJson(file.readText()) }.getOrDefault(AppData())
-        else AppData()
+    /**
+     * Fichier de données présent mais illisible au démarrage : mis de côté sous ce nom (audit du 19/12/2026).
+     * Avant, l'app repartait vide et le prochain enregistrement écrasait toutes les commandes et tous les clients ;
+     * maintenant le fichier est gardé intact et l'app le signale (il peut être réimporté par « Importer »).
+     */
+    var unreadable: File? = null
+        private set
+
+    fun load(): AppData {
+        if (!file.exists()) {
+            // enregistrement interrompu entre l'écriture du fichier temporaire et son renommage : on le reprend
+            val tmp = File(file.parentFile, "gestion.json.tmp")
+            if (tmp.exists() && runCatching { fromJson(tmp.readText()) }.isSuccess) tmp.renameTo(file) else return AppData()
+        }
+        return runCatching { fromJson(file.readText()) }.getOrElse {
+            val keep = File(file.parentFile, "gestion-illisible-${System.currentTimeMillis()}.json")
+            if (file.renameTo(keep)) unreadable = keep
+            AppData()
+        }
+    }
 
     fun save(data: AppData) {
         val tmp = File(file.parentFile, "gestion.json.tmp")
         tmp.writeText(toJson(data))
-        tmp.renameTo(file)
+        if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
     }
 
     companion object {

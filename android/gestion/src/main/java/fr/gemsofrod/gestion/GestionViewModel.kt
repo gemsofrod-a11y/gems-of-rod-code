@@ -49,6 +49,11 @@ class GestionViewModel(app: Application) : AndroidViewModel(app) {
     private val _data = MutableStateFlow(store.load())
     val data: StateFlow<AppData> = _data.asStateFlow()
 
+    /** Fichier de données abîmé mis de côté au démarrage (au lieu d'être écrasé par des données vides), ou null. */
+    var unreadableFile: java.io.File? = store.unreadable
+        private set
+    fun dismissUnreadable() { unreadableFile = null }
+
     private fun update(transform: (AppData) -> AppData) {
         // Fidélité : chaque nouveau client à 3 commandes reçoit son code de livraison offerte.
         val next = transform(_data.value).withShippingCodes()

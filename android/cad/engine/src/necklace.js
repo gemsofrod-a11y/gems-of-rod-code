@@ -143,15 +143,15 @@ export function track(L) {
 const geoCache = new Map();
 const keep = (k, make) => { if (!geoCache.has(k)) { const g = make(); g.userData.keep = true; geoCache.set(k, g); } return geoCache.get(k); };
 // maillon : tore aplati dans son plan XY (grand axe selon X), fil de rayon w
-const linkGeo = (rx, ry, w) => keep(`link|${rx}|${ry}|${w}`, () => { const g = new THREE.TorusGeometry(ry, w, 8, 20); g.scale(rx / ry, 1, 1); return g; });
-const sphereGeo = r => keep(`sph|${r}`, () => new THREE.SphereGeometry(r, 14, 10));
+export const linkGeo = (rx, ry, w) => keep(`link|${rx}|${ry}|${w}`, () => { const g = new THREE.TorusGeometry(ry, w, 8, 20); g.scale(rx / ry, 1, 1); return g; });
+export const sphereGeo = r => keep(`sph|${r}`, () => new THREE.SphereGeometry(r, 14, 10));
 const cylGeo = r => keep(`cyl|${r}`, () => new THREE.CylinderGeometry(r, r, 1, 8, 1));
 export const CHAIN_SPEC = {   // demi-longueur et demi-largeur du maillon (fibre neutre), rayon du fil, mm
   forcat: { rx: 1.7, ry: 1.15, w: 0.3 }, fine: { rx: 1.15, ry: 0.78, w: 0.2 }, gourmette: { rx: 1.9, ry: 1.3, w: 0.34, tilt: 0.5 }, trombone: { rx: 3.1, ry: 1.05, w: 0.3 }, boules: { ball: 0.75, pitch: 1.75 },
 };
-const pitchOf = c => { const S = CHAIN_SPEC[c] || CHAIN_SPEC.forcat; return S.ball ? S.pitch : 2 * (S.rx - S.w); };
+export const pitchOf = c => { const S = CHAIN_SPEC[c] || CHAIN_SPEC.forcat; return S.ball ? S.pitch : 2 * (S.rx - S.w); };
 // volume de métal par mm de chaîne (mm³/mm), pour le poids
-function chainVolPerMm(c) {
+export function chainVolPerMm(c) {
   const S = CHAIN_SPEC[c] || CHAIN_SPEC.forcat;
   if (S.ball) return (4 / 3 * Math.PI * S.ball ** 3 + 0.4 * Math.PI * 0.15 ** 2) / S.pitch;
   const per = Math.PI * (3 * (S.rx + S.ry) - Math.sqrt((3 * S.rx + S.ry) * (S.rx + 3 * S.ry)));   // périmètre (Ramanujan)
@@ -159,7 +159,7 @@ function chainVolPerMm(c) {
 }
 
 // Perles : géométrie (trou selon Y local) et matière par pierre.
-function beadGeo(shape, d, b) {
+export function beadGeo(shape, d, b) {
   const tinted = b.look === 'banded' || b.look === 'speckle';
   return keep(`bead|${shape}|${d.toFixed(2)}|${tinted ? b.id : ''}`, () => {
     const r = d / 2; let g;
@@ -195,7 +195,7 @@ function beadGeo(shape, d, b) {
   });
 }
 const matCache = new Map();
-function beadMat(b, faceted) {
+export function beadMat(b, faceted) {
   const key = b.id + (faceted ? ':f' : ''); if (matCache.has(key)) return matCache.get(key);
   const col = new THREE.Color(b.color); let m;
   switch (b.look) {
@@ -210,7 +210,7 @@ function beadMat(b, faceted) {
   if (globalThis.__softGL && m.transmission > 0) { m.transmission = 0; m.transparent = true; m.opacity = b.look === 'trans' ? 0.55 : 0.85; if (b.look === 'trans') m.color = col; }
   matCache.set(key, m); return m;
 }
-const beadVolume = (shape, d) => { const r = d / 2, k = { rondelle: 0.62, olive: 1.45, goutte: 0.75, briolette: 0.7, facettee: 0.92, baroque: 1.1 }[shape] || 1; return 4 / 3 * Math.PI * r ** 3 * k; };
+export const beadVolume = (shape, d) => { const r = d / 2, k = { rondelle: 0.62, olive: 1.45, goutte: 0.75, briolette: 0.7, facettee: 0.92, baroque: 1.1 }[shape] || 1; return 4 / 3 * Math.PI * r ** 3 * k; };
 const beadW = P0 => P0.d;
 const isDrop = shape => shape === 'goutte' || shape === 'briolette';
 // goutte percée en tête suspendue à un point p de la chaîne (n = normale du buste) : pointe en haut, panse vers le bas,
@@ -226,7 +226,7 @@ function hangDrop(m, p, n, d, t) {
   }
   m.position.copy(c); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z));
 }
-const beadLen = (shape, d) => d * ({ rondelle: 0.62, olive: 1.45, goutte: 1.6, briolette: 1.6, baroque: 1.3 }[shape] || 1);
+export const beadLen = (shape, d) => d * ({ rondelle: 0.62, olive: 1.45, goutte: 1.6, briolette: 1.6, baroque: 1.3 }[shape] || 1);
 const bustMat = new THREE.MeshStandardMaterial({ color: 0xe9e3d6, roughness: 0.92, metalness: 0 });
 
 /** Buste de présentation (lin ivoire), à la mesure du collier ; pas une pièce du bijou. */

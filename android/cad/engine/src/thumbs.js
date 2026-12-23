@@ -6,6 +6,7 @@ import Module from 'manifold-3d';
 import { MOTIFS, PLATEAUX, SIGNET_BODIES, setCSG } from './motifs.js';
 import { ENGRAVINGS, FONT_STYLES, engraveSection } from './engrave.js';
 import { BAILS } from './bail.js';
+import { EAR_DEFAULT } from './piercing.js';
 import { CUTS, cutById, gemGeometry } from './cuts.js';
 import { GEMS, gemById } from './gems.js';
 
@@ -50,8 +51,9 @@ const T = [['solitaire', { halo: 0, pave: false, shankStyle: 'effile' }], ['halo
     items: [{ type: 'chaine', s: 0, len: 48, beads: 3, gem: 'amethyste', d: 5, end: 'perle' }, { type: 'perle', s: 16, mirror: true, gem: 'perle', d: 7, shape: 'goutte' },
       { type: 'grappe', s: 30, mirror: true, gem: 'cornaline', d: 4, n: 5 }, { type: 'gland', s: 46, mirror: true, n: 7, tl: 22 }] } }], ['jonc', { mode: 'libre', innerD: 60, shankStyle: 'bombe', halo: 0, pave: false, bottomW: 3, topW: 2.4, bottomT: 2, topT: 2.2 }],
   ['creole', { mode: 'libre', innerD: 16, shankStyle: 'droit', profile: 'rond', halo: 0, pave: true, metal: 'rose' }],
+  ['oreille', { jewel: 'oreille', metal: 'jaune', ear: EAR_DEFAULT }],
   ['saphir-cathedrale', { metal: 'platine', gem: 'saphir', cut: 'coussin', center: 7, shankStyle: 'cathedrale' }], ['emeraude', { gem: 'emeraude', cut: 'emeraude', halo: 0, setting: 'griffes-doubles', shankStyle: 'effile', accent: 'rail' }]];
-if (want('templates')) for (const [id, cfg] of T) out.push(['templates/' + id, ring(cfg, cfg.innerD > 30 ? { pos: [80, 60, 70], look: [0, 2, 0], fov: 30 } : cfg.jewel === 'pendentif' ? { pos: [3, 52, 4], look: [0, 10, -5], fov: 30 } : cfg.jewel === 'boucle' ? { pos: [26, 40, -4], look: [0, 8, -8], fov: 34 } : cfg.jewel === 'dessin' ? { pos: [2, 46, 6], look: [0, 0, -2], fov: 34 } : cfg.jewel === 'collier' ? { pos: [0, -10, 230], look: [0, -38, 40], fov: 34 } : { pos: [36, 26, 30], look: [0, 3, 0], fov: 30 }, 120, 104)]);
+if (want('templates')) for (const [id, cfg] of T) if (!only.split('=')[1] || only.split('=')[1].split(',').includes(id)) out.push(['templates/' + id, ring(cfg, cfg.jewel === 'oreille' ? { pos: [12, 4, 96], look: [2, 1, 0], fov: 34 } : cfg.innerD > 30 ? { pos: [80, 60, 70], look: [0, 2, 0], fov: 30 } : cfg.jewel === 'pendentif' ? { pos: [3, 52, 4], look: [0, 10, -5], fov: 30 } : cfg.jewel === 'boucle' ? { pos: [26, 40, -4], look: [0, 8, -8], fov: 34 } : cfg.jewel === 'dessin' ? { pos: [2, 46, 6], look: [0, 0, -2], fov: 34 } : cfg.jewel === 'collier' ? { pos: [0, -10, 230], look: [0, -38, 40], fov: 34 } : { pos: [36, 26, 30], look: [0, 3, 0], fov: 30 }, 120, 104)]);
 // motifs posés sur un anneau fin, vus de près ; plateaux de chevalière vus de dessus en biais
 const [BW, BH] = location.search.includes('big') ? [480, 416] : [120, 104];   // ?big : gros plans de contrôle
 const CLOSE = { pos: [5.5, 21, 9.5], look: [0, 10.4, 0], fov: 30 };

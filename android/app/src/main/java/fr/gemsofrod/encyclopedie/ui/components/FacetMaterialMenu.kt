@@ -1,7 +1,6 @@
 package fr.gemsofrod.encyclopedie.ui.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -15,12 +14,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
+import fr.gemsofrod.encyclopedie.data.ColorZones
 import fr.gemsofrod.encyclopedie.data.FacetMaterial
+import fr.gemsofrod.encyclopedie.data.FacetRenderSettings
+import fr.gemsofrod.encyclopedie.data.StoneColor
+import fr.gemsofrod.encyclopedie.data.ZoneLayout
 import fr.gemsofrod.encyclopedie.data.hslToRgb
 import java.text.Collator
 import java.util.Locale
@@ -78,12 +83,34 @@ fun facetMaterialName(m: FacetMaterial): String = stringResource(
         FacetMaterial.YAG -> R.string.facet_mat_yag
         FacetMaterial.GGG -> R.string.facet_mat_ggg
         FacetMaterial.VERRE -> R.string.facet_mat_verre
+        FacetMaterial.AMETRINE -> R.string.facet_mat_ametrine
+        FacetMaterial.TOURMALINE_BICOLORE -> R.string.facet_mat_tourmaline_bicolore
+        FacetMaterial.TOURMALINE_TRICOLORE -> R.string.facet_mat_tourmaline_tricolore
+        FacetMaterial.TOURMALINE_MELON -> R.string.facet_mat_tourmaline_melon
+        FacetMaterial.SAPHIR_BICOLORE -> R.string.facet_mat_saphir_bicolore
     }
 )
 
 /** Couleur typique de la pierre (pastille, 3D). Pierre incolore : blanc. */
 fun facetMaterialSwatch(m: FacetMaterial): Color =
     hslToRgb(m.hue, m.saturation, m.lightness).let { Color(it[0].toFloat(), it[1].toFloat(), it[2].toFloat()) }
+
+/** Pastille de la pierre : une ou plusieurs couleurs, comme elle. */
+@Composable
+fun FacetMaterialDot(m: FacetMaterial, modifier: Modifier = Modifier) {
+    val zones = ColorZones.of(m)
+    val colors = FacetRenderSettings.forMaterial(m).colors.map { it.toColor() }
+    Canvas(modifier.size(14.dp).clip(CircleShape)) {
+        if (zones?.layout == ZoneLayout.CORE) {
+            drawRect(colors.last()); drawCircle(colors.first(), size.minDimension * 0.28f)
+        } else colors.forEachIndexed { i, c ->
+            val w = size.width / colors.size
+            drawRect(c, Offset(i * w, 0f), Size(w + 0.5f, size.height))
+        }
+    }
+}
+
+fun StoneColor.toColor(): Color = hslToRgb(hue, saturation, lightness).let { Color(it[0].toFloat(), it[1].toFloat(), it[2].toFloat()) }
 
 private fun num(v: Double, d: Int) = String.format(Locale.getDefault(), "%.${d}f", v)
 
@@ -100,7 +127,7 @@ fun FacetMaterialMenu(expanded: Boolean, current: FacetMaterial, onDismiss: () -
         labels.entries.sortedWith { a, b -> collator.compare(a.value, b.value) }.forEach { (m, label) ->
             DropdownMenuItem(
                 leadingIcon = {
-                    Box(Modifier.size(14.dp).clip(CircleShape).background(facetMaterialSwatch(m)))
+                    FacetMaterialDot(m)
                 },
                 text = {
                     Column {

@@ -2,37 +2,28 @@ package fr.gemsofrod.encyclopedie.ui.screens
 
 import android.content.Intent
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -41,51 +32,52 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.AchievementsRepository
 import fr.gemsofrod.encyclopedie.data.Gem
 import fr.gemsofrod.encyclopedie.data.GemColorCategory
-import fr.gemsofrod.encyclopedie.data.GemImageCredit
-import fr.gemsofrod.encyclopedie.data.GemImageType
 import fr.gemsofrod.encyclopedie.data.GemDiagnostics
+import fr.gemsofrod.encyclopedie.data.GemImageType
 import fr.gemsofrod.encyclopedie.data.GemImages
-import fr.gemsofrod.encyclopedie.data.GemRarete
 import fr.gemsofrod.encyclopedie.data.GemsRepository
 import fr.gemsofrod.encyclopedie.data.googleMapsSearchUrl
 import fr.gemsofrod.encyclopedie.data.priceRangePerCarat
+import fr.gemsofrod.encyclopedie.data.toDecimalOrNull
+import fr.gemsofrod.encyclopedie.ui.components.CatalogPhotoGallery
 import fr.gemsofrod.encyclopedie.ui.components.FavoriteToggleButton
+import fr.gemsofrod.encyclopedie.ui.components.FicheDivider
+import fr.gemsofrod.encyclopedie.ui.components.FicheRow
+import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.RareteBadge
+import fr.gemsofrod.encyclopedie.ui.components.RotatingGem
+import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localized
-import fr.gemsofrod.encyclopedie.ui.localizedInclusions
 import fr.gemsofrod.encyclopedie.ui.localizedGemDetails
+import fr.gemsofrod.encyclopedie.ui.localizedInclusions
 import fr.gemsofrod.encyclopedie.ui.localizedLabel
-import fr.gemsofrod.encyclopedie.ui.rememberSampledDrawablePainter
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
-import androidx.compose.ui.draw.alpha
+import fr.gemsofrod.encyclopedie.ui.motion.cubePage
+import fr.gemsofrod.encyclopedie.ui.openWebLink
 import java.text.NumberFormat
 import java.util.Locale
-import fr.gemsofrod.encyclopedie.ui.components.FullscreenDrawablePhoto
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun GemDetailScreen(
     gemId: String,
@@ -119,13 +111,9 @@ fun GemDetailScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(gem?.nom ?: "") },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
-                    }
-                },
+            GemTopBar(
+                title = gem?.nom ?: "",
+                onBackClick = onBackClick,
                 actions = {
                     if (gem != null) {
                         FavoriteToggleButton(
@@ -146,11 +134,7 @@ fun GemDetailScreen(
                             Icon(Icons.Filled.Share, contentDescription = shareChooserTitle)
                         }
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
+                }
             )
         },
         containerColor = MaterialTheme.colorScheme.background
@@ -164,14 +148,16 @@ fun GemDetailScreen(
             state = pagerState,
             modifier = Modifier.fillMaxSize().padding(padding)
         ) { page ->
-            val pageGem = GemsRepository.byId(gemIds[page])?.localized()
-            if (pageGem == null) {
-                Box(modifier = Modifier.fillMaxSize())
-            } else {
-                GemDetailBody(
-                    gem = pageGem,
-                    onCertificateClick = { onCertificateClick(pageGem.id) }
-                )
+            Box(Modifier.fillMaxSize().cubePage(pagerState, page)) {
+                val pageGem = GemsRepository.byId(gemIds[page])?.localized()
+                if (pageGem == null) {
+                    Box(modifier = Modifier.fillMaxSize())
+                } else {
+                    GemDetailBody(
+                        gem = pageGem,
+                        onCertificateClick = { onCertificateClick(pageGem.id) }
+                    )
+                }
             }
         }
     }
@@ -192,17 +178,19 @@ private fun GemDetailBody(gem: Gem, onCertificateClick: () -> Unit) {
     ) {
         if (wholeStoneImages.isEmpty()) {
             Box(
+                contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(96.dp)
-                    .background(gem.couleur.swatch, RoundedCornerShape(16.dp))
-            )
+                    .background(Color(0xFF16211A), RoundedCornerShape(16.dp))
+            ) {
+                RotatingGem(category = gem.couleur, spinning = true, modifier = Modifier.size(180.dp))
+            }
         } else {
-            GemImageGallery(wholeStoneImages)
+            CatalogPhotoGallery(wholeStoneImages)
         }
 
         Column {
-            Text(
+            WholeWordText(
                 text = gem.nom,
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground
@@ -214,7 +202,7 @@ private fun GemDetailBody(gem: Gem, onCertificateClick: () -> Unit) {
             )
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             RareteBadge(rarete = gem.rarete)
             AssistChip(onClick = {}, label = { Text(gem.famille) })
         }
@@ -277,7 +265,7 @@ private fun GemDetailBody(gem: Gem, onCertificateClick: () -> Unit) {
         }
 
         Column {
-            Text(
+            WholeWordText(
                 text = stringResource(R.string.particularites_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -302,7 +290,7 @@ private fun GemDetailBody(gem: Gem, onCertificateClick: () -> Unit) {
         val inclusions = localizedInclusions(gem.id)
         if (!inclusions.isNullOrBlank()) {
             Column {
-                Text(
+                WholeWordText(
                     text = stringResource(R.string.inclusions_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -315,14 +303,14 @@ private fun GemDetailBody(gem: Gem, onCertificateClick: () -> Unit) {
                 )
                 if (inclusionImages.isNotEmpty()) {
                     Box(modifier = Modifier.padding(top = 10.dp)) {
-                        GemImageGallery(inclusionImages)
+                        CatalogPhotoGallery(inclusionImages)
                     }
                 }
             }
         }
 
         Column {
-            Text(
+            WholeWordText(
                 text = stringResource(R.string.origins_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -335,11 +323,11 @@ private fun GemDetailBody(gem: Gem, onCertificateClick: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
-            val uriHandler = LocalUriHandler.current
+            val context = LocalContext.current
             gem.origines.forEach { origine ->
                 OrigineRow(
                     origine = origine,
-                    onClick = { uriHandler.openUri(googleMapsSearchUrl(origine)) }
+                    onClick = { context.openWebLink(googleMapsSearchUrl(origine)) }
                 )
             }
         }
@@ -353,7 +341,7 @@ private fun GemDetailBody(gem: Gem, onCertificateClick: () -> Unit) {
 @Composable
 private fun DetailTextSection(title: String, text: String) {
     Column {
-        Text(
+        WholeWordText(
             text = title,
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
@@ -374,8 +362,8 @@ private fun PriceCalculatorCard(gem: Gem) {
     var caratsInput by remember(gem.id) { mutableStateOf("") }
     var prixInput by remember(gem.id) { mutableStateOf("") }
 
-    val carats = caratsInput.replace(",", ".").toDoubleOrNull()
-    val prixParCarat = prixInput.replace(",", ".").toDoubleOrNull()
+    val carats = caratsInput.toDecimalOrNull()
+    val prixParCarat = prixInput.toDecimalOrNull()
     val depasseLeMaximum = prixParCarat != null && prixParCarat > range.maxEur
     val valeurs = carats != null && carats > 0 && prixParCarat != null && prixParCarat > 0 && !depasseLeMaximum
     val currency = remember { NumberFormat.getCurrencyInstance(Locale.FRANCE) }
@@ -386,7 +374,7 @@ private fun PriceCalculatorCard(gem: Gem) {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
+            WholeWordText(
                 text = stringResource(R.string.price_calc_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
@@ -425,20 +413,20 @@ private fun PriceCalculatorCard(gem: Gem) {
                     modifier = Modifier.padding(top = 4.dp)
                 )
             }
-            Button(
-                onClick = {},
-                enabled = valeurs,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp)
-            ) {
-                Text(
-                    if (valeurs && carats != null && prixParCarat != null) {
-                        stringResource(R.string.price_calc_result, currency.format(carats * prixParCarat))
-                    } else {
-                        stringResource(R.string.price_calc_button)
-                    }
-                )
+            if (valeurs && carats != null && prixParCarat != null) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
+                ) {
+                    WholeWordText(
+                        text = stringResource(R.string.price_calc_result, currency.format(carats * prixParCarat)),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                    )
+                }
             }
         }
     }
@@ -470,92 +458,6 @@ private fun formatEur(value: Double): String {
 }
 
 @Composable
-private fun GemImageGallery(images: List<GemImageCredit>) {
-    val ordered = images.sortedBy { if (it.type == GemImageType.BRUTE) 0 else 1 }
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        items(ordered) { credit ->
-            GemImageCard(credit)
-        }
-    }
-}
-
-@Composable
-private fun GemImageCard(credit: GemImageCredit) {
-    val imagePainter = rememberSampledDrawablePainter(credit.drawableName, 220.dp) ?: return
-
-    // Fondu d'apparition à la première composition de la carte (ouverture de
-    // la fiche ou défilement de la galerie) — évite le "pop" brut de l'image.
-    val imageAlpha = remember(credit.drawableName) { Animatable(0f) }
-    LaunchedEffect(credit.drawableName) {
-        imageAlpha.animateTo(1f, animationSpec = tween(durationMillis = 400))
-    }
-
-    val caption = stringResource(
-        when (credit.type) {
-            GemImageType.BRUTE -> R.string.gem_photo_raw
-            GemImageType.FACETTEE -> R.string.gem_photo_cut
-            GemImageType.INCLUSION -> R.string.gem_photo_inclusion
-        }
-    )
-    var showFullscreen by remember { mutableStateOf(false) }
-    if (showFullscreen) {
-        FullscreenDrawablePhoto(credit.drawableName, caption) { showFullscreen = false }
-    }
-    Column(modifier = Modifier.width(220.dp)) {
-        Image(
-            painter = imagePainter,
-            contentDescription = caption,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f)
-                .clip(RoundedCornerShape(16.dp))
-                .clickable { showFullscreen = true }
-                .alpha(imageAlpha.value)
-        )
-        Text(
-            text = caption,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(top = 6.dp)
-        )
-        Text(
-            text = stringResource(
-                if (credit.sourceUrl.contains("wikimedia.org", ignoreCase = true)) {
-                    R.string.photo_credit_wikimedia
-                } else {
-                    R.string.photo_credit
-                },
-                credit.author,
-                credit.license
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            fontStyle = FontStyle.Italic,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
-private fun RareteBadge(rarete: GemRarete) {
-    val (bg, fg) = when (rarete) {
-        GemRarete.COURANTE -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
-        GemRarete.PEU_COMMUNE -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
-        GemRarete.RARE -> MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) to MaterialTheme.colorScheme.primary
-        GemRarete.EXCEPTIONNELLE -> MaterialTheme.colorScheme.primary to MaterialTheme.colorScheme.onPrimary
-    }
-    Surface(shape = RoundedCornerShape(50), color = bg) {
-        Text(
-            text = stringResource(rarete.labelRes),
-            style = MaterialTheme.typography.labelLarge,
-            color = fg,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-        )
-    }
-}
-
-@Composable
 private fun OrigineRow(origine: String, onClick: () -> Unit) {
     Text(
         text = "📍 $origine",
@@ -565,32 +467,5 @@ private fun OrigineRow(origine: String, onClick: () -> Unit) {
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(vertical = 8.dp)
-    )
-}
-
-@Composable
-private fun FicheRow(label: String, value: String) {
-    Row(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(0.42f)
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.weight(0.58f)
-        )
-    }
-}
-
-@Composable
-private fun FicheDivider() {
-    HorizontalDivider(
-        modifier = Modifier.padding(vertical = 10.dp),
-        color = MaterialTheme.colorScheme.background
     )
 }

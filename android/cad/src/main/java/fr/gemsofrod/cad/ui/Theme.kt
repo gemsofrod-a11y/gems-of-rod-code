@@ -1,5 +1,6 @@
 package fr.gemsofrod.cad.ui
 
+import fr.gemsofrod.cad.tr
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -88,6 +89,12 @@ fun Chip(label: String, on: Boolean, onClick: () -> Unit) {
 @Composable
 fun ValueSlider(label: String, value: Double, range: ClosedFloatingPointRange<Double>, unit: String, decimals: Int = 2, hint: String? = null,
                 step: Double = 0.05, onChange: (Double) -> Unit) {
+    val range0 = range; val step0 = step
+    // plage calculée à l'envers ou vide (maximum de perles sous le minimum…), pas nul : coerceIn plantait l'app (audit du 19/12/2026)
+    val lo = minOf(range0.start, range0.endInclusive).takeIf { it.isFinite() } ?: 0.0
+    val hi = maxOf(range0.start, range0.endInclusive).takeIf { it.isFinite() && it > lo } ?: (lo + 1e-6)
+    @Suppress("NAME_SHADOWING") val range = lo..hi
+    @Suppress("NAME_SHADOWING") val step = if (step0 > 0 && step0.isFinite()) step0 else 0.05
     // la valeur se touche pour être tapée au clavier (virgule ou point), ramenée dans la plage du curseur
     var typing by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth()) {
@@ -118,12 +125,12 @@ fun ValueSlider(label: String, value: Double, range: ClosedFloatingPointRange<Do
                     OutlinedTextField(txt, { txt = it }, singleLine = true, suffix = { Text(unit) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { ok() }), modifier = Modifier.fillMaxWidth())
-                    Text("De ${fmt(range.start, decimals)} à ${fmt(range.endInclusive, decimals)} $unit" +
-                        (if (parsed != null && (parsed < range.start || parsed > range.endInclusive)) " — sera ramené dans la plage" else ""), color = C.text2, fontSize = 12.sp)
+                    Text(tr("De {0} à {1} {2}", fmt(range.start, decimals), fmt(range.endInclusive, decimals), unit) +
+                        (if (parsed != null && (parsed < range.start || parsed > range.endInclusive)) tr(" — sera ramené dans la plage") else ""), color = C.text2, fontSize = 12.sp)
                 }
             },
-            confirmButton = { TextButton(ok, enabled = parsed != null) { Text("Valider", color = C.gold2) } },
-            dismissButton = { TextButton({ typing = false }) { Text("Annuler", color = C.text2) } })
+            confirmButton = { TextButton(ok, enabled = parsed != null) { Text(tr("Valider"), color = C.gold2) } },
+            dismissButton = { TextButton({ typing = false }) { Text(tr("Annuler"), color = C.text2) } })
     }
 }
 
@@ -146,4 +153,4 @@ fun Gap(h: Int = 8) = Spacer(Modifier.height(h.dp))
 @Composable
 fun HGap(w: Int = 8) = Spacer(Modifier.width(w.dp))
 
-fun fmt(v: Double, decimals: Int = 2): String = String.format(java.util.Locale.FRANCE, "%.${decimals}f", v)
+fun fmt(v: Double, decimals: Int = 2): String = String.format(fr.gemsofrod.cad.I18n.locale, "%.${decimals}f", v)

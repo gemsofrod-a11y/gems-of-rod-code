@@ -96,15 +96,33 @@ function textGeometry(S, maxW, maxL) {
   const font = new Font(FONTS[S.font] || FONTS.serif), glyphs = FONTS[S.font]?.glyphs || FONTS.serif.glyphs;
   const txt = [...String(S.text || '')].map(c => glyphs[c] ? c : (glyphs[c.normalize('NFD')[0]] ? c.normalize('NFD')[0] : (glyphs[c.toUpperCase()] ? c.toUpperCase() : ''))).join('').slice(0, 6);
   if (!txt.trim()) return null;
-  const g = new TextGeometry(txt, { font, size: 1, depth: 1, curveSegments: 6, bevelEnabled: false });
+  // avec manifold : lettres réunies en une section 2D (les polices manuscrites — « fleurie », anglaise… —
+  // ont des lettres qui se chevauchent, que TextGeometry laisse en surfaces croisées : solide non étanche,
+  // gravure ratée et STL refusé), puis extrudées
+  let g = null;
+  if (CSG) {
+    const parts = [];
+    try {
+      for (const sh of font.generateShapes(txt, 1)) { const pts = sh.extractPoints(6), cont = [pts.shape, ...pts.holes].filter(c => c.length > 2).map(c => c.map(p => [p.x, p.y])); if (cont.length) parts.push(new CSG.CrossSection(cont, 'EvenOdd')); }
+      if (parts.length) {
+        const cs = CSG.CrossSection.union(parts), ex = cs.extrude(1), mesh = ex.getMesh(), np = mesh.numProp, vp = mesh.vertProperties, pos = new Float32Array(mesh.numVert * 3);
+        for (let i = 0; i < mesh.numVert; i++) { pos[3 * i] = vp[i * np]; pos[3 * i + 1] = vp[i * np + 1]; pos[3 * i + 2] = vp[i * np + 2]; }
+        g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(mesh.triVerts), 1));
+        for (const x of [cs, ex]) try { x.delete(); } catch (e) { /* mémoire WASM */ }
+        if (!mesh.triVerts.length) g = null;
+      }
+    } catch (e) { g = null; }
+    for (const x of parts) try { x.delete(); } catch (e) { /* mémoire WASM */ }
+  }
+  if (!g) g = new TextGeometry(txt, { font, size: 1, depth: 1, curveSegments: 6, bevelEnabled: false });
   g.computeBoundingBox(); const bb = g.boundingBox, bw = bb.max.x - bb.min.x, bh = bb.max.y - bb.min.y;
   g.translate(-(bb.min.x + bb.max.x) / 2, -(bb.min.y + bb.max.y) / 2, 0);
   const k = Math.min(maxW / bw, maxL / bh) * Math.min(1, Math.max(0.3, S.textSize));
   g.rotateX(-Math.PI / 2);                           // à plat, haut des lettres vers −z, épaisseur vers +y
   g.scale(S.mirror ? -k : k, 1, k);
-  const s = solidify(g);
+  const s = g.index ? g : solidify(g);
   if (S.mirror) { const ix = s.index.array; for (let i = 0; i < ix.length; i += 3) { const a = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = a; } s.computeVertexNormals(); }   // miroir : on remet les faces à l'endroit
-  return { geo: s, w: bw * k, l: bh * k };
+  return { geo: s.attributes.normal ? s : toCreasedNormals(s, Math.PI / 6), w: bw * k, l: bh * k };
 }
 /**
  * Plateau de chevalière posé sur le dessus du corps. Retourne { outerR, stones }.

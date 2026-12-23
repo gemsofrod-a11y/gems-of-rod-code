@@ -55,7 +55,7 @@ object GemOrigins {
 
     /** Pays d'une entrée d'origine (ex. "Sri Lanka (Ratnapura)" -> "Sri Lanka"),
      * plusieurs pays si l'entrée en combine deux (ex. "Égypte / Libye"). */
-    private fun countriesOf(origin: String): List<String> =
+    internal fun countriesOf(origin: String): List<String> =
         origin.substringBefore(" (").trim()
             .split(" / ")
             .map { countryAliases[it.trim()] ?: it.trim() }

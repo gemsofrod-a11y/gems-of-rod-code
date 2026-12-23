@@ -3,7 +3,6 @@ package fr.gemsofrod.encyclopedie.data
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.runtime.mutableStateListOf
-import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
@@ -68,15 +67,7 @@ object ClientRepository {
         if (prefs != null) return
         val sharedPrefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs = sharedPrefs
-        val raw = sharedPrefs.getString(KEY_CLIENTS, null)
-        if (raw != null) {
-            runCatching {
-                val array = JSONArray(raw)
-                for (i in 0 until array.length()) {
-                    clients.add(clientFromJson(array.getJSONObject(i)))
-                }
-            }
-        }
+        clients.addAll(sharedPrefs.readJsonList(KEY_CLIENTS, ::clientFromJson))
     }
 
     /** Clients triés par ordre alphabétique de nom. */
@@ -104,8 +95,6 @@ object ClientRepository {
     }
 
     private fun persist() {
-        val array = JSONArray()
-        clients.forEach { array.put(it.toJson()) }
-        prefs?.edit()?.putString(KEY_CLIENTS, array.toString())?.apply()
+        prefs?.writeJsonList(KEY_CLIENTS, clients) { it.toJson() }
     }
 }

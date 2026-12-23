@@ -7,9 +7,10 @@ import { buildRing, checkLinks, prongPlan, DEFAULT, SHANKS, PROFILES, SETTINGS, 
 import { CUTS } from '../src/cuts.js';
 import { setCSG, MOTIFS, PLATEAUX, SIGNET_BODIES, SIGNET_DEFAULT } from '../src/motifs.js';
 import { ENGRAVINGS, FONT_STYLES } from '../src/engrave.js';
-import { gemSeats, gemGaps, seatCutters } from '../src/fab.js';
+import { gemSeats, gemGaps, seatCutters, cutSeats, gemIntrusions, intrusionExempt, confirmCuts } from '../src/fab.js';
 import { BAILS } from '../src/bail.js';
 import { necklaceCases } from './test-necklace.mjs';
+import { earCases } from './test-ear.mjs';
 const wasm = await Module(); wasm.setup(); setCSG(wasm);   // gravure en creux de la chevalière
 const M = new THREE.MeshBasicMaterial(), mats = { metal: M, facetMetal: M, sel: M, selGem: M, gem: M, float: M, stone: g => new THREE.Mesh(g, M) };
 const bad = []; let n = 0;
@@ -27,11 +28,16 @@ function solid(ring) {
   return u;
 }
 // métal fusionné : un seul morceau (les miettes de volume nul laissées par la fusion ne comptent pas)
+// modèles connus pour trancher le métal (aucun aujourd'hui)
+const KNOWN_CUT = new Set();
 function run(label, cfg, expectOK = true, stl = false, check) {
   n++;
   const ring = buildRing({ ...DEFAULT, ...cfg }, mats), L = checkLinks(ring.parts), ok = !L.floating.length;
   if (ok !== expectOK) bad.push(`${label} : ${ok ? 'relié (attendu flottant)' : [...new Set(L.floating.map(p => p.name))].join(', ')}`);
   if (stl) { try { const u = solid(ring); if (u.isEmpty()) throw new Error('solide vide'); const parts = u.decompose(), k = parts.filter(c => c.volume() > 0.01).length; parts.forEach(c => c.delete()); u.delete(); if (k !== 1) throw new Error(`${k} morceaux après fusion`); } catch (e) { bad.push(`${label} : métal non étanche (${e.message || e})`); } }
+  // pierre de chaton qui entre dans le corps, un motif ou un autre chaton (19/12/2026) : jamais dans un modèle relié
+  if (expectOK && !KNOWN_CUT.has(label)) { const P = ring.parts.filter(p => p.kind !== 'calque'), I = confirmCuts(wasm, gemIntrusions(P, p => L.W[P.indexOf(p)], 0.3, intrusionExempt({ ...DEFAULT, ...cfg })), ps => solid({ parts: ps }));
+    if (I.length) bad.push(`${label} : pierre qui entre dans le métal (${I.map(x => `${x.gem} → ${x.into} reste ${x.left.toFixed(2)} mm`).join(', ')})`); }
   if (check) { const why = check(ring); if (why) bad.push(`${label} : ${why}`); }
 }
 const cuts = ['rond', 'ovale', 'coussin', 'princesse', 'radiant', 'emeraude', 'asscher', 'poire', 'marquise', 'coeur', 'trillion', 'baguette', 'ancienne', 'rose', 'cabochon-ovale'];
@@ -154,9 +160,33 @@ for (const type of ['pierre-grains', 'pierre-clos', 'pierre-griffes', 'pierre-et
 // Fabrication (d'après Drakon) : sièges et trous sous les pierres sans couper le métal en morceaux,
 // aucune pierre qui en touche une autre dans les modèles, évidement qui allège en gardant un seul bloc.
 let nFab = 0;
-const seated = r => { const u = solid(r), c = seatCutters(wasm, gemSeats(r.parts)), v = c ? u.subtract(c) : u, parts = v.decompose(), k = parts.filter(x => x.volume() > 0.01).length;
-  const why = k !== 1 ? `${k} morceaux une fois les sièges creusés` : v.volume() >= u.volume() - 1e-6 && gemSeats(r.parts).length ? 'sièges non creusés' : null;
-  parts.forEach(x => x.delete()); if (c) { c.delete(); v.delete(); } u.delete(); return why; };
+// sièges creusés comme à l'export (cutSeats : trou de dégagement d'un chaton limité à son chaton)
+const solidOnly = (r, pred) => { const ps = r.parts.filter(p => p.kind === 'metal' && pred(p.tag)); return ps.length ? solid({ parts: ps }) : null; };
+const seated = r => { const u = solid(r), v0 = u.volume(), v = cutSeats(wasm, u, gemSeats(r.parts), pred => solidOnly(r, pred)), parts = v.decompose(), k = parts.filter(x => x.volume() > 0.01).length;
+  const why = k !== 1 ? `${k} morceaux une fois les sièges creusés` : v.volume() >= v0 - 1e-6 && gemSeats(r.parts).length ? 'sièges non creusés' : null;
+  parts.forEach(x => x.delete()); v.delete(); return why; };
+// 19/12/2026 (retour de Sébastien : STL d'une marquise « pas fermé ») : chaque taille, chaque serti, petite et grande
+// pierre — un seul morceau une fois creusé, et le corps jamais entamé par le siège ni par le trou de dégagement
+const bodyKept = r => { const why = seated(r); if (why) return why;
+  const b = solidOnly(r, t => t.startsWith('shank')); if (!b) return null; const b0 = b.volume(), c = cutSeats(wasm, b, gemSeats(r.parts), () => null), lost = b0 - c.volume(); c.delete();
+  return lost > 0.01 ? `corps entamé de ${lost.toFixed(2)} mm³ par les sièges` : null; };
+for (const cut of ['rond', 'ovale', 'coussin', 'poire', 'marquise', 'emeraude', 'princesse', 'coeur', 'radiant', 'asscher', 'trillion', 'baguette'])
+  for (const setting of ['griffes', 'clos', 'tulipe']) for (const center of [5, 10]) { nFab++; run(`sièges · ${cut} · ${setting} · ${center} mm`, { cut, setting, center, shankStyle: 'effile', halo: 0, pave: false }, true, false, bodyKept); }
+// 19/12/2026 (rapport de Sébastien : « le métal se coupe en 20 morceaux une fois les sièges creusés ») : chaque pierre
+// d'ornement, sur plusieurs corps et en plusieurs tailles, garde un seul morceau une fois ses sièges creusés (le pavé
+// débordait du corps et ses grains ne tenaient plus à rien ; le serti étoilé enfermait sa pierre dans la plaque)
+for (const type of ['pierre-clos', 'pierre-cluster', 'pierre-etoile', 'pierre-grains', 'pierre-griffes', 'pierre-pave', 'pierre-rang-onde', 'rang-pierres'])
+  for (const shankStyle of ['effile', 'bombe', 'droit']) for (const size of [1.2, 2.5]) { nFab++;
+    run(`sièges · ${type} · ${shankStyle} · ${size} mm`, { mode: 'libre', shankStyle, halo: 0, pave: false, metal: 'argent', elements: [{ type, th: 0.6, size, metal: 'rose' }] }, true, false, seated); }
+for (const cut of ['rond', 'ovale', 'poire', 'coeur', 'emeraude', 'trillion']) { nFab++;   // marquise de 2,5 mm : ses pointes plongent dans un corps effilé (alerte légitime)
+  run(`sièges · serti étoilé · ${cut}`, { mode: 'libre', shankStyle: 'effile', halo: 0, pave: false, elements: [{ type: 'pierre-etoile', th: 0.5, cut, size: 2.5 }] }, true, false, seated); }
+// alerte « pierre qui coupe le métal » : doit se déclencher quand une pierre de chaton tranche le corps
+const cuts3 = r => { const L = checkLinks(r.parts), P = r.parts.filter(p => p.kind !== 'calque'); return confirmCuts(wasm, gemIntrusions(P, p => L.W[P.indexOf(p)]), ps => solid({ parts: ps })); };
+for (const [label, cfg] of [['chaton ajouté enfoncé de 2 mm (création libre)', { mode: 'libre', shankStyle: 'effile', halo: 0, pave: false, sides: [{ th: 0, d: 10, cut: 'marquise', off: [0, -2, 0] }] }],
+  ['chaton ajouté traversant (création libre)', { mode: 'libre', shankStyle: 'effile', halo: 0, pave: false, sides: [{ th: 0, d: 10, cut: 'marquise', off: [0, -4, 0] }] }],
+  ['chaton rond enfoncé (création libre)', { mode: 'libre', shankStyle: 'droit', halo: 0, pave: false, sides: [{ th: 0, d: 6, off: [0, -1.8, 0] }] }]]) {
+  n++; const r = buildRing({ ...DEFAULT, ...cfg }, mats); if (!cuts3(r).length) bad.push(`alerte · ${label} : pierre qui coupe le métal non signalée`);
+}
 for (const [label, cfg] of [['solitaire halo pavé', {}], ['trilogie', { shankStyle: 'effile', halo: 0, pave: false, sides: [{ th: -0.5, d: 4 }, { th: 0.5, d: 4 }] }], ['micro-pavé', { accent: 'micro' }], ['serti étoilé', { accent: 'etoile' }],
   ['éternité', { shankStyle: 'eternite', accent: 'rail' }], ['chevalière pierre', { ...CHEV, signet: { face: 'pierre' } }], ['pierres posées', { mode: 'libre', shankStyle: 'droit', halo: 0, pave: false, elements: [{ type: 'pierre-clos', th: 0.3 }, { type: 'rang-pierres', th: -0.4 }, { type: 'pierre-griffes', th: 0.8 }] }]]) {
   nFab++; run(`sièges · ${label}`, cfg, true, false, seated);
@@ -272,7 +302,7 @@ for (const d of [3, 5]) { nFab++; run(`créole ornée · breloque Ø ${d}`, { mo
   }
 }
 run('motif décollé', { mode: 'libre', shankStyle: 'droit', halo: 0, pave: false, elements: [{ type: 'coeur', th: 0, h: 1.5 }] }, false);
-{ const M = new THREE.MeshBasicMaterial(), mk = { metal: M, facetMetal: M, sel: M, selGem: M, gem: M, float: M, stone: g => new THREE.Mesh(g, M) }; var nNeck = necklaceCases(buildRing, mk, wasm, bad); n += nNeck; }
+{ const M = new THREE.MeshBasicMaterial(), mk = { metal: M, facetMetal: M, sel: M, selGem: M, gem: M, float: M, stone: g => new THREE.Mesh(g, M) }; var nNeck = necklaceCases(buildRing, mk, wasm, bad); n += nNeck; var nEar = earCases(buildRing, mk, bad); n += nEar; }
 console.log(`${n} cas testés (dont ${nNeck} colliers, ${nProngs} sur le nombre de griffes, ${nSmooth} sur la courbure, ${nMotifs} sur les ${MOTIFS.length} motifs, ${nGrav} sur les gravures, ${nFab} de fabrication), ${bad.length} anomalie(s)`);
 bad.forEach(b => console.log('  ✗ ' + b));
 process.exit(bad.length ? 1 : 0);

@@ -3,8 +3,8 @@
 Application Android distincte de l'encyclopédie (`:app`), de l'assistant (`:assistant`)
 et de la gestion (`:gestion`). Usage atelier de Gems of Rod : dessiner une bague au
 millimètre, la contrôler, chiffrer, montrer un rendu réaliste à la cliente et produire
-le fichier STL pour la fonte. Distribuée en APK direct, jamais sur le Play Store
-(`android-release.yml` reste scopé à `:app`).
+le fichier STL pour la fonte. Deux variantes (09/12/2026), aucune ne passe par
+`android-release.yml` (scopé à `:app`) — voir « Version Play Store » plus bas.
 
 Télécharger la dernière version (publiée par le workflow `cad-apk.yml`) :
 https://github.com/gemsofrod-a11y/gems-of-rod/releases/download/cad-latest/gems-of-rod-studio-cao.apk
@@ -109,6 +109,11 @@ projets restent dans le téléphone (`filesDir/projets`).
   « Graver » : un calque bleu translucide (pièce `calque`, ignorée par le contrôle et la fusion) ; après :
   le plateau et le corps sont creusés par soustraction booléenne (résultats gardés en mémoire), ou le
   motif est ajouté en relief.
+- `draw.js` — dessin à plat : chaque tracé (`pts`) est lissé puis devient un fil rond, plat ou une plaque. Côté app
+  (`ui/Draw.kt`, 09/12/2026) : outils Main levée / Formes (12 formes de base tirées en cadre) / Points ; un tracé est
+  porté par des points (`ctrl` : x, y, 1 = angle) — toucher la courbe ajoute un point qu'on tire pour la courber ;
+  la courbe (Hermite, Catmull-Rom aux points arrondis) est échantillonnée tous les 0,25 mm dans `pts`, que le moteur
+  lit comme avant. Tests : `DrawShapesTest`.
 - `fab.js` — fabrication : sièges et trous de dégagement sous les pierres (soustraits du métal fusionné pour le
   poids et le STL), écarts entre pierres (contact signalé en rouge), épaisseur du métal en chaque sommet (carte des
   épaisseurs). L'évidement intérieur (`cfg.hollow`) est creusé dans `ring.js` : chambre au profil du corps rentré de
@@ -124,11 +129,61 @@ projets restent dans le téléphone (`filesDir/projets`).
   ponts de chaîne entre deux points (`type: 'pont'`, `a`/`b`, courbure `drop`, pièces posées dessus par `on`/`t`,
   points choisis en touchant le buste : `anchorAt`) et collier libre (`mode: 'libre'`). Maillons, boucles et anneaux en `InstancedMesh`. Accroches contrôlées pièce par pièce
   (`assembly()`), poids et nomenclature de montage (`report()`). Tests : `scripts/test-necklace.mjs`.
+- `fab.js` — sièges sous les pierres (19/12/2026 : forme exacte de la pierre sous le rondiste, trou de dégagement limité au
+  chaton de la pierre et gardé seulement s'il ne détache rien) et alerte « pierre qui coupe le métal » (`gemIntrusions` +
+  `confirmCuts` : pierre qui tranche une autre pièce ou n'y laisse pas 0,3 mm de métal), affichée dans l'atelier, le
+  rapport et l'export. Captures : `metal-coupe`, `metal-coupe-export`.
+- Sièges des pierres d'ornement (19/12/2026) : le rapport ne compte que les morceaux de plus de 0,01 mm³ (comme
+  l'export) ; pavé de surface posé sur une embase qui épouse le corps (ses grains se détachaient une fois creusés) ;
+  serti étoilé ouvert au-dessus du rondiste, plaque à la taille de la pierre, rabattu sur son contour.
+- Trou de dégagement d'un chaton percé seulement à travers du métal plein (`pilotHole`) : il rongeait le rail bas et
+  le pied des griffes en dents de scie dans le STL.
+- `ear.js` + `piercing.js` — oreille composée (13/12/2026, demande de Sébastien : « un support oreille avec plusieurs
+  trous ») : oreille de présentation modélisée en 3D (face avant, face arrière, épaisseur réelle 2,6 à 5,6 mm, rebord
+  arrondi en demi-jonc ; `earAt(x, y)` → avant, arrière, distance au bord, sur une grille de 0,2 mm), 16 trous de la
+  planche des perceurs (`EAR_HOLES` : lobe, 2e, 3e, tragus, anti-tragus, daith, rook, anti-hélix, flat, hélix, hélix bas,
+  orbital, industriel, contraconch, snug, conque). Un bijou par trou (`cfg.ear.holes[]`) : puce (griffes, clos, bille),
+  fleur, éventail, grimpeur (suit le sommet du bourrelet), pendant (pierre qui pend d'aplomb), anneau et clicker (dans un
+  trou de bord il enjambe le bord, dans un pli — daith, rook, snug, tragus, anti-tragus — il traverse le pli et pend
+  devant ; diamètre agrandi jusqu'à ne toucher la peau qu'au trou), barre industrielle (traverse **deux fois** le
+  cartilage du rebord, bouts cachés dans le repli, seules les billes ressortent ; elle ne touche pas la peau entre les
+  trous) et création libre (pierres et billes posées sur la peau, reliées par un fil d'or). **Dessus et dessous de la
+  peau** : le décor est posé sur la face avant, la tige traverse l'épaisseur mesurée à cet endroit (Ø 0,8 mm au lobe,
+  1,2 mm dans le cartilage), le fermoir (poussette papillon, disque plat, bille vissée) est repoussé derrière la face
+  arrière. Un décalage ou une rotation qui ferait entrer le bijou dans la peau est ramené vers le trou jusqu'à ce qu'il
+  tienne (« Position corrigée… » au rapport). Oreille droite ou gauche (miroir), 5 teintes de peau, peau transparente
+  pour voir tiges et fermoirs. L'oreille n'est ni pesée ni exportée (`userData.bust`). Contrôles (`assembly()`) : décor
+  enfoncé, fermoir dans la peau, tige trop courte, anneau qui traverse l'oreille, barre qui touche la peau, bijou en
+  plusieurs morceaux, deux bijoux qui se touchent. Tests : `scripts/test-ear.mjs` (523 oreilles : chaque bijou dans
+  chaque trou × chaque fermoir, oreille complète droite/gauche, décalages extrêmes, anneaux trop petits ; 735 depuis
+  les chaînes).
+  Chaînes (14/12/2026) : `cfg.ear.chains[]` posées une à une, d'un bijou à un autre (`a`, `b`, creux `drop`, 1 à 3
+  brins) ou qui pendent (`len`, pièce au bout `end`), perles enfilées ; maillons fins `EAR_SPEC`, tracé posé sur la peau
+  (`drapePath`/`hangPath` + `layOn`), anneau d'accroche sous chaque bijou (`hookUnder`). Articulées : contrôlées par leur
+  tracé (« Chaîne dans la peau », « Accrochée à un trou sans bijou »), jamais coulées (exclues du STL et de `checkLinks`).
+  Bijoux `cascade` (pendant multi-chaînes : barrette, gland, éventail ; longueurs dégradées, en V, égales) et
+  `manchette` (emplacements `manchette-*` sans trou, 1 à 3 bandes qui enserrent le rebord à distance constante de la
+  peau). Écran : onglet « Chaînes » de l'étape Bijoux (`ChainsPanel` dans `ui/Ear.kt`). Captures : `oreille-chaines`,
+  `oreille-cascade`, `oreille-manchette`.
+  Oreille libre (19/12/2026) : trous percés n'importe où (« + Percer ici », ids `p1`, `p2`…, position `J.p` en mm,
+  ramenée sur l'oreille), outil Déplacer (cibles `earJ:`, `earE:`, `earC:` dans `bridge.js` : flèches X/Y qui suivent la
+  peau, anneau de rotation), création libre élément par élément (`FREE_KINDS` : pierre, bille, perle, motif, barrette,
+  pampille), chaînes tendues entre deux points touchés comme sur le collier libre (bijou, élément `{hole, el}` ou autre
+  chaîne `{chain, t}`), avec des éléments posés le long (`items[]` : perle, pierre sertie, pampille, breloque).
+  Captures : `oreille-percer`, `oreille-creation`, `oreille-chaines-libres`, `oreille-deplacer`.
+  Pièces du collier sur les chaînes (20/12/2026) : `CHAIN_ITEMS` ajoute perle sur clou, grappe, gland, pendentif serti,
+  médaille, initiale, barrette et cadenas (`hangingBody` : bélière, chaîne d'accroche `len`, sens `turn`) ; chaîne
+  arrière `b = {hole, back: true}` qui passe sous le lobe et remonte à une boucle soudée sous le fermoir (`wrapPath`,
+  `backHook`, alerte si le bord est trop loin). Captures `oreille-chaine-arriere`, `oreille-pieces`,
+  `toucher-oreille-arriere-profil` (902 oreilles testées).
 - `geom.js` — briques communes (balayage du corps, tubes bouchés, murets, lofts) ; tout
   maillage fermé est remis à l'endroit (`orient`) avant la fusion.
 - `bridge.js` — API appelée par l'app (`window.cad.load / report / exportStl / render / views`)
   et réponses via l'interface Java `Android`. Fusion du métal en un seul solide
   étanche par `manifold-3d` : poids exact et STL imprimable.
+  Rendu, vignette et vidéo 360° (`render`, `turntable`) : une bague garde la vue choisie dans l'atelier ; un bijou
+  porté à plat (pendentif, dessin, boucle d'oreille — `flatJewel`) est montré de face, bélière en haut, et tourne
+  autour de son fil.
 
 ### Contrôle continu
 
@@ -141,6 +196,62 @@ toucher une griffe ne sélectionne qu'elle ; chevalière (10 plateaux × creux, 
 pierre ; 5 corps × 10 plateaux), chaque motif de gravure réellement creusé, chaque police, pierres au détail sur le plateau, chacun des 68 éléments sur 4 corps, motifs et chatons déplacés et tournés. Quatre cas
 volontairement faux doivent être détectés.
 
+## Version Play Store (variantes `atelier` / `play`)
+
+Dimension de variante `canal` (`build.gradle.kts`) :
+
+| | `atelier` | `play` |
+|---|---|---|
+| applicationId | `fr.gemsofrod.cad` | `fr.gemsofrod.studio` |
+| Nom | Studio CAO | Gems of Rod Studio |
+| Distribution | APK `cad-latest` | bundle `.aab` (artefact `studio-play-aab` de `cad-apk.yml`), à déposer dans la Play Console |
+| Accès réseau | aucun (copilote IA retiré le 09/12/2026) | aucun |
+| Tarifs par défaut | grille Gems of Rod (`src/atelier/.../TariffDefaults.kt`) | vierges : chacun saisit les siens (la grille de la maison n'est jamais dans l'APK publique) |
+| Studio Pro | toujours actif (`src/atelier/.../Store.kt`) | Google Play Billing 9.1.0 (`src/play/.../Store.kt`) |
+
+**Version gratuite** (12/12/2026, demande de Sébastien : « donner l'envie de payer ») : objet `Free` (`Pro.kt`).
+Ouverts : chevalière, pendentif, jonc, créole, boucles d'oreilles, collier ; 3 modèles (solitaire, halo, trilogie) ;
+4 pierres (diamant, rubis, saphir, émeraude), 3 tailles (rond, ovale, poire), 5 corps, 4 sertis, les 3 premiers motifs et gravures de chaque famille. Création libre, Dessin
+(et l'outil Dessiner de l'atelier), collier libre et le reste du catalogue sont montrés avec un cadenas « PRO » et
+ouvrent l'écran Studio Pro (`Pro.ask`, `Pro.onLocked`). Un réglage déjà présent dans un projet n'est jamais retiré.
+Tests : `FreeTierTest`.
+
+**Mes tarifs** (`Tariffs` dans `Model.kt`, `TariffStore`, écran `TariffsScreen` dans `ui/Pro.kt`) :
+or 18 ct (14 et 9 ct déduits du titre), platine, palladium, argent, serti central à griffes (3
+tranches) et clos (2 tranches), pierre centrale et pierres d'accompagnement au carat (équivalent
+diamant), serti par pierre d'accompagnement, perle de collier, montage d'un collier, forfait
+impression/fonte/polissage, acompte et validité des devis. Champ vide = « à chiffrer ».
+
+**Studio Pro** (`Pro.kt`, `ui/Pro.kt`) — gratuit : toutes les créations, rapport technique,
+rendu avec filigrane (`Exports.watermark`), 3 projets. Pro : exports STL/3MF/OBJ et plans PDF,
+rendu sans filigrane, vidéo 360°, projets et bibliothèque illimités, chiffrage avec ses tarifs.
+Produits à créer dans la Play Console : abonnement `studio_pro` (forfaits de base `mensuel`
+12,99 € et `annuel` 99,99 € avec offre d'essai de 7 jours) et produit unique `studio_pro_a_vie`
+(249 €). Les prix affichés viennent de Google Play ; achats confirmés (acknowledge), signature
+vérifiée si le secret `STUDIO_PLAY_LICENSE_KEY` (clé de licence de l'app) est fourni.
+
+**Période de test (demande de Sébastien, 09/12/2026)** : `PRO_FREE: "true"` dans `cad-apk.yml`,
+la version Play est entièrement gratuite, aucun écran d'achat. Passer à `"false"` pour faire payer.
+
+Signature du bundle : clé d'importation de l'encyclopédie (secrets `ANDROID_KEYSTORE_BASE64`,
+`ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`).
+
+## Traduction (9 langues)
+
+L'app parle français, anglais, espagnol, italien, allemand, portugais, russe, néerlandais et chinois
+(langue du téléphone par défaut, anglais sinon ; sélecteur « 🌐 » sur l'accueil, l'app redémarre).
+
+- Le texte français est la clé : `tr("Rang {0}", n)` dans le code (`I18n.kt`). Les traductions vivent dans
+  `src/main/assets/i18n/<langue>.json` (clé française → texte), une clé absente retombe sur le français.
+- Libellés du catalogue (`catalog.json` : `label`, `name`, `group`, `family`) traduits au chargement par `Catalog.parse`.
+- Noms venus du moteur 3D (pièces touchées, contrôles, nomenclature) : `trName`, mot à mot autour de « · »,
+  nombres remplacés par `{n}`.
+- Nombres et dates au format de la langue (`I18n.locale`).
+- `python3 scripts/i18n.py` compte les textes traduits par langue ; `--todo en` liste ce qui manque en JSON ;
+  `--check` (lancé par `cad-apk.yml`) échoue s'il manque un texte ou si une traduction invente un `{n}`.
+  **Tout nouveau texte de l'app se traduit dans les 8 fichiers dans la même PR.**
+- Captures dans une autre langue : `--es lang en` (langue imposée sans toucher au choix enregistré).
+
 ## Commandes
 
 ```bash
@@ -148,6 +259,9 @@ cd android/cad/engine
 npm ci            # dépendances du moteur
 npm test          # contrôle de fabrication sur tout le catalogue
 npm run build     # moteur → src/main/assets/engine (à commiter)
+node scripts/fuzz.mjs 800 1          # banc d'essai au hasard : 800 bijoux, graine 1 (plantage, flottant, STL, pierre qui coupe, lenteur)
+node scripts/replay.mjs cas.tsv      # rejoue des cas « étiquette<TAB>cfg JSON » sortis du banc d'essai
+node scripts/repro.mjs '<cfg JSON>'  # un seul cas, en détail ; pieces.mjs : morceaux du STL et écarts
 NODE_PATH=$(npm root -g) npm run thumbs   # vignettes (Playwright + Chromium)
 node scripts/thumbs.mjs motifs,plateaux     # seulement certains catalogues
 node scripts/fonts.mjs                      # polices de gravure (src/fonts.json)
@@ -161,7 +275,8 @@ cd android
 Le workflow `cad-apk.yml` installe l'APK dans un émulateur (Pixel 6, API 34) et capture
 chaque écran de démonstration : `adb shell am start -n fr.gemsofrod.cad/.MainActivity --es demo <nom>`
 avec `<nom>` parmi `projets libre libre-catalogue libre-motif libre-composition chaton-ajoute chaton-railbas pierres selection courbure chevaliere-plateau chevaliere chevaliere-pierre chaton couronne corps decoration deplacer echelle trilogie mesurer rapport vues rendu export`
-(voir `.github/scripts/cad-screens.sh`). Les images sont poussées sur la branche `cad-screenshots`.
+`--es lang fr` (langue des captures ; quelques écrans sont aussi pris en anglais, chinois, allemand, espagnol,
+russe, italien, portugais et néerlandais, nommés `<langue>-<écran>.png`) (voir `.github/scripts/cad-screens.sh`). Les images sont poussées sur la branche `cad-screenshots`.
 
 ## Limites connues
 

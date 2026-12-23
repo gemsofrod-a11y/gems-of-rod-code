@@ -4,9 +4,13 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// Studio CAO — conception de bagues en 3D (usage atelier de Sébastien).
-// Module séparé, distribué en APK (jamais sur le Play Store) : il ne participe
-// pas au pipeline de release android-release.yml, scopé à :app.
+// Studio CAO — conception de bijoux en 3D. Deux variantes (« canal ») :
+//  - atelier : l'APK de Sébastien (fr.gemsofrod.cad, cad-apk.yml) — grille tarifaire
+//    Gems of Rod, tout débloqué ;
+//  - play : la version publique du Play Store (fr.gemsofrod.studio, bundle de cad-apk.yml) —
+//    sans accès réseau hors Google Play, tarifs vierges que chacun
+//    remplit, version gratuite + Studio Pro (abonnement ou achat à vie, Play Billing).
+// Ni l'une ni l'autre ne passe par android-release.yml, scopé à :app.
 // Le moteur 3D (three.js) vit dans cad/engine et s'empaquette dans
 // src/main/assets/engine (npm run build) : aucun accès réseau à l'exécution.
 android {
@@ -23,6 +27,26 @@ android {
         versionName = if (build != null) "1.0.$build" else "1.0.0"
     }
 
+    flavorDimensions += "canal"
+    productFlavors {
+        create("atelier") {
+            dimension = "canal"
+            applicationId = "fr.gemsofrod.cad"
+            resValue("string", "app_name", "Studio CAO")
+        }
+        create("play") {
+            dimension = "canal"
+            applicationId = "fr.gemsofrod.studio"
+            resValue("string", "app_name", "Gems of Rod Studio")
+            // Clé publique de licence Google Play (Play Console → Monétiser → Configuration
+            // de la monétisation) : si elle est fournie, chaque achat est vérifié par sa signature.
+            // Période de test (demande de Sébastien, 09/12/2026) : tout reste gratuit, le paiement est
+            // branché mais inactif. Passer PRO_FREE=false dans cad-play.yml pour activer Studio Pro payant.
+            buildConfigField("boolean", "PRO_FREE", (System.getenv("PRO_FREE") ?: "true").toBoolean().toString())
+            buildConfigField("String", "PLAY_LICENSE_KEY", "\"" + (System.getenv("PLAY_LICENSE_KEY") ?: "") + "\"")
+        }
+    }
+
     // Même clé de débogage fixe que :gestion (APK direct, jamais Play Store) :
     // les mises à jour s'installent par-dessus sans désinstaller.
     signingConfigs {
@@ -32,6 +56,15 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        // Version Play Store : clé d'importation (mêmes secrets que l'encyclopédie,
+        // fournis par cad-play.yml) ; Google Play re-signe ensuite avec sa clé d'app.
+        val keystore = System.getenv("KEYSTORE_FILE")
+        if (keystore != null) create("upload") {
+            storeFile = file(keystore)
+            storePassword = System.getenv("STORE_PASSWORD")
+            keyAlias = System.getenv("KEY_ALIAS")
+            keyPassword = System.getenv("KEY_PASSWORD")
+        }
     }
 
     buildTypes {
@@ -39,9 +72,11 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("debug")
         }
     }
+    // Signature par variante (celle d'un type de build l'emporterait : aucune n'y est posée).
+    productFlavors.getByName("atelier") { signingConfig = signingConfigs.getByName("debug") }
+    productFlavors.getByName("play") { signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug") }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -50,10 +85,14 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+        // Play Billing 9 et sa kotlin-stdlib 2.2 portent des métadonnées Kotlin plus récentes que le
+        // compilateur du projet (2.0.21) : lecture autorisée pour ce module seul.
+        freeCompilerArgs += "-Xskip-metadata-version-check"
     }
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     // Le moteur (.js, .wasm) et les vignettes ne doivent pas être compressés
@@ -62,10 +101,6 @@ android {
         noCompress += listOf("wasm")
     }
 
-    // SDK Anthropic (Jackson, OkHttp) : fichiers de licence en double dans META-INF
-    packaging {
-        resources.excludes += listOf("META-INF/DEPENDENCIES", "META-INF/LICENSE*", "META-INF/NOTICE*", "META-INF/*.kotlin_module", "META-INF/versions/9/previous-compilation-data.bin")
-    }
 }
 
 dependencies {
@@ -78,8 +113,10 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.webkit:webkit:1.11.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
-    // Copilote (lot 5) : SDK officiel d'Anthropic, seule partie de l'app qui va sur internet
-    implementation("com.anthropic:anthropic-java:3.3.0")
+    // Version Play Store : abonnement et achat à vie Studio Pro
+    // (artefact Java : billing-ktx n'apporte rien ici ; tous deux sont compilés avec un Kotlin plus
+    // récent que celui du projet, d'où -Xskip-metadata-version-check plus haut, limité à ce module)
+    "playImplementation"("com.android.billingclient:billing:9.1.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 

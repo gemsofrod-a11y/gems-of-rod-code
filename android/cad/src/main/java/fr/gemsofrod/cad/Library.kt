@@ -13,7 +13,7 @@ import java.util.UUID
  */
 data class LibraryEntry(val id: String, val name: String, val kind: String, val data: JSONObject, val created: Long) {
     /** « element » : data = l'élément ; « chaton » : data = le chaton ajouté ; « composition » : data = { elements, sides }. */
-    val kindLabel: String get() = when (kind) { "chaton" -> "Chaton"; "composition" -> "Composition"; else -> "Élément" }
+    val kindLabel: String get() = when (kind) { "chaton" -> tr("Chaton"); "composition" -> tr("Composition"); else -> tr("Élément") }
 }
 
 object Library {
@@ -26,11 +26,17 @@ object Library {
 
     private fun write(ctx: Context, list: List<LibraryEntry>) {
         val a = JSONArray(); list.forEach { e -> a.put(JSONObject().put("id", e.id).put("name", e.name).put("kind", e.kind).put("data", e.data).put("created", e.created)) }
-        file(ctx).writeText(a.toString())
+        writeAtomically(file(ctx), a.toString())
+    }
+
+    /** Bibliothèque présente mais illisible : on ne l'écrase pas (on la garde de côté avant d'en commencer une neuve). */
+    private fun keepUnreadable(ctx: Context) {
+        val f = file(ctx); if (f.exists() && runCatching { JSONArray(f.readText()) }.isFailure) f.renameTo(File(ctx.filesDir, "bibliotheque-illisible-${System.currentTimeMillis()}.json"))
     }
 
     fun add(ctx: Context, name: String, kind: String, data: JSONObject): LibraryEntry {
-        val e = LibraryEntry(UUID.randomUUID().toString(), name.ifBlank { "Sans nom" }, kind, JSONObject(data.toString()), System.currentTimeMillis())
+        keepUnreadable(ctx)
+        val e = LibraryEntry(UUID.randomUUID().toString(), name.ifBlank { tr("Sans nom") }, kind, JSONObject(data.toString()), System.currentTimeMillis())
         write(ctx, listOf(e) + all(ctx)); return e
     }
 

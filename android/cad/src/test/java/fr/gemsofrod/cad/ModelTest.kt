@@ -43,12 +43,21 @@ class ModelTest {
         s.delete(back); assertTrue(s.list().isEmpty())
     }
 
-    @Test fun pricingFollowsTheGrid() {
-        assertEquals(55, Pricing.centerSetting("griffes", 6.5))
-        assertEquals(33, Pricing.centerSetting("griffes", 4.0))
-        assertEquals(80, Pricing.centerSetting("clos", 9.0))
-        assertNull(Pricing.centerSetting("invisible", 6.0))
-        assertEquals(90.50, Pricing.metalPerGram.getValue("jaune"), 1e-9)
+    @Test fun pricingFollowsTheTariffs() {
+        val t = Tariffs(gold18 = 90.50, argent = 1.64, prongSmall = 33.0, prongMid = 55.0, prongLarge = 95.0, bezelSmall = 48.0, bezelLarge = 80.0,
+            centerPerCt = 1200.0, accentPerCt = 650.0, accentSetting = 4.5, bead = 2.8, neckMounting = 35.0)
+        assertEquals(55.0, Pricing.centerSetting("griffes", 6.5, t)!!, 1e-9)
+        assertEquals(33.0, Pricing.centerSetting("griffes", 4.0, t)!!, 1e-9)
+        assertEquals(80.0, Pricing.centerSetting("clos", 9.0, t)!!, 1e-9)
+        assertNull(Pricing.centerSetting("invisible", 6.0, t))
+        assertEquals(90.50, Pricing.pricePerGram("jaune", t)!!, 1e-9)
+        assertEquals(1.64, Pricing.pricePerGram("argent", t)!!, 1e-9)
+        assertNull(Pricing.pricePerGram("platine", t))                       // pas de prix saisi : « à chiffrer »
+        // tarifs vierges (version Play) : rien n'est chiffré
+        val empty = Tariffs(); assertTrue(empty.isEmpty)
+        assertNull(Pricing.pricePerGram("jaune", empty)); assertNull(Pricing.centerSetting("griffes", 6.5, empty))
+        // aller-retour JSON (préférences)
+        assertEquals(t, Tariffs.fromJson(t.toJson())); assertEquals(empty, Tariffs.fromJson(empty.toJson()))
     }
 
     @Test fun caratsOfARoundDiamond() {
@@ -73,7 +82,7 @@ class ModelTest {
         assertEquals(listOf(3, 4, 5, 6, 8), c.cut("rond").prongChoices("griffes")); assertEquals(listOf(3, 4, 6), c.cut("trillion").prongChoices("griffes"))
         // métaux : argent, ors 18, 14 et 9 ct ; prix du 14 ct ramené au titre
         assertTrue(listOf("jaune", "gris", "rose", "vert", "jaune14", "jaune9", "platine", "palladium", "argent").all { id -> c.metals.any { it.id == id } })
-        assertEquals(90.5 * 585 / 750, Pricing.pricePerGram("jaune14", 90.5)!!, 1e-9)
+        assertEquals(90.5 * 585 / 750, Pricing.pricePerGram("jaune14", Tariffs(gold18 = 90.5))!!, 1e-9)
         assertTrue(c.otherMetals(Ring.free().withElements(listOf(Ring.element("feuille", 0.0, "F"))).withElement(0, "metal", "rose")))
         assertTrue(!c.otherMetals(Ring.free()))
         // dessins d'une version précédente : la copie « en symétrie » devient un vrai miroir, une seule fois
