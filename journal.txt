@@ -1,0 +1,16 @@
+12-23 06:05:36.804   133   133 I lowmemorykiller: lmkd data connection established
+12-23 06:05:36.834   133   133 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-23 06:05:36.834   133   133 I lowmemorykiller: Properties reinitilized
+12-23 06:05:36.834  6179  6179 I lowmemorykiller: lmkd updated properties successfully
+12-23 06:05:36.834   133   133 I lowmemorykiller: lmkd data connection dropped
+12-23 06:05:36.834   133   133 I lowmemorykiller: closing lmkd data connection
+12-23 06:06:16.981   527  1871 I ActivityManager: Process com.google.android.gms.persistent (pid 3361) has died: fg  BFGS
+12-23 06:06:24.401   527   941 I ActivityManager: Process com.google.android.gms.ui (pid 4586) has died: fg  SVC 
+12-23 06:06:50.895   133   133 I lowmemorykiller: lmkd data connection established
+12-23 06:06:50.929   133   133 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-23 06:06:50.929   133   133 I lowmemorykiller: Properties reinitilized
+12-23 06:06:50.929  6886  6886 I lowmemorykiller: lmkd updated properties successfully
+12-23 06:06:50.929   133   133 I lowmemorykiller: lmkd data connection dropped
+12-23 06:06:50.929   133   133 I lowmemorykiller: closing lmkd data connection
+12-23 06:05:05.828   527  1881 I am_kill : [0,4401,fr.gemsofrod.encyclopedie,0,stop fr.gemsofrod.encyclopedie due to from pid 5638]
+12-23 06:07:51.723   527  2027 I am_kill : [0,5648,fr.gemsofrod.encyclopedie,0,stop fr.gemsofrod.encyclopedie due to from pid 7127]
