@@ -42,8 +42,14 @@ async function load(s, i) {
     v.addEventListener('error', () => { v.remove(); s.failed = true; s.ready = false; }, { once: true });
     s.layer.append(v); s.video = v;
   } catch (e) { if (!ab.signal.aborted) { s.failed = true; s.busy = false; } } }
+/* inertie : le doigt pousse déjà la page en continu, la molette avance par crans de 100 px. Deux lissages à la suite
+   donnent une vitesse sans à-coups entre deux crans ; au toucher, un seul, court. */
+const soft = matchMedia('(pointer: coarse)').matches ? .8 : .88; let p1 = null, p2 = 0, at = 0;
+function glide(dt) { const y = clamp(scrollY - top0, 0, total), k = 1 - Math.pow(soft, dt / 16.67);
+  if (p1 === null || Math.abs(y - p2) > 2.5 * vh) p1 = p2 = y; else { p1 += (y - p1) * k; p2 = touch ? p1 : p2 + (p1 - p2) * k; if (Math.abs(y - p2) < .3) p1 = p2 = y; }
+  if (p2 !== at) { at = p2; dirty = true; } }
 function layout() {
-  const t = clamp(scrollY - top0, 0, total); let idx = 0;
+  const t = still ? clamp(scrollY - top0, 0, total) : at; let idx = 0;
   segs.forEach((s, i) => { if (t >= s.start) idx = i; });
   segs.forEach((s, i) => { s.target = clamp((t - s.start) / Math.max(s.end - s.start, 1)); if (!i && !still) s.target = Math.max(s.target, idle);
     /* les images de raccord sont identiques : passage net d'un plan à l'autre */
@@ -52,11 +58,11 @@ function layout() {
   if (idx !== active) { active = idx; nav.forEach((b, i) => i === idx ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); } }
 function tick(now) { const dt = Math.min(64, now - last); last = now;
   if (!still && idle < .62) { idle = Math.min(.62, idle + dt / 14000); dirty = true; }
+  if (!still) glide(dt);
   if (dirty) { dirty = false; layout(); chapter(); }
-  if (!still) { const k = 1 - Math.pow(.8, dt / 16.67);
-    segs.forEach((s, i) => { const v = s.video; if (!v || !s.ready) return; s.cur += (s.target - s.cur) * k; if (Math.abs(s.cur - s.target) < .0004) s.cur = s.target; if (v.seeking) return;
+  if (!still) { segs.forEach((s, i) => { const v = s.video; if (!v || !s.ready) return; s.cur = s.target; if (v.seeking) return;
       const r = V.remap[i], f = s.cur * (r.length - 1), a = Math.min(r.length - 2, f | 0), x = clamp(r[a] + (r[a + 1] - r[a]) * (f - a), 0, .996) * (v.duration || 1);
-      if (Math.abs(v.currentTime - x) > .02) try { v.currentTime = x; } catch (e) { /* refusé */ } }); }
+      if (Math.abs(v.currentTime - x) > .01) try { v.currentTime = x; } catch (e) { /* refusé */ } }); }
   requestAnimationFrame(tick); }
 
 /* ---- textes : un seul chapitre à la fois ---- */
