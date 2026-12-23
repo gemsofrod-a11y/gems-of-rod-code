@@ -256,7 +256,7 @@ class EditorModel(start: Project) {
     fun redo() { if (canRedo) { index++; project = project.copy(ring = ring) } }
 
     /** Ce que le moteur doit savoir de l'interface (outil, sélection, flèches). */
-    fun view(): JSONObject = JSONObject().put("thickness", tool == "mesurer" && thickness).put("penR", penR).put("tool", tool).put("select", JSONArray(selectTags)).put("moveTarget", moveTarget ?: JSONObject.NULL).put("step", step)
+    fun view(): JSONObject = JSONObject().put("motion", Motion.on).put("thickness", tool == "mesurer" && thickness).put("penR", penR).put("tool", tool).put("select", JSONArray(selectTags)).put("moveTarget", moveTarget ?: JSONObject.NULL).put("step", step)
 
     /**
      * Un toucher dans la vue 3D sélectionne exactement l'élément touché : une griffe, le rail haut,
@@ -340,6 +340,7 @@ class EditorModel(start: Project) {
         sideIndex >= 0 && ring.sides.getOrNull(sideIndex) != null -> tr("Supprimer ce chaton ajouté")
         selTag.startsWith("halo") -> tr("Supprimer le halo")
         selTag.startsWith("pavestone") || selTag == "grain" -> tr("Supprimer le pavé")
+        rowIndex != null -> tr("Supprimer ce rang de pierres")
         (selTag == "gravure" || selTag.endsWith(":signet")) && ring.mode == "chevaliere" && (ring.at("signet.face") as? String ?: "gravure") != "lisse" -> tr("Effacer la face du plateau")
         else -> null
     }
@@ -351,6 +352,7 @@ class EditorModel(start: Project) {
             sideIndex >= 0 -> r.withSides(r.sides.filterIndexed { i, _ -> i != sideIndex })
             selTag.startsWith("halo") -> r.with("halo", 0)
             selTag.startsWith("pavestone") || selTag == "grain" -> r.with("pave", false)
+            rowIndex != null -> rowIndex!!.let { k -> r.withStoneRows(r.stoneRows().filterIndexed { i, _ -> i != k }) }
             selTag == "gravure" || selTag.endsWith(":signet") -> r.with("signet.face", "lisse")
             else -> return
         }
@@ -362,6 +364,11 @@ class EditorModel(start: Project) {
         selTag.startsWith("chaton:main") -> "chaton"
         selTag.startsWith("chaton:") -> "side"
         selTag == "gravure" || selTag.endsWith(":signet") -> "face"
+        ring.climbCfg != null && (climbIndex != null || selTag.endsWith(":front")) -> "climb"   // pièce d'un contour d'oreille
+        dropIndex != null -> "drop"                            // étage d'une boucle pendante
+        rowIndex != null -> "rows"                             // rang de pierres du corps
+        selTag.startsWith("hoop") -> "hoop"                    // rang de pierres de la créole
+        ring.hoopCfg != null && selTag.contains("charm") -> "charm"
         selTag.startsWith("prong:") -> "prong"                // griffe du chaton central ou d'un chaton ajouté
         selTag.startsWith("stone:") -> "stone"
         selTag.startsWith("top:") -> "top"
@@ -374,6 +381,11 @@ class EditorModel(start: Project) {
         selTag == "plateau" -> "plateau"
         else -> "other"
     }
+    /** Étage touché d'une boucle pendante (« …:d2c0… »), ou null. */
+    val dropIndex: Int? get() = if (ring.dropCfg == null) null else Regex(":d(\\d+)c\\d").find(selTag)?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it < ring.dropTiers().size }
+    val climbIndex: Int? get() = if (ring.climbCfg == null) null else Regex(":d(\\d+)c\\d").find(selTag)?.groupValues?.get(1)?.toIntOrNull()
+    /** Rang de pierres touché sur le corps (« rowstone:2:5 », « rowset:2 »), ou null. */
+    val rowIndex: Int? get() = Regex("^row(?:stone|set):(\\d+)").find(selTag)?.groupValues?.get(1)?.toIntOrNull()?.minus(1)?.takeIf { it < ring.stoneRows().size }
     val elemIndex: Int get() = if (selTag.startsWith("elem:")) (selTag.removePrefix("elem:").substringBefore(':').toIntOrNull() ?: 0) - 1 else -1
     val sideIndex: Int get() = (Regex("side(\\d+)").find(selTag)?.groupValues?.get(1)?.toIntOrNull() ?: 0) - 1
     /** Décalage X/Y/Z (mm) et rotation X/Y/Z (degrés, null si l'élément ne tourne pas) de la cible du gizmo. */
@@ -475,8 +487,9 @@ fun EditorScreen(m: EditorModel, catalog: Catalog, state: EngineState, onViewpor
  * Le fond de ce calque ne capte rien : un glissé hors des boutons fait tourner la bague.
  */
 @Composable
-fun EditorOverlay(m: EditorModel, state: EngineState, onCamera: (String) -> Unit, modifier: Modifier) {
+fun EditorOverlay(m: EditorModel, state: EngineState, onLean: (Double) -> Unit = {}, onCamera: (String) -> Unit, modifier: Modifier) {
     val ctx = LocalContext.current
+    if (m.ring.hangs && Motion.on) PhoneLean(onLean)
     val ref = remember(m.project.id, m.refVersion) { fr.gemsofrod.cad.Images.reference(ctx, m.project.id) }
     Box(modifier) {
         // photo ou croquis de référence, en transparence par-dessus la bague (comme un calque de dessinateur)
@@ -487,6 +500,7 @@ fun EditorOverlay(m: EditorModel, state: EngineState, onCamera: (String) -> Unit
         ToolRail(m.tool, Modifier.align(Alignment.CenterStart).padding(start = 10.dp), necklace = m.ring.jewel == "collier", ear = m.ring.jewel == "oreille") { t -> if (t == "dessin") fr.gemsofrod.cad.Pro.ask(tr("Dessiner sur la bague")) { m.tool = t } else m.tool = t }
         LinkChip(state, Modifier.align(Alignment.TopStart).padding(start = 82.dp, top = 10.dp, end = 78.dp))
         Column(Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (m.ring.hangs) Text(tr("MOUV."), color = if (Motion.on) Color(0xFF1A1408) else C.text2, fontSize = 10.sp, modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(if (Motion.on) C.gold else C.panel.copy(alpha = 0.85f)).border(1.dp, C.line, RoundedCornerShape(8.dp)).clickable { Motion.on = !Motion.on }.padding(horizontal = 9.dp, vertical = 7.dp))
             listOf("iso" to tr("ISO"), "face" to tr("FACE"), "profil" to tr("PROFIL"), "dessus" to tr("DESSUS")).forEach { (id, l) ->
                 Text(l, color = C.text2, fontSize = 10.sp, modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(C.panel.copy(alpha = 0.85f)).border(1.dp, C.line, RoundedCornerShape(8.dp)).clickable { onCamera(id) }.padding(horizontal = 9.dp, vertical = 7.dp))
             }
@@ -570,9 +584,10 @@ private fun InfoLine(m: EditorModel, s: EngineState, modifier: Modifier) {
         tr("Oreille {0} · {1} bijou(x) · {2}", if (r.ear().optString("side") == "gauche") tr("gauche") else tr("droite"), n, stones)
     } else if (r.jewel == "collier") {
         if (neck == null) tr("Collier") else when (m.stage) {
-            1 -> neck.lengths.joinToString(" + ") { tr("{0} cm", fmt(it / 10, 1)) } + tr(" · {0} perles", neck.beads)
+            1 -> neck.lengths.joinToString(" + ") { tr("{0} cm", fmt(it / 10, 1)) } + (if (neck.beads == 0 && neck.stones > 0) " · " + tr("{0} pierres", neck.stones) else tr(" · {0} perles", neck.beads))
             2 -> tr("Largeur {0} cm · tombée {1} cm", fmt(neck.width / 10, 1), fmt(neck.drop / 10, 1))
-            else -> tr("{0} perles · {1} × {2} cm", neck.beads, fmt(neck.width / 10, 1), fmt(neck.drop / 10, 1))
+            else -> if (neck.beads == 0) (if (neck.stones > 0) tr("{0} pierres", neck.stones) + " · " else "") + tr("{0} × {1} cm", fmt(neck.width / 10, 1), fmt(neck.drop / 10, 1))
+            else tr("{0} perles · {1} × {2} cm", neck.beads, fmt(neck.width / 10, 1), fmt(neck.drop / 10, 1))
         }
     } else when (r.mode to m.stage) {
         "chevaliere" to 1 -> tr("Plateau {0} × {1} mm · hauteur {2} mm", fmt(r.numAt("signet.w", 11.0), 1), fmt(if ((r.at("signet.shape") as? String) in listOf("rond", "carre")) r.numAt("signet.w", 11.0) else r.numAt("signet.l", 13.0), 1), fmt(r.numAt("signet.h", 2.4), 1))
@@ -653,6 +668,15 @@ internal fun ChatonPanel(m: EditorModel, cat: Catalog, state: EngineState, onPic
 internal fun CorpsPanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Unit, withSides: Boolean = true, state: EngineState? = null) {
     val ctx = LocalContext.current; val r = m.ring; val size = r.num("size", 54.0)
     PickRow(tr("Style du corps"), cat.label(cat.shanks, r.str("shankStyle", "fendu")), Thumbs.get(ctx, "shanks", r.str("shankStyle", "fendu"))) { onPicker("shank") }
+    when (r.str("shankStyle", "fendu")) {
+        "chevron" -> ValueSlider(tr("Hauteur du V"), r.num("wave", 3.0), 0.5..7.0, "mm", 1, step = 0.1) { m.edit(r.with("wave", it)) }
+        "contour" -> ValueSlider(tr("Creux du contour"), r.num("wave", 3.0), 0.5..7.0, "mm", 1, tr("la place de la pierre de la bague voisine"), step = 0.1) { m.edit(r.with("wave", it)) }
+        "ouvert" -> OpenRingPanel(m)
+        "spirale" -> {
+            ValueSlider(tr("Nombre de tours"), r.num("coils", 3.0), 2.0..5.0, "", 0, step = 1.0) { m.edit(r.with("coils", it.toInt())) }
+            ValueSlider(tr("Écart entre les tours"), r.num("coilGap", 0.5), 0.2..3.0, "mm", 1, step = 0.1) { m.edit(r.with("coilGap", it)) }
+        }
+    }
     Label(tr("Profil")); Chips(cat.profiles.map { it.id to it.label }, r.str("profile", "confort")) { m.edit(r.with("profile", it)) }
     if (r.at("innerD") != null) {
         val jonc = r.jewel == "jonc"
@@ -691,8 +715,8 @@ internal fun AddChatons(m: EditorModel) {
 internal fun DecorPanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Unit) {
     val ctx = LocalContext.current; val r = m.ring
     if (r.mode == "bague" && r.int("halo", 1) > 0) ValueSlider(tr("Ø pierres de halo"), r.num("haloStone", 1.3), 0.8..2.2, "mm", hint = tr("{0} ct / pierre", fmt(carats(r.num("haloStone", 1.3)), 3))) { m.edit(r.with("haloStone", it)) }
-    Toggle(tr("Pavé sur les épaules"), r.bool("pave", true), if (r.mode == "bague") tr("Commence à la sortie du chaton, s’arrête à 60°") else tr("Laisse la place aux motifs et au plateau")) { m.edit(r.with("pave", it)) }
-    if (r.bool("pave", true)) ValueSlider(tr("Ø pierres de pavé"), r.num("paveStone", 1.2), 0.8..2.2, "mm") { m.edit(r.with("paveStone", it)) }
+    if (r.stoneRows().isEmpty() || !r.canRows) Toggle(tr("Pavé sur les épaules"), r.bool("pave", true), if (r.mode == "bague") tr("Commence à la sortie du chaton, s’arrête à 60°") else tr("Laisse la place aux motifs et au plateau")) { m.edit(r.with("pave", it)) }
+    if (r.bool("pave", true) && (r.stoneRows().isEmpty() || !r.canRows)) ValueSlider(tr("Ø pierres de pavé"), r.num("paveStone", 1.2), 0.8..2.2, "mm") { m.edit(r.with("paveStone", it)) }
     Label(tr("Serti d’accompagnement")); Chips(cat.accents.map { it.id to it.label }, r.str("accent", "grains")) { m.edit(r.with("accent", it)) }
     Label(tr("Taille des pierres d’accompagnement")); Chips(cat.accentCuts.map { it.id to it.label }, r.str("accentCut", "rond")) { m.edit(r.with("accentCut", it)) }
     val ag = cat.gem(r.str("accentGem", "diamant"))
@@ -733,7 +757,7 @@ private fun Stepper2(text: String, modifier: Modifier, onStep: (Int) -> Unit) {
 @Composable
 private fun MovePanel(m: EditorModel, cat: Catalog, onPicker: (String) -> Unit) {
     if (m.ring.jewel == "collier") { NeckMovePanel(m); return }
-    if (m.ring.jewel == "oreille") { EarMovePanel(m); return }
+    if (m.ring.jewel == "oreille") { EarMovePanel(m, cat); return }
     val target = m.moveTarget
     SelBar(m, if (target == null) tr("Touchez un élément : motif, chaton, pierre, griffe…") else tr("Glissez une flèche pour déplacer, un anneau pour tourner"))
     if (target == null) return
@@ -815,6 +839,9 @@ private fun ThickPanel(m: EditorModel) {
         m.selKind == "low" -> { SelBar(m, tr("Épaisseur du rail bas")); ValueSlider(tr("Diamètre du rail bas"), 2 * m.hNum("lowRailR", 0.32), 0.4..1.6, tr("mm Ø")) { m.hSet("lowRailR", it / 2) }; return }
         m.selKind == "elem" -> { SelBar(m, tr("Épaisseur du métal du motif")); ElementThick(m, m.elemIndex); return }
         m.selKind == "side" -> { SelBar(m, tr("Épaisseur du chaton ajouté")); ValueSlider(tr("Diamètre des griffes"), 2 * m.hNum("prongR", 0.36), 0.6..1.4, tr("mm Ø")) { m.hSet("prongR", it / 2) }; ChatonParts(m, top = true, low = true); return }
+        r.climbCfg != null -> { SelBar(m, tr("Contour d’oreille")); ClimbNote(); return }
+        r.dropCfg != null -> { SelBar(m, tr("Boucles pendantes")); DropTiersNote(); return }
+        r.hoopCfg != null -> { SelBar(m, tr("Épaisseur de la créole")); ValueSlider(tr("Épaisseur"), r.numAt("hoop.thick", 1.7), 1.0..6.0, "mm", 1, step = 0.1) { m.edit(r.hoopSet("thick", it)) }; return }
         m.selKind == "shank" -> {
             SelBar(m, tr("Épaisseur du corps"))
             ValueSlider(tr("Épaisseur dessous"), r.num("bottomT", 1.8), 1.0..3.0, "mm", hint = if (r.num("bottomT", 1.8) < 1.2) tr("sous le minimum conseillé de 1,20 mm") else null) { m.edit(r.with("bottomT", it)) }
@@ -837,6 +864,9 @@ private fun BendPanel(m: EditorModel) {
         m.selKind == "elem" -> { SelBar(m, tr("Inclinaison du motif")); ElementTilt(m, m.elemIndex); return }
         m.selKind == "side" -> { SelBar(m, tr("Courbure des griffes du chaton ajouté")); ValueSlider(tr("Courbure des griffes (pétale)"), m.hNum("bend", 0.0), 0.0..0.8, "mm") { m.hSet("bend", it) }; return }
     }
+    if (r.climbCfg != null) { SelBar(m, tr("Contour d’oreille")); ClimbNote(); return }
+    if (r.dropCfg != null) { SelBar(m, tr("Boucles pendantes")); DropTiersNote(); return }
+    if (r.hoopCfg != null) { SelBar(m, tr("Forme de la créole")); ValueSlider(tr("Allongement"), r.numAt("hoop.ratio", 1.0), 0.8..2.4, "×", step = 0.05) { v -> m.edit(r.hoopSet("ratio", v).let { if (r.at("hoop.shape") == "rond") it.hoopSet("shape", "ovale") else it }) }; return }
     SelBar(m, if (m.selKind == "shank") tr("Courbure du corps") else tr("Touchez une griffe ou un motif pour le courber seul"))
     ValueSlider(tr("Courbure du corps (en S)"), r.num("shankBend", 0.0), -3.0..3.0, "mm", hint = tr("Courbe douce sur tout le tour, le sommet reste sous la tête")) { m.edit(r.with("shankBend", it)) }
     if (r.mode == "bague" && m.selKind != "shank") ValueSlider(tr("Courbure de toutes les griffes (pétale)"), r.numAt("head.bend", 0.0), 0.0..0.8, "mm") { m.edit(r.with("head.bend", it)) }
@@ -846,7 +876,7 @@ private fun BendPanel(m: EditorModel) {
 private fun MeasurePanel(m: EditorModel, s: EngineState, onPicker: (String) -> Unit) {
     val size = m.ring.num("size", 54.0); val rr = m.ring
     val sizeRows = when (rr.jewel) {
-        "pendentif" -> emptyList()
+        "pendentif", "boucle" -> emptyList()
         "jonc", "creole" -> listOf(tr("Diamètre intérieur") to tr("{0} mm", fmt(rr.num("innerD", 60.0), 1))) + (if (rr.jewel == "jonc") listOf(tr("Tour de poignet") to tr("≈ {0} mm", fmt(rr.num("innerD", 60.0) * Math.PI, 0))) else emptyList())
         else -> listOf(tr("Diamètre intérieur") to tr("{0} mm", fmt(RingSizes.diameterMm(size))), tr("Tour de doigt") to tr("{0} mm (FR {1} · US {2} · UK {3})", fmt(size, 1), fmt(size, 1), RingSizes.usLabel(size), RingSizes.uk(size)))
     }
@@ -897,4 +927,28 @@ private fun PenPanel(m: EditorModel) {
         color = C.text2, fontSize = 12.sp, modifier = Modifier.padding(bottom = 6.dp))
     ValueSlider(tr("Épaisseur du fil"), m.penR * 2, 0.5..3.0, tr("mm Ø"), step = 0.05) { m.penR = it / 2 }
     Text(tr("{0} fil(s) dessiné(s) · « Annuler » en haut retire le dernier trait. Chaque fil se sélectionne ensuite pour être déplacé, tourné ou supprimé.", wires.size), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp))
+}
+
+/** Pesanteur et mouvement (22/12/2026, demande de Sébastien) : ce qui pend balance quand on tourne la vue ou qu'on penche le téléphone. */
+object Motion { var on by androidx.compose.runtime.mutableStateOf(true) }
+
+/** Téléphone penché sur le côté : l'angle (degrés) est donné au moteur, la pesanteur suit. Capteur coupé dès que la vue disparaît. */
+@Composable
+private fun PhoneLean(onLean: (Double) -> Unit) {
+    val ctx = LocalContext.current
+    val send by androidx.compose.runtime.rememberUpdatedState(onLean)
+    androidx.compose.runtime.DisposableEffect(ctx) {
+        val sm = ctx.getSystemService(android.content.Context.SENSOR_SERVICE) as? android.hardware.SensorManager
+        val sensor = sm?.getDefaultSensor(android.hardware.Sensor.TYPE_GRAVITY)
+        var last = 0.0
+        val l = object : android.hardware.SensorEventListener {
+            override fun onSensorChanged(e: android.hardware.SensorEvent) {
+                val deg = Math.toDegrees(kotlin.math.asin((e.values[0] / 9.81).toDouble().coerceIn(-1.0, 1.0)))
+                if (kotlin.math.abs(deg - last) >= 2.0) { last = deg; send(deg) }   // une main qui tremble ne réveille pas le bijou
+            }
+            override fun onAccuracyChanged(s: android.hardware.Sensor?, a: Int) {}
+        }
+        if (sensor != null) sm?.registerListener(l, sensor, android.hardware.SensorManager.SENSOR_DELAY_UI)
+        onDispose { sm?.unregisterListener(l); send(0.0) }
+    }
 }

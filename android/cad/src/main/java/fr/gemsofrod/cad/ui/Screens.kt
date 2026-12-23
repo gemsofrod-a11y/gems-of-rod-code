@@ -310,7 +310,8 @@ private fun NecklaceReport(project: Project, catalog: Catalog, report: Report, n
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Kpi(tr("Longueur"), n.lengths.joinToString(" + ") { fmt(it / 10, 1) } + tr(" cm"), tr("fermoir compris"), Modifier.weight(1f))
-            Kpi(tr("Perles"), "${n.beads}", tr("{0} g de pierre", fmt(n.stoneGrams)), Modifier.weight(1f))
+            if (n.beads == 0 && n.stones > 0) Kpi(tr("Pierres"), "${n.stones}", "", Modifier.weight(1f))
+            else Kpi(tr("Perles"), "${n.beads}", tr("{0} g de pierre", fmt(n.stoneGrams)), Modifier.weight(1f))
             Kpi(tr("Métal"), tr("≈ {0} g", fmt(report.grams)), report.metal, Modifier.weight(1f))
         }
         Card(tr("Nomenclature de montage")) {
@@ -381,10 +382,14 @@ fun ReportScreen(project: Project, catalog: Catalog, report: Report?, error: Str
                 lines.forEach { TableRow(it.label, tr("{0} g", fmt(it.grams)), "", "") }
                 Text(tr("Chaque métal se fond à part, puis les pièces sont assemblées par soudure."), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp))
             }
+            if (report.cast.size > 1) Card(tr("Pièces à couler")) {
+                report.cast.forEach { TableRow(it, tr("× 2 pour la paire"), "", "") }
+                Text(if (r.climbCfg != null) tr("Rangées côte à côte dans le fichier d’impression. La poussette est un apprêt du commerce.") else if (r.dropCfg != null) tr("Rangées côte à côte dans le fichier d’impression. Anneaux, chaînes et crochet sont des apprêts, montés et soudés après la fonte.") else tr("Rangées côte à côte dans le fichier d’impression. La charnière s’assemble après la fonte avec un fil Ø 0,7 mm."), color = C.text2, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp))
+            }
             Card(tr("Contrôles de fabrication")) {
                 Check(report.floating.isEmpty(), tr("Liaisons entre pièces"), if (report.floating.isEmpty()) tr("{0} pièces, un seul bloc (contrôle au 0,02 mm)", report.parts) else tr("Pièces flottantes : {0}", report.floating.joinToString { trName(it) }))
                 Check(true, tr("Maillage étanche pour l’impression"), tr("Métal fusionné en un seul solide · {0} triangles", report.triangles))
-                Check(report.topT >= 1.2, tr("Épaisseur du corps sous la tête"), tr("{0} mm (minimum conseillé 1,20)", fmt(report.topT)))
+                if (r.hoopCfg == null && !r.hangs) Check(report.topT >= 1.2, tr("Épaisseur du corps sous la tête"), tr("{0} mm (minimum conseillé 1,20)", fmt(report.topT)))
                 Check(report.prongD >= 0.7, tr("Diamètre des griffes"), tr("{0} mm (minimum conseillé 0,70)", fmt(report.prongD)))
                 report.gemGap?.let { g -> Check(report.gemCollisions == 0, tr("Écart entre pierres"), if (report.gemCollisions == 0) tr("{0} mm au plus serré", fmt(g)) else tr("{0} paire(s) de pierres se touchent ({1} mm)", report.gemCollisions, fmt(g))) }
                 if (report.stones.isNotEmpty()) Check(report.gemCuts.isEmpty(), tr("Pierres et métal"), if (report.gemCuts.isEmpty()) tr("Aucune pierre ne coupe le métal") else report.gemCuts.joinToString("\n") { gemCutText(it) })
@@ -511,7 +516,7 @@ fun RenderScreen(project: Project, catalog: Catalog, image: ByteArray?, ambiance
                  videoMsg: String? = null, onVideo: () -> Unit = {}, locked: Boolean = false, onShare: () -> Unit) {
     val r = project.ring
     Column(Modifier.fillMaxSize().background(C.bg)) {
-        TopBar(tr("Rendu"), "${catalog.summary(r).substringBefore(" · ")} · ${catalog.metal(r.str("metal", "jaune")).label}", onBack)
+        TopBar(tr("Rendu"), "${catalog.summary(r).substringBefore(" · ")} · ${if (r.jewel == "collier") catalog.neck.metal(r.str("metal", "acier-dore")).label else catalog.metal(r.str("metal", "jaune")).label}", onBack)
         Box(Modifier.fillMaxWidth().weight(1f).background(Brush.radialGradient(listOf(Color(0xFF2B2F37), Color(0xFF0D0F12)))), contentAlignment = Alignment.Center) {
             val bmp = remember(image) { image?.let { BitmapFactory.decodeByteArray(it, 0, it.size) } }
             if (bmp == null) CircularProgressIndicator(color = C.gold) else Image(bmp.asImageBitmap(), tr("Rendu de la bague"), Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
@@ -556,7 +561,7 @@ fun ExportScreen(project: Project, busy: Boolean, last: String?, cuts: List<fr.g
             }
             Toggle(tr("Sièges et trous de dégagement sous les pierres"), seats, tr("Le métal est creusé au rondiste de chaque pierre, puis percé dessous (lumière, nettoyage) — compté aussi dans le poids"), onSeats)
             Toggle(tr("Compensation du retrait de fonte"), shrink, tr("+1,5 % sur toutes les cotes (à confirmer avec le fondeur selon l’alliage)"), onShrink)
-            Toggle(tr("Ajouter une tige de coulée"), sprue, tr("Sous le corps, Ø 2,5 mm × 8 mm"), onSprue)
+            if (project.ring.hoopCfg == null && !project.ring.hangs) Toggle(tr("Ajouter une tige de coulée"), sprue, tr("Sous le corps, Ø 2,5 mm × 8 mm"), onSprue)
             Gap(8)
             GoldButton(if (busy) tr("Fusion du métal…") else tr("STL — tous les logiciels d’impression"), enabled = !busy) { onMesh("stl") }
             Gap(8)

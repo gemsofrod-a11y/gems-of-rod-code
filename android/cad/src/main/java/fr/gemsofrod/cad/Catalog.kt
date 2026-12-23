@@ -1,5 +1,15 @@
 package fr.gemsofrod.cad
 
+import fr.gemsofrod.cad.ui.climbCfg
+import fr.gemsofrod.cad.ui.climbSummary
+import fr.gemsofrod.cad.ui.dropCfg
+import fr.gemsofrod.cad.ui.dropSummary
+import fr.gemsofrod.cad.ui.hoopCfg
+import fr.gemsofrod.cad.ui.canRows
+import fr.gemsofrod.cad.ui.hoopRows
+import fr.gemsofrod.cad.ui.stoneRowText
+import fr.gemsofrod.cad.ui.stoneRows
+import fr.gemsofrod.cad.ui.hoopTypeLabel
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -52,7 +62,9 @@ class Catalog(
         }
         "collier" -> necklaceSummary(r)
         "oreille" -> earSummary(r)
-        "libre" -> (when (r.jewel) { "jonc" -> tr("Jonc Ø {0} mm · ", fmtMm(r.num("innerD", 60.0))); "creole" -> tr("Créole Ø {0} mm (la paire : deux pièces) · ", fmtMm(r.num("innerD", 16.0))); else -> tr("Création libre · ") }) + r.elements.groupBy { it.optString("type") }.entries.joinToString(", ") { (t, l) -> tr("{0} × {1}", l.size, motif(t).label.lowercase()) }.ifEmpty { tr("anneau seul") }
+        "libre" -> if (r.climbCfg != null) climbSummary(r, this) else if (r.dropCfg != null) dropSummary(r, this) else if (r.hoopCfg != null) (listOf(tr("Créole Ø {0} mm (la paire : deux pièces) · ", fmtMm(r.num("innerD", 12.0))) + hoopTypeLabel(r.hoopCfg!!.optString("type", "huggie")).lowercase()) +
+            r.hoopRows().map { "${gem(it.optString("gem", "diamant")).name} ${fmtMm(it.optDouble("d", 1.5))} mm" } + r.sides.map { "${gem(it.optString("gem", "diamant")).name} ${fmtMm(it.optDouble("d", 3.5))} mm" } +
+            (if (r.at("charm.on") == true) listOf(tr("Breloque")) else emptyList())).joinToString(" · ") else (when (r.jewel) { "jonc" -> tr("Jonc Ø {0} mm · ", fmtMm(r.num("innerD", 60.0))); "creole" -> tr("Créole Ø {0} mm (la paire : deux pièces) · ", fmtMm(r.num("innerD", 16.0))); else -> tr("Création libre · ") }) + r.elements.groupBy { it.optString("type") }.entries.joinToString(", ") { (t, l) -> tr("{0} × {1}", l.size, motif(t).label.lowercase()) }.ifEmpty { if (r.canRows && r.stoneRows().isNotEmpty()) r.stoneRows().joinToString(" · ") { stoneRowText(it, this) } else tr("anneau seul") }
         else -> (if (r.jewel == "pendentif") tr("Pendentif · ") else "") + tr("{0}, {1} {2} mm · {3}", gem(r.str("gem", "diamant")).name, cut(r.str("cut", "rond")).label.lowercase(), fmtMm(r.num("center", 6.5)), label(settings, r.str("setting", "griffes")).lowercase())
     }
     /** Oreille composée : côté, nombre de trous, bijoux posés. */
@@ -63,12 +75,14 @@ class Catalog(
             if (types.isEmpty()) "" else " · " + types.entries.joinToString(", ") { (t, n) -> tr("{0} × {1}", n, label(ear.types, t).lowercase()) }
     }
     /** Collier : longueur du 1er rang, nombre de rangs, perles principales, festons, pièce centrale. */
+    private fun riverStones(row: JSONObject): List<JSONObject> = row.optJSONArray("stones")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } } ?: emptyList()
     fun necklaceSummary(r: Ring): String {
         val n = r.at("necklace") as? JSONObject ?: JSONObject()
         val rows = n.optJSONArray("rows"); val first = rows?.optJSONObject(0)
         val parts = mutableListOf(tr("Collier {0} mm", first?.optInt("length", 420) ?: 420) + if ((rows?.length() ?: 1) > 1) tr(" · {0} rangs", rows!!.length()) else "")
         if (n.optString("mode") == "libre") parts[0] = tr("Collier libre {0} mm", first?.optInt("length", 450) ?: 450)
-        if (first?.optString("type") != "chaine") first?.optJSONArray("pattern")?.let { a -> (0 until a.length()).map { neck.bead(a.getJSONObject(it).optString("gem", "perle")).label.lowercase() }.distinct().takeIf { it.isNotEmpty() }?.let { parts += tr("perles ") + it.joinToString(", ") } }
+        if (first?.optString("type") == "riviere") parts += tr("rivière ") + riverStones(first).map { gem(it.optString("gem", "diamant")).name.lowercase() }.distinct().joinToString(", ")
+        else if (first?.optString("type") != "chaine") first?.optJSONArray("pattern")?.let { a -> (0 until a.length()).map { neck.bead(a.getJSONObject(it).optString("gem", "perle")).label.lowercase() }.distinct().takeIf { it.isNotEmpty() }?.let { parts += tr("perles ") + it.joinToString(", ") } }
         n.optJSONObject("swags")?.optInt("count", 0)?.takeIf { it > 0 }?.let { parts += tr("{0} festons", it) }
         n.optJSONObject("dangles")?.optInt("count", 0)?.takeIf { it > 0 }?.let { parts += tr("{0} pampilles", it) }
         val f = n.optJSONObject("focal") ?: JSONObject()

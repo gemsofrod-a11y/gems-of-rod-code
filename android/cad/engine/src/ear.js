@@ -44,7 +44,7 @@ const ANTI_INF = [[278, 212], [246, 200], [214, 194]];             // …et bran
 const CRUS = [[158, 252], [186, 258], [214, 270]];                // racine de l'hélix (entre dans la conque)
 
 /** Relief de la face avant (mm, au-dessus du plan moyen) en un point du dessin. */
-function front(p) {
+function relief(p) {
   const { d, at } = edge(p);
   // hélix : bourrelet enroulé le long du bord, du haut de l'avant jusqu'à l'arrière du lobe (pas sur le lobe ni côté visage)
   const helixOn = at < 0.5 ? 1 - smooth(0.30, 0.40, at) : smooth(0.88, 0.95, at);
@@ -59,6 +59,21 @@ function front(p) {
   const antitragus = 4.2 * g2(p, [238, 408], 24, 13);
   const lobe = 2.2 * smooth(420, 480, p[1]);                                   // lobe charnu
   return 2.2 + helix + scapha + anti + fossa + concha + canal + crus + tragus + antitragus + lobe;
+}
+// Relief lissé (22/12/2026) : la distance au bord change brusquement de segment au milieu de l'oreille et laissait des arêtes et
+// des marches dans la peau. Le relief est échantillonné, légèrement flouté, puis relu par une surface B-spline (lisse partout).
+let SM = null; const SG = 2.5, SW = 122, SH = 220, SX = 100, SY = 10;
+function smoothGrid() {
+  let A = new Float32Array(SW * SH); for (let j = 0; j < SH; j++) for (let i = 0; i < SW; i++) A[j * SW + i] = relief([SX + i * SG, SY + j * SG]);
+  const K = [], sg = 1.7; for (let k = -5; k <= 5; k++) K.push(Math.exp(-(k * k) / (2 * sg * sg))); const ks = K.reduce((a, b) => a + b, 0), cl = (v, m) => Math.max(0, Math.min(m - 1, v));
+  for (const hz of [true, false]) { const B = new Float32Array(SW * SH); for (let j = 0; j < SH; j++) for (let i = 0; i < SW; i++) { let v = 0; for (let k = -5; k <= 5; k++) v += A[(hz ? j : cl(j + k, SH)) * SW + (hz ? cl(i + k, SW) : i)] * K[k + 5]; B[j * SW + i] = v / ks; } A = B; }
+  return A;
+}
+function front(p) {
+  if (!SM) SM = smoothGrid();
+  const fx = Math.max(1, Math.min(SW - 3.001, (p[0] - SX) / SG)), fy = Math.max(1, Math.min(SH - 3.001, (p[1] - SY) / SG)), i = Math.floor(fx), j = Math.floor(fy), u = fx - i, w = fy - j;
+  const b = t => { const s = 1 - t; return [s * s * s / 6, (3 * t * t * t - 6 * t * t + 4) / 6, (3 * s * s * s - 6 * s * s + 4) / 6, t * t * t / 6]; }, bu = b(u), bw = b(w); let z = 0;
+  for (let q = 0; q < 4; q++) for (let r = 0; r < 4; r++) z += SM[(j - 1 + q) * SW + i - 1 + r] * bu[r] * bw[q]; return z;
 }
 /** Occlusion approximée : un creux est plus sombre que le relief moyen autour (relief flouté, grille de 3 unités). */
 let BLUR = null;
@@ -117,7 +132,7 @@ export function earGeometry(NU = 520, NV = 170) {
       const a = i / NU * 2 * Math.PI, r = R[i] * vs[j], p = [C0[0] + Math.cos(a) * r, C0[1] + Math.sin(a) * r];
       const dEdge = (R[i] - r), k = Math.sqrt(Math.max(0, 1 - (1 - Math.min(1, dEdge / ROUND)) ** 2));
       const zf = front(p), zm = zf - tissue(p) / 2, z = zm + (sideF ? 1 : -1) * (tissue(p) / 2) * k, [x, y] = mm(p);   // bord arrondi en demi-rond, à pleine épaisseur
-      row.push(pos.length / 3); pos.push(x, y, z); const o = sideF ? occl(p, zf) : 0.8; col.push(o, o, o);
+      row.push(pos.length / 3); pos.push(x, y, z); const o = sideF ? occl(p, zf) : 0.8; col.push(o ** 0.62, o, o ** 1.12);   // un creux de peau rougit au lieu de griser (la lumière traverse la chair)
     }
     return row;
   };
@@ -176,13 +191,34 @@ function corner(i, j) {
   if (Number.isNaN(GRID[k])) { const v = earExact(GX_ + i * GH_, GY_ + j * GH_); GRID[k] = v[0]; GRID[k + 1] = v[1]; GRID[k + 2] = v[2]; }
   return k;
 }
+// Dedans ou dehors : une case de la grille que le contour ne traverse pas l'est tout entière (réponse exacte, une fois par case)
+let CELL = null;
+function cells() {
+  CELL = new Uint8Array(GNX * GNY); const P = OUTLINE.slice(0, NOUT).map(p => mm(p)), c = (v, o) => Math.floor((v - o) / GH_);
+  for (let a = 0; a < NOUT; a++) { const p = P[a], q = P[(a + 1) % NOUT];
+    for (let j = c(Math.min(p[1], q[1]), GY_) - 1; j <= c(Math.max(p[1], q[1]), GY_) + 1; j++) for (let i = c(Math.min(p[0], q[0]), GX_) - 1; i <= c(Math.max(p[0], q[0]), GX_) + 1; i++) if (i >= 0 && j >= 0 && i < GNX && j < GNY) CELL[j * GNX + i] = 3; }
+}
+function insideAt(x, y) {
+  if (!CELL) cells(); const i = Math.floor((x - GX_) / GH_), j = Math.floor((y - GY_) / GH_); if (i < 0 || j < 0 || i >= GNX || j >= GNY) return insidePoly(unmm(x, y));
+  const k = j * GNX + i; if (!CELL[k]) CELL[k] = insidePoly(unmm(x, y)) ? 1 : 2; return CELL[k] === 3 ? insidePoly(unmm(x, y)) : CELL[k] === 1;
+}
 export function earAt(x, y) {
-  const inside = insidePoly(unmm(x, y)); if (!inside) return { inside: false, front: 0, back: 0, edge: 0 };
+  const inside = insideAt(x, y); if (!inside) return { inside: false, front: 0, back: 0, edge: 0 };
   const fx = (x - GX_) / GH_, fy = (y - GY_) / GH_, i = Math.floor(fx), j = Math.floor(fy);
   if (i < 0 || j < 0 || i >= GNX - 1 || j >= GNY - 1) { const v = earExact(x, y); return { inside, front: v[0], back: v[1], edge: v[2] }; }
   const u = fx - i, w = fy - j, a = corner(i, j), b = corner(i + 1, j), c = corner(i, j + 1), d = corner(i + 1, j + 1);
   const L = o => (GRID[a + o] * (1 - u) + GRID[b + o] * u) * (1 - w) + (GRID[c + o] * (1 - u) + GRID[d + o] * u) * w;
   return { inside, front: L(0), back: L(1), edge: L(2) };
+}
+/** Peau pour la pesanteur (physics.js) : même relief qu'earAt, lu des milliers de fois par image, sans rien allouer. */
+const FH = 0.3, FX = -20, FY = -34, FNX = 134, FNY = 224; let FF = null, FB = null; const FO = { inside: false, front: 0, back: 0 };
+export function earField(x, y) {
+  if (!FF) { FF = new Float32Array(FNX * FNY).fill(NaN); FB = new Float32Array(FNX * FNY); }
+  const fx = (x - FX) / FH, fy = (y - FY) / FH, i = Math.floor(fx), j = Math.floor(fy); FO.inside = false; if (i < 0 || j < 0 || i >= FNX - 1 || j >= FNY - 1) return FO;
+  const u = fx - i, w = fy - j; let F = 0, B = 0, W = 0;
+  for (let q = 0; q < 4; q++) { const a = i + (q & 1), b = j + (q >> 1), k = b * FNX + a; if (Number.isNaN(FF[k])) { const s = earAt(FX + a * FH, FY + b * FH); FF[k] = s.inside ? s.front : 1e9; FB[k] = s.back; }
+    const g = (q & 1 ? u : 1 - u) * (q >> 1 ? w : 1 - w); if (FF[k] < 1e8) { F += FF[k] * g; B += FB[k] * g; W += g; } }
+  if (W < 0.5) return FO; FO.inside = true; FO.front = F / W; FO.back = B / W; return FO;
 }
 /** Normale de la face avant (mm). */
 export function earNormal(x, y) {

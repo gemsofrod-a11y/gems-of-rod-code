@@ -41,7 +41,7 @@ import fr.gemsofrod.cad.Tariffs
 
 /** Ce que débloque Studio Pro (même liste sur l'écran d'offre et dans la fiche Play Store). */
 private val PRO_FEATURES = listOf(
-    tr("Création libre et mode Dessin (formes, points pour courber)"),
+    tr("Création libre et collier libre, élément par élément"),
     tr("Tout le catalogue : plus de 70 pierres, 32 tailles, 19 corps, 12 sertis, plus de 70 motifs et 45 gravures"),
     tr("Tous les modèles de bagues"),
     tr("Exports pour l’impression 3D : STL, 3MF et OBJ"),

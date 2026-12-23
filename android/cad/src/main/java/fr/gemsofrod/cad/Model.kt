@@ -48,7 +48,9 @@ class Ring(private val o: JSONObject = JSONObject()) {
     val mode: String get() = str("mode", "bague")
     /** Bijou (lot 4) : bague, jonc, créole ou pendentif ; jonc et créole se dessinent en création libre. */
     val jewel: String get() = str("jewel", "bague")
-    val stageNames: List<String> get() = when (jewel) { "collier" -> if (at("necklace.mode") == "libre") listOf(tr("Chaîne"), tr("Éléments"), tr("Finitions")) else listOf(tr("Rangs de perles"), tr("Festons et pampilles"), tr("Pièce centrale et éléments")); "pendentif" -> listOf(tr("Chaton"), tr("Bélière"), tr("Décor")); "dessin" -> listOf(tr("Dessin"), tr("Attache"), tr("Décor")); "boucle" -> listOf(tr("Chaton"), tr("Attache"), tr("Décor")); "oreille" -> listOf(tr("Trous"), tr("Bijoux"), tr("Finitions")); else -> stageNames(mode) }
+    /** Bijou dont une partie pend (chaîne, bélière, pampille) : il bouge avec la vue et le téléphone. */
+    val hangs: Boolean get() = jewel in setOf("oreille", "pendentif", "collier", "creole", "boucle")
+    val stageNames: List<String> get() = when (jewel) { "collier" -> if (at("necklace.mode") == "libre") listOf(tr("Chaîne"), tr("Éléments"), tr("Finitions")) else listOf(tr("Rangs de perles"), tr("Festons et pampilles"), tr("Pièce centrale et éléments")); "pendentif" -> listOf(tr("Chaton"), tr("Bélière"), tr("Décor")); "dessin" -> listOf(tr("Dessin"), tr("Attache"), tr("Décor")); "boucle" -> if (at("climb.kind") != null) listOf(tr("Contour"), tr("Pierre par pierre"), tr("Décor")) else if (at("drop.tiers") != null) listOf(tr("Attache"), tr("Étages"), tr("Décor")) else listOf(tr("Chaton"), tr("Attache"), tr("Décor")); "oreille" -> listOf(tr("Trous"), tr("Bijoux"), tr("Finitions")); "creole" -> listOf(tr("Créole"), tr("Éléments"), tr("Pierres et breloque")); else -> stageNames(mode) }
 
     /**
      * Taille selon le bijou (demande de Sébastien, 01/12/2026 : pas de « tour de doigt » sur un pendentif) :
@@ -103,7 +105,7 @@ class Ring(private val o: JSONObject = JSONObject()) {
                 Triple("toi-et-moi", tr("Toi et moi"), d.with("shankStyle", "toi-et-moi").with("gem2", "saphir").with("cut", "poire")),
                 Triple("saphir-cathedrale", tr("Saphir cathédrale"), d.with("metal", "platine").with("gem", "saphir").with("cut", "coussin").with("center", 7.0).with("shankStyle", "cathedrale")),
                 Triple("emeraude", tr("Émeraude"), d.with("gem", "emeraude").with("cut", "emeraude").with("halo", 0).with("setting", "griffes-doubles").with("shankStyle", "effile").with("accent", "rail")),
-            )
+            ) + fr.gemsofrod.cad.ui.ROW_MODELS
         }
 
         /** Chevalière : plateau ovale gravé, corps chevalière, or jaune. */
@@ -122,7 +124,8 @@ class Ring(private val o: JSONObject = JSONObject()) {
         /** « Créer de A à Z » : section à part sur l'écran Projets (vignettes assets/thumbs/templates). */
         // lot 4 (d'après Drakon) : autres bijoux. Jonc et créole : diamètre intérieur au lieu du tour de doigt.
         fun bangle() = free().with("jewel", "jonc").with("innerD", 60.0).with("shankStyle", "bombe").with("bottomW", 3.0).with("topW", 2.4).with("bottomT", 2.0).with("topT", 2.2)
-        fun hoop() = free().with("jewel", "creole").with("innerD", 16.0).with("shankStyle", "droit").with("profile", "rond")
+        /** Créole portable (22/12/2026) : premier modèle de `HOOP_MODELS` ; un projet sans cfg.hoop reste l’anneau fermé d’avant. */
+        fun hoop() = fr.gemsofrod.cad.ui.HOOP_MODELS.first().third
         /** Mode Dessin (01/12/2026) : bijou à plat né des tracés au stylet ; le métal est construit par engine/src/draw.js. */
         fun drawing() = free().with("jewel", "dessin").with("noHead", true).with("drawing", JSONObject().put("strokes", JSONArray()).put("profile", "rond").put("thick", 1.0).put("use", "pendentif").put("w", 1.0))
         /** Boucles d'oreilles (phase 3, 01/12/2026) : chaton + attache (puce, dormeuse, pendante) ; vendues par paire. */
@@ -152,8 +155,9 @@ class Ring(private val o: JSONObject = JSONObject()) {
          * et d'autre de la peau. Lu par engine/src/piercing.js (cfg.ear) ; l'oreille n'est ni pesée ni exportée.
          */
         fun ear() = Ring(JSONObject().put("jewel", "oreille").put("metal", "jaune").put("ear", JSONObject("""{"side": "droite", "skin": "claire", "see": false, "holes": [{"at": "lobe1", "type": "grappe", "gem": "saphir", "cut": "rond", "size": 2.8, "set": "griffes", "back": "papillon", "off": [0, 0], "rot": 0, "petalGem": "diamant", "petal": 2.1, "n": 6}, {"at": "lobe2", "type": "puce", "gem": "diamant", "cut": "rond", "size": 3.2, "set": "griffes", "back": "papillon", "off": [0, 0], "rot": 0}, {"at": "helix", "type": "grimpeur", "gem": "diamant", "cut": "rond", "size": 2.6, "set": "griffes", "back": "disque", "off": [0, 0], "rot": 0, "n": 5, "small": 1.6, "len": 12, "dir": -96, "bend": 10, "middle": "poire"}, {"at": "tragus", "type": "puce", "gem": "saphir", "cut": "rond", "size": 2.8, "set": "griffes", "back": "disque", "off": [0, 0], "rot": 0}]}""")))
+        /** Cases de l'accueil. Le mode Dessin en est retiré (22/12/2026, demande de Sébastien) ; les projets dessinés déjà enregistrés s'ouvrent toujours. */
         val CREATIONS: List<Triple<String, String, Ring>> by lazy { listOf(Triple("libre", tr("Création libre"), free()), Triple("chevaliere", tr("Chevalière"), signet()),
-            Triple("pendentif", tr("Pendentif"), pendant()), Triple("jonc", tr("Jonc ou bracelet"), bangle()), Triple("creole", tr("Créole (boucle)"), hoop()), Triple("boucle", tr("Boucles d’oreilles"), earring()), Triple("dessin", tr("Dessin"), drawing()), Triple("collier", tr("Collier"), necklace()), Triple("collier-libre", tr("Collier libre"), necklaceFree()), Triple("oreille", tr("Oreille et piercings"), ear())) }
+            Triple("pendentif", tr("Pendentif"), pendant()), Triple("jonc", tr("Jonc ou bracelet"), bangle()), Triple("creole", tr("Créole (boucle)"), hoop()), Triple("boucle", tr("Puces d’oreilles"), earring()), Triple("pendante", tr("Boucles pendantes"), fr.gemsofrod.cad.ui.DROP_MODELS.first().third), Triple("contour", tr("Contours d’oreille"), fr.gemsofrod.cad.ui.CLIMB_MODELS.first().third), Triple("collier", tr("Collier"), necklace()), Triple("collier-libre", tr("Collier libre"), necklaceFree()), Triple("oreille", tr("Oreille et piercings"), ear())) }
 
         fun side(th: Double, d: Double, label: String): JSONObject = JSONObject().put("th", th).put("d", d).put("label", label).put("cut", "rond")
     }

@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { cutById, gemGeometry, byAngle } from './cuts.js';
 import { gemById } from './gems.js';
-import { ball, rod, tube, wall, solidify } from './geom.js';
+import { ball, rod, tube, wall, solidify, smooth } from './geom.js';
 
 // [id, nom, famille, réglages par défaut { size: dimension principale mm, thick: épaisseur mm, … }]
 const LIB = [
@@ -394,11 +394,22 @@ export function motifParts(E, mats) {
       for (const [x, z] of [[0.1, 0.38], [0.1, -0.38], [-0.35, 0.3], [-0.35, -0.3]]) metal(ball(V(x * S, S * 0.42, z * S), S * 0.12, m), label + ' · point');
       break;
     }
-    case 'serpent': {
-      const r = t * 0.5, pts = [];
-      for (let i = 0; i <= 40; i++) { const u = i / 40; pts.push(V((u - 0.5) * s, r - 0.05, 0.22 * s * Math.sin(u * Math.PI * 2.5) * (0.4 + 0.6 * u))); }
-      metal(tube(pts, r, m), label + ' · corps');
-      const hd = pts[pts.length - 1]; metal(mesh(new THREE.SphereGeometry(r * 1.6, 20, 14).scale(1.5, 0.7, 1).translate(hd.x + r, r * 0.9, hd.z), m), label + ' · tête');
+    case 'serpent': {                                    // corps ondulant qui s'affine vers la queue, tête en losange doux, deux yeux (22/12/2026)
+      const r = t * 0.55, pts = [], N = 72, M = 14;
+      for (let i = 0; i <= N; i++) { const u = i / N; pts.push(V((u - 0.5) * s, r * 0.8, 0.085 * s * Math.sin(u * Math.PI * 4) * smooth(u / 0.12) * smooth((1 - u) / 0.12))); }
+      const pos = [], idx = [], rad = u => r * (0.3 + 0.7 * smooth(u / 0.55)) * (1 - 0.22 * smooth((u - 0.86) / 0.14));
+      for (let i = 0; i <= N; i++) {
+        const T = pts[Math.min(N, i + 1)].clone().sub(pts[Math.max(0, i - 1)]).normalize(), B = V(-T.z, 0, T.x), q = rad(i / N);
+        for (let j = 0; j < M; j++) { const a = j / M * 2 * Math.PI, y = Math.sin(a) * q; pos.push(pts[i].x + B.x * Math.cos(a) * q, pts[i].y - r + q + y, pts[i].z + B.z * Math.cos(a) * q); }
+      }
+      for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * M + j, b = a + M, c = (i + 1) * M + (j + 1) % M, d = i * M + (j + 1) % M; idx.push(a, c, d, a, b, c); }
+      for (const [row, flip] of [[0, true], [N, false]]) { const k = pos.length / 3; let x = 0, y = 0, z = 0; for (let j = 0; j < M; j++) { x += pos[(row * M + j) * 3]; y += pos[(row * M + j) * 3 + 1]; z += pos[(row * M + j) * 3 + 2]; } pos.push(x / M, y / M, z / M); for (let j = 0; j < M; j++) { const a = row * M + j, b = row * M + (j + 1) % M; flip ? idx.push(k, a, b) : idx.push(k, b, a); } }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+      metal(mesh(g, m), label + ' · corps');
+      const hx = s / 2 + r * 0.7, hd = new THREE.SphereGeometry(1, 28, 18), hp = hd.attributes.position;
+      for (let i = 0; i < hp.count; i++) { const x = hp.getX(i), w = x > 0 ? 1 - 0.45 * x * x : 1 - 0.3 * x * x; hp.setXYZ(i, hx + x * r * 2.1, r * 0.95 + hp.getY(i) * r * 0.95, hp.getZ(i) * w * r * 1.5); }
+      hd.computeVertexNormals(); metal(mesh(hd, m), label + ' · tête');
+      for (const z of [-1, 1]) metal(ball(V(hx + r * 0.5, r * 1.55, z * r * 0.85), r * 0.3, m), label + ' · œil');
       break;
     }
     // ---------------- Ornements ----------------

@@ -19,6 +19,9 @@ import org.json.JSONObject
 
 /** État de la bague renvoyé par le moteur après chaque construction. */
 data class EngineState(
+    /** Rangs de pierres posés sur le corps d’une bague : nombre, maximum, écart réel. */
+    val rows: List<fr.gemsofrod.cad.ui.HoopRow> = emptyList(),
+    val bracelet: fr.gemsofrod.cad.ui.BraceInfo? = null,
     val parts: Int = 0,
     val checking: Boolean = true,
     val floating: List<String> = emptyList(),
@@ -45,19 +48,25 @@ data class EngineState(
     val necklace: NeckInfo? = null,
     /** Oreille composée (13/12/2026) : bijoux posés et ce que le moteur mesure à chaque trou. */
     val ear: fr.gemsofrod.cad.ui.EarInfo? = null,
+    /** Créole (22/12/2026) : pierres posées, maximum et écart réel de chaque rang, cotes hors tout. */
+    val hoop: fr.gemsofrod.cad.ui.HoopInfo? = null,
+    val drop: fr.gemsofrod.cad.ui.DropInfo? = null,
+    val climb: fr.gemsofrod.cad.ui.ClimbInfo? = null,
 )
 
 /** Collier : lignes de nomenclature (élément, description, quantité), poids des perles, encombrement. */
 /** Un rang tel que posé par le moteur : perles posées, maximum que sa longueur contient, longueur couverte de perles (mm). */
-data class NeckRow(val beads: Int, val max: Int, val cover: Double)
+data class NeckRow(val beads: Int, val max: Int, val cover: Double, val gap: Double? = null)
 data class NeckInfo(val lines: List<Triple<String, String, String>>, val lengths: List<Double>, val width: Double, val drop: Double, val beads: Int, val stoneGrams: Double = 0.0,
                     val rows: List<NeckRow> = emptyList()) {
+    /** Pierres serties des rivières (un rang de perles n'a pas d'écart mesuré). */
+    val stones: Int get() = rows.filter { it.gap != null }.sumOf { it.beads }
     companion object {
         fun parse(o: JSONObject?): NeckInfo? = o?.let { n -> NeckInfo(
             lines = n.optJSONArray("lines")?.let { a -> (0 until a.length()).map { a.getJSONArray(it).let { l -> Triple(trName(l.optString(0)), trName(l.optString(1)), l.optString(2)) } } } ?: emptyList(),
             lengths = n.optJSONArray("lengths")?.let { a -> (0 until a.length()).map { a.getDouble(it) } } ?: emptyList(),
             width = n.optDouble("width", 0.0), drop = n.optDouble("drop", 0.0), beads = n.optInt("beads"), stoneGrams = n.optDouble("stoneGrams", 0.0),
-            rows = n.optJSONArray("rows")?.let { a -> (0 until a.length()).map { a.getJSONObject(it).let { r -> NeckRow(r.optInt("beads"), r.optInt("max"), r.optDouble("cover", 0.0)) } } } ?: emptyList()) }
+            rows = n.optJSONArray("rows")?.let { a -> (0 until a.length()).map { a.getJSONObject(it).let { r -> NeckRow(r.optInt("beads"), r.optInt("max"), r.optDouble("cover", 0.0), if (r.isNull("gap")) null else r.optDouble("gap")) } } } ?: emptyList()) }
     }
 }
 
@@ -77,6 +86,8 @@ data class Report(
     val pieces: Int = 1, val seats: Boolean = true,
     val necklace: NeckInfo? = null,
     val ear: fr.gemsofrod.cad.ui.EarInfo? = null,
+    /** Créole : pièces coulées séparément (partie avant, partie arrière, breloque) ; vide pour un bijou d’un seul bloc. */
+    val cast: List<String> = emptyList(),
 )
 /** Pierre qui coupe le métal d'une pièce (`left` : métal restant sous elle en mm, 0 = pièce tranchée). */
 data class GemCut(val gem: String, val into: String, val left: Double) {
@@ -136,7 +147,7 @@ class EngineBridge(private val engine: Engine) {
                 prongChoices = o.optJSONObject("prongs")?.optJSONArray("choices")?.let { a -> (0 until a.length()).map { a.getInt(it) } } ?: emptyList(),
                 gemGap = if (o.isNull("gemGap") || !o.has("gemGap")) null else o.optDouble("gemGap"), gemCollisions = o.optInt("gemCollisions"), gemCuts = GemCut.list(o.optJSONArray("gemCuts")),
                 thickMin = o.optJSONObject("thickness")?.let { t -> if (t.isNull("min")) null else t.optDouble("min") }, thickShare = o.optJSONObject("thickness")?.optDouble("thinShare") ?: 0.0,
-                hollowed = o.optInt("hollowed"), necklace = NeckInfo.parse(o.optJSONObject("necklace")), ear = fr.gemsofrod.cad.ui.EarInfo.parse(o.optJSONObject("ear")),
+                hollowed = o.optInt("hollowed"), rows = fr.gemsofrod.cad.ui.HoopInfo.rows(o.optJSONArray("rows")), bracelet = fr.gemsofrod.cad.ui.BraceInfo.parse(o.optJSONObject("bracelet")), necklace = NeckInfo.parse(o.optJSONObject("necklace")), ear = fr.gemsofrod.cad.ui.EarInfo.parse(o.optJSONObject("ear")), hoop = fr.gemsofrod.cad.ui.HoopInfo.parse(o.optJSONObject("hoop")), drop = fr.gemsofrod.cad.ui.DropInfo.parse(o.optJSONObject("drop")), climb = fr.gemsofrod.cad.ui.ClimbInfo.parse(o.optJSONObject("climb")),
             )
         }
         fun parseReport(o: JSONObject) = Report(
@@ -145,7 +156,7 @@ class EngineBridge(private val engine: Engine) {
             stones = o.getJSONArray("stones").let { a -> (0 until a.length()).map { a.getDouble(it) } }, topT = o.optDouble("topT"), prongD = o.optDouble("prongD"),
             metals = o.optJSONArray("metals")?.let { a -> (0 until a.length()).map { a.getJSONObject(it).let { j -> MetalWeight(j.getString("key"), trName(j.getString("label")), j.getDouble("grams")) } } } ?: emptyList(),
             gemGap = if (o.isNull("gemGap") || !o.has("gemGap")) null else o.optDouble("gemGap"), gemCollisions = o.optInt("gemCollisions"), gemCuts = GemCut.list(o.optJSONArray("gemCuts")),
-            pieces = o.optInt("pieces", 1), seats = o.optBoolean("seats", true), necklace = NeckInfo.parse(o.optJSONObject("necklace")), ear = fr.gemsofrod.cad.ui.EarInfo.parse(o.optJSONObject("ear")),
+            cast = o.optJSONArray("cast")?.let { a -> (0 until a.length()).map { trName(a.getString(it)) } } ?: emptyList(), pieces = o.optInt("pieces", 1), seats = o.optBoolean("seats", true), necklace = NeckInfo.parse(o.optJSONObject("necklace")), ear = fr.gemsofrod.cad.ui.EarInfo.parse(o.optJSONObject("ear")),
         )
     }
 }
@@ -229,6 +240,8 @@ class Engine(context: Context) {
         js("cad.load(${q(JSONObject().put("cfg", ring.json().put("stage", stage)).put("view", view).toString())})")
     fun setView(view: JSONObject) = js("cad.setView(${q(view.toString())})")
     fun camera(preset: String) = js("cad.camera(${q(preset)})")
+    /** Téléphone penché (degrés) : la pesanteur suit. */
+    fun lean(deg: Double) { if (ready.value) js("cad.lean($deg)") }
     fun report() = js("cad.report()")
     fun exportMesh(format: String, shrink: Boolean, sprue: Boolean) = js("cad.exportStl(${q(JSONObject().put("format", format).put("shrink", shrink).put("sprue", sprue).toString())})")
     fun render(w: Int, h: Int, ambiance: String, purpose: String) =

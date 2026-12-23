@@ -17,11 +17,20 @@ export function profilePt(name, t, a, b) {
   }
 }
 
+/** Point du profil, aplani vers « plat » de `flat` (0 à 1) : là où un rang de pierres est posé. */
+export function profileMix(name, t, a, b, flat = 0) { const p = profilePt(name, t, a, b); if (!flat) return p; const q = profilePt('plat', t, a, b); return [p[0] + (q[0] - p[0]) * flat, p[1] + (q[1] - p[1]) * flat]; }
+/** Hauteur du dessus du profil au décalage z (borné à la largeur) : [z, hauteur], interpolée entre deux points. */
+export function profileAt(name, z, { a, b, flat = 0 }) {
+  const zc = Math.max(-a * 0.97, Math.min(a * 0.97, z)); let lo = 0, hi = Math.PI;      // u décroît de +a à −a quand t va de 0 à π
+  for (let i = 0; i < 26; i++) { const m = (lo + hi) / 2; if (profileMix(name, m, a, b, flat)[0] > zc) lo = m; else hi = m; }
+  return [zc, profileMix(name, (lo + hi) / 2, a, b, flat)[1]];
+}
+
 export function sweep(f, profile, { th0 = -Math.PI, th1 = Math.PI, closed = true, N = 260, M = 32 } = {}) {
   const pos = [], idx = [], n = closed ? N : N + 1;
   for (let i = 0; i < n; i++) {
     const th = th0 + i / N * (th1 - th0), p = f(th), rx = Math.sin(th), ry = Math.cos(th);
-    for (let j = 0; j < M; j++) { const [u, v] = profilePt(profile, j / M * 2 * Math.PI, p.a, p.b); const R = p.r + v; pos.push(rx * R + (p.dx || 0), ry * R + (p.dy || 0), p.z + u); }
+    for (let j = 0; j < M; j++) { const [u, v] = profileMix(profile, j / M * 2 * Math.PI, p.a, p.b, p.flat); const R = p.r + v; pos.push(rx * R + (p.dx || 0), ry * R + (p.dy || 0), p.z + u); }
   }
   const rows = closed ? N : N;
   for (let i = 0; i < rows; i++) for (let j = 0; j < M; j++) {

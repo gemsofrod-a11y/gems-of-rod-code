@@ -7,9 +7,12 @@
 // Repère de l'oreille (ear.js) : x vers l'arrière, y vers le haut, z hors de la tête ; une oreille gauche est le miroir.
 import * as THREE from 'three';
 import { cutById, gemGeometry } from './cuts.js';
+import { headGroup } from './ring.js';
 import { gemById } from './gems.js';
-import { earGeometry, earPoint, earAt, earNormal, edgeAlong, EAR_HOLES } from './ear.js';
-import { linkGeo, sphereGeo, CHAINS, BEADS, beadById, beadGeo, beadMat, beadLen } from './necklace.js';
+import { earGeometry, earField, earPoint, earAt, earNormal, edgeAlong, EAR_HOLES } from './ear.js';
+import { BEADS, beadById, beadGeo, beadMat, beadLen } from './necklace.js';
+import { EAR_CHAINS, chainDef, segsFor, chainMeshes } from './chains.js';
+import { makeWorld } from './physics.js';
 import { motifParts } from './catalogue.js';
 import { Font } from 'three/examples/jsm/loaders/FontLoader.js';
 import FONTS from './fonts.json' with { type: 'json' };
@@ -22,7 +25,7 @@ export const EAR_TYPES = [['puce', 'Puce'], ['grappe', 'Fleur'], ['eventail', '�
   ['anneau', 'Anneau'], ['clicker', 'Clicker pavé'], ['barre', 'Barre industrielle'], ['cascade', 'Pendant multi-chaînes'], ['manchette', 'Manchette d’oreille'], ['libre', 'Création libre']];
 // chaînes d'oreille (13/12/2026, demande de Sébastien : « boucles personnalisées avec plusieurs chaînes ») : posées une à une,
 // d'un bijou à un autre (drapées) ou pendantes depuis un bijou, perles enfilées et pièce au bout
-export const EAR_CHAINS = CHAINS.filter(c => c[0] !== 'trombone').concat([['trombone', 'Trombone']]);
+export { EAR_CHAINS };
 export const CHAIN_ENDS = [['', 'Rien'], ['perle', 'Perle'], ['pierre', 'Pierre sertie'], ['goutte', 'Goutte sertie'], ['bille', 'Bille d’or'], ['etoile', 'Étoile'], ['lune', 'Croissant de lune'], ['coeur', 'Cœur']];
 export const CASCADE_PATTERNS = [['degrade', 'Dégradé'], ['v', 'En V'], ['egal', 'Égales']];
 export const CASCADE_STYLES = [['barre', 'Barrette'], ['gland', 'Gland (pompon)'], ['eventail', 'Éventail']];
@@ -47,6 +50,19 @@ const typeLabel = t => (EAR_TYPES.find(x => x[0] === t) || EAR_TYPES[0])[1];
 // Trous percés où l'on veut (19/12/2026, demande de Sébastien) : `at` = « p1 », « p2 »… ; la position (mm) est gardée dans
 // le bijou lui-même (J.p = [x, y]) et relue à chaque construction.
 const CUSTOM = new Map();
+// « Ajouter sur l'oreille » (20/12/2026, demande de Sébastien) : un élément choisi dans la palette apparaît au centre de
+// l'oreille (p: 'centre' pour un trou, c: n pour un élément d'une création libre, n = rang d'arrivée pour ne pas les
+// empiler), puis se place aux flèches — qui remplacent ce repère par une vraie position.
+export function earCentre(k = 0) { const P = earPoint([240, 300]); return { x: P.x + (k % 2 ? 3.4 : 0), y: P.y - 3.4 * k }; }
+const customXY = p => Array.isArray(p) ? { x: +p[0] || 0, y: +p[1] || 0 } : p === 'centre' ? earCentre() : null;
+/** Position d'un élément de création libre dans le repère du bijou (avant sa rotation), centre de l'oreille résolu. */
+export function freeElXY(J, e) {
+  if (e.c === undefined || e.c === null || e.x !== undefined) return { x: +e.x || 0, y: +e.y || 0 };
+  const P0 = holePos(J.at), off = J.off || [0, 0], C = earCentre(+e.c || 0), dx = C.x - P0.x - (+off[0] || 0), dy = C.y - P0.y - (+off[1] || 0);
+  const a = -(+J.rot || 0) * Math.PI / 180; return { x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a) };
+}
+/** Trou percé où l'on veut : sa position (centre de l'oreille résolu). */
+export function customHoleXY(J) { const r = customXY(J.p); return r ? [r.x, r.y] : [0, 0]; }
 export const isCustom = id => /^p\d+$/.test(id || '');
 const holeOf = id => isCustom(id) ? { id, label: `Trou ${id.slice(1)}`, p: null, custom: true } : (EAR_HOLES.find(h => h.id === id) || EAR_HOLES[0]);
 // Un perceur ne perce jamais à flanc de pli : chaque trou est recalé (1,6 mm au plus) là où la peau est la plus à plat
@@ -87,9 +103,9 @@ export function defaultJewel(at) {
     case 'tragus': return { ...base, gem: 'saphir', size: 2.8 };
     case 'contraconch': return { ...base, gem: 'emeraude', size: 2.4 };
     case 'anti-helix': return { ...base, size: 2.6 };
-    case 'flat': return { ...base, type: 'eventail', cut: 'marquise', size: 1.55, n: 5, spread: 88 };
+    case 'flat': return { ...base, type: 'eventail', cut: 'marquise', size: 1.55, n: 4, spread: 70 };
     case 'helix': return { ...base, type: 'grimpeur', n: 5, size: 2.6, small: 1.6, len: 12, dir: -96, bend: 10, middle: 'poire' };
-    case 'rook': return { ...base, type: 'pendant', size: 2, drop: 'marquise', dropGem: 'diamant', dropSize: 2.2 };
+    case 'rook': return { ...base, type: 'pendant', size: 1.8, drop: 'marquise', dropGem: 'diamant', dropSize: 1.8 };
     case 'daith': return { ...base, type: 'clicker', R: 5.2, wire: 1.7, tilt: 70, stones: 11, middle: '' };
     case 'conque': return { ...base, type: 'clicker', R: 7.2, wire: 1.3, tilt: 55, stones: 9, middle: 'marquise', middleSize: 2.4 };
     case 'industriel': return { ...base, type: 'barre', wire: 1.6, ball: 3.2 };
@@ -114,29 +130,32 @@ export function jewelOfType(at, type) {
 export const EAR_DEFAULT = { side: 'droite', skin: 'claire', see: false, holes: ['lobe1', 'lobe2', 'helix', 'tragus'].map(defaultJewel) };
 
 // ---------- Pièces de joaillerie (repère local : y hors de la peau, z vers le haut du bijou, base en y = 0) ----------
-let M = null, METAL = null;
+let M = null, METAL = null, W = null;              // W : pesanteur (physics.js), une par oreille construite
 const tagM = (m, kind, role) => { m.userData.kind = kind; m.userData.role = role; return m; };
-function stone(cutId, gemId, w, { prongs = true, set = 'griffes', up = 0.15 } = {}) {
-  const cut = cutById(cutId), geo = gemGeometry(cut, w); geo.computeBoundingBox(); const bb = geo.boundingBox, g = new THREE.Group();
-  const st = M.stone(geo, gemById(gemId), w); st.position.y = -bb.min.y + up; st.traverse(o => { if (o.isMesh) tagM(o, 'gem', 'decor'); }); g.add(st);
-  const L = bb.max.z - bb.min.z, gird = -bb.min.y + up, wid = bb.max.x - bb.min.x;
-  if (set === 'clos') {                                // serti clos : muret qui épouse le rondiste
-    const wall = new THREE.Mesh(new THREE.CylinderGeometry(wid * 0.56, wid * 0.46, gird + 0.35, 32, 1, true), METAL); wall.scale.z = L / wid; wall.position.y = (gird + 0.35) / 2;
-    const bot = new THREE.Mesh(new THREE.CylinderGeometry(wid * 0.46, wid * 0.46, 0.3, 32), METAL); bot.scale.z = L / wid; bot.position.y = 0.15;
-    g.add(tagM(wall, 'metal', 'decor'), tagM(bot, 'metal', 'decor'));
-    const lip = new THREE.Mesh(new THREE.TorusGeometry(wid * 0.54, 0.16, 8, 40), METAL); lip.rotation.x = Math.PI / 2; lip.scale.y = L / wid; lip.position.y = gird + 0.35; g.add(tagM(lip, 'metal', 'decor'));
-  } else {
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(wid * 0.46, wid * 0.2, gird + 0.05, 24), METAL); cup.scale.z = L / wid; cup.position.y = (gird + 0.05) / 2; g.add(tagM(cup, 'metal', 'decor'));
-    if (prongs) {
-      const pts = cut.id === 'marquise' ? [[0, L / 2], [0, -L / 2]] : cut.points ? [[0, -L / 2], [wid / 2, L * 0.12], [-wid / 2, L * 0.12]]
-        : [0, 1, 2, 3].map(k => [Math.cos(k * Math.PI / 2 + Math.PI / 4) * wid / 2, Math.sin(k * Math.PI / 2 + Math.PI / 4) * L / 2]);
-      for (const [x0, z0] of pts) {
-        const x = x0 * 0.96, z = z0 * 0.96, r = Math.max(0.2, wid * 0.09), pr = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.8, gird + 0.25, 10), METAL); pr.position.set(x, (gird + 0.25) / 2, z); g.add(tagM(pr, 'metal', 'decor'));
-        const tip = new THREE.Mesh(new THREE.SphereGeometry(r * 1.05, 12, 8), METAL); tip.position.set(x * 0.97, gird + 0.25, z * 0.97); g.add(tagM(tip, 'metal', 'decor'));
-      }
-    }
-  }
-  g.userData.size = Math.max(wid, L); return g;
+// Pierre sertie : le chaton de la bague (headGroup, ring.js) — 19/12/2026, refonte demandée par Sébastien : les griffes
+// étaient posées aux coins d'un rectangle (à côté d'une poire ou d'un ovale) et le métal dessous était toujours ovale.
+// o : { prongs (nombre), halo, haloStone, haloGem, H } ; set : tout serti de la bague (griffes, griffes-v, clos, tulipe…).
+function stone(cutId, gemId, w, { prongs = 4, set = 'griffes', halo = 0, haloStone, haloGem, H } = {}) {
+  const st = set === 'bille' || set === 'tension' ? 'griffes' : set;
+  const R = headGroup({ cut: cutId || 'rond', gem: gemId || 'diamant', w, setting: st, prongs: prongs === false ? 4 : prongs === true ? 4 : prongs, halo, haloStone, haloGem, H }, { ...M, metal: METAL });
+  // platine sous le chaton : la tige (ou le fil d'une création) s'y soude, au centre du rail bas — sous la pointe du pavillon
+  R.group.add(new THREE.Mesh(new THREE.CylinderGeometry(R.lowR + 0.05, R.lowR + 0.05, R.lowY + 0.02, 32).translate(0, (R.lowY + 0.02) / 2, 0), METAL));
+  if (cutById(cutId || '').id === 'coeur') { const T = new THREE.Group(); T.rotation.y = Math.PI; T.add(...R.group.children); R.group.add(T); }   // cœur dessiné pointe en haut : posé à l'endroit, creux en haut (23/12/2026)
+  R.group.traverse(o => { if (o.isMesh) tagM(o, o.userData.kind === 'gem' ? 'gem' : 'metal', 'decor'); });
+  R.group.userData.size = 2 * R.outer; R.group.userData.head = R; return R.group;
+}
+/** Point du métal de la pièce S le plus avancé dans la direction dir (repère de `parent`), 0,1 mm à l'intérieur : une tige s'y soude. */
+function metalToward(S, parent, dir) {
+  parent.updateMatrixWorld(true); const inv = parent.matrixWorld.clone().invert(), v = V(0, 0, 0); let best = null, bd = -Infinity;
+  S.traverse(o => { if (!o.isMesh || o.userData.kind !== 'metal') return; const P = o.geometry.attributes.position, m = o.matrixWorld.clone().premultiply(inv);
+    for (let i = 0; i < P.count; i += 3) { v.fromBufferAttribute(P, i).applyMatrix4(m); const d = v.dot(dir); if (d > bd) { bd = d; best = v.clone(); } } });
+  return best ? best.addScaledVector(dir, -0.1) : V(0, 0, 0);
+}
+/** Attache soudée dans l'axe, de l'anneau (0, y) au premier métal de la pièce S : un cœur est creux en haut, son anneau restait dans le vide (23/12/2026). */
+function stemTo(S, at, role = 'chaine') {
+  (S.parent || S).updateMatrixWorld(true); const v = V(0, 0, 0); let best = null, bd = -Infinity;
+  S.traverse(o => { if (!o.isMesh || o.userData.kind !== 'metal') return; const P = o.geometry.attributes.position; for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); const d = v.y - 4 * Math.abs(v.x - at.x); if (d > bd) { bd = d; best = v.clone(); } } });
+  best.y -= 0.12; return best.y < at.y - 0.05 ? rodW(at, best, 0.2, role) : null;
 }
 function ballLocal(r) { const g = new THREE.Group(), b = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 20), METAL); b.position.y = r * 0.92; g.add(tagM(b, 'metal', 'decor')); g.userData.size = 2 * r; return g; }
 function rodW(a, b, r, role = 'decor') { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, Math.max(0.01, a.distanceTo(b)), 18), METAL); m.position.copy(a).add(b).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()); return tagM(m, 'metal', role); }
@@ -155,7 +174,7 @@ const place = (obj, F, lift) => { obj.quaternion.setFromRotationMatrix(new THREE
  *  le plus haut dépassement au-dessus de la face arrière ; mesuré sur les sommets réels (pierre comprise). */
 function skinDepth(obj, sg) {
   obj.updateMatrixWorld(true); let m = -Infinity; const v = new THREE.Vector3();
-  obj.traverse(o => { if (!o.isMesh) return; const pos = o.geometry.attributes.position, step = Math.max(1, Math.floor(pos.count / 500));
+  obj.traverse(o => { if (!o.isMesh) return; const pos = o.geometry.attributes.position, step = Math.max(1, Math.floor(pos.count / 3000));   // chaton de la bague : beaucoup de sommets, échantillon plus fin
     for (let i = 0; i < pos.count; i += step) { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); const s = earAt(v.x, v.y); if (!s.inside) continue;
       m = Math.max(m, sg > 0 ? s.front - v.z : v.z - s.back); } });
   return m;
@@ -205,14 +224,25 @@ function postAndBack(J, F, base, out, info) {
 // ---------- Décors posés sur la peau ----------
 function decorStud(J) {
   if ((J.set || 'griffes') === 'bille') return ballLocal(Math.max(0.8, (J.size || 3) / 2));
-  return stone(J.cut || 'rond', J.gem || 'diamant', J.size || 3, { set: J.set || 'griffes' });
+  return stone(J.cut || 'rond', J.gem || 'diamant', J.size || 3, { set: J.set || 'griffes', prongs: +J.prongs || 4, halo: +J.halo || 0, haloStone: +J.haloStone || undefined, haloGem: J.haloGem });
 }
 function decorFlower(J, stones) {
-  const g = new THREE.Group(), n = Math.round(J.n || 6), c = J.size || 2.8, p = J.petal || 2.1, R = (c + p) / 2 * 0.92;
-  const plate = new THREE.Mesh(new THREE.CylinderGeometry(R + p * 0.42, R + p * 0.42, 0.45, Math.max(5, n)), METAL); plate.position.y = 0.22; g.add(tagM(plate, 'metal', 'decor'));
-  const mid = stone(J.cut || 'rond', J.gem || 'saphir', c); mid.position.y = 0.35; g.add(mid); stones.push(c);
-  for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, s = stone('rond', J.petalGem || 'diamant', p, { prongs: false }); s.position.set(Math.cos(a) * R, 0.3, Math.sin(a) * R); g.add(s); stones.push(p); }
-  g.userData.size = 2 * (R + p * 0.6); return g;
+  // entourage fleur comme chez le joaillier (refait le 20/12/2026, Sébastien trouvait le lobe « trop chargé ») : pétales
+  // autour du cœur sur une galerie pleine, tenus par des griffes PARTAGÉES — une entre deux pétales voisins, une entre le
+  // cœur et chaque paire de pétales — au lieu de quatre griffes par pierre qui se marchaient dessus.
+  const g = new THREE.Group(), n = Math.max(5, Math.min(8, Math.round(J.n || 6))), c = J.size || 2.8, p = J.petal || 2.1;
+  const R = Math.max((c + p) / 2 + 0.15, (p + 0.12) / (2 * Math.sin(Math.PI / n))), pl = 0.4, gr = Math.max(0.24, p * 0.13);
+  const gem = (cut, id, w, x, z) => { const geo = gemGeometry(cutById(cut), w); geo.computeBoundingBox();
+    const m = M.stone(geo, gemById(id), w); m.position.set(x, pl - geo.boundingBox.min.y - 0.08, z); g.add(tagM(m, 'gem', 'decor')); stones.push(w); return m.position.y; };
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(R + p * 0.12, R, pl, 48).translate(0, pl / 2, 0), METAL); g.add(tagM(plate, 'metal', 'decor'));
+  const yc = gem(J.cut || 'rond', J.gem || 'saphir', c, 0, 0); let yp = 0;
+  for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2; yp = gem('rond', J.petalGem || 'diamant', p, Math.cos(a) * R, Math.sin(a) * R); }
+  const prong = (r, a, y) => { const top = V(Math.cos(a) * r, y + 0.06, Math.sin(a) * r);
+    g.add(rodW(V(top.x, pl - 0.05, top.z), top, gr * 0.7)); g.add(ballW(top, gr)); };
+  for (let k = 0; k < n; k++) { const a = (k + 0.5) / n * Math.PI * 2;
+    prong(R * Math.cos(Math.PI / n), a, yp);                           // entre deux pétales voisins
+    prong(c / 2 + gr * 0.55, a, yc); }                                // entre le cœur et la paire de pétales
+  g.userData.size = 2 * (R + p * 0.55); return g;
 }
 function decorFan(J, stones) {
   const g = new THREE.Group(), n = Math.round(J.n || 5), w = J.size || 1.55, spread = (J.spread ?? 88) * Math.PI / 180, cut = J.cut || 'marquise';
@@ -228,12 +258,9 @@ function decorFan(J, stones) {
 
 // ---------- Chaînes (articulées : contrôlées par leur tracé, pas par contact de maillages) ----------
 const GAP = 0.15;
-// chaînes de boucles d'oreilles : plus fines que celles des colliers (maillon de 1 à 3,6 mm, fil de 0,25 à 0,4 mm)
-const EAR_SPEC = { fine: { rx: 0.62, ry: 0.42, w: 0.12 }, forcat: { rx: 0.9, ry: 0.6, w: 0.16 }, gourmette: { rx: 1.0, ry: 0.68, w: 0.18, tilt: 0.5 },
-  boules: { ball: 0.45, pitch: 1.05 }, trombone: { rx: 1.75, ry: 0.55, w: 0.15 } };
-const specOf = c => EAR_SPEC[c] || EAR_SPEC.fine;
-const pitchE = c => { const S = specOf(c); return S.ball ? S.pitch : 2 * (S.rx - S.w); };
-const chainR = c => { const S = specOf(c); return S.ball ? S.ball : S.ry + S.w; };
+// modèles de chaînes et leur maillon : chains.js ; ck : grosseur (0,6 à 2)
+const ckOf = o => clampN(o && o.ck, 0.5, 2.5, 1);
+const chainR = (c, k = 1) => chainDef(c || 'fine', k).r;
 /** Pose un tracé sur la peau là où il passe devant l'oreille : une chaîne repose sur la peau, jamais dedans. */
 function layOn(P, r, keepEnds = true) {
   P.forEach((q, i) => { if (keepEnds && (i === 0 || i === P.length - 1)) return; const s = earAt(q.x, q.y); if (s.inside && q.z < s.front + r + GAP && q.z > s.back - r - GAP) q.z = s.front + r + GAP; });
@@ -278,31 +305,13 @@ function hangPath(A, len, r, dx = 0) {
   let L = 0; for (let i = 1; i < P.length; i++) { const d = P[i].distanceTo(P[i - 1]); if (L + d > len) { P[i] = P[i - 1].clone().lerp(P[i], (len - L) / d); P.length = i + 1; break; } L += d; }
   return P;
 }
-/** Maillons le long d'un tracé (InstancedMesh), alternés à plat / debout. */
-function chainMesh(P, c) {
-  const S = specOf(c), pitch = pitchE(c), cum = [0];
-  for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + P[i].distanceTo(P[i - 1]));
-  const total = cum[cum.length - 1], n = Math.max(1, Math.round(total / pitch)), M4 = [];
-  let j = 1;
-  for (let k = 0; k < n; k++) {
-    const s = (k + 0.5) * total / n; while (j < P.length - 1 && cum[j] < s) j++;
-    const kk = (s - cum[j - 1]) / ((cum[j] - cum[j - 1]) || 1), p = P[j - 1].clone().lerp(P[j], kk), t = P[j].clone().sub(P[j - 1]).normalize();
-    if (S.ball) { M4.push(new THREE.Matrix4().makeScale(S.ball, S.ball, S.ball).setPosition(p)); continue; }
-    const nz = Z.clone().sub(t.clone().multiplyScalar(Z.dot(t))); if (nz.lengthSq() < 1e-6) nz.set(1, 0, 0); nz.normalize();
-    const plane = S.tilt ? nz.clone().applyAxisAngle(t, k % 2 ? S.tilt : -S.tilt) : (k % 2 ? nz.clone().cross(t) : nz);
-    const x = t, zz = plane.clone().sub(x.clone().multiplyScalar(plane.dot(x))).normalize(), y = zz.clone().cross(x);
-    M4.push(new THREE.Matrix4().makeBasis(x, y, zz).setPosition(p));
-  }
-  const im = new THREE.InstancedMesh(S.ball ? sphereGeo(1) : linkGeo(S.rx, S.ry, S.w), METAL, M4.length);
-  M4.forEach((m, i) => im.setMatrixAt(i, m)); im.computeBoundingSphere();
-  return { mesh: tagM(im, 'metal', 'chaine'), len: total };
-}
 const lift = (obj, gap = 0.2) => { for (let k = 0; k < 14; k++) { const d = skinDepth(obj, 1); if (d === -Infinity || d + gap < 0.005) break; obj.position.z += d + gap; } return obj; };
 /** Petit anneau de jonction (Ø ext. ~1,6 mm) en p, face vers soi. */
 function jumpRing(p, r = 0.55, w = 0.18) { const m = new THREE.Mesh(new THREE.TorusGeometry(r, w, 8, 24), METAL); m.position.copy(p); return tagM(m, 'metal', 'chaine'); }
-/** Pièce au bout d'une chaîne qui pend (repère : y vers le haut, z vers soi), suspendue sous le point E. Renvoie les objets. */
-function chainEnd(E, spec, stones) {
-  const kind = spec.end || '', G = new THREE.Group(), out = { push: (...o) => o.forEach(x => G.add(x)), get length() { return G.children.length; } }; if (!kind) return [];
+/** Pièce au bout d'une chaîne qui pend (repère : origine = dernier maillon, y vers le haut, z vers soi). Renvoie le groupe, ou null. */
+function chainEnd(spec, stones) {
+  const E = V(0, 0, 0);
+  const kind = spec.end || '', G = new THREE.Group(), out = { push: (...o) => o.forEach(x => G.add(x)), get length() { return G.children.length; } }; if (!kind) return null;
   const size = Math.max(1.5, Math.min(12, +spec.endSize || 3)), ring = jumpRing(E.clone().add(V(0, -0.5, 0)));
   out.push(ring); const top = E.clone().add(V(0, -1.05, 0));
   const flat = (obj, c) => { obj.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(-1, 0, 0), Z.clone(), V(0, 1, 0))); obj.position.copy(c); return obj; };
@@ -319,38 +328,44 @@ function chainEnd(E, spec, stones) {
     if (kind === 'goutte') S.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.PI));
     S.traverse(o => { if (o.isMesh) o.userData.role = 'chaine'; }); out.push(S); stones.push(size);
     const lp = tagM(new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.17, 8, 20), METAL), 'metal', 'chaine'); lp.position.copy(top).add(V(0, -0.25, 0)); out.push(lp);
+    const stem = stemTo(S, lp.position.clone().add(V(0, -0.45, 0))); if (stem) out.push(stem);
   } else {                                             // breloques plates découpées : étoile, croissant, cœur (0,6 mm d'épaisseur)
     const sh = new THREE.Shape(), R = size / 2;
     if (kind === 'etoile') for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * 0.45 : R; i ? sh.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : sh.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
     else if (kind === 'lune') { sh.absarc(0, 0, R, Math.PI * 0.35, Math.PI * 1.65, false); sh.absarc(R * 0.45, 0, R * 0.78, Math.PI * 1.5, Math.PI * 0.5, true); }
     else { sh.moveTo(0, -R); sh.bezierCurveTo(R * 1.1, -R * 0.1, R * 0.9, R * 0.9, 0, R * 0.45); sh.bezierCurveTo(-R * 0.9, R * 0.9, -R * 1.1, -R * 0.1, 0, -R); }
-    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.6, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.12, bevelSegments: 2, curveSegments: 18 }); g.translate(0, 0, -0.3);
+    const g = puffed(sh, R);
     const m = new THREE.Mesh(g, METAL); m.position.copy(top).add(V(0, -R - 0.2, 0)); out.push(tagM(m, 'metal', 'chaine'));
   }
-  return [lift(G, 0.15)];
+  return G;
 }
-/** Perles enfilées sur un tracé (n perles réparties entre les deux bouts). */
-function beadsOn(P, spec, out) {
-  const n = Math.max(0, Math.min(12, Math.round(+spec.beads || 0))); if (!n) return 0;
-  const b = beadById(spec.beadGem || 'perle'), d = Math.max(1.5, Math.min(8, +spec.beadD || 2.5)), cum = [0];
-  for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + P[i].distanceTo(P[i - 1]));
-  const L = cum[cum.length - 1]; let j = 1;
-  for (let k = 0; k < n; k++) {
-    const s = L * (k + 1) / (n + 1); while (j < P.length - 1 && cum[j] < s) j++;
-    const kk = (s - cum[j - 1]) / ((cum[j] - cum[j - 1]) || 1), p = P[j - 1].clone().lerp(P[j], kk), t = P[j].clone().sub(P[j - 1]).normalize();
-    const m = new THREE.Mesh(beadGeo('ronde', d, b), beadMat(b, false)); m.position.copy(p); m.quaternion.setFromUnitVectors(V(0, 1, 0), t);
-    const s0 = earAt(p.x, p.y); if (s0.inside && p.z - d / 2 < s0.front + GAP) m.position.z = s0.front + d / 2 + GAP;
-    out.push(tagM(m, 'bead', 'chaine'));
-  }
-  return n;
+/** Breloque bombée (étoile, lune, cœur « pilule ») : le bord est arrondi loin vers le centre, le métal accroche la lumière sous tous les angles. */
+function puffed(sh, R) {
+  const k = R * 0.2, g = new THREE.ExtrudeGeometry(sh, { depth: 0.1, bevelEnabled: true, bevelThickness: Math.max(0.3, R * 0.24), bevelSize: k, bevelOffset: -k, bevelSegments: 7, curveSegments: 22 });
+  g.translate(0, 0, -0.05); return g;
 }
-/** Une chaîne complète (tracé, maillons, perles, pièce du bout) ; info.chains reçoit sa ligne. */
-function buildChain(P, spec, out, stones, info, label) {
-  const c = spec.chain || 'fine', { mesh, len } = chainMesh(P, c); out.push(mesh);
-  const nb = beadsOn(P, spec, out);
-  if (!spec.to) out.push(...chainEnd(P[P.length - 1], spec, stones));
-  (info.chains = info.chains || []).push({ label, chain: c, len, beads: nb, end: spec.to ? '' : (spec.end || ''), path: P, r: chainR(c) });
-  return len;
+const q3 = new THREE.Vector3();
+const massOf = o => { const b = new THREE.Box3(); o.updateMatrixWorld(true); o.traverse(m => { if (m.isMesh) b.expandByObject(m); }); const s = b.getSize(V(0, 0, 0)); return Math.max(1, Math.min(9, s.x * s.y * s.z * 0.12)); };
+/** Tout ce qui est enfilé ou serti sur la chaîne, à la longueur s (mm) : groupe canonique (y = le long, z = vers soi). */
+function thread(R, s, obj, o = {}) { const g = new THREE.Group(); g.add(obj); W.rider({ rope: R, s, obj: g, ...o }); return g; }
+/**
+ * Une chaîne complète : tracé de départ P → chaîne simulée (physics.js), maillons, perles, pièce du bout ; info.chains
+ * reçoit sa ligne. at : { a, b } accroches (point fixe par défaut), key : nom gardé d'une construction à l'autre.
+ */
+function buildChain(P, spec, out, stones, info, label, { key, a, b, both = false, group = null } = {}) {
+  const c = spec.chain || 'fine', def = chainDef(c, ckOf(spec)), to = !!spec.to, items = spec.items || [], hide = [];
+  const segs = segsFor(def, pathLen(P), to);
+  // pierres et perles posées sur la chaîne : les maillons cachés dedans ne sont pas dessinés
+  const L = segs.reduce((x, y) => x + y, 0), nb = Math.max(0, Math.min(12, Math.round(+spec.beads || 0))), bd = Math.max(1.5, Math.min(8, +spec.beadD || 2.5));
+  items.forEach(it => { if (it.kind === 'station') hide.push([L * itemT(it), stationLen(it) / 2]); });
+  const vis = chainMeshes(def, segs.length, METAL, s => hide.some(([x, h]) => Math.abs(s - x) < h));
+  const R = W.rope({ key: key || label, P, segs, r: def.r, mass: def.mass, a: a || { at: P[0] }, b: to ? b || { at: P[P.length - 1] } : null, both, group, stiff: def.stiff, pose: vis.pose });
+  vis.pose(R); vis.meshes.forEach(m => out.push(tagM(m, 'metal', 'chaine')));
+  if (nb) { const b0 = beadById(spec.beadGem || 'perle'); for (let k = 0; k < nb; k++) { const m = tagM(new THREE.Mesh(beadGeo('ronde', bd, b0), beadMat(b0, false)), 'bead', 'chaine'); out.push(thread(R, L * (k + 1) / (nb + 1), m, { half: bd / 2, len: bd * 0.8, mass: bd ** 3 * 0.05 })); } }
+  if (!to) { const E = chainEnd(spec, stones); if (E) { out.push(E); W.body({ key: `${R.key}:bout`, obj: E, on: { rope: R, s: L }, mass: massOf(E) }); } }
+  const line = { label, chain: c, len: L, beads: nb, end: to ? '' : (spec.end || ''), r: def.r }; Object.defineProperty(line, 'path', { get: () => R.path, enumerable: false });
+  (info.chains = info.chains || []).push(line);
+  return R;
 }
 
 // ---------- Point d'accroche d'un bijou (pour y suspendre des chaînes) ----------
@@ -367,7 +382,7 @@ function hookUnder(D, F, out) {
 function cascade(J, F, D, out, stones, info) {
   const n = Math.max(1, Math.min(J.style === 'gland' ? 15 : 9, Math.round(J.n || 3))), len = Math.max(3, +J.len || 14), step = +(J.step ?? 6);
   const style = J.style || 'barre', spread = Math.max(0, +J.spread || 4), size = D.userData.size || 3;
-  D.updateMatrixWorld(true); const c0 = D.position.clone().addScaledVector(F.N, 0.3), mid = (n - 1) / 2;
+  D.updateMatrixWorld(true); const c0 = D.position.clone().addScaledVector(F.N, 0.5), mid = (n - 1) / 2;   // dans le rail bas du chaton
   const Ls = [...Array(n)].map((_, i) => len + Math.max(0, step) * (J.pattern === 'egal' ? 0 : J.pattern === 'v' ? mid - Math.abs(i - mid) : i));
   const anchors = [], Hg = new THREE.Group(), top = c0.clone().addScaledVector(F.U, -(size / 2 + 0.4));
   // la partie qui pend (calotte ou barrette et ses anneaux) est montée à part, écartée de la peau d'un bloc, puis soudée
@@ -377,18 +392,22 @@ function cascade(J, F, D, out, stones, info) {
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 1.25, 2.4, 24), METAL); cap.position.set(0, -1.2, 0); Hg.add(tagM(cap, 'metal', 'decor'));
     for (let i = 0; i < n; i++) { const a = i / n * 2 * Math.PI; anchors.push(V(Math.cos(a) * 0.85, -2.3, Math.sin(a) * 0.6)); }
   } else {
-    const X = V(1, 0, 0), w = style === 'eventail' ? 0 : spread, bc = V(0, -0.5, 0);
-    if (w > 0) Hg.add(rodW(bc.clone().addScaledVector(X, -w / 2 - 0.3), bc.clone().addScaledVector(X, w / 2 + 0.3), 0.38));
+    const X = V(1, 0, 0), fan = style === 'eventail' && n > 1, w = fan ? 0 : spread, bc = V(0, -0.5, 0);
+    if (fan) {                                          // éventail : un ovale ajouré, les chaînes pendent de sa moitié basse (la pesanteur les rassemblerait sinon en un paquet)
+      const cr = chainR(J.chain || 'fine', ckOf(J)), rx = Math.max(spread / 2, 2, n * (2 * cr + 0.35) / 1.9), ry = rx * 0.72, oval = []; for (let k = 0; k < 40; k++) { const a = k / 40 * 2 * Math.PI; oval.push(V(Math.sin(a) * rx, bc.y - ry + Math.cos(a) * ry, 0)); }
+      Hg.add(tagM(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(oval, true), 72, 0.34, 12, true), METAL), 'metal', 'decor'), ballW(bc, 0.5));
+      for (let i = 0; i < n; i++) { const x = (i / (n - 1) - 0.5) * 2 * rx * 0.95, y = bc.y - ry - ry * Math.sqrt(1 - (x / rx) ** 2), p = V(x, y - 0.3, 0), r = jumpRing(p, 0.5, 0.17); r.userData.role = 'decor'; Hg.add(r); anchors.push(p.clone().add(V(0, -0.45, 0))); }
+    } else if (w > 0) Hg.add(rodW(bc.clone().addScaledVector(X, -w / 2 - 0.3), bc.clone().addScaledVector(X, w / 2 + 0.3), 0.38));
     else Hg.add(ballW(bc, 0.5));
-    for (let i = 0; i < n; i++) { const u = n === 1 ? 0 : i / (n - 1) - 0.5, p = bc.clone().addScaledVector(X, u * w).add(V(0, -0.65, 0)), r = jumpRing(p, 0.5, 0.17); r.userData.role = 'decor'; Hg.add(r); anchors.push(p.clone().add(V(0, -0.45, 0))); }
+    if (!fan) for (let i = 0; i < n; i++) { const u = n === 1 ? 0 : i / (n - 1) - 0.5, p = bc.clone().addScaledVector(X, u * w).add(V(0, -0.65, 0)), r = jumpRing(p, 0.5, 0.17); r.userData.role = 'decor'; Hg.add(r); anchors.push(p.clone().add(V(0, -0.45, 0))); }
   }
   lift(Hg, 0.25); Hg.updateMatrixWorld(true);
   out.push(Hg, rodW(c0, Hg.position.clone().add(V(0, style === 'gland' ? -0.3 : -0.5, 0)), 0.3));
   anchors.forEach(a => a.add(Hg.position));
   const fine = style === 'gland' ? (J.chain === 'forcat' ? 'fine' : J.chain || 'fine') : J.chain || 'fine';
   anchors.forEach((A, i) => {
-    const u = n === 1 ? 0 : i / (n - 1) - 0.5, dx = style === 'eventail' ? u * Math.min(10, Ls[i] * 0.45) : style === 'gland' ? (A.x - anchors.reduce((s, a) => s + a.x, 0) / n) * 0.6 : 0;
-    const P = hangPath(A, Ls[i], chainR(fine), dx); buildChain(P, { ...J, chain: fine, beads: style === 'gland' ? 0 : J.beads }, out, stones, info, `${CHAIN_NAME} ${i + 1}`);
+    const u = n === 1 ? 0 : i / (n - 1) - 0.5, dx = style === 'gland' ? (A.x - anchors.reduce((s, a) => s + a.x, 0) / n) * 0.6 : 0;
+    const P = hangPath(A, Ls[i], chainR(fine, ckOf(J)), dx); buildChain(P, { ...J, chain: fine, beads: style === 'gland' ? 0 : J.beads, items: null, to: false }, out, stones, info, `${CHAIN_NAME} ${i + 1}`, { key: `${J.at}:c${i}`, group: `${J.at}:c` });
   });
   info.desc.push(`${n} chaînes de ${fmt(Math.min(...Ls), 0)} à ${fmt(Math.max(...Ls), 0)} mm`);
 }
@@ -492,7 +511,7 @@ function freeEl(e, w, stones, J) {
     g.userData.size = L; return g;
   }
   stones.push(w);
-  return stone(e.cut || 'rond', e.gem || 'diamant', w, { set: e.set === 'clos' || J.set === 'clos' ? 'clos' : 'griffes' });
+  return stone(e.cut || 'rond', e.gem || 'diamant', w, { set: e.set || (J.set === 'clos' ? 'clos' : 'griffes'), prongs: +e.prongs || 4, halo: +e.halo || 0, haloStone: +e.haloStone || undefined, haloGem: e.haloGem });
 }
 function buildJewel(J, k, stones, needHook = false, hookEls = null) {
   const H = holeOf(J.at), P0 = holePos(J.at), off = J.off || [0, 0];
@@ -509,16 +528,17 @@ function buildJewel(J, k, stones, needHook = false, hookEls = null) {
     const base = seat(D, F); out.push(D);
     if (J.type === 'pendant') {                      // tige sous le serti, anneau, pierre qui pend d'aplomb, écartée de la peau sur toute sa hauteur
       const sz = J.size || 2, ringR = 0.9, tw = 0.25, hook = base.clone().addScaledVector(F.N, 0.25);
-      const dw = J.dropSize || 2.2, dcut = J.drop || 'marquise', dl = dw * (cutById(dcut).ratio || 1), pointUp = !!cutById(dcut).points && dcut !== 'marquise';
+      const dw = J.dropSize || 2.2, dcut = J.drop || 'marquise', dl = dw * (cutById(dcut).ratio || 1), pointUp = !!cutById(dcut).points && !['marquise', 'coeur'].includes(dcut);
       const Hg = new THREE.Group(), rc = V(0, -(sz * 0.5 + 0.35 + ringR), 0), cy = rc.y - ringR - 0.3 - dl / 2;   // partie qui pend, repère centré sous le crochet
       const jr = new THREE.Mesh(new THREE.TorusGeometry(ringR, tw, 10, 32), METAL); jr.position.copy(rc); jr.rotation.y = Math.PI / 2; Hg.add(tagM(jr, 'metal', 'decor'));
       const S = stone(dcut, J.dropGem || 'diamant', dw), U = V(0, pointUp ? -1 : 1, 0);
       place(S, { o: V(0, cy, 0), N: Z.clone(), U, X: Z.clone().cross(U) }, 0); Hg.add(S); stones.push(dw);
-      const tipLocal = cutById(dcut).points ? dl * 0.46 : dl * 0.18;          // la griffe de la pointe, ou le panier
-      Hg.add(rodW(V(0, rc.y - ringR + 0.05, 0), V(0, cy + tipLocal, 0.35), 0.28));
+      // attache : le point du métal du chaton (griffe ou rail) le plus haut, vers l'anneau — chaton de la bague depuis le 19/12/2026
+      Hg.add(rodW(V(0, rc.y - ringR + 0.05, 0), metalToward(S, Hg, V(0, 1, 0)), 0.28));
       Hg.position.copy(hook);
       for (let k = 0; k < 12; k++) { const d = skinDepth(Hg, 1); if (d === -Infinity || d + 0.2 < 0.005) break; Hg.position.z += d + 0.2; }
       Hg.updateMatrixWorld(true); out.push(Hg, rodW(hook, Hg.localToWorld(V(0, rc.y + ringR - 0.05, 0)), 0.3));
+      W.swing({ key: `${J.at}:pend`, objs: [Hg], pivot: Hg.localToWorld(V(0, rc.y + ringR, 0)), com: Hg.localToWorld(V(0, cy, 0)), out: Z });
       info.desc.push(`Pierre pendante ${fmt(dw)} mm`);
     }
     if (J.type === 'cascade') { cascade(J, F, D, out, stones, info); info.hook = info.chains[0].path[0].clone(); }
@@ -547,7 +567,7 @@ function buildJewel(J, k, stones, needHook = false, hookEls = null) {
       }
     } else {
       (J.els || []).forEach((e, i) => {
-        const a = rot * Math.PI / 180, ex = (+e.x || 0) * Math.cos(a) - (+e.y || 0) * Math.sin(a), ey = (+e.x || 0) * Math.sin(a) + (+e.y || 0) * Math.cos(a);
+        const a = rot * Math.PI / 180, r = freeElXY(J, e), ex = r.x * Math.cos(a) - r.y * Math.sin(a), ey = r.x * Math.sin(a) + r.y * Math.cos(a);
         let px = x + ex, py = y + ey;
         for (let k = 0; k < 20; k++) { const s = earAt(px, py); if (s.inside && s.edge >= 1) break; px += (x - px) * 0.2; py += (y - py) * 0.2; }   // ramené sur l'oreille
         pts.push({ x: px, y: py, w: e.size || 2.4, cut: e.cut || 'rond', gem: e.gem || 'diamant', ball: e.kind === 'bille', e, i, rot: (+e.rot || 0) + rot });
@@ -563,8 +583,8 @@ function buildJewel(J, k, stones, needHook = false, hookEls = null) {
       bases.push({ F, D, base, p: base.clone().addScaledVector(F.N, 0.3), w: q.w, kind: q.e && q.e.kind });
       // pampille : une chaîne qui pend de l'élément, avec ses perles et sa pièce au bout
       if (J.type === 'libre' && q.e.kind === 'pampille') {
-        const sub = [], hook = hookUnder(D, F, sub), c = q.e.chain || 'fine', P = hangPath(hook, Math.max(2, +q.e.len || 15), chainR(c));
-        buildChain(P, { ...q.e, chain: c }, sub, stones, info, `Pampille ${q.i + 1}`);
+        const sub = [], hook = hookUnder(D, F, sub), c = q.e.chain || 'fine', P = hangPath(hook, Math.max(2, +q.e.len || 15), chainR(c, ckOf(q.e)));
+        buildChain(P, { ...q.e, chain: c, items: null, to: false }, sub, stones, info, `Pampille ${q.i + 1}`, { key: `${J.at}:p${q.i}` });
         sub.forEach(o => { o.traverse(m => { if (m.isMesh) m.userData.el = q.i; }); out.push(o); });
       }
       if (J.type === 'libre' && hookEls && hookEls.has(q.i)) (info.elHooks = info.elHooks || {})[q.i] = hookUnder(D, F, out);
@@ -577,6 +597,8 @@ function buildJewel(J, k, stones, needHook = false, hookEls = null) {
       const A = from.p, B = bases[i].p, path = [];
       for (let s = 0; s <= 24; s++) { const t = s / 24, q = A.clone().lerp(B, t); q.z = Math.max(q.z, above(q.x, q.y, wr) + wr + (t > 0 && t < 1 ? 0.15 : 0.08)); path.push(q); }
       out.push(tubeW(path, wr));
+      // barrette couchée sur une pente : le fil, tenu au-dessus de la peau, peut finir à côté d'elle — un point de soudure les réunit
+      if (bases[i].kind === 'barrette') { bases[i].D.updateMatrixWorld(true); const e = path[24], c = V(0, 0, 0); let cd = Infinity; bases[i].D.traverse(o => { if (!o.isMesh) return; const a = o.geometry.attributes.position; for (let k = 0; k < a.count; k++) { q3.fromBufferAttribute(a, k).applyMatrix4(o.matrixWorld); const d = q3.distanceTo(e); if (d < cd) { cd = d; c.copy(q3); } } }); if (cd > 0.02 && cd < 6) out.push(rodW(e, c.addScaledVector(q3.copy(c).sub(e).normalize(), 0.12), wr * 0.8)); }
     }
     if (needHook) { const L = bases[bases.length - 1]; info.hook = hookUnder(L.D, L.F, out); }
     const F0 = bases[0].F; postAndBack(J, F0, bases[0].base, out, info);
@@ -721,7 +743,7 @@ const flatOn = obj => { obj.quaternion.setFromRotationMatrix(new THREE.Matrix4()
 function hangingBody(it, stones) {
   const kind = it.kind, g = new THREE.Group(), C = new THREE.Group(), add = (m, k = 'metal') => C.add(tagM(m, k, 'chaine'));
   const loop = tagM(new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.14, 8, 20), METAL), 'metal', 'chaine'); loop.position.y = -0.4; loop.rotation.y = Math.PI / 2; g.add(loop);
-  let desc = '', lx = 0, turns = true;
+  let desc = '', lx = 0, turns = true, tassels = null;
   if (kind === 'perle-clou' || kind === 'grappe') {                 // perles sur clous à tête, prises dans la même boucle (en éventail pour la grappe)
     const b = beadById(it.bead || 'perle'), shape = it.shape || 'ronde', d = clampN(it.size, 1.5, 8, 3), L = beadLen(shape, d);
     const n = kind === 'grappe' ? Math.round(clampN(it.n, 2, 9, 5)) : 1;
@@ -737,14 +759,13 @@ function hangingBody(it, stones) {
     const n = Math.round(clampN(it.n, 3, 12, 7)), tl = clampN(it.tl, 4, 30, 10), capR = 1.3, capH = 2.2;
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.4, capR, capH, 20), METAL); cap.position.y = -capH / 2; add(cap);
     for (let k = 0; k < n; k++) {
-      const a = 2 * Math.PI * k / n, x = Math.cos(a) * (capR - 0.4), z = Math.sin(a) * (capR - 0.4) * 0.7, P = [];
-      for (let q = 0; q <= 12; q++) { const t = q / 12; P.push(V(x * (1 + 0.25 * t), -capH + 0.2 - tl * t, z)); }
-      C.add(chainMesh(P, 'fine').mesh); add(ballW(P[12].clone().add(V(0, -0.35, 0)), 0.38));
+      const a = 2 * Math.PI * k / n; (tassels = tassels || []).push({ p: V(Math.cos(a) * (capR - 0.45), -capH + 0.15, Math.sin(a) * (capR - 0.45)), len: tl });   // chaînettes simulées une à une (chainItem)
     }
     desc = `Gland de ${n} chaînettes de ${fmt(tl, 0)} mm`; turns = false;
   } else if (kind === 'cabochon') {                                // pierre sertie clos qui pend par sa bélière
     const cut = it.cut || 'cabochon-ovale', w = clampN(it.size, 2, 10, 4), L = w * (cutById(cut).ratio || 1), S = stone(cut, it.gem || 'labradorite', w, { set: 'clos' });
     flatOn(S).position.set(0, -L / 2 - 0.35, -0.3); C.add(S); S.traverse(o => { if (o.isMesh) o.userData.role = 'chaine'; }); stones.push(w);
+    if (cut === 'coeur') { const stem = stemTo(S, V(0, 0, 0)); if (stem) C.add(stem); }
     desc = `Pendentif serti ${fmt(w)} mm`;
   } else if (kind === 'medaille') {
     const D = clampN(it.size, 4, 14, 7), st = it.style || 'lisse', th = st === 'pierre' ? 1.0 : 0.6;
@@ -781,7 +802,8 @@ function hangingBody(it, stones) {
   else g.add(C);
   g.updateMatrixWorld(true); const box = new THREE.Box3(); C.updateMatrixWorld(true); C.traverse(o => { if (o.isMesh && !o.isInstancedMesh) box.expandByObject(o); });
   const host = C.parent === g ? C : C.parent; host.position.y += -0.7 - box.max.y; if (turn) host.position.x -= (box.min.x + box.max.x) / 2;
-  return { g, desc };
+  if (tassels) { g.updateMatrixWorld(true); tassels.forEach(t => C.localToWorld(t.p)); }
+  return { g, desc, tassels };
 }
 /** Point d'un tracé à la fraction t de sa longueur, et la tangente. */
 function pointOn(P, t) {
@@ -796,43 +818,56 @@ function nearestT(P, p) {
   for (let i = 0; i < P.length; i++) { if (i) L += P[i].distanceTo(P[i - 1]); const d = Math.hypot(P[i].x - p.x, P[i].y - p.y); if (d < bd) { bd = d; at = L; } }
   return L ? at / L : 0.5;
 }
-function chainItem(it, P, chain, out, stones, info) {
-  const { p, tan } = pointOn(P, Math.max(0.03, Math.min(0.97, it.t ?? 0.5))), kind = it.kind || 'perle', size = Math.max(1, Math.min(14, +it.size || 3));
-  const g = new THREE.Group(), role = o => { o.traverse(m => { if (m.isMesh) m.userData.role = 'chaine'; }); return o; };
+const itemT = it => Math.max(0.03, Math.min(0.97, it.t ?? 0.5));
+const itemSize = it => Math.max(1, Math.min(14, +it.size || 3));
+const stationLen = it => itemSize(it) * (cutById(it.cut || 'rond').ratio || 1) + 1.0;
+/** Élément posé sur une chaîne simulée R : perle et pierre font corps avec elle, le reste y pend et pèse dessus. */
+function chainItem(it, R, C, out, stones, info, key) {
+  const kind = it.kind || 'perle', size = itemSize(it), s = R.L * itemT(it), chain = it.chain || C.chain || 'fine', ck = ckOf(it.ck ? it : C);
+  const role = o => { o.traverse(m => { if (m.isMesh) m.userData.role = 'chaine'; }); return o; };
   if (kind === 'perle') {
-    const b = beadById(it.bead || 'perle'), m = new THREE.Mesh(beadGeo(it.shape || 'ronde', size, b), beadMat(b, it.shape === 'facettee'));
-    m.position.copy(p); m.quaternion.setFromUnitVectors(V(0, 1, 0), tan); g.add(tagM(m, 'bead', 'chaine'));
-    info.desc.push(`Perle ${fmt(size)} mm`);
-  } else if (kind === 'station') {                    // pierre en serti clos, deux anneaux de part et d'autre où la chaîne s'accroche
-    const cut = it.cut || 'rond', L = size * (cutById(cut).ratio || 1), S = stone(cut, it.gem || 'diamant', size, { set: 'clos' });
-    const U = tan.clone(), N = Z.clone().sub(U.clone().multiplyScalar(Z.dot(U))).normalize();
-    place(S, { o: p.clone().addScaledVector(N, -size * 0.3), N, U, X: N.clone().cross(U) }, 0); g.add(role(S)); stones.push(size);
-    for (const sg of [-1, 1]) { const q = p.clone().addScaledVector(U, sg * (L / 2 + 0.35)); g.add(jumpRing(q, 0.45, 0.15)); }
-    info.desc.push(`Pierre sertie ${fmt(size)} mm`);
-  } else if (kind === 'pampille') {
-    const len = Math.max(0, +(it.len ?? 12)), top = p.clone(); g.add(jumpRing(top, 0.5, 0.16)); const tip = top.clone().add(V(0, -0.5, 0));
-    if (len >= 1) { const sub = [], Q = hangPath(tip, len, chainR(it.chain || chain)); buildChain(Q, { ...it, chain: it.chain || chain, size: undefined }, sub, stones, info, 'Pampille'); sub.forEach(o => g.add(o)); }
-    else chainEnd(tip, { ...it, end: it.end || 'perle' }, stones).forEach(o => g.add(o));
-  } else if (HANGING.has(kind)) {                     // pièce du collier libre : bélière prise dans un anneau, chaîne d'accroche au choix
-    const len = Math.max(0, +(it.len ?? 0)); g.add(jumpRing(p, 0.5, 0.16)); let top = p.clone().add(V(0, -0.45, 0));
-    if (len >= 1) { const Q = hangPath(top, len, chainR(it.chain || chain)); g.add(chainMesh(Q, it.chain || chain).mesh); top = Q[Q.length - 1].clone(); g.add(jumpRing(top.clone().add(V(0, -0.4, 0)), 0.45, 0.15)); top.y -= 0.8; }
-    const { g: B, desc } = hangingBody(it, stones); B.position.copy(top); g.add(B); info.desc.push(desc);
-  } else {                                           // breloque : un motif du catalogue qui pend de face, sa pointe vers le haut
-    const len = Math.max(0, +(it.len ?? 0)); g.add(jumpRing(p, 0.5, 0.16)); let top = p.clone().add(V(0, -0.55, 0));
-    if (len >= 1) { const sub = [], Q = hangPath(top, len, chainR(it.chain || chain)); const c = chainMesh(Q, it.chain || chain); g.add(c.mesh); top = Q[Q.length - 1].clone(); g.add(jumpRing(top.clone().add(V(0, -0.4, 0)), 0.45, 0.15)); top.y -= 0.9; }
-    const inner = new THREE.Group(), w = new THREE.Group();
-    motifParts({ type: it.motif || 'etoile', size, thick: 0.6, gem: it.gem || 'diamant' }, { ...M, metal: METAL }).forEach(q => { q.obj.traverse(o => { if (o.isMesh) tagM(o, q.kind === 'gem' ? 'gem' : 'metal', 'chaine'); }); inner.add(q.obj); if (q.stone) stones.push(q.stone); });
-    inner.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 1, 0), V(0, 0, 1), V(1, 0, 0)));
-    const tq = ((Math.round((+it.turn || 0) / 90) % 4) + 4) % 4; if (tq) inner.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(Z, tq * Math.PI / 2));   // sens au quart de tour
-    w.add(inner); w.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(w), c = box.getCenter(V(0, 0, 0)); inner.position.set(top.x - c.x, top.y - box.max.y + 0.15, top.z - c.z);
-    g.add(w); info.desc.push(`Breloque ${fmt(size)} mm`);
+    const b = beadById(it.bead || 'perle'), sh = it.shape || 'ronde', m = tagM(new THREE.Mesh(beadGeo(sh, size, b), beadMat(b, sh === 'facettee')), 'bead', 'chaine');
+    out.push(thread(R, s, m, { half: size / 2, len: beadLen(sh, size) * 0.8, mass: size ** 3 * 0.05 })); info.desc.push(`Perle ${fmt(size)} mm`); return;
   }
-  out.push(lift(g, 0.15));
+  if (kind === 'station') {                           // pierre en serti clos, deux anneaux de part et d'autre où la chaîne s'accroche
+    const cut = it.cut || 'rond', L = size * (cutById(cut).ratio || 1), S = stone(cut, it.gem || 'diamant', size, { set: 'clos' }), g = new THREE.Group(), back = size * 0.3;
+    place(S, { o: V(0, 0, -back), N: Z.clone(), U: V(0, 1, 0), X: V(-1, 0, 0) }, 0); g.add(role(S)); stones.push(size);
+    for (const sg of [-1, 1]) g.add(jumpRing(V(0, sg * (L / 2 + 0.35), 0), 0.45, 0.15));
+    out.push(thread(R, s, g, { half: back + 0.05, len: L + 1.0, mass: size ** 3 * 0.06 })); info.desc.push(`Pierre sertie ${fmt(size)} mm`); return;
+  }
+  // chaîne d'accroche entre la chaîne et la pièce (len), sinon pièce prise directement dans l'anneau
+  const hung = (len, obj, name = '') => {
+    if (len < 1) { obj.add(jumpRing(V(0, 0, 0), 0.5, 0.16)); out.push(obj); return W.body({ key: `${key}:b`, obj, on: { rope: R, s }, mass: massOf(obj) }); }
+    out.push(thread(R, s, jumpRing(V(0, 0, 0), 0.5, 0.16)));
+    const Q = W.at(R, ...locate(R, s), V(0, 0, 0)), P = hangPath(Q, len, chainR(chain, ck)), K = buildChain(P, { chain, ck }, out, stones, { desc: [], chains: [] }, name, { key: `${key}:l`, a: { rope: R, s } });
+    obj.add(jumpRing(V(0, -0.3, 0), 0.45, 0.15)); out.push(obj); return W.body({ key: `${key}:b`, obj, on: { rope: K, s: K.L }, mass: massOf(obj) });
+  };
+  const wrapDown = (o, y) => { const g = new THREE.Group(); o.position.y += y; g.add(o); return g; };
+  if (kind === 'pampille') {
+    const len = Math.max(0, +(it.len ?? 12)), spec = { ...it, end: it.end || 'perle' };
+    if (len < 1) { hung(0, wrapDown(chainEnd(spec, stones), -0.45)); return; }
+    out.push(thread(R, s, jumpRing(V(0, 0, 0), 0.5, 0.16)));
+    const Q = W.at(R, ...locate(R, s), V(0, 0, 0)); buildChain(hangPath(Q, len, chainR(chain, ck)), { ...it, chain, ck, items: null, to: false }, out, stones, info, 'Pampille', { key: `${key}:l`, a: { rope: R, s } }); return;
+  }
+  const len = Math.max(0, +(it.len ?? 0)), dy = len < 1 ? -0.45 : -0.6;
+  if (HANGING.has(kind)) {                            // pièce du collier libre : bélière prise dans un anneau, chaîne d'accroche au choix
+    const { g, desc, tassels } = hangingBody(it, stones), B = hung(len, wrapDown(g, dy)); info.desc.push(desc);
+    if (tassels) { B.mass += 2; B.w = 1 / B.mass; tassels.forEach((t, k) => { const A = t.p.clone().add(V(0, dy, 0)), P0 = A.clone().add(B.at);
+      buildChain(hangPath(P0, t.len, chainR('fine', 0.85)), { chain: 'fine', ck: 0.85, end: 'bille', endSize: 1.5 }, out, stones, { desc: [], chains: [] }, 'Gland', { key: `${key}:g${k}`, a: { body: B, local: A }, group: `${key}:g` }); }); }
+    return;
+  }
+  const inner = new THREE.Group(), w = new THREE.Group();   // breloque : un motif du catalogue qui pend de face, sa pointe vers le haut
+  motifParts({ type: it.motif || 'etoile', size, thick: 0.6, gem: it.gem || 'diamant' }, { ...M, metal: METAL }).forEach(q => { q.obj.traverse(o => { if (o.isMesh) tagM(o, q.kind === 'gem' ? 'gem' : 'metal', 'chaine'); }); inner.add(q.obj); if (q.stone) stones.push(q.stone); });
+  inner.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 1, 0), V(0, 0, 1), V(1, 0, 0)));
+  const tq = ((Math.round((+it.turn || 0) / 90) % 4) + 4) % 4; if (tq) inner.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(Z, tq * Math.PI / 2));   // sens au quart de tour
+  w.add(inner); w.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(w), c = box.getCenter(V(0, 0, 0)); inner.position.set(-c.x, dy + 0.05 - box.max.y, -c.z);
+  hung(len, w); info.desc.push(`Breloque ${fmt(size)} mm`);
 }
+const locate = (R, s) => { let i = 0; while (i < R.n - 2 && R.cum[i + 1] < s) i++; return [i, Math.max(0, Math.min(1, (s - R.cum[i]) / R.segs[i]))]; };
 export function buildEar(cfg, mats, G, checkLinks) {
-  M = mats; const E = { ...EAR_DEFAULT, ...(cfg.ear || {}) }, holes = (E.holes || []).filter(j => j && j.at);
-  CUSTOM.clear(); holes.forEach(J => { if (isCustom(J.at) && Array.isArray(J.p)) CUSTOM.set(J.at, { x: +J.p[0] || 0, y: +J.p[1] || 0 }); });
+  M = mats; const world = W = makeWorld(earField), E = { ...EAR_DEFAULT, ...(cfg.ear || {}) }, holes = (E.holes || []).filter(j => j && j.at);
+  CUSTOM.clear(); holes.forEach(J => { const r = isCustom(J.at) && customXY(J.p); if (r) CUSTOM.set(J.at, r); });
   const root = new THREE.Group(), group = new THREE.Group(); root.add(group);
   if (E.side === 'gauche') group.scale.x = -1;       // oreille gauche : miroir de la droite
   const parts = [], stones = [], infos = [], sel = cfg.select || [];
@@ -870,7 +905,7 @@ export function buildEar(cfg, mats, G, checkLinks) {
     let built, mine, moved = false;
     // (un anneau tourné en travers du bord est ensuite redressé vers le bord)
     const offd = J.off && (+J.off[0] || +J.off[1]), rotd = RINGS.has(J.type) && +J.rot;
-    const tries = [[1, 1], ...(offd ? [[0.6, 1], [0.3, 1], [0, 1]] : []), ...(rotd ? [[0, 0.5], [0, 0]] : [])];
+    const tries0 = W.mark(), tries = [[1, 1], ...(offd ? [[0.6, 1], [0.3, 1], [0, 1]] : []), ...(rotd ? [[0, 0.5], [0, 0]] : [])];
     for (const [f, rf] of tries) {
       const last = f === tries[tries.length - 1][0] && rf === tries[tries.length - 1][1];
       const Jf = f === 1 && rf === 1 ? J : { ...J, off: J.off ? [J.off[0] * f, J.off[1] * f] : [0, 0], rot: (+J.rot || 0) * rf }, st0 = stones.length;
@@ -882,7 +917,7 @@ export function buildEar(cfg, mats, G, checkLinks) {
         mine.push({ mesh: m, stage: 1, kind, name: role === 'decor' ? name : `${name} · ${ROLE_NAME[role]}`, tag: role === 'decor' ? tag + el : `${tag}${el}:${role}`, picked, metal: kind === 'metal' ? (J.metal || cfg.metal || 'jaune') : null, cast: kind === 'metal' && role !== 'chaine', jewel: k, role }); }); });
       built.info.name = name;
       if (last || !jewelIssues(built.info, mine, null).length) { moved = f !== 1 || rf !== 1; break; }
-      stones.length = st0;
+      stones.length = st0; W.reset(tries0);
     }
     const { out, info } = built;
     out.forEach(o => group.add(o));
@@ -895,7 +930,7 @@ export function buildEar(cfg, mats, G, checkLinks) {
   const extra = [];
   const endOf = e => {
     if (!e) return null;
-    if (e.chain !== undefined) { const P = chainPts[+e.chain]; if (!P) return null; const q = pointOn(P, Math.max(0.02, Math.min(0.98, e.t ?? 0.5))).p.clone(); q.z += 0.1; extra.push(jumpRing(q, 0.5, 0.16)); return q; }
+    if (e.chain !== undefined) { const R = chainPts[+e.chain]; if (!R) return null; const s = R.L * Math.max(0.02, Math.min(0.98, e.t ?? 0.5)), q = W.at(R, ...locate(R, s), V(0, 0, 0)); extra.push(thread(R, s, jumpRing(V(0, 0, 0), 0.5, 0.16))); q.on = { rope: R, s }; return q; }
     const I = infos.find(I => I.at === e.hole); if (!I) return null;
     if (e.back) { if (!I.backHook) return null; const h = I.backHook.clone(); extra.push(rodW(I.backAt, h.clone().add(V(0, 0.45, 0)), 0.2), jumpRing(h, 0.5, 0.16)); return h; }
     if (elOf(e)) return I.elHooks && I.elHooks[+e.el] ? I.elHooks[+e.el].clone() : null;
@@ -910,16 +945,16 @@ export function buildEar(cfg, mats, G, checkLinks) {
     if (!A || (C.b && !B)) { info.missing = true; infos.push(info); chainPts[i] = null; return; }
     const wrap = !!C.b?.back;
     if (wrap && !wrapPath(A, B, 4, 0.5)) { info.far = true; infos.push(info); chainPts[i] = null; return; }
-    const r = chainR(C.chain || 'fine'), out = [...extra], st0 = stones.length;
+    const r = chainR(C.chain || 'fine', ckOf(C)), out = [...extra], st0 = stones.length;
     const strands = to ? Math.max(1, Math.min(3, Math.round(C.strands || 1))) : 1;
     for (let s = 0; s < strands; s++) {
       const sag = Math.max(0, +(C.drop ?? 6)) + s * Math.max(1, +(C.gap ?? 3));
       const P = wrap ? wrapPath(A, B, sag, r) : to ? drapePath(A, B, sag, r) : hangPath(A, Math.max(3, +C.len || 20), r);
-      buildChain(P, { ...C, to }, out, stones, info, name);
-      if (!s) chainPts[i] = P;
+      const R = buildChain(P, { ...C, to, items: s ? null : C.items }, out, stones, info, name, { key: `${key}:${s}`, a: A.on, b: B ? B.on : undefined, both: wrap });
+      if (!s) chainPts[i] = R;
     }
     // éléments accrochés le long de la chaîne (comme sur le collier libre) : perle enfilée, pierre sertie, pampille, breloque
-    (C.items || []).forEach((it, k) => { const sub = []; chainItem(it, chainPts[i], C.chain || 'fine', sub, stones, info);
+    (C.items || []).forEach((it, k) => { const sub = []; chainItem(it, chainPts[i], C, sub, stones, info, `${key}:i${k}`);
       sub.forEach(o => { o.traverse(m => { if (m.isMesh) m.userData.item = k; }); out.push(o); }); });
     info.stones = stones.length - st0;
     out.forEach(o => { o.updateMatrixWorld(true); group.add(o); o.traverse(m => { if (!m.isMesh) return; const kind = m.userData.kind || 'metal';
@@ -936,7 +971,7 @@ export function buildEar(cfg, mats, G, checkLinks) {
     const m = new THREE.Mesh(new THREE.CircleGeometry(0.75, 24), markerMat); m.position.set(p.x, p.y, s.front).addScaledVector(n, 0.06); m.lookAt(m.position.clone().add(n));
     group.add(m); parts.push({ mesh: m, stage: 1, kind: 'marker', name: H.label, tag: `libre:${H.id}`, picked: false, metal: null, cast: false });
   }
-  root.updateMatrixWorld(true);
+  W.settle(); root.updateMatrixWorld(true);
 
   const assembly = () => {
     const floating = [], inv = new THREE.Matrix4().copy(group.matrixWorld).invert();
@@ -969,7 +1004,7 @@ export function buildEar(cfg, mats, G, checkLinks) {
       extra.push(`Épaisseur de l’oreille ${fmt(I.skin)} mm`);
       return [I.name, [...I.desc, ...extra].join(' · '), '1'];
     });
-    return { lines, chains: infos.filter(I => I.type === 'chaine').map(I => ({ i: I.chainOf, a: I.a, b: I.b, aLabel: I.aLabel, bLabel: I.bLabel, missing: !!I.missing, far: !!I.far, back: !!I.back, len: +(chainPts[I.chainOf] ? pathLen(chainPts[I.chainOf]) : 0).toFixed(1) })),
+    return { lines, chains: infos.filter(I => I.type === 'chaine').map(I => ({ i: I.chainOf, a: I.a, b: I.b, aLabel: I.aLabel, bLabel: I.bLabel, missing: !!I.missing, far: !!I.far, back: !!I.back, len: +(chainPts[I.chainOf] ? chainPts[I.chainOf].L : 0).toFixed(1) })),
       holes: infos.filter(I => I.type !== 'chaine').map(I => ({ at: I.at, type: I.type, skin: +(I.skin ?? 0).toFixed(2), post: I.post ? +I.post.toFixed(1) : null, gauge: I.gauge, inner: I.inner ? +I.inner.toFixed(2) : null, fitted: !!I.fitted, moved: !!I.moved })) };
   };
   // toucher : chaîne touchée (point le long), élément d'une création libre, bijou posé ou trou le plus proche (6 mm au plus) ;
@@ -977,7 +1012,7 @@ export function buildEar(cfg, mats, G, checkLinks) {
   const anchorAt = (pt, tag = '') => {
     const p = group.worldToLocal(V(...pt)), s = earAt(p.x, p.y), base = s.inside && s.edge >= 1 ? { pt: [+p.x.toFixed(2), +p.y.toFixed(2)] } : {};
     const mc = /^chaine:(\d+)/.exec(tag), me = /^trou:([^:]+):e(\d+)/.exec(tag), mj = /^trou:([^:]+)/.exec(tag);
-    if (mc && chainPts[+mc[1]]) return { ...base, chain: +mc[1], t: +nearestT(chainPts[+mc[1]], p).toFixed(3) };
+    if (mc && chainPts[+mc[1]]) return { ...base, chain: +mc[1], t: +nearestT(chainPts[+mc[1]].path, p).toFixed(3) };
     if (me) return { ...base, hole: me[1], el: +me[2] };
     if (mj) return { ...base, hole: mj[1] };
     let best = null; const consider = (q, o) => { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < 6 && (!best || d < best.d)) best = { d, o }; };
@@ -985,6 +1020,6 @@ export function buildEar(cfg, mats, G, checkLinks) {
     for (const H of EAR_HOLES) consider(H.id === 'industriel' ? earPoint(H.p) : holePos(H.id), { hole: H.id });
     return best ? { ...base, ...best.o } : (base.pt ? base : null);
   };
-  const chainLen = i => chainPts[i] ? pathLen(chainPts[i]) : 0;
-  return { group: root, parts, stones, G, head: new THREE.Group(), headR: 0, mode: 'oreille', hollowed: 0, splitGap: 0, ear: true, assembly, report, anchorAt, chainLen, mirror: E.side === 'gauche' };
+  const chainLen = i => chainPts[i] ? chainPts[i].L : 0;
+  return { group: root, parts, stones, G, head: new THREE.Group(), headR: 0, mode: 'oreille', hollowed: 0, splitGap: 0, ear: true, assembly: () => world.atRest(assembly), report, anchorAt, world, worldGroup: group, chainLen, mirror: E.side === 'gauche' };
 }

@@ -9,6 +9,7 @@ import { setCSG, MOTIFS, PLATEAUX, SIGNET_BODIES, SIGNET_DEFAULT } from '../src/
 import { ENGRAVINGS, FONT_STYLES } from '../src/engrave.js';
 import { gemSeats, gemGaps, seatCutters, cutSeats, gemIntrusions, intrusionExempt, confirmCuts } from '../src/fab.js';
 import { BAILS } from '../src/bail.js';
+import { shellsOf } from '../src/cast.js';
 import { necklaceCases } from './test-necklace.mjs';
 import { earCases } from './test-ear.mjs';
 const wasm = await Module(); wasm.setup(); setCSG(wasm);   // gravure en creux de la chevalière
@@ -16,9 +17,8 @@ const M = new THREE.MeshBasicMaterial(), mats = { metal: M, facetMetal: M, sel: 
 const bad = []; let n = 0;
 function solid(ring) {
   const list = [];
-  for (const p of ring.parts) if (p.kind === 'metal') {
-    p.mesh.updateWorldMatrix(true, false);
-    const g = p.mesh.geometry.clone().applyMatrix4(p.mesh.matrixWorld), q = g.attributes.position;
+  for (const p of ring.parts) if (p.kind === 'metal') for (const g of shellsOf(p.mesh)) {   // volumes lus un à un, comme à l'export
+    const q = g.attributes.position;
     const m = new wasm.Mesh({ numProp: 3, vertProperties: new Float32Array(q.array), triVerts: g.index ? new Uint32Array(g.index.array) : Uint32Array.from({ length: q.count }, (_, i) => i) });
     m.merge(); const part = new wasm.Manifold(m);
     if (part.volume() <= 0) throw new Error(`« ${p.name} » retourné (volume ${part.volume().toFixed(2)} mm³)`);   // un solide retourné serait soustrait
@@ -30,8 +30,10 @@ function solid(ring) {
 // métal fusionné : un seul morceau (les miettes de volume nul laissées par la fusion ne comptent pas)
 // modèles connus pour trancher le métal (aucun aujourd'hui)
 const KNOWN_CUT = new Set();
+// PART=i/n : un cas sur n (parts lancées en parallèle par scripts/parts.mjs) ; chaque cas va à une part et une seule
+const [pi, pn] = (process.env.PART || '0/1').split('/').map(Number); let seen = 0; const mine = () => seen++ % pn === pi;
 function run(label, cfg, expectOK = true, stl = false, check) {
-  n++;
+  if (!mine()) return; n++;
   const ring = buildRing({ ...DEFAULT, ...cfg }, mats), L = checkLinks(ring.parts), ok = !L.floating.length;
   if (ok !== expectOK) bad.push(`${label} : ${ok ? 'relié (attendu flottant)' : [...new Set(L.floating.map(p => p.name))].join(', ')}`);
   if (stl) { try { const u = solid(ring); if (u.isEmpty()) throw new Error('solide vide'); const parts = u.decompose(), k = parts.filter(c => c.volume() > 0.01).length; parts.forEach(c => c.delete()); u.delete(); if (k !== 1) throw new Error(`${k} morceaux après fusion`); } catch (e) { bad.push(`${label} : métal non étanche (${e.message || e})`); } }
@@ -60,6 +62,7 @@ run('chaton ajouté décollé', { shankStyle: 'effile', halo: 0, pave: false, si
 // Nombre de griffes : le moteur pose exactement le nombre que l'interface affiche, pour chaque taille et serti à griffes.
 let nProngs = 0;
 for (const cut of CUTS.filter(c => !['cabochon', 'pearl', 'briolette'].includes(c.style))) for (const set of ['griffes', 'griffes-doubles', 'griffes-v', 'griffe-aigle', 'couronne']) for (const asked of [3, 4, 6, 8]) {
+  if (!mine()) continue;
   const plan = prongPlan(cut.id, set, asked), ring = buildRing({ ...DEFAULT, cut: cut.id, setting: set, prongs: asked, halo: 0, pave: false, stage: 1 }, mats);
   const made = new Set(ring.parts.filter(p => p.tag.startsWith('prong:main:')).map(p => p.tag)).size;
   nProngs++;
@@ -79,7 +82,7 @@ n += nProngs;
 let nSmooth = 0;
 const kink = ring => {
   let worst = 0;
-  for (const p of ring.parts.filter(p => p.tag.startsWith('shank'))) {
+  for (const p of ring.parts.filter(p => p.tag.startsWith('shank') && p.tag !== 'shank:bout')) {
     const a = p.mesh.geometry.attributes.position, M = 32, rows = Math.floor((a.count - 2) / M), c = [];
     for (let i = 0; i < rows; i++) { const v = new THREE.Vector3(); for (let j = 0; j < M; j++) v.add(new THREE.Vector3().fromBufferAttribute(a, i * M + j)); c.push(v.multiplyScalar(1 / M)); }
     for (let i = 1; i < rows - 1; i++) worst = Math.max(worst, c[i].clone().sub(c[i - 1]).angleTo(c[i + 1].clone().sub(c[i])) * 180 / Math.PI);
@@ -185,7 +188,7 @@ const cuts3 = r => { const L = checkLinks(r.parts), P = r.parts.filter(p => p.ki
 for (const [label, cfg] of [['chaton ajouté enfoncé de 2 mm (création libre)', { mode: 'libre', shankStyle: 'effile', halo: 0, pave: false, sides: [{ th: 0, d: 10, cut: 'marquise', off: [0, -2, 0] }] }],
   ['chaton ajouté traversant (création libre)', { mode: 'libre', shankStyle: 'effile', halo: 0, pave: false, sides: [{ th: 0, d: 10, cut: 'marquise', off: [0, -4, 0] }] }],
   ['chaton rond enfoncé (création libre)', { mode: 'libre', shankStyle: 'droit', halo: 0, pave: false, sides: [{ th: 0, d: 6, off: [0, -1.8, 0] }] }]]) {
-  n++; const r = buildRing({ ...DEFAULT, ...cfg }, mats); if (!cuts3(r).length) bad.push(`alerte · ${label} : pierre qui coupe le métal non signalée`);
+  if (!mine()) continue; n++; const r = buildRing({ ...DEFAULT, ...cfg }, mats); if (!cuts3(r).length) bad.push(`alerte · ${label} : pierre qui coupe le métal non signalée`);
 }
 for (const [label, cfg] of [['solitaire halo pavé', {}], ['trilogie', { shankStyle: 'effile', halo: 0, pave: false, sides: [{ th: -0.5, d: 4 }, { th: 0.5, d: 4 }] }], ['micro-pavé', { accent: 'micro' }], ['serti étoilé', { accent: 'etoile' }],
   ['éternité', { shankStyle: 'eternite', accent: 'rail' }], ['chevalière pierre', { ...CHEV, signet: { face: 'pierre' } }], ['pierres posées', { mode: 'libre', shankStyle: 'droit', halo: 0, pave: false, elements: [{ type: 'pierre-clos', th: 0.3 }, { type: 'rang-pierres', th: -0.4 }, { type: 'pierre-griffes', th: 0.8 }] }]]) {
@@ -291,7 +294,7 @@ for (const d of [3, 5]) { nFab++; run(`créole ornée · breloque Ø ${d}`, { mo
   const base = { mode: 'chevaliere', signet: { ...SIGNET_DEFAULT, face: 'lisse', body: 'monobloc' }, profile: 'plat', halo: 0, pave: false };
   for (const E0 of [{ type: 'gravure', pattern: 'martele', on: 'anneau', th: 0.9, size: 6 }, { type: 'gravure', pattern: 'fleur-de-lys', on: 'plateau', size: 7 }, { type: 'texte', text: 'GR', font: 'anglaise', on: 'plateau' },
     { type: 'gravure', pattern: 'martele', on: 'plateau', size: 6, engraved: true }]) {
-    n++; nGrav++;
+    if (!mine()) continue; n++; nGrav++;
     const E1 = { ...E0, off: [0.6, -0.2, 0.3], rot3: [0, 15, 0] }, preview = E0.engraved ? 0 : undefined;
     const r = buildRing({ ...DEFAULT, ...base, elements: [E0], preview }, mats); r.redoCalque(E1, 0);
     const full = buildRing({ ...DEFAULT, ...base, elements: [E1], preview }, mats);

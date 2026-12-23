@@ -11,6 +11,20 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import androidx.core.content.FileProvider
+import fr.gemsofrod.cad.ui.climbCfg
+import fr.gemsofrod.cad.ui.climbItemText
+import fr.gemsofrod.cad.ui.climbKindLabel
+import fr.gemsofrod.cad.ui.climbSize
+import fr.gemsofrod.cad.ui.dropBackLabel
+import fr.gemsofrod.cad.ui.dropCfg
+import fr.gemsofrod.cad.ui.dropTierText
+import fr.gemsofrod.cad.ui.dropTiers
+import fr.gemsofrod.cad.ui.hoopCfg
+import fr.gemsofrod.cad.ui.canRows
+import fr.gemsofrod.cad.ui.hoopRows
+import fr.gemsofrod.cad.ui.stoneRowText
+import fr.gemsofrod.cad.ui.stoneRows
+import fr.gemsofrod.cad.ui.hoopTypeLabel
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -52,7 +66,7 @@ object Exports {
      * Fiche atelier A4 paysage : les trois vues orthogonales cotées et un cartouche
      * (projet, cliente, pierre, métal, tour de doigt, date).
      */
-    fun sheetPdf(ctx: Context, p: Project, catalog: Catalog, views: List<OrthoView>, stones: Map<Double, Int> = emptyMap(), neck: NeckInfo? = null, ear: fr.gemsofrod.cad.ui.EarInfo? = null): File {
+    fun sheetPdf(ctx: Context, p: Project, catalog: Catalog, views: List<OrthoView>, stones: Map<Double, Int> = emptyMap(), neck: NeckInfo? = null, ear: fr.gemsofrod.cad.ui.EarInfo? = null, hoop: fr.gemsofrod.cad.ui.HoopInfo? = null, rowInfo: List<fr.gemsofrod.cad.ui.HoopRow> = emptyList(), brace: fr.gemsofrod.cad.ui.BraceInfo? = null): File {
         val doc = PdfDocument(); val page = doc.startPage(PdfDocument.PageInfo.Builder(842, 595, 1).create()); val c = page.canvas
         val ink = Paint().apply { color = Color.rgb(27, 29, 33); isAntiAlias = true; textSize = 11f }
         val gold = Paint(ink).apply { color = Color.rgb(143, 106, 36) }
@@ -68,12 +82,12 @@ object Exports {
         ) else if (r.jewel == "collier") listOf(          // collier : longueur, encombrement sur le buste, perles
             tr("Pièce") to catalog.summary(r).substringAfter(" · ", tr("Collier")), tr("Longueur") to (neck?.lengths?.joinToString(" + ") { tr("{0} cm", fmtFr(it / 10, 1)) } ?: "—"),
             tr("Métal") to catalog.neck.metal(r.str("metal", "acier-dore")).label, tr("Encombrement") to (neck?.let { tr("{0} × {1} cm", fmtFr(it.width / 10, 1), fmtFr(it.drop / 10, 1)) } ?: "—"),
-            tr("Perles") to "${neck?.beads ?: 0}", tr("Date") to SimpleDateFormat(tr("d MMMM yyyy"), I18n.locale).format(Date()),
+            (if (neck != null && neck.beads == 0 && neck.stones > 0) tr("Pierres") to "${neck.stones}" else tr("Perles") to "${neck?.beads ?: 0}"), tr("Date") to SimpleDateFormat(tr("d MMMM yyyy"), I18n.locale).format(Date()),
         ) else listOf(
             (if (r.mode == "bague") tr("Pierre") to tr("{0}, {1} {2} mm", catalog.gem(r.str("gem", "diamant")).name, catalog.cut(r.str("cut", "rond")).label.lowercase(), fmtFr(r.num("center", 6.5)))
             else tr("Pièce") to catalog.summary(r)),
-            (if (r.mode == "bague") tr("Serti") to catalog.label(catalog.settings, r.str("setting", "griffes")) else tr("Éléments") to tr("{0} motif(s) · {1} chaton(s) ajouté(s)", r.elements.size, r.sides.size)), if (r.jewel == "pendentif") tr("Bélière") to bailLabel(r) else if (r.jewel == "boucle") tr("Attache") to earringLabel(r) else tr("Corps") to "${catalog.label(catalog.shanks, r.str("shankStyle", "fendu"))} · ${catalog.label(catalog.profiles, r.str("profile", "confort")).lowercase()}",
-            tr("Métal") to catalog.metal(r.str("metal", "jaune")).label, (r.sizeInfo?.let { it.first to it.third.replaceFirstChar { c -> c.uppercase() } } ?: (tr("Bijou") to tr("Pendentif"))),
+            (if (r.mode == "bague") tr("Serti") to catalog.label(catalog.settings, r.str("setting", "griffes")) else if (r.climbCfg != null) tr("Pierres") to "${r.climbCfg!!.optInt("n", 5)}" else if (r.dropCfg != null) tr("Étages") to "${r.dropTiers().size}" else tr("Éléments") to tr("{0} motif(s) · {1} chaton(s) ajouté(s)", r.elements.size, r.sides.size)), if (r.jewel == "pendentif") tr("Bélière") to bailLabel(r) else if (r.jewel == "boucle") tr("Attache") to earringLabel(r) else tr("Corps") to "${catalog.label(catalog.shanks, r.str("shankStyle", "fendu"))} · ${catalog.label(catalog.profiles, r.str("profile", "confort")).lowercase()}",
+            tr("Métal") to catalog.metal(r.str("metal", "jaune")).label, (r.sizeInfo?.let { it.first to it.third.replaceFirstChar { c -> c.uppercase() } } ?: (tr("Bijou") to if (r.jewel == "boucle") tr("Boucles d’oreilles") else tr("Pendentif"))),
             tr("Date") to SimpleDateFormat(tr("d MMMM yyyy"), I18n.locale).format(Date()),
         )
         info.forEachIndexed { i, (a, b) -> val x = 36f + (i % 3) * 260f; val y = 88f + (i / 3) * 16f; gold.textSize = 8.5f; gold.letterSpacing = 0.05f; c.drawText(a.uppercase(), x, y, gold); c.drawText(b, x + 74f, y, ink) }
@@ -92,13 +106,13 @@ object Exports {
         ink.textSize = 8.5f; ink.color = Color.rgb(93, 97, 105)
         c.drawText(tr("Cotes en millimètres, mesurées sur le modèle 3D. Document de travail interne — à vérifier sur pièce avant fabrication."), 36f, 572f, ink)
         doc.finishPage(page)
-        bomPage(doc, p, catalog, stones, neck, ear)
+        bomPage(doc, p, catalog, stones, neck, ear, hoop, rowInfo, brace)
         val f = file(ctx, safeName(p, "pdf")); f.outputStream().use { doc.writeTo(it) }; doc.close()
         return f
     }
 
     /** Page 2 des plans : nomenclature de la bague (corps, métal, pierres une à une, motifs, plateau). */
-    private fun bomPage(doc: PdfDocument, p: Project, catalog: Catalog, stones: Map<Double, Int>, neck: NeckInfo? = null, ear: fr.gemsofrod.cad.ui.EarInfo? = null) {
+    private fun bomPage(doc: PdfDocument, p: Project, catalog: Catalog, stones: Map<Double, Int>, neck: NeckInfo? = null, ear: fr.gemsofrod.cad.ui.EarInfo? = null, hoop: fr.gemsofrod.cad.ui.HoopInfo? = null, rowInfo: List<fr.gemsofrod.cad.ui.HoopRow> = emptyList(), brace: fr.gemsofrod.cad.ui.BraceInfo? = null) {
         val page = doc.startPage(PdfDocument.PageInfo.Builder(842, 595, 2).create()); val c = page.canvas; val r = p.ring
         val ink = Paint().apply { color = Color.rgb(27, 29, 33); isAntiAlias = true; textSize = 10.5f }
         val gold = Paint(ink).apply { color = Color.rgb(143, 106, 36); textSize = 9f; letterSpacing = 0.15f }
@@ -118,11 +132,28 @@ object Exports {
         } else {
         rows += Triple(tr("Métal"), catalog.metal(r.str("metal", "jaune")).label + if (catalog.otherMetals(r)) tr(" (corps) · autres métaux indiqués ci-dessous") else "", "")
         fun own(m: String?) = m?.takeIf { it.isNotBlank() && it != r.str("metal", "jaune") }?.let { " · ${catalog.metal(it).label}" } ?: ""
-        if (r.jewel == "boucle") rows += Triple(tr("Attache"), earringLabel(r), "2")
+        if (r.dropCfg != null) {                         // pendante : attache, puis chaque étage (par paire)
+            rows += Triple(tr("Attache"), earringLabel(r), "2"); var n = 1
+            r.dropTiers().forEachIndexed { i, t -> rows += Triple(tr("Étage {0}", i + 1), dropTierText(t, catalog), "${2 * n}"); if (n == 1 && t.optString("type") in listOf("barrette", "lustre") && i < r.dropTiers().lastIndex) n = t.optInt("n", 3).coerceIn(1, 9) }
+        }
+        else if (r.climbCfg != null) {                   // contour d'oreille : chaque pièce de bas en haut
+            val c = r.climbCfg!!; rows += Triple(tr("Attache"), earringLabel(r), "2")
+            c.optJSONObject("front")?.takeIf { c.optString("kind") == "jacket" }?.let { f -> rows += Triple(tr("Puce de devant"), (if (f.optString("type") == "perle") tr("Perle") else "${catalog.gem(f.optString("gem", "diamant")).name} ${catalog.cut(f.optString("cut", "rond")).label.lowercase()}") + " ${fmtFr(f.optDouble("d", 4.0))} mm", "2") }
+            (0 until c.optInt("n", 5)).forEach { i -> rows += Triple(tr("Pièce {0}", i + 1), climbItemText(r, i, climbSize(c, i), catalog), "2") }
+        }
+        else if (r.jewel == "boucle") rows += Triple(tr("Attache"), earringLabel(r), "2")
         else if (r.jewel == "pendentif") rows += Triple(tr("Bélière"), tr("{0} · ouverture {1} mm · épaisseur {2} mm", bailLabel(r), fmtFr(r.numAt("bail.size", 4.4)), fmtFr(r.numAt("bail.thick", 1.2))), "1")
+        else if (r.hoopCfg != null) {                    // créole : fermoir, cotes, rangs de pierres, breloque (par paire)
+            val h = r.hoopCfg!!
+            rows += Triple(tr("Créole"), tr("{0} · largeur {1} mm · épaisseur {2} mm", hoopTypeLabel(h.optString("type", "huggie")), fmtFr(h.optDouble("width", 2.2)), fmtFr(h.optDouble("thick", 1.7))), "2")
+            r.hoopRows().forEachIndexed { i, o -> val d = o.optDouble("d", 1.5); val d2 = o.optDouble("d2", d); rows += Triple(tr("Rang {0}", i + 1), "${catalog.gem(o.optString("gem", "diamant")).name}, ${catalog.cut(o.optString("cut", "rond")).label.lowercase()} ${if (d == d2) fmtFr(d) else fmtFr(minOf(d, d2)) + " → " + fmtFr(maxOf(d, d2))} mm", hoop?.rows?.getOrNull(i)?.let { "${2 * it.n}" } ?: "") }
+            (r.at("charm") as? org.json.JSONObject)?.takeIf { it.optBoolean("on") }?.let { c -> rows += Triple(tr("Breloque"), if (c.optString("type") == "motif") catalog.motif(c.optString("motif", "etoile")).label else "${catalog.gem(c.optString("gem", "diamant")).name} ${fmtFr(c.optDouble("d", 4.0))} mm", "2") }
+        }
         else rows += Triple(if (r.jewel == "bague") tr("Corps") else tr("Anneau"), tr("{0}, profil {1} · largeur {2} → {3} mm · épaisseur {4} → {5} mm", catalog.label(catalog.shanks, r.str("shankStyle", "fendu")), catalog.label(catalog.profiles, r.str("profile", "confort")).lowercase(), fmtFr(r.num("topW", 1.7)), fmtFr(r.num("bottomW", 2.2)), fmtFr(r.num("topT", 1.5)), fmtFr(r.num("bottomT", 1.8))), if (r.jewel == "creole") "2" else "1")
+        if (r.canRows) r.stoneRows().forEachIndexed { i, o -> rows += Triple(tr("Rang {0}", i + 1), stoneRowText(o, catalog), rowInfo.getOrNull(i)?.let { "${it.n}" } ?: "") }
         r.sizeInfo?.let { rows += Triple(it.first, it.second, "") }
         if (r.jewel == "jonc") rows += Triple(tr("Modèle de bracelet"), braceletLabel(r), "1")
+        rows += fr.gemsofrod.cad.ui.braceLines(r, catalog, brace)
         if (r.mode == "bague") rows += Triple(tr("Pierre centrale"), tr("{0}, {1} {2} mm · {3}{4}", catalog.gem(r.str("gem", "diamant")).name, catalog.cut(r.str("cut", "rond")).label.lowercase(), fmtFr(r.num("center", 6.5)), catalog.label(catalog.settings, r.str("setting", "griffes")).lowercase(), own(r.at("head.metal") as? String)), if (r.jewel == "boucle") "2" else "1")
         if (r.mode == "chevaliere") rows += Triple(tr("Plateau"), catalog.summary(r).substringAfter(", "), "1")
         r.sides.forEachIndexed { i, s ->
@@ -181,9 +212,9 @@ object Exports {
 internal fun bailLabel(r: Ring): String = fr.gemsofrod.cad.ui.BAILS.firstOrNull { it.first == ((r.at("bail.type") as? String) ?: "anneau") }?.second ?: tr("Anneau")
 
 /** Attache d'une boucle d'oreille lisible (PDF). */
-internal fun earringLabel(r: Ring): String = when ((r.at("earring.type") as? String) ?: "puce") { "dormeuse" -> tr("Dormeuse (crochet)"); "pendante" -> tr("Pendante (tête + pierre suspendue)"); else -> tr("Puce (tige et poussette)") } + tr(" · la paire")
+internal fun earringLabel(r: Ring): String = if (r.climbCfg != null) climbKindLabel(r.climbCfg!!.optString("kind", "grimpeur")) + tr(" · la paire") else if (r.dropCfg != null) dropBackLabel((r.at("drop.back") as? String) ?: "puce") + tr(" · la paire") else when ((r.at("earring.type") as? String) ?: "puce") { "dormeuse" -> tr("Dormeuse (crochet)"); "pendante" -> tr("Pendante (tête + pierre suspendue)"); else -> tr("Puce (tige et poussette)") } + tr(" · la paire")
 
 /** Modèle de bracelet lisible (PDF). */
 internal fun braceletLabel(r: Ring): String = when ((r.at("bracelet.type") as? String) ?: "jonc") {
-    "ouvert" -> tr("Jonc ouvert à têtes"); "manchette" -> tr("Manchette"); "tennis" -> tr("Bracelet tennis (pierres en paniers à 4 griffes)"); "gourmette" -> tr("Gourmette à plaque gravable"); else -> tr("Jonc fermé")
+    "ouvert" -> tr("Jonc ouvert à têtes"); "manchette" -> tr("Manchette"); "tennis" -> tr("Rivière articulée"); "gourmette" -> tr("Chaîne à mailles"); else -> tr("Jonc fermé")
 }

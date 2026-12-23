@@ -5,16 +5,16 @@
 //  - chaque pièce à couler (serti du cabochon, breloque) fusionne en un seul morceau étanche.
 import * as THREE from 'three';
 import { DEFAULT } from '../src/ring.js';
+import { shellsOf } from '../src/cast.js';
 import { ROW_TYPES, CHAINS, FRAMES, BEAD_SHAPES, BEADS, CHARM_EXCLUDE, ITEM_TYPES, beadsMax, axes, track } from '../src/necklace.js';
 import { MOTIFS } from '../src/catalogue.js';
 
 export function necklaceCases(buildRing, mats, wasm, bad) {
-  let n = 0;
+  let n = 0, seen = 0; const [pi, pn] = (process.env.PART || '0/1').split('/').map(Number);   // PART=i/n : un collier sur n
   const pieces = list => {
     const ms = [];
-    for (const p of list) {
-      p.mesh.updateWorldMatrix(true, false);
-      const g = p.mesh.geometry.clone().applyMatrix4(p.mesh.matrixWorld), q = g.attributes.position;
+    for (const p of list) for (const g of shellsOf(p.mesh)) {   // volumes lus un à un, comme à l'export
+      const q = g.attributes.position;
       const m = new wasm.Mesh({ numProp: 3, vertProperties: new Float32Array(q.array), triVerts: g.index ? new Uint32Array(g.index.array) : Uint32Array.from({ length: q.count }, (_, i) => i) });
       m.merge(); let s; try { s = new wasm.Manifold(m); } catch (e) { ms.forEach(x => x.delete()); return `« ${p.name} » non étanche`; } if (s.volume() <= 0) { ms.forEach(x => x.delete()); s.delete(); return `« ${p.name} » retourné`; } ms.push(s);
     }
@@ -23,7 +23,7 @@ export function necklaceCases(buildRing, mats, wasm, bad) {
     return k === 1 ? null : `${k} morceaux une fois fondue`;
   };
   function neck(label, N, { cast = false } = {}) {
-    n++;
+    if (seen++ % pn !== pi) return; n++;
     let r; try { r = buildRing({ ...DEFAULT, jewel: 'collier', metal: 'acier-dore', necklace: N }, mats); } catch (e) { bad.push(`collier ${label} : ${e.message}`); return; }
     const A = r.assembly(); if (A.floating.length) bad.push(`collier ${label} : décroché (${[...new Set(A.floating.map(f => f.name))].join(', ')})`);
     r.group.updateMatrixWorld(true);
@@ -122,7 +122,7 @@ export function necklaceCases(buildRing, mats, wasm, bad) {
     if (r) { const A = r.anchorAt([0, 0, 60], ''); if (!A || !Number.isFinite(A.s)) bad.push('point d’accroche introuvable'); }
   }
   // le tracé tient la longueur demandée sur toute la plage
-  for (let L = 300; L <= 900; L += 50) { n++; const T = track(L); if (Math.abs(2 * T.half + 12 - L) > 0.5) bad.push(`tracé ${L} mm : ${(2 * T.half + 12).toFixed(1)} mm`); }
+  for (let L = 300; L <= 900; L += 50) { if (seen++ % pn !== pi) continue; n++; const T = track(L); if (Math.abs(2 * T.half + 12 - L) > 0.5) bad.push(`tracé ${L} mm : ${(2 * T.half + 12).toFixed(1)} mm`); }
   return n;
 }
 

@@ -12,17 +12,23 @@ on:
       - ".github/workflows/cad-apk.yml"
       - ".github/scripts/cad-screens.sh"
       - "android/gradle.properties"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      demos:
+        description: "Écrans à capturer (noms séparés par des espaces) avec l'APK déjà publiée ; vide = tout refaire"
+        type: string
+        default: ""
 
 permissions:
   contents: write
 
-concurrency:
-  group: cad-apk
-  cancel-in-progress: false
-
 jobs:
   apk:
+    if: ${{ !inputs.demos }}
+    # une seule publication à la fois ; les captures (plus d'une heure) ne bloquent plus la compilation suivante
+    concurrency:
+      group: cad-apk-publication
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,6 +38,7 @@ jobs:
           node-version: "22"
 
       - name: Moteur 3D — contrôle de fabrication sur tout le catalogue
+        timeout-minutes: 120   # un banc figé ne doit pas consommer 6 h de minutes de compilation
         working-directory: android/cad/engine
         run: |
           npm ci --no-audit --no-fund
@@ -108,14 +115,20 @@ jobs:
   captures:
     needs: apk
     # Dépôt privé = minutes comptées : les captures (90 min) ne tournent alors qu'à la demande.
-    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
+    # Avec « demos » : seulement ces écrans, sur l'APK publiée (une dizaine de minutes).
+    if: ${{ !cancelled() && (inputs.demos || (needs.apk.result == 'success' && (!github.event.repository.private || github.event_name == 'workflow_dispatch'))) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/download-artifact@v4
+        if: ${{ !inputs.demos }}
         with:
           name: studio-cao-apk
+
+      - name: APK déjà publiée
+        if: ${{ inputs.demos }}
+        run: curl -fsSL -o gems-of-rod-studio-cao.apk https://github.com/gemsofrod-a11y/gems-of-rod/releases/download/cad-latest/gems-of-rod-studio-cao.apk
 
       - name: Enable KVM
         run: |
@@ -124,6 +137,8 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Captures dans un émulateur
+        env:
+          DEMOS: ${{ inputs.demos }}
         uses: reactivecircus/android-emulator-runner@v2
         timeout-minutes: 100
         continue-on-error: true
