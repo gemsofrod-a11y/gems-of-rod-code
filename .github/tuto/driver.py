@@ -164,7 +164,7 @@ class Driver:
         l'émulateur (le lanceur d'accueil, par exemple), on la ferme pour qu'elle ne recouvre plus l'app."""
         msg = next((n.text for n in nodes if "isn't responding" in n.text or "ne répond pas" in n.text), None)
         if not msg: return False
-        ours = "Studio" in msg or "CAO" in msg or "Gems" in msg
+        ours = "Studio" in msg or "CAO" in msg or "Gems" in msg or "System UI" in msg      # fermer l'interface du téléphone la relancerait en plein tournage
         want = ("Wait", "Attendre") if ours else ("Close app", "Fermer l'application")
         for n in nodes:
             if n.text in want:
@@ -455,8 +455,26 @@ class Driver:
         if self.mode == "run": time.sleep(s)
 
     # ---------------- début et fin ----------------
+    def _calm(self, least=40, most=240, quiet=15):
+        """Attend que le téléphone ait fini de démarrer : aucun processus lancé ni arrêté depuis `quiet` secondes."""
+        t = time.time(); last, since = None, t
+        while time.time() - t < most:
+            evs = [l for l in sh("logcat", "-b", "events", "-d", timeout=30).splitlines() if re.search(r"am_proc_start|am_proc_died|am_kill", l)]
+            cur = evs[-1] if evs else ""
+            if cur != last: last, since = cur, time.time()
+            if time.time() - t > least and time.time() - since > quiet: break
+            time.sleep(3)
+        for _ in range(4):                          # fenêtres « ne répond pas » du démarrage : fermées avant de filmer
+            if not any("isn't responding" in n.text or "ne répond pas" in n.text for n in self.dump()): break
+            time.sleep(4)
+        print(f"téléphone prêt après {time.time() - t:.0f} s", flush=True)
+
     def start_app(self):
         if self.mode != "run": return
+        # Les services Google de l'émulateur se figent au démarrage ; Android les tue et ferme avec eux les apps qui
+        # s'en servent (polices), dont Studio CAO en plein tournage (23/12/2026) : coupés avant de filmer.
+        sh("shell", "pm", "disable-user", "--user", "0", "com.google.android.gms")
+        self._calm()
         sh("shell", "pm", "clear", PKG)                     # pas de projets d'un tournage précédent
         sh("shell", "settings", "put", "system", "screen_off_timeout", "1800000")
         sh("shell", "settings", "put", "secure", "show_ime_with_hard_keyboard", "1")
