@@ -22,7 +22,7 @@ const plain = h => { if (h.dataset.t) h.textContent = h.dataset.t; };
 /* ---- film ---- */
 const layers = $$('.k-layer', root), bands = $$('.k-band', root), nav = $$('.k-chap button');
 const mv = V.motion.slice(1), mean = mv.reduce((a, b) => a + b, 0) / mv.length;
-mv.forEach((m, k) => { bands[k + 1].style.height = Math.round(clamp(200 * m / mean, 170, 250)) + 'vh'; });
+mv.forEach((m, k) => { bands[k + 1].style.height = Math.round(clamp(140 * m / mean, 120, 165)) + 'vh'; });
 const segs = bands.map((band, i) => ({ band, layer: layers[i], start: 0, end: 0, cur: 0, target: 0, show: i === 0 }));
 const src = i => base + 'film/f' + (i + 1) + (tall.matches ? '-m' : '') + '.mp4?v=' + V.v;
 let top0 = 0, total = 1, vh = innerHeight, vw = innerWidth, active = -1, dirty = true, last = performance.now(), unlocked = false, idle = 0, orient = tall.matches;
@@ -48,7 +48,7 @@ function layout() {
   segs.forEach((s, i) => { s.target = clamp((t - s.start) / Math.max(s.end - s.start, 1)); if (!i && !still) s.target = Math.max(s.target, idle);
     /* les images de raccord sont identiques : passage net d'un plan à l'autre */
     s.show = i === idx; s.layer.style.opacity = s.show ? 1 : 0;
-    if (t > s.start - 1.6 * vh && t < s.end + 1.6 * vh) load(s, i); });
+    if (t > s.start - 2 * vh && t < s.end + 1.6 * vh && (i === idx || !i || segs[i - 1].ready || segs[i - 1].failed)) load(s, i); });
   if (idx !== active) { active = idx; nav.forEach((b, i) => i === idx ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); } }
 function tick(now) { const dt = Math.min(64, now - last); last = now;
   if (!still && idle < .62) { idle = Math.min(.62, idle + dt / 14000); dirty = true; }
@@ -63,12 +63,12 @@ function tick(now) { const dt = Math.min(64, now - last); last = now;
 const pins = $$('.k-pin', root), caps = pins.map(p => p.firstElementChild); let cur = -1, wait = null, first = true;
 function chapter() { let k = 0; const y = scrollY - top0; segs.forEach((s, i) => { if (y >= s.start - 1) k = i; }); if (y > total) k = -1; if (k === cur) return;
   const prev = cur; cur = k; if (wait) { wait.kill(); wait = null; }
-  if (prev >= 0) { if (G) { gsap.killTweensOf(caps[prev]); gsap.to(caps[prev], { opacity: 0, y: -12, duration: .32, ease: 'power2.in', onComplete: () => { if (cur !== prev) pins[prev].style.visibility = 'hidden'; } }); } else pins[prev].style.visibility = 'hidden'; }
+  if (prev >= 0) { if (G) { gsap.killTweensOf(caps[prev]); gsap.to(caps[prev], { opacity: 0, y: -12, duration: .2, ease: 'power2.in', onComplete: () => { if (cur !== prev) pins[prev].style.visibility = 'hidden'; } }); } else pins[prev].style.visibility = 'hidden'; }
   if (k < 0) return;
   const enter = () => { pins[k].style.visibility = 'visible'; if (!G) return; const c = caps[k], h = $('[data-lines]', c); gsap.killTweensOf(c); gsap.set(c, { opacity: 1, y: 0 });
-    gsap.fromTo(lines(h), { yPercent: 112 }, { yPercent: 0, duration: 1.05, stagger: .09, ease: 'expo.out', onComplete: () => plain(h) });
-    gsap.fromTo($$('[data-fade]', c), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .85, stagger: .07, delay: .16, ease: 'expo.out' }); };
-  if (G && !first) wait = gsap.delayedCall(prev >= 0 ? .26 : 0, enter); else enter(); first = false; }
+    gsap.fromTo(lines(h), { yPercent: 112 }, { yPercent: 0, duration: .75, stagger: .06, ease: 'expo.out', onComplete: () => plain(h) });
+    gsap.fromTo($$('[data-fade]', c), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .6, stagger: .05, delay: .08, ease: 'expo.out' }); };
+  if (G && !first) wait = gsap.delayedCall(prev >= 0 ? .16 : 0, enter); else enter(); first = false; }
 
 /* ---- en-tête et recouvrement ---- */
 const hdr = $('.k-hdr'), prog = $('.k-prog'), stage = $('.k-stage', root); let ly = scrollY;

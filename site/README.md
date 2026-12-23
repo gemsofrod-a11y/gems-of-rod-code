@@ -41,8 +41,8 @@ Accueil (`build.py` `home()`, `src/film.css` + `src/film.js`, classes `k-`, GSAP
 2. « En vente aujourd'hui » (6 pièces, filtre par couleur), 8 services, 3 étapes, atelier, questions, demande de devis
    (prépare un email dans la messagerie du visiteur, rien n'est envoyé par le site).
 
-Film : `public/film/f1-5` (ordinateur 1600×900, `-m` téléphone 720×1364, chaque image indépendante pour suivre le
-doigt), monté par `tools/film.py`, qui écrit aussi `src/film-data.js`. Animations réduites ou économie de données :
+Film : `public/film/f1-5` (ordinateur 1440×810, `-m` téléphone 608×1152, 1 à 2 Mo par plan, décodage rapide pour suivre
+le doigt même en 4G), monté par `tools/film.py`, qui écrit aussi `src/film-data.js`. Animations réduites ou économie de données :
 images fixes, aucune vidéo chargée. Filmer la page : défilement `behavior:'instant'`, sinon l'image tremble.
 
 ## Paiement et commandes (Cloudflare Pages Functions)

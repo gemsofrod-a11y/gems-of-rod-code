@@ -293,7 +293,7 @@ def home():
         ("mesure", "Votre bijou, dessiné autour de votre pierre.", "Bague, pendentif, boucles d'oreilles ou chevalière : vous validez le dessin en 3D avant la fabrication.",
          f"<b>{jours}<small>jours</small></b>", "pour réfléchir : la durée de validité de votre devis", "#devis", "Demander un devis"),
     ]
-    heights = (180, 200, 200, 200, 200)
+    heights = (135, 140, 140, 140, 140)
     layer = lambda i: (f'<div class="k-layer"><picture><source media="(max-aspect-ratio: 1/1)" srcset="film/f{i}-m.webp"><img src="film/f{i}.webp" alt=""'
                        + (' fetchpriority="high"' if i == 1 else LAZY) + '></picture></div>')
     caps = "".join(

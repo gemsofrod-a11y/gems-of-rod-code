@@ -2,7 +2,7 @@
 """Monte le film de l'accueil à partir des images calculées (24 i/s, 768 images par format).
     python3 tools/film.py <dossier ordinateur 1920x1080> <dossier téléphone 760x1440>
 Cinq plans découpés dans un seul mouvement : la dernière image d'un plan est la première du suivant, donc aucune
-couture. Chaque image est indépendante (keyint=1) : le film suit le doigt deux fois plus vite. Écrit public/film/f1-5(.mp4|-m.mp4|.webp|-m.webp) et src/film-data.js (vitesse visuelle constante)."""
+couture. Réglé pour être léger et décodé vite (608 px, une image complète sur 4, fastdecode) : il suit le doigt même en 4G. Écrit public/film/f1-5(.mp4|-m.mp4|.webp|-m.webp) et src/film-data.js (vitesse visuelle constante)."""
 import hashlib, json, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -15,9 +15,9 @@ small = lambda d, i: np.asarray(Image.open(d / f"{i:04d}.jpg").convert("L").resi
 def job(a):
     s, k = a; d, n0, n1 = D[s], CUT[k], CUT[k + 1]; name = f"f{k + 1}{s}"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "24", "-start_number", str(n0), "-i", str(d / "%04d.jpg"), "-frames:v", str(n1 - n0 + 1), "-an",
-                    "-vf", "scale=%s:flags=lanczos,format=yuv420p" % ("720:1364" if s else "1600:900"), "-c:v", "libx264", "-preset", "slow", "-crf", "27.5", "-threads", "2",
-                    "-x264-params", "keyint=1:scenecut=0:bframes=0", "-movflags", "+faststart", str(OUT / f"{name}.mp4")], check=True)
-    Image.open(d / f"{n0:04d}.jpg").save(OUT / f"{name}.webp", quality=80, method=6)
+                    "-vf", "scale=%s:flags=lanczos,hqdn3d=1.5:1.5:4:4,format=yuv420p" % ("608:1152" if s else "1440:810"), "-c:v", "libx264", "-preset", "slower", "-tune", "fastdecode", "-crf", "33" if k == 0 else "31", "-threads", "2",
+                    "-x264-params", "keyint=4:min-keyint=1:scenecut=0:bframes=0:ref=1", "-movflags", "+faststart", str(OUT / f"{name}.mp4")], check=True)
+    im = Image.open(d / f"{n0:04d}.jpg"); im = im.resize((608, 1152) if s else (1440, 810), Image.LANCZOS); im.save(OUT / f"{name}.webp", quality=74, method=6)
     g = [small(d, i) for i in range(n0, n1 + 1)]; m = np.array([np.abs(b - a).mean() for a, b in zip(g, g[1:])])
     q = np.convolve(np.pad(m, 6, mode="edge"), np.ones(13) / 13, mode="valid"); q = np.maximum(q, .2 * np.median(q))
     c = np.concatenate([[0], np.cumsum(q)]); return c / c[-1], float(m.sum())
