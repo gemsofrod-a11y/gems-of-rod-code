@@ -190,6 +190,7 @@ private fun GestionApp(viewModel: GestionViewModel) {
     }
     var importReport by remember { mutableStateOf<String?>(null) }
     var themePicker by remember { mutableStateOf(false) }
+    var widgetKey by remember { mutableStateOf(false) }
     val sumupImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             val bytes = runCatching { context.contentResolver.openInputStream(uri)!!.use { it.readBytes() } }.getOrNull()
@@ -311,12 +312,14 @@ private fun GestionApp(viewModel: GestionViewModel) {
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             DropdownMenuItem(text = { Text("Thème") }, onClick = { menu = false; themePicker = true })
                             DropdownMenuItem(text = { Text("SumUp") }, onClick = { menu = false; open(Editor.SumUpE) })
-                            DropdownMenuItem(text = { Text("Importer un export SumUp (Excel)") }, onClick = {
+                            DropdownMenuItem(text = { Text("Widget tableau de bord") }, onClick = { menu = false; widgetKey = true })
+                            DropdownMenuItem(text = { Text("Importer un export SumUp (Excel ou CSV)") }, onClick = {
                                 menu = false
                                 sumupImportLauncher.launch(
                                     arrayOf(
                                         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                                        "application/vnd.ms-excel", "application/octet-stream", "*/*",
+                                        "application/vnd.ms-excel", "text/csv", "text/comma-separated-values", "text/plain",
+                                        "application/octet-stream", "*/*",
                                     ),
                                 )
                             })
@@ -356,6 +359,18 @@ private fun GestionApp(viewModel: GestionViewModel) {
                 }
             }
         }
+    }
+
+    if (widgetKey) {
+        fr.gemsofrod.gestion.ui.WidgetKeyDialog(
+            onSave = { key ->
+                fr.gemsofrod.gestion.widget.TableauSettings(context).apply { this.key = key; error = "" }
+                fr.gemsofrod.gestion.widget.TableauWidget.requestUpdate(context)
+                widgetKey = false
+                toast(if (key.isBlank()) "Clé effacée." else "Clé enregistrée : le widget se met à jour.")
+            },
+            onDismiss = { widgetKey = false },
+        )
     }
 
     if (themePicker) {

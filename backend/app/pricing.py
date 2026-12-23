@@ -4,7 +4,8 @@ cours des métaux précieux), fournie par Sébastien le 20/09/2026.
 Un seul exemplaire de ce texte, importé à la fois par classifier.py (pour
 rédiger un devis indicatif dans les emails entrants) et voice_agent.py (pour
 répondre à l'oral) — évite d'avoir deux copies à resynchroniser à chaque
-mise à jour de tarifs. Si la grille change, modifier uniquement ce fichier.
+mise à jour de tarifs. Si la grille change, modifier ce fichier ET sa version
+publique site/data/tarifs.json (page « Tarifs » de gemsofrod.com).
 """
 
 # Marge appliquée par Saphir sur un coût fournisseur (ex. un devis de taille

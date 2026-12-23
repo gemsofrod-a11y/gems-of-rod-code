@@ -11,8 +11,10 @@ import java.util.zip.ZipInputStream
 /**
  * Import des exports Excel du tableau de bord SumUp (me.sumup.com) :
  * « items-export » (catalogue : nom, prix, quantité, catégorie…) et
- * « customers_export » (nom, email, téléphone, adresse). Lecteur .xlsx
- * minimal (zip + XML, fournis par Android), sans bibliothèque.
+ * « customers_export » (nom, email, téléphone, adresse), en Excel (.xlsx)
+ * ou en CSV (virgule, point-virgule ou tabulation ; entêtes anglaises ou
+ * françaises). Lecteur .xlsx minimal (zip + XML, fournis par Android), sans
+ * bibliothèque.
  */
 object SumUpImport {
 
@@ -24,25 +26,43 @@ object SumUpImport {
 
     /** Lit le fichier et fusionne son contenu dans [data]. */
     fun import(bytes: ByteArray, data: AppData): Result {
-        val rows = readSheet(bytes)
+        val isZip = bytes.size > 1 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()
+        val rows = if (isZip) readSheet(bytes) else readCsv(bytes)
         if (rows.isEmpty()) throw ImportException("Le fichier est vide.")
-        val header = rows.first().map { it.trim().lowercase() }
+        val header = rows.first().map { headerKey(it) }
         val body = rows.drop(1).filter { r -> r.any { it.isNotBlank() } }
         return when {
-            "item name" in header -> importItems(header, body, data)
-            "full name" in header -> importCustomers(header, body, data)
+            ITEM_NAME.any { it in header } -> importItems(header, body, data)
+            (FULL_NAME + FIRST_NAME + LAST_NAME).any { it in header } && (EMAIL + PHONE).any { it in header } ->
+                importCustomers(header, body, data)
             else -> throw ImportException("Ce fichier n'est pas un export SumUp d'articles ou de clients.")
         }
     }
 
+    // Noms de colonnes reconnus (en minuscules, sans accents).
+    private val ITEM_NAME = listOf("item name", "nom de l'article", "nom de l’article", "nom de l article", "article")
+    private val FULL_NAME = listOf("full name", "name", "customer name", "nom complet", "nom du client", "client")
+    private val FIRST_NAME = listOf("first name", "prenom")
+    private val LAST_NAME = listOf("last name", "nom de famille", "nom")
+    private val EMAIL = listOf("email", "e-mail", "email address", "adresse e-mail", "adresse email", "courriel")
+    private val PHONE = listOf("phone", "phone number", "telephone", "numero de telephone", "mobile", "portable")
+
+    /** Entête comparable : minuscules, sans accents ni BOM, espaces simplifiés. */
+    private fun headerKey(raw: String): String =
+        java.text.Normalizer.normalize(fixText(raw).replace("\uFEFF", ""), java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{M}+"), "").trim().lowercase().replace(Regex("\\s+"), " ")
+
+    /** Première colonne trouvée parmi [names], sinon -1. */
+    private fun List<String>.col(names: List<String>): Int = names.firstNotNullOfOrNull { n -> indexOf(n).takeIf { it >= 0 } } ?: -1
+
     // --- Articles ---
 
     private fun importItems(header: List<String>, rows: List<List<String>>, data: AppData): Result {
-        fun col(name: String) = header.indexOf(name)
-        val iName = col("item name"); val iPrice = col("price"); val iCost = col("cost price")
-        val iQty = col("quantity"); val iLow = col("low stock threshold"); val iSku = col("sku")
-        val iCat = col("category"); val iDesc = col("description (online store and invoices only)")
-        val iId = col("item id (do not change)"); val iUnit = col("unit"); val iOpt = col("option 1")
+        fun col(vararg names: String) = header.col(names.toList())
+        val iName = header.col(ITEM_NAME); val iPrice = col("price", "prix"); val iCost = col("cost price", "prix de revient", "cout")
+        val iQty = col("quantity", "quantite", "stock"); val iLow = col("low stock threshold", "seuil de stock bas"); val iSku = col("sku", "reference")
+        val iCat = col("category", "categorie"); val iDesc = col("description (online store and invoices only)", "description")
+        val iId = col("item id (do not change)", "item id", "id de l'article"); val iUnit = col("unit", "unite"); val iOpt = col("option 1")
 
         var products = data.products
         var map = data.sumupProductMap
@@ -115,16 +135,21 @@ object SumUpImport {
     // --- Clients ---
 
     private fun importCustomers(header: List<String>, rows: List<List<String>>, data: AppData): Result {
-        fun col(name: String) = header.indexOf(name)
-        val iName = col("full name"); val iEmail = col("email"); val iPhone = col("phone")
-        val iA1 = col("address line 1"); val iA2 = col("address line 2"); val iCity = col("city")
-        val iZip = col("zip code"); val iCountry = col("country"); val iVat = col("vat id"); val iNote = col("note")
+        fun col(vararg names: String) = header.col(names.toList())
+        // « nom » seul désigne le nom de famille quand il y a aussi un prénom.
+        val iFirst = header.col(FIRST_NAME)
+        val iName = header.col(if (iFirst >= 0) FULL_NAME - "client" else FULL_NAME + "nom")
+        val iLast = if (iName < 0) header.col(LAST_NAME) else -1
+        val iEmail = header.col(EMAIL); val iPhone = header.col(PHONE)
+        val iA1 = col("address line 1", "address", "adresse", "adresse ligne 1"); val iA2 = col("address line 2", "adresse ligne 2", "complement d'adresse")
+        val iCity = col("city", "ville"); val iZip = col("zip code", "postal code", "zip", "code postal")
+        val iCountry = col("country", "pays"); val iVat = col("vat id", "numero de tva", "tva"); val iNote = col("note", "notes", "remarque")
 
         var clients = data.clients
         var created = 0; var updated = 0
         for (r in rows) {
             fun cell(i: Int) = if (i in r.indices) fixText(r[i]).trim() else ""
-            val name = cell(iName)
+            val name = cell(iName).ifBlank { listOf(cell(iFirst), cell(iLast)).filter { it.isNotBlank() }.joinToString(" ") }
             if (name.isBlank()) continue
             val email = cell(iEmail)
             val existing = clients.find { email.isNotBlank() && it.email.equals(email, ignoreCase = true) }
@@ -188,6 +213,48 @@ object SumUpImport {
         } catch (e: CharacterCodingException) {
             unescaped // déjà correct (vrai latin-1)
         }
+    }
+
+    /**
+     * Fichier CSV : séparateur deviné sur la première ligne (; , ou tabulation),
+     * champs entre guillemets (guillemets doublés, retours à la ligne), UTF-8
+     * avec ou sans BOM, sinon Windows-1252 (export ouvert puis réenregistré
+     * dans Excel).
+     */
+    fun readCsv(bytes: ByteArray): List<List<String>> {
+        val text = try {
+            Charsets.UTF_8.newDecoder()
+                .onMalformedInput(CodingErrorAction.REPORT)
+                .onUnmappableCharacter(CodingErrorAction.REPORT)
+                .decode(ByteBuffer.wrap(bytes)).toString()
+        } catch (e: CharacterCodingException) {
+            String(bytes, charset("windows-1252"))
+        }.removePrefix("\uFEFF")
+        if (text.any { it == '\u0000' }) throw ImportException("Fichier illisible : choisissez l'export SumUp (.csv ou .xlsx).")
+        val first = text.lineSequence().firstOrNull().orEmpty()
+        val sep = listOf(';', ',', '\t').maxBy { c -> first.count { it == c } }
+        val rows = mutableListOf<List<String>>()
+        var row = mutableListOf<String>()
+        val cell = StringBuilder()
+        var quoted = false
+        var i = 0
+        while (i < text.length) {
+            val c = text[i]
+            if (quoted) {
+                if (c == '"') {
+                    if (i + 1 < text.length && text[i + 1] == '"') { cell.append('"'); i++ } else quoted = false
+                } else cell.append(c)
+            } else when (c) {
+                '"' -> quoted = true
+                sep -> { row += cell.toString(); cell.setLength(0) }
+                '\r' -> {}
+                '\n' -> { row += cell.toString(); cell.setLength(0); rows += row; row = mutableListOf() }
+                else -> cell.append(c)
+            }
+            i++
+        }
+        if (cell.isNotEmpty() || row.isNotEmpty()) { row += cell.toString(); rows += row }
+        return rows
     }
 
     /** Première feuille du classeur, en lignes de cellules (colonnes vides comprises). */

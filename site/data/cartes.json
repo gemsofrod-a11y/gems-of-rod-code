@@ -1,0 +1,208 @@
+{
+ "_note": "Ligne sous le nom des cartes et familles de couleur du filtre de la boutique (12/12/2026). Origine seulement quand la fiche la donne. Couleurs possibles : voir COULEURS dans tools/build.py.",
+ "pieces": {
+  "aigue-marine-4-07-carats": {
+   "ligne": "Pierre naturelle",
+   "couleurs": [
+    "bleu"
+   ]
+  },
+  "aigue-marine-hilite-cut-2-50-carats": {
+   "ligne": "Pierre naturelle · Pakistan",
+   "couleurs": [
+    "bleu"
+   ]
+  },
+  "aigue-marine-taille-ovale-0-42-carat": {
+   "ligne": "Pierre naturelle · Pakistan",
+   "couleurs": [
+    "bleu"
+   ]
+  },
+  "amethyste-naturelle-violet-profond-6-carats": {
+   "ligne": "Pierre naturelle",
+   "couleurs": [
+    "violet"
+   ]
+  },
+  "ametrine-jenny": {
+   "ligne": "Pierre naturelle · Pakistan",
+   "couleurs": [
+    "bicolore"
+   ]
+  },
+  "ametrine-naturelle-taille-hime-hexagonale-1-575-carats": {
+   "ligne": "Pierre naturelle",
+   "couleurs": [
+    "bicolore"
+   ]
+  },
+  "bague-argent-925-labradorite-et-oxyde-de-zirconium": {
+   "ligne": "Bijou · argent 925",
+   "couleurs": [
+    "bicolore"
+   ]
+  },
+  "bague-solitaire-argent-925-and-saphir-rose-synthetique": {
+   "ligne": "Bijou · argent 925",
+   "couleurs": [
+    "rose"
+   ]
+  },
+  "cristal-de-roche-14-97-carats": {
+   "ligne": "Pierre naturelle",
+   "couleurs": [
+    "incolore"
+   ]
+  },
+  "grenat-couleur-changeante-taille-ovale-0-655-carat": {
+   "ligne": "Pierre naturelle",
+   "couleurs": [
+    "bicolore"
+   ]
+  },
+  "grenat-grossulaire-naturel-vert-1-355-carat": {
+   "ligne": "Pierre naturelle",
+   "couleurs": [
+    "vert"
+   ]
+  },
+  "grenat-hessonite-naturel-taille-poire-2-64-carats": {
+   "ligne": "Pierre naturelle · Tanzanie",
+   "couleurs": [
+    "orange"
+   ]
+  },
+  "heliodore-jaune-dor-du-zimbabwe-7-045-carats": {
+   "ligne": "Pierre naturelle · Zimbabwe",
+   "couleurs": [
+    "jaune"
+   ]
+  },
+  "heliodore-naturel-taille-portugaise-1-925-carats": {
+   "ligne": "Pierre naturelle",
+   "couleurs": [
+    "jaune"
+   ]
+  },
+  "iolite-naturelle-violet-bleu-1-28-carat": {
+   "ligne": "Pierre naturelle",
+   "couleurs": [
+    "violet",
+    "bleu"
+   ]
+  },
+  "l-eclat-des-profondeurs-aigue-marine-de-22-48-carats": {
+   "ligne": "Collaboration · pierre naturelle",
+   "couleurs": [
+    "bleu"
+   ]
+  },
+  "lot-apatite-bleue-28-596-carat": {
+   "ligne": "Pierres brutes",
+   "couleurs": [
+    "bleu"
+   ]
+  },
+  "lot-grenat-hessonite-26-165-carat": {
+   "ligne": "Pierres brutes",
+   "couleurs": [
+    "orange"
+   ]
+  },
+  "pendentif-citrine-et-argent-925": {
+   "ligne": "Bijou · argent 925",
+   "couleurs": [
+    "jaune"
+   ]
+  },
+  "prehnite-naturelle-vert-jaune-8-73-carats": {
+   "ligne": "Pierre naturelle · Mali",
+   "couleurs": [
+    "vert"
+   ]
+  },
+  "saphir-synthetique-rose-carre-taille-main-5-615-carats": {
+   "ligne": "Pierre de synthèse",
+   "couleurs": [
+    "rose"
+   ]
+  },
+  "schweizer-loupe-d-horloger-joaillier-tech-line-15x": {
+   "ligne": "Matériel de gemmologie",
+   "couleurs": []
+  },
+  "spinelle-bleu-0-73-carat": {
+   "ligne": "Pierre naturelle · Sri Lanka",
+   "couleurs": [
+    "bleu"
+   ]
+  },
+  "spinelle-bleu-0-81-carat": {
+   "ligne": "Pierre naturelle · Sri Lanka",
+   "couleurs": [
+    "bleu"
+   ]
+  },
+  "spinelle-bleu-1-385-carat": {
+   "ligne": "Pierre naturelle · Sri Lanka",
+   "couleurs": [
+    "bleu"
+   ]
+  },
+  "spinelle-bleu-de-0-895-carat-de-taille-ovale": {
+   "ligne": "Pierre naturelle",
+   "couleurs": [
+    "bleu"
+   ]
+  },
+  "spinelle-lavande-1-125-carat": {
+   "ligne": "Pierre naturelle · Sri Lanka",
+   "couleurs": [
+    "violet"
+   ]
+  },
+  "spinelle-rose-0-72-carat": {
+   "ligne": "Pierre naturelle · Sri Lanka",
+   "couleurs": [
+    "rose"
+   ]
+  },
+  "spinelle-rose-0-875-carat": {
+   "ligne": "Pierre naturelle · Sri Lanka",
+   "couleurs": [
+    "rose"
+   ]
+  },
+  "spinelle-violet-1-355-carat": {
+   "ligne": "Pierre naturelle · Sri Lanka",
+   "couleurs": [
+    "violet"
+   ]
+  },
+  "topaze-champagne-taille-ovale-0-405-carat": {
+   "ligne": "Pierre naturelle",
+   "couleurs": [
+    "jaune"
+   ]
+  },
+  "zircon-jaune-du-sri-lanka-taille-baguette-0-88-carat": {
+   "ligne": "Pierre naturelle · Sri Lanka",
+   "couleurs": [
+    "jaune"
+   ]
+  },
+  "zircon-jaune-du-sri-lanka-taille-carre-0-750-carat": {
+   "ligne": "Pierre naturelle · Sri Lanka",
+   "couleurs": [
+    "jaune"
+   ]
+  },
+  "zircon-jaune-du-sri-lanka-taille-octogonale-0-715-carat": {
+   "ligne": "Pierre naturelle · Sri Lanka",
+   "couleurs": [
+    "jaune"
+   ]
+  }
+ }
+}

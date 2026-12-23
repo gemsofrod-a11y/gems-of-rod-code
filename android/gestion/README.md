@@ -107,7 +107,9 @@ automatiquement (`GET /v0.1/me`) ou saisi à la main.
   changement immédiat, réimporter l'export d'articles.
 - **Import du catalogue et des clients** : SumUp n'ayant pas d'API pour
   lister catalogue et clients, le menu ⋮ → « Importer un export SumUp
-  (Excel) » lit les exports .xlsx du tableau de bord (`items-export…xlsx` :
+  (Excel ou CSV) » lit les exports .xlsx ou .csv (14/12/2026 : l'export
+  clients de SumUp sort en CSV ; séparateur deviné, entêtes anglaises ou
+  françaises, UTF-8 ou Windows-1252) du tableau de bord (`items-export…xlsx` :
   nom, prix, quantité, seuil, réf., catégorie, description ;
   `customers_export…xlsx` : nom, email, téléphone, adresse). Type reconnu par
   l'entête ; ré-import = mise à jour (article par `Item id`, client par
@@ -137,3 +139,12 @@ compile le module à chaque push touchant `android/` et publie l'artefact
 `gems-of-rod-gestion-debug-apk` (un zip contenant `gestion-debug.apk`) à
 télécharger depuis l'onglet Actions, puis à installer sur le téléphone
 (autoriser l'installation d'applications de sources inconnues).
+
+## Widget « tableau de bord » (14/12/2026)
+
+Widget de l'écran d'accueil (`widget/TableauWidget.kt`) : ventes du mois et barres des 30 jours,
+visites du site, cours de l'or et lettre d'information, chacun avec sa courbe. Les données viennent
+du site (`https://gemsofrod.com/api/tableau`, voir `site/README.md`), pas de SumUp directement.
+Clé : menu ⋮ → Widget tableau de bord (préférences privées « tableau », exclues des sauvegardes).
+Rafraîchi toutes les 5 minutes par une alarme qui ne réveille pas le téléphone (rien écran éteint) ; un toucher l'actualise. L'image est dessinée par
+`TableauRenderer` (captures `15_`–`17_` dans `screenshots/`, par `WidgetScreenshotTest`).

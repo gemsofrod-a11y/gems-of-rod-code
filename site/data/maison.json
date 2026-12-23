@@ -1,0 +1,94 @@
+{
+ "email": "gemsofrod@gmail.com",
+ "instagram": "https://www.instagram.com/gemsofrod/",
+ "tiktok": "https://www.tiktok.com/@gems.of.rod",
+ "fiche_google": "https://share.google/dAgUnYOGNU0zswHg9",
+ "application": "https://play.google.com/store/apps/details?id=fr.gemsofrod.encyclopedie",
+ "fondateur": "Sébastien Rodriguez",
+ "conditions": [
+  "Envoi Colissimo suivi et assuré",
+  "Retour sous 14 jours",
+  "Fiche d'identification sur demande"
+ ],
+ "devis_validite_jours": 15,
+ "acompte_pourcent": 30,
+ "vitrine_ouverture": [
+  "spinelle-violet-1-355-carat",
+  "spinelle-bleu-de-0-895-carat-de-taille-ovale",
+  "l-eclat-des-profondeurs-aigue-marine-de-22-48-carats",
+  "heliodore-jaune-dor-du-zimbabwe-7-045-carats"
+ ],
+ "selection_du_moment": [
+  "spinelle-violet-1-355-carat",
+  "spinelle-lavande-1-125-carat",
+  "spinelle-bleu-1-385-carat",
+  "l-eclat-des-profondeurs-aigue-marine-de-22-48-carats",
+  "grenat-couleur-changeante-taille-ovale-0-655-carat",
+  "spinelle-rose-0-875-carat",
+  "heliodore-jaune-dor-du-zimbabwe-7-045-carats",
+  "pendentif-citrine-et-argent-925"
+ ],
+ "livraison": {
+  "FR": {
+   "nom": "France métropolitaine",
+   "prix": 9,
+   "delai": "expédition sous 1 à 2 jours ouvrés après le paiement"
+  }
+ },
+ "expedition_sous_jours_ouvres": "1 à 2",
+ "retour_frais": "client",
+ "legal": {
+  "raison_sociale": "Sébastien Rodriguez EI, sous le nom commercial Gems of Rod",
+  "forme_juridique": "entreprise individuelle",
+  "siret": "987 683 497 00018",
+  "adresse": "45 rue du Docteur Schweitzer, 33340 Lesparre-Médoc, France",
+  "telephone": "06 13 48 20 95",
+  "tva": "",
+  "mention_tva": "TVA non applicable, art. 293 B du CGI",
+  "directeur_publication": "Sébastien Rodriguez",
+  "mediateur_nom": "CM2C",
+  "mediateur_site": "https://www.cm2c.net",
+  "mediateur_saisine": "https://www.cm2c.net/declarer-un-litige.php",
+  "mediateur_adresse": "49 rue de Ponthieu, 75008 Paris",
+  "mediateur_tel": "01 89 47 00 14",
+  "mediateur_mail": "litiges@cm2c.net",
+  "hebergeur": "Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, États-Unis (cloudflare.com)"
+ },
+ "accueil_pieces": [
+  [
+   "spinelle-violet-1-355-carat",
+   "Spinelle violet",
+   "1,355 ct · coussin · Sri Lanka"
+  ],
+  [
+   "l-eclat-des-profondeurs-aigue-marine-de-22-48-carats",
+   "L’Éclat des Profondeurs",
+   "Aigue-marine 22,48 ct · pièce unique"
+  ],
+  [
+   "spinelle-lavande-1-125-carat",
+   "Spinelle lavande",
+   "1,125 ct"
+  ],
+  [
+   "heliodore-jaune-dor-du-zimbabwe-7-045-carats",
+   "Héliodore jaune d’or",
+   "7,045 ct · Zimbabwe"
+  ],
+  [
+   "spinelle-bleu-1-385-carat",
+   "Spinelle bleu",
+   "1,385 ct"
+  ],
+  [
+   "grenat-couleur-changeante-taille-ovale-0-655-carat",
+   "Grenat changeant",
+   "0,655 ct · ovale"
+  ]
+ ],
+ "accueil_teintes": {
+  "l-eclat-des-profondeurs-aigue-marine-de-22-48-carats": "#0f4a43",
+  "spinelle-lavande-1-125-carat": "#38305f",
+  "grenat-couleur-changeante-taille-ovale-0-655-carat": "#4d2436"
+ }
+}

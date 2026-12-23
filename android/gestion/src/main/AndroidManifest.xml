@@ -1,7 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Internet : uniquement pour SumUp (paiements, liens de paiement),
-         demandé par Sébastien le 04/10/2026. Les données de gestion restent
+    <!-- Internet : pour SumUp (paiements, liens de paiement), demandé par
+         Sébastien le 04/10/2026, et pour le widget tableau de bord (lecture de
+         gemsofrod.com/api/tableau, 14/12/2026). Les données de gestion restent
          sur le téléphone (fichier interne, sauvegarde automatique Android). -->
     <uses-permission android:name="android.permission.INTERNET" />
 
@@ -23,6 +24,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Widget « tableau de bord » de l'écran d'accueil (widget/TableauWidget.kt). -->
+        <receiver
+            android:name=".widget.TableauWidget"
+            android:exported="false"
+            android:label="Tableau de bord">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/tableau_widget_info" />
+        </receiver>
     </application>
 
 </manifest>

@@ -1,0 +1,14 @@
+{
+  "cle": {
+    "type": "textbox",
+    "text": "Clé du tableau de bord",
+    "value": ""
+  },
+  "fond": {
+    "type": "folderDropdown",
+    "text": "Image de fond",
+    "value": "fond.jpg",
+    "filter": "*.jpg|*.jpeg|*.png|*.webp",
+    "folder": "fonds"
+  }
+}

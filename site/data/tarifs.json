@@ -1,0 +1,794 @@
+{
+ "_source": "Repris de backend/app/pricing.py (grille de Sébastien du 20/09/2026). Modifier les deux ensemble.",
+ "categories": [
+  {
+   "nom": "Catégorie 1",
+   "titre": "Quartz et pierres communes",
+   "ex": "cristal de roche, améthyste, citrine, aventurine, agate…",
+   "prix": [
+    35,
+    55,
+    90,
+    150
+   ],
+   "sup": 8
+  },
+  {
+   "nom": "Catégorie 2",
+   "titre": "Pierres fines courantes",
+   "ex": "grenat almandin, rhodolite, topaze bleue traitée, péridot, tourmaline courante…",
+   "prix": [
+    55,
+    85,
+    140,
+    220
+   ],
+   "sup": 12
+  },
+  {
+   "nom": "Catégorie 3",
+   "titre": "Pierres fines nobles",
+   "ex": "aigue-marine, topaze impériale, spinelle, grenat tsavorite, grenat démantoïde, tourmaline de couleur…",
+   "prix": [
+    85,
+    130,
+    200,
+    320
+   ],
+   "sup": 18
+  },
+  {
+   "nom": "Catégorie 4",
+   "titre": "Pierres précieuses",
+   "ex": "saphir, rubis, alexandrite…",
+   "prix": [
+    130,
+    200,
+    320,
+    500
+   ],
+   "sup": 28
+  },
+  {
+   "nom": "Catégorie 5",
+   "titre": "Émeraude",
+   "ex": "traitement spécial, fragilité, inclusions naturelles fréquentes, risque de casse inhérent élevé",
+   "prix": [
+    160,
+    250,
+    400,
+    null
+   ],
+   "sup": 35
+  }
+ ],
+ "speciales": [
+  [
+   "Taille fantaisie ou sur mesure",
+   "cœur, croix, trillion, bouton, formes libres… — devis préalable recommandé",
+   "tarif de la catégorie + 40 %"
+  ],
+  [
+   "Retaille",
+   "amélioration d'une taille existante, correction de proportions — sur évaluation préalable de la pierre",
+   "tarif de la catégorie × 60 %"
+  ],
+  [
+   "Préforme seulement",
+   "dégrossissage sans polissage final",
+   "tarif de la catégorie × 40 %"
+  ],
+  [
+   "Réparation et repolissage",
+   "polissage partiel, égrisage, réparation d'éclats superficiels",
+   "35 à 80 € selon l'état"
+  ],
+  [
+   "Double cabochon",
+   "dessus et dessous arrondis : lentille, olive…",
+   "tarif de la catégorie + 25 %"
+  ]
+ ],
+ "annexes": [
+  [
+   "Pierre fournie par le client",
+   "inclus dans le tarif ; clause de risque de casse signée avant intervention"
+  ],
+  [
+   "Urgence (délai de moins de 5 jours ouvrés)",
+   "+50 % sur le tarif de base, selon la disponibilité de l'atelier"
+  ],
+  [
+   "Photographie HD de la pierre taillée",
+   "15 €"
+  ],
+  [
+   "Certificat d'authenticité (pierre apportée par le client)",
+   "25 €"
+  ],
+  [
+   "Envoi sécurisé",
+   "selon poids et valeur déclarée, Chronopost ou Colissimo recommandé"
+  ],
+  [
+   "Devis et expertise de pierre brute",
+   "gratuit pour toute commande de taille confirmée"
+  ]
+ ],
+ "sertissage": [
+  [
+   "Serti griffes",
+   "4 ou 6 griffes, pierre ronde ou fantaisie",
+   [
+    [
+     "moins de 5 mm",
+     "25 à 40 €"
+    ],
+    [
+     "5 à 10 mm",
+     "40 à 70 €"
+    ],
+    [
+     "plus de 10 mm",
+     "70 à 120 €"
+    ]
+   ]
+  ],
+  [
+   "Serti clos",
+   "tour complet en métal enveloppant la pierre",
+   [
+    [
+     "moins de 8 mm",
+     "35 à 60 €"
+    ],
+    [
+     "plus de 8 mm",
+     "60 à 100 €"
+    ]
+   ]
+  ]
+ ],
+ "conditions": [
+  "Délai standard : 2 à 4 semaines selon la charge de l'atelier, confirmé à la commande.",
+  "Les chutes et refus éventuels sont retournés avec la pierre taillée.",
+  "Un acompte de 30 % est demandé à la commande pour toute prestation supérieure à 100 € ; son versement vaut validation et confirmation ferme de la commande.",
+  "Validité du devis : 15 jours à compter de sa date d'émission — au-delà, le cours des métaux précieux ayant pu varier, un nouveau chiffrage est nécessaire."
+ ],
+ "clause_casse": "La taille lapidaire implique un risque inhérent de bris ou d'éclat, notamment sur les pierres très incluses, fragiles ou présentant des clivages naturels. Gems of Rod met en œuvre tous les soins nécessaires lors de chaque intervention. Sa responsabilité ne saurait être engagée en cas de casse liée aux caractéristiques naturelles de la pierre. Le client est informé de ce risque et l'accepte formellement avant toute intervention, par signature d'une clause de risque.",
+ "metaux_releve": "13/09/2026",
+ "metaux": [
+  [
+   "XAU",
+   1.0,
+   "Or 24 carats",
+   "999 ‰, or pur",
+   120.66
+  ],
+  [
+   "XAU",
+   0.75,
+   "Or 18 carats",
+   "750 ‰, l'alliage de la joaillerie en France",
+   90.5
+  ],
+  [
+   "XAU",
+   0.585,
+   "Or 14 carats",
+   "585 ‰, robuste",
+   70.59
+  ],
+  [
+   "XAU",
+   0.375,
+   "Or 9 carats",
+   "375 ‰, titre minimum poinçonnable « or » en France",
+   45.25
+  ],
+  [
+   "XPT",
+   0.95,
+   "Platine 950",
+   "prestige, hypoallergénique",
+   49.75
+  ],
+  [
+   "XPD",
+   1.0,
+   "Palladium",
+   "999 ‰, pour les ors blancs hypoallergéniques",
+   36.13
+  ],
+  [
+   "XAG",
+   1.0,
+   "Argent fin",
+   "999 ‰",
+   1.77
+  ],
+  [
+   "XAG",
+   0.925,
+   "Argent 925",
+   "sterling, obligatoire pour le poinçon",
+   1.64
+  ]
+ ],
+ "poincons": [
+  [
+   "Tête d'aigle",
+   "or 18 carats (750 ‰)"
+  ],
+  [
+   "Hibou",
+   "or 9 ou 14 carats importé"
+  ],
+  [
+   "Tête de Minerve",
+   "argent 925 ‰"
+  ],
+  [
+   "Lion ailé",
+   "platine 950 ‰"
+  ]
+ ],
+ "simulateur": {
+  "_regle": "Prix de taille = forfait de la tranche + supplément × (poids − début de la tranche). Règle confirmée par Sébastien le 10/12/2026.",
+  "tranches": [
+   0,
+   1,
+   3,
+   10
+  ],
+  "pierres": [
+   [
+    "Cristal de roche",
+    1
+   ],
+   [
+    "Améthyste",
+    1
+   ],
+   [
+    "Citrine",
+    1
+   ],
+   [
+    "Amétrine",
+    1
+   ],
+   [
+    "Quartz rose",
+    1
+   ],
+   [
+    "Quartz fumé",
+    1
+   ],
+   [
+    "Prasiolite",
+    1
+   ],
+   [
+    "Œil de tigre",
+    1
+   ],
+   [
+    "Aventurine",
+    1
+   ],
+   [
+    "Agate",
+    1
+   ],
+   [
+    "Calcédoine",
+    1
+   ],
+   [
+    "Cornaline",
+    1
+   ],
+   [
+    "Onyx",
+    1
+   ],
+   [
+    "Jaspe",
+    1
+   ],
+   [
+    "Obsidienne",
+    1
+   ],
+   [
+    "Labradorite",
+    1
+   ],
+   [
+    "Autre quartz",
+    1
+   ],
+   [
+    "Grenat almandin",
+    2
+   ],
+   [
+    "Grenat pyrope",
+    2
+   ],
+   [
+    "Grenat hessonite",
+    2
+   ],
+   [
+    "Rhodolite",
+    2
+   ],
+   [
+    "Péridot",
+    2
+   ],
+   [
+    "Topaze bleue",
+    2
+   ],
+   [
+    "Topaze blanche",
+    2
+   ],
+   [
+    "Iolite",
+    2
+   ],
+   [
+    "Zircon",
+    2
+   ],
+   [
+    "Apatite",
+    2
+   ],
+   [
+    "Fluorite",
+    2
+   ],
+   [
+    "Kyanite",
+    2
+   ],
+   [
+    "Pierre de lune",
+    2
+   ],
+   [
+    "Pierre de soleil",
+    2
+   ],
+   [
+    "Tourmaline courante",
+    2
+   ],
+   [
+    "Aigue-marine",
+    3
+   ],
+   [
+    "Morganite",
+    3
+   ],
+   [
+    "Héliodore",
+    3
+   ],
+   [
+    "Goshénite",
+    3
+   ],
+   [
+    "Topaze impériale",
+    3
+   ],
+   [
+    "Spinelle",
+    3
+   ],
+   [
+    "Grenat tsavorite",
+    3
+   ],
+   [
+    "Grenat démantoïde",
+    3
+   ],
+   [
+    "Grenat spessartite",
+    3
+   ],
+   [
+    "Grenat mali",
+    3
+   ],
+   [
+    "Grenat à changement de couleur",
+    3
+   ],
+   [
+    "Tanzanite",
+    3
+   ],
+   [
+    "Kunzite",
+    3
+   ],
+   [
+    "Chrysobéryl",
+    3
+   ],
+   [
+    "Sphène",
+    3
+   ],
+   [
+    "Opale",
+    3
+   ],
+   [
+    "Tourmaline de couleur",
+    3
+   ],
+   [
+    "Tourmaline rubellite",
+    3
+   ],
+   [
+    "Tourmaline indicolite",
+    3
+   ],
+   [
+    "Saphir",
+    4
+   ],
+   [
+    "Saphir padparadscha",
+    4
+   ],
+   [
+    "Rubis",
+    4
+   ],
+   [
+    "Alexandrite",
+    4
+   ],
+   [
+    "Tourmaline Paraïba",
+    4
+   ],
+   [
+    "Émeraude",
+    5
+   ]
+  ],
+  "prestations": [
+   [
+    "classique",
+    "Taille classique",
+    1.0
+   ],
+   [
+    "fantaisie",
+    "Taille fantaisie ou sur mesure",
+    1.4
+   ],
+   [
+    "double",
+    "Double cabochon",
+    1.25
+   ],
+   [
+    "retaille",
+    "Retaille",
+    0.6
+   ],
+   [
+    "preforme",
+    "Préforme seulement",
+    0.4
+   ],
+   [
+    "reparation",
+    "Réparation et repolissage",
+    null
+   ],
+   [
+    "aucune",
+    "Aucune taille (sertissage seul)",
+    null
+   ]
+  ],
+  "reparation": [
+   35,
+   80
+  ],
+  "urgence": 0.5,
+  "photo": 15,
+  "certificat": 25,
+  "griffes": [
+   [
+    5,
+    25,
+    40
+   ],
+   [
+    10,
+    40,
+    70
+   ],
+   [
+    null,
+    70,
+    120
+   ]
+  ],
+  "clos": [
+   [
+    8,
+    35,
+    60
+   ],
+   [
+    null,
+    60,
+    100
+   ]
+  ],
+  "acompte_pourcent": 30,
+  "acompte_seuil": 100,
+  "validite_jours": 15
+ },
+ "tailles": {
+  "familles": [
+   [
+    "brillant",
+    "Brillant"
+   ],
+   [
+    "degres",
+    "À degrés"
+   ],
+   [
+    "fantaisie",
+    "Fantaisie"
+   ],
+   [
+    "lisse",
+    "Sans facettes"
+   ],
+   [
+    "travaux",
+    "Travaux sur pierre"
+   ]
+  ],
+  "tarifs": {
+   "cat": "Tarif de la catégorie",
+   "fant": "Tarif de la catégorie + 40 %",
+   "dcab": "Tarif de la catégorie + 25 %",
+   "ret": "Tarif de la catégorie × 60 %",
+   "pre": "Tarif de la catégorie × 40 %",
+   "devis": "Tarif confirmé sur devis"
+  },
+  "liste": [
+   {
+    "k": "rond",
+    "nom": "Rond brillant",
+    "fam": "brillant",
+    "ll": "1,00",
+    "fac": "57 à 58",
+    "desc": "La plus classique : un dessus rond facetté en étoile, pensé pour renvoyer un maximum de lumière vers l'œil.",
+    "atout": "Éclat et feu au maximum, s'accorde à tous les bijoux.",
+    "savoir": "C'est la taille qui retire le plus de matière à la pierre brute.",
+    "tarif": "cat"
+   },
+   {
+    "k": "ovale",
+    "nom": "Ovale",
+    "fam": "brillant",
+    "ll": "1,30 à 1,50",
+    "fac": "57 à 69",
+    "desc": "Un rond étiré : il garde l'éclat de la taille brillant tout en allongeant la pierre.",
+    "atout": "Paraît plus grande que sa taille réelle, garde du poids sur un brut allongé.",
+    "savoir": "Une zone plus sombre en « nœud papillon » peut apparaître au centre si les proportions ne sont pas justes.",
+    "tarif": "cat"
+   },
+   {
+    "k": "coussin",
+    "nom": "Coussin",
+    "fam": "brillant",
+    "ll": "1,00 à 1,25",
+    "fac": "58 à 64",
+    "desc": "Un carré ou un rectangle aux coins arrondis et aux flancs légèrement bombés.",
+    "atout": "Très flatteuse pour les pierres de couleur, coins arrondis moins exposés aux chocs.",
+    "savoir": "Les facettes plus larges montrent davantage les inclusions qu'une taille brillant.",
+    "tarif": "cat"
+   },
+   {
+    "k": "marquise",
+    "nom": "Marquise (navette)",
+    "fam": "brillant",
+    "ll": "1,75 à 2,25",
+    "fac": "56 à 58",
+    "desc": "Une forme allongée terminée par deux pointes, comme une coque de bateau.",
+    "atout": "Allonge le doigt, grande surface visible pour le poids.",
+    "savoir": "Les deux pointes sont fragiles : elles doivent être protégées par les griffes au sertissage.",
+    "tarif": "cat"
+   },
+   {
+    "k": "poire",
+    "nom": "Poire (goutte)",
+    "fam": "brillant",
+    "ll": "1,45 à 1,75",
+    "fac": "56 à 58",
+    "desc": "Mi-ronde, mi-marquise : arrondie d'un côté, pointue de l'autre.",
+    "atout": "Idéale en pendentif et en boucles d'oreilles, très élégante en bague.",
+    "savoir": "La pointe est à protéger au sertissage, la symétrie demande beaucoup de soin.",
+    "tarif": "cat"
+   },
+   {
+    "k": "princesse",
+    "nom": "Princesse",
+    "fam": "brillant",
+    "ll": "1,00 à 1,05",
+    "fac": "57 à 58",
+    "desc": "Un carré aux angles vifs, facetté en brillant : ses facettes en chevrons dessinent une croix de lumière.",
+    "atout": "Beaucoup d'éclat dans une forme nette et moderne, garde du poids sur un brut carré.",
+    "savoir": "Les quatre coins vifs sont fragiles : des griffes en V les protègent au sertissage.",
+    "tarif": "devis"
+   },
+   {
+    "k": "radiant",
+    "nom": "Radiant",
+    "fam": "brillant",
+    "ll": "1,00 à 1,35",
+    "fac": "62 à 70",
+    "desc": "Un rectangle ou un carré aux angles coupés, facetté en brillant sur le dessus comme sur le dessous.",
+    "atout": "La ligne d'une taille émeraude avec le scintillement d'un brillant ; une légère inclusion s'y voit moins.",
+    "savoir": "C'est une taille profonde : elle demande un brut assez épais.",
+    "tarif": "devis"
+   },
+   {
+    "k": "emeraude",
+    "nom": "Émeraude (taille à degrés)",
+    "fam": "degres",
+    "ll": "1,30 à 1,50",
+    "fac": "50 à 58",
+    "desc": "Un rectangle aux angles coupés, taillé en marches parallèles plutôt qu'en étoile.",
+    "atout": "Met en valeur la couleur et la pureté, angles coupés qui protègent la pierre.",
+    "savoir": "Moins de scintillement qu'une taille brillant ; elle demande une pierre assez propre.",
+    "tarif": "cat"
+   },
+   {
+    "k": "asscher",
+    "nom": "Carré à degrés (Asscher)",
+    "fam": "degres",
+    "ll": "1,00 à 1,05",
+    "fac": "environ 58",
+    "desc": "Un carré aux grands angles coupés, taillé en marches profondes qui dessinent des reflets en moulin à vent.",
+    "atout": "Une allure Art déco qui met en valeur une couleur franche.",
+    "savoir": "Comme toute taille à degrés, elle laisse voir l'intérieur : à réserver aux pierres propres.",
+    "tarif": "devis"
+   },
+   {
+    "k": "baguette",
+    "nom": "Baguette",
+    "fam": "degres",
+    "ll": "1,50 à 3,00",
+    "fac": "14 à 20",
+    "desc": "Un rectangle étroit taillé en marches, souvent en pierres d'accompagnement ou en rang.",
+    "atout": "Des lignes nettes, parfaite pour encadrer une pierre centrale ou en alliance.",
+    "savoir": "Peu de facettes : son éclat vient surtout de la pureté et de la couleur de la pierre.",
+    "tarif": "devis"
+   },
+   {
+    "k": "hexagone",
+    "nom": "Hexagone",
+    "fam": "degres",
+    "ll": "environ 1,15",
+    "fac": "selon le dessin",
+    "desc": "Six côtés égaux, taillés en degrés ou en brillant selon la pierre.",
+    "atout": "Une forme géométrique très actuelle, belle en chevalière ou en boucles d'oreilles.",
+    "savoir": "Les six côtés doivent être parfaitement réguliers : le moindre écart se voit.",
+    "tarif": "devis"
+   },
+   {
+    "k": "trillion",
+    "nom": "Trillion",
+    "fam": "fantaisie",
+    "ll": "1,00",
+    "fac": "31 à 50",
+    "desc": "Un triangle aux côtés légèrement bombés.",
+    "atout": "Beaucoup d'éclat, forme moderne, parfaite en pierres d'accompagnement.",
+    "savoir": "Les trois pointes sont à protéger au sertissage.",
+    "tarif": "fant"
+   },
+   {
+    "k": "coeur",
+    "nom": "Cœur",
+    "fam": "fantaisie",
+    "ll": "0,90 à 1,10",
+    "fac": "56 à 59",
+    "desc": "Deux lobes arrondis et une pointe : la forme la plus symbolique, et l'une des plus exigeantes à tailler.",
+    "atout": "Un cadeau qui se comprend au premier regard, superbe en pendentif.",
+    "savoir": "Sur une très petite pierre la forme se perd : mieux vaut une pierre d'une certaine taille.",
+    "tarif": "fant"
+   },
+   {
+    "k": "rose",
+    "nom": "Taille rose",
+    "fam": "fantaisie",
+    "ll": "1,00",
+    "fac": "3 à 24",
+    "desc": "Une taille ancienne : un dôme de facettes triangulaires sur une base plate, sans pavillon.",
+    "atout": "Une lumière douce et un charme ancien ; garde beaucoup de poids sur un brut plat.",
+    "savoir": "Moins de feu qu'un brillant : c'est la douceur de sa lumière qui fait son charme.",
+    "tarif": "devis"
+   },
+   {
+    "k": "briolette",
+    "nom": "Briolette",
+    "fam": "fantaisie",
+    "ll": "allongée",
+    "fac": "selon le dessin",
+    "desc": "Une goutte facettée sur toute sa surface, sans table ni rondiste, montée en pampille.",
+    "atout": "Joue avec la lumière de tous les côtés : idéale en boucles d'oreilles et en pendentif.",
+    "savoir": "Toute la pierre se voit : elle demande un brut propre et beaucoup d'heures d'atelier.",
+    "tarif": "devis"
+   },
+   {
+    "k": "libre",
+    "nom": "Forme libre ou sur mesure",
+    "fam": "fantaisie",
+    "ll": "libre",
+    "fac": "selon le dessin",
+    "desc": "Croix, écusson, cerf-volant, bouton, formes libres ou dessin créé pour votre pierre : chaque facette est calculée à l'atelier.",
+    "atout": "Une pierre unique, dessinée pour votre brut ou votre bijou.",
+    "savoir": "Un devis préalable est recommandé : le dessin se valide avec vous avant la taille.",
+    "tarif": "fant"
+   },
+   {
+    "k": "cabochon",
+    "nom": "Double cabochon",
+    "fam": "lisse",
+    "ll": "—",
+    "fac": "aucune",
+    "desc": "Sans facettes : dessus et dessous arrondis et polis, en lentille ou en olive. Pour les pierres opaques ou translucides et les effets de lumière (œil-de-chat, étoile).",
+    "atout": "Révèle les effets de lumière et la douceur d'une couleur.",
+    "savoir": "Le poli doit être parfait : la moindre rayure se voit sur une surface lisse.",
+    "tarif": "dcab"
+   },
+   {
+    "k": "retaille",
+    "nom": "Retaille",
+    "fam": "travaux",
+    "ll": "—",
+    "fac": "—",
+    "desc": "Reprendre une pierre déjà taillée : corriger des proportions, supprimer une zone sans éclat ou des éclats. La pierre perd un peu de poids mais gagne en beauté.",
+    "atout": "Redonne vie à une pierre ancienne ou mal taillée.",
+    "savoir": "La pierre est évaluée avant : la perte de poids est annoncée dans le devis.",
+    "tarif": "ret"
+   },
+   {
+    "k": "preforme",
+    "nom": "Préforme",
+    "fam": "travaux",
+    "ll": "—",
+    "fac": "—",
+    "desc": "Donner la forme et les angles à la pierre brute, sans le polissage final : utile pour valider une forme ou confier la finition.",
+    "atout": "Un premier pas moins coûteux pour valider une forme.",
+    "savoir": "Sans polissage, la pierre n'a pas encore son éclat final.",
+    "tarif": "pre"
+   }
+  ]
+ }
+}

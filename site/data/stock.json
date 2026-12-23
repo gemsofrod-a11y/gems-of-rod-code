@@ -1,0 +1,7 @@
+{
+ "_note": "Articles vendus en plusieurs exemplaires. quantite = nombre disponible en ligne à partir de la date depuis. Pour un réassort, mettre la nouvelle quantité ET une nouvelle date : le compteur des ventes en ligne repart de zéro. Un article absent d'ici est une pièce unique.",
+ "schweizer-loupe-d-horloger-joaillier-tech-line-15x": {
+  "quantite": 4,
+  "depuis": "2026-12-09-c"
+ }
+}

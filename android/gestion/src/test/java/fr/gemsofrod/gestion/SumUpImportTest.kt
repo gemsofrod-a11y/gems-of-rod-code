@@ -103,4 +103,39 @@ class SumUpImportTest {
         assertEquals("+33600000000", c.phone)
         assertTrue(c.note, c.note.contains("Adresse : 1 rue de l'Exemple, 75001 Paris, FR"))
     }
+
+    @Test
+    fun clientsCsvVirgules() {
+        val csv = "\uFEFFCreation date,Full name,Email,Phone,Address Line 1,City,Zip code,Country\n" +
+            "2026-08-23,Client Exemple,client@exemple.fr,+33600000000,\"1 rue de l'Exemple, bât. B\",Paris,75001,FR\n" +
+            "2026-05-07,\"Amélie \"\"Mimi\"\" Test\",amelie@exemple.fr,+33611111111,,,,\n"
+        val result = SumUpImport.import(csv.toByteArray(), AppData())
+        assertEquals(SumUpImport.Kind.CLIENTS, result.kind)
+        assertEquals(2, result.created)
+        val c = result.data.clients.first()
+        assertEquals("Client Exemple", c.name)
+        assertEquals("+33600000000", c.phone)
+        assertTrue(c.note, c.note.contains("Adresse : 1 rue de l'Exemple, bât. B, 75001 Paris, FR"))
+        assertEquals("Amélie \"Mimi\" Test", result.data.clients[1].name)
+    }
+
+    @Test
+    fun clientsCsvFrancaisPointVirguleWindows() {
+        val csv = "Prénom;Nom;E-mail;Téléphone\r\nAmélie;Exemple;amelie@exemple.fr;0611111111\r\n"
+        val result = SumUpImport.import(csv.toByteArray(charset("windows-1252")), AppData())
+        assertEquals(SumUpImport.Kind.CLIENTS, result.kind)
+        val c = result.data.clients.single()
+        assertEquals("Amélie Exemple", c.name)
+        assertEquals("amelie@exemple.fr", c.email)
+        assertEquals("0611111111", c.phone)
+    }
+
+    @Test
+    fun csvReimporteSansDoublon() {
+        val csv = "Full name,Email\nClient Exemple,client@exemple.fr\n".toByteArray()
+        val once = SumUpImport.import(csv, AppData()).data
+        val twice = SumUpImport.import(csv, once)
+        assertEquals(1, twice.data.clients.size)
+        assertEquals(1, twice.updated)
+    }
 }

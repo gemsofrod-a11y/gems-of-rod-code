@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- La clé API SumUp (préférences « sumup ») ne part jamais dans la sauvegarde Google. -->
+<!-- Les clés SumUp (« sumup ») et du tableau de bord (« tableau ») ne partent jamais dans la sauvegarde Google. -->
 <full-backup-content>
     <exclude domain="sharedpref" path="sumup.xml" />
+    <exclude domain="sharedpref" path="tableau.xml" />
 </full-backup-content>

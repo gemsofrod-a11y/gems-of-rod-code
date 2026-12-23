@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Gems of Rod — Tableau de bord</title>
+<!--
+  Fond d'écran animé « tableau de bord » de Gems of Rod, pour Lively Wallpaper (Windows).
+  Données : https://gemsofrod.com/api/tableau (clé privée DASH_KEY, jamais écrite ici).
+  Dans Lively : clic droit sur le fond → Personnaliser → « Clé du tableau de bord » et « Image de fond ».
+  Dans un navigateur : la clé et l'image se règlent avec le bouton ⚙ (gardées dans ce navigateur).
+  Aperçu sans clé : ajouter #demo à l'adresse (données d'exemple, signalées comme telles).
+-->
+<style>
+@font-face{font-family:"Cormorant Garamond";font-weight:500;font-display:swap;src:url(fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:500;font-style:italic;font-display:swap;src:url(fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:300;font-display:swap;src:url(fonts/jost-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:400;font-display:swap;src:url(fonts/jost-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Jost;font-weight:500;font-display:swap;src:url(fonts/jost-latin-500-normal.woff2) format("woff2")}
+:root{--bg:#1a050b;--panel:#24080fd9;--card:#3d121d99;--line:#6e344366;--gold:#d9b673;--gold2:#f1dca6;--ink:#f6ebe2;--mute:#d2b9b6;--serif:"Cormorant Garamond",Garamond,serif;--sans:Jost,"Segoe UI",Arial,sans-serif;--u:min(1vw,1.78vh)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:400 calc(var(--u)*.78)/1.4 var(--sans)}
+#bg{position:fixed;inset:0;background:var(--bg) center/cover no-repeat;transition:opacity 1.2s;animation:drift 60s ease-in-out infinite alternate}
+@keyframes drift{to{transform:scale(1.04)}}
+#veil{position:fixed;inset:0;background:linear-gradient(90deg,#1a050b00 35%,#1a050b8c 58%,#1a050bdd 100%)}
+main{position:fixed;top:calc(var(--u)*2.2);bottom:calc(var(--u)*4.4);right:calc(var(--u)*2.2);width:calc(var(--u)*36);display:flex;flex-direction:column;gap:calc(var(--u)*.9)}
+header{display:flex;align-items:flex-end;justify-content:space-between;padding:0 calc(var(--u)*.4) calc(var(--u)*.4)}
+header h1{margin:0;font:500 calc(var(--u)*1.9)/1 var(--serif);color:var(--gold2);letter-spacing:.01em}
+header h1 em{display:block;font-size:.5em;letter-spacing:.24em;text-transform:uppercase;font-style:normal;font-family:var(--sans);color:var(--gold);margin-bottom:calc(var(--u)*.45)}
+#clock{text-align:right;font:500 calc(var(--u)*2.4)/1 var(--serif);color:var(--ink)}
+#clock small{display:block;font:300 calc(var(--u)*.72) var(--sans);color:var(--mute);margin-top:calc(var(--u)*.3)}
+.card{flex:1 1 0;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:calc(var(--u)*.9) calc(var(--u)*1.1);background:var(--panel);border:1px solid #d9b67359;border-radius:calc(var(--u)*1.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 calc(var(--u)*1) calc(var(--u)*2.5) -1em #000a;opacity:0;transform:translateY(12px);animation:in .9s cubic-bezier(.2,.7,.2,1) forwards}
+.card:nth-of-type(2){animation-delay:.1s}.card:nth-of-type(3){animation-delay:.2s}.card:nth-of-type(4){animation-delay:.3s}
+@keyframes in{to{opacity:1;transform:none}}
+.card h2{margin:0 0 calc(var(--u)*.35);font:500 calc(var(--u)*.68)/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.row{display:flex;align-items:flex-end;justify-content:space-between;gap:calc(var(--u)*1)}
+.big{font:500 calc(var(--u)*2.7)/1 var(--serif);color:var(--ink);white-space:nowrap}
+.big small{font-size:.5em;color:var(--mute);margin-left:.2em}
+.sub{color:var(--mute);font-size:calc(var(--u)*.74)}
+.sub b{color:var(--ink);font-weight:500}
+.up{color:#9fd3a8}.down{color:#f0a3a3}
+.chart{flex:1;min-height:calc(var(--u)*3);margin-top:calc(var(--u)*.5);position:relative}
+.chart svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.metals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*.8);flex:1;min-height:0;margin-top:calc(var(--u)*.3)}
+.metal{display:flex;flex-direction:column;min-height:0}
+.metal b{font:500 calc(var(--u)*1.55)/1.1 var(--serif)}
+.metal span{color:var(--mute);font-size:calc(var(--u)*.7)}
+.metal .chart{margin-top:calc(var(--u)*.3)}
+.top{margin:calc(var(--u)*.35) 0 0;padding:0;list-style:none;display:flex;gap:calc(var(--u)*1.2);color:var(--mute);font-size:calc(var(--u)*.7);white-space:nowrap;overflow:hidden}
+.top b{color:var(--ink);font-weight:500}
+.note{color:var(--mute);font-size:calc(var(--u)*.72);font-style:italic}
+.err{color:#f0c2a3;font-size:calc(var(--u)*.72)}
+#demo{position:fixed;left:50%;top:calc(var(--u)*1);transform:translateX(-50%);padding:.4em 1em;border-radius:99px;background:#d9b673;color:#1a050b;font:500 calc(var(--u)*.8) var(--sans);letter-spacing:.06em}
+#gear{position:fixed;left:calc(var(--u)*1);bottom:calc(var(--u)*5);width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);border-radius:50%;border:1px solid #d9b67380;background:#1a050b99;color:var(--gold);font-size:calc(var(--u)*1.1);cursor:pointer;opacity:.35}
+#gear:hover{opacity:1}
+#setup{position:fixed;left:calc(var(--u)*1);bottom:calc(var(--u)*7.6);width:calc(var(--u)*24);padding:calc(var(--u)*1.2);background:var(--bg);border:1px solid var(--gold);border-radius:calc(var(--u)*1);display:none;flex-direction:column;gap:calc(var(--u)*.7)}
+#setup.on{display:flex}
+#setup label{display:flex;flex-direction:column;gap:.3em;color:var(--mute)}
+#setup input{font:inherit;color:var(--ink);background:#3d121d;border:1px solid var(--line);border-radius:6px;padding:.5em .7em}
+#setup button{font:500 1em var(--sans);background:var(--gold);color:var(--bg);border:0;border-radius:99px;padding:.6em 1em;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="veil"></div>
+<main>
+ <header><h1><em>Gems of Rod</em>Tableau de bord</h1><div id="clock">--:--<small id="maj">Chargement…</small></div></header>
+ <section class="card" id="cVentes"><h2>Ventes · 30 jours</h2><div class="row"><div class="big" id="ca">—</div><div class="sub" id="caSub"></div></div><div class="chart" id="chVentes"></div></section>
+ <section class="card" id="cVisites"><h2>Visites du site · 30 jours</h2><div class="row"><div class="big" id="vis">—</div><div class="sub" id="visSub"></div></div><div class="chart" id="chVisites"></div><ul class="top" id="top"></ul></section>
+ <section class="card" id="cMetaux"><h2>Cours des métaux · € le gramme</h2><div class="metals" id="metals"></div></section>
+ <section class="card" id="cLettre" style="flex:.8"><h2>Lettre d'information</h2><div class="row"><div class="big" id="ins">—</div><div class="sub" id="letSub"></div></div><div class="chart" id="chLettre"></div></section>
+</main>
+<button id="gear" title="Réglages" aria-label="Réglages">⚙</button>
+<form id="setup"><label>Clé du tableau de bord<input id="sKey" type="password" autocomplete="off"></label><label>Image de fond<input id="sImg" type="file" accept="image/*"></label><button type="submit">Enregistrer</button></form>
+<script>
+const API = 'https://gemsofrod.com/api/tableau';
+const $ = id => document.getElementById(id);
+const eur = (v, d = 0) => new Intl.NumberFormat('fr-FR', {style: 'currency', currency: 'EUR', maximumFractionDigits: d, minimumFractionDigits: d}).format(v);
+const num = v => new Intl.NumberFormat('fr-FR').format(v);
+const dShort = s => new Date(s + 'T12:00:00').toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'});
+const DEMO = location.hash.includes('demo');
+let KEY = '';
+try { KEY = localStorage.getItem('gor-dash-key') || ''; } catch (e) {}
+
+/* fond : propriété Lively (dossier « fonds »), image choisie dans le navigateur, sinon l'image fournie */
+function setBg(src) { $('bg').style.backgroundImage = 'url("' + src.replace(/\\/g, '/').replace(/"/g, '%22') + '")'; }
+try { setBg(localStorage.getItem('gor-dash-bg') || 'fonds/fond.jpg'); } catch (e) { setBg('fonds/fond.jpg'); }
+window.livelyPropertyListener = (name, val) => {
+  if (name === 'cle') { KEY = String(val || '').trim(); load(); }
+  if (name === 'fond' && val) { const f = String(val).replace(/\\/g, '/'); setBg(f.includes('/') ? f : 'fonds/' + f); }
+};
+
+/* horloge */
+function tick() {
+  const n = new Date();
+  $('clock').firstChild.nodeValue = n.toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
+}
+setInterval(tick, 10000); tick();
+
+/* graphiques SVG : une seule série par graphique, un seul axe */
+const NS = 'http://www.w3.org/2000/svg';
+function svg(el) { el.innerHTML = ''; const r = el.getBoundingClientRect(); const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`); el.appendChild(s); return [s, r.width, r.height]; }
+function add(s, tag, attrs, text) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; s.appendChild(e); return e; }
+const FS = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 12;
+
+function bars(el, pts, fmt) {
+  const [s, W, H] = svg(el); const fs = FS() * .85, pb = fs * 1.6, pt = fs * 1.4;
+  const max = Math.max(...pts.map(p => p.v), 1), bw = W / pts.length, gap = Math.max(2, bw * .22);
+  add(s, 'line', {x1: 0, x2: W, y1: H - pb, y2: H - pb, stroke: '#d2b9b64d', 'stroke-width': 1});
+  let best = null;
+  pts.forEach((p, i) => {
+    if (!p.v) return;
+    const h = Math.max(3, (H - pb - pt) * p.v / max), x = i * bw + gap / 2, w = bw - gap, y = H - pb - h, r = Math.min(4, w / 2);
+    add(s, 'path', {d: `M${x},${H - pb}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${H - pb}Z`, fill: '#d9b673'});
+    if (!best || p.v > best.v) best = {...p, x: x + w / 2, y};
+  });
+  if (best) add(s, 'text', {x: Math.min(Math.max(best.x, fs * 2), W - fs * 2), y: best.y - fs * .45, 'text-anchor': 'middle', fill: '#f6ebe2', 'font-size': fs}, fmt(best.v));
+  axis(s, pts, W, H, fs);
+}
+function line(el, pts, fmt) {
+  const [s, W, H] = svg(el); const fs = FS() * .85, pb = fs * 1.6, pt = fs * 1.2, pr = fs * 3.2;
+  const vals = pts.map(p => p.v), lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || Math.abs(hi) * .05 || 1;
+  const min = lo - span * .12, max = hi + span * .12;
+  const X = i => pts.length < 2 ? (W - pr) / 2 : i * (W - pr) / (pts.length - 1), Y = v => pt + (H - pb - pt) * (1 - (v - min) / (max - min));
+  add(s, 'line', {x1: 0, x2: W - pr, y1: H - pb, y2: H - pb, stroke: '#d2b9b64d', 'stroke-width': 1});
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(p.v).toFixed(1)).join('');
+  const g = add(s, 'linearGradient', {id: 'g' + el.id, x1: 0, y1: 0, x2: 0, y2: 1});
+  add(g, 'stop', {offset: 0, 'stop-color': '#d9b673', 'stop-opacity': .32}); add(g, 'stop', {offset: 1, 'stop-color': '#d9b673', 'stop-opacity': 0});
+  if (pts.length > 1) add(s, 'path', {d: d + `L${X(pts.length - 1)},${H - pb}L0,${H - pb}Z`, fill: `url(#g${el.id})`});
+  const path = add(s, 'path', {d, fill: 'none', stroke: '#d9b673', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'});
+  const len = path.getTotalLength ? path.getTotalLength() : 0;
+  if (len) { path.style.strokeDasharray = len; path.style.strokeDashoffset = len; path.getBoundingClientRect(); path.style.transition = 'stroke-dashoffset 1.6s cubic-bezier(.2,.7,.2,1)'; path.style.strokeDashoffset = 0; }
+  const last = pts[pts.length - 1], lx = X(pts.length - 1), ly = Y(last.v);
+  add(s, 'circle', {cx: lx, cy: ly, r: 4.5, fill: '#d9b673', stroke: '#1a050b', 'stroke-width': 2});
+  add(s, 'text', {x: lx + fs * .6, y: ly + fs * .35, fill: '#f6ebe2', 'font-size': fs}, fmt(last.v));
+  axis(s, pts, W - pr, H, fs);
+}
+function axis(s, pts, W, H, fs) {
+  if (!pts.length || !pts[0].d) return;
+  add(s, 'text', {x: 0, y: H - fs * .2, fill: '#d2b9b6', 'font-size': fs * .92}, dShort(pts[0].d));
+  if (pts.length > 1) add(s, 'text', {x: W, y: H - fs * .2, 'text-anchor': 'end', fill: '#d2b9b6', 'font-size': fs * .92}, dShort(pts[pts.length - 1].d));
+}
+const err = (el, msg) => { el.innerHTML = '<p class="err">' + msg.replace(/[<&]/g, c => ({'<': '&lt;', '&': '&amp;'}[c])) + '</p>'; };
+
+/* affichage */
+let DATA = null;
+function render(d) {
+  DATA = d;
+  const draws = [];
+  $('maj').textContent = (DEMO ? 'Données d\'exemple · ' : 'Mis à jour ') + new Date(d.maj).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
+  const v = d.ventes || {};
+  if (v.erreur) { $('ca').textContent = '—'; $('caSub').textContent = ''; err($('chVentes'), v.erreur); }
+  else {
+    $('ca').innerHTML = eur(v.mois.ca) + '<small>ce mois</small>';
+    const diff = v.moisPrec.ca ? Math.round(100 * (v.mois.ca - v.moisPrec.ca) / v.moisPrec.ca) : null;
+    $('caSub').innerHTML = `<b>${+v.mois.n || 0}</b> vente${v.mois.n > 1 ? 's' : ''}` + (diff != null ? ` · <span class="${diff >= 0 ? 'up' : 'down'}">${diff >= 0 ? '▲' : '▼'} ${Math.abs(diff)} %</span> vs mois dernier` : '');
+    draws.push(() => bars($('chVentes'), v.jours.map(j => ({d: j.d, v: j.ca})), x => eur(x)));
+  }
+  const vi = d.visites || {};
+  if (vi.erreur) { $('vis').textContent = '—'; $('visSub').textContent = ''; $('top').innerHTML = ''; err($('chVisites'), vi.erreur); }
+  else {
+    $('vis').innerHTML = num(vi.semaine.visites) + '<small>visites en 7 j</small>';
+    $('visSub').innerHTML = `<b>${num(vi.mois.visites)}</b> en 30 j · <b>${num(vi.mois.pages)}</b> pages vues`;
+    draws.push(() => line($('chVisites'), vi.jours.map(j => ({d: j.d, v: j.visites})), num));
+    const name = p => p === '/' ? 'Accueil' : decodeURIComponent(p).replace(/^\/(en|es|it|de|pt|ru|nl|zh)\//, '/$1 · ').replace(/^\/|\.html$/g, '').replace(/^produit\//, '').replace(/-/g, ' ').slice(0, 26).replace(/^./, c => c.toUpperCase());
+    $('top').innerHTML = (vi.top || []).slice(0, 3).map(t => `<li>${name(t.page).replace(/[<&]/g, '')} <b>${num(t.vues)}</b></li>`).join('');
+  }
+  const m = d.metaux || {}, h = d.histo || [];
+  const mm = $('metals');
+  if (m.erreur) err(mm, m.erreur);
+  else {
+    mm.innerHTML = [['or', 'Or'], ['argent', 'Argent'], ['platine', 'Platine']].map(([k, n]) => `<div class="metal"><span>${n}</span><b>${eur(m[k], 2)}</b><div class="chart" id="ch_${k}"></div></div>`).join('');
+    for (const k of ['or', 'argent', 'platine']) {
+      const pts = h.filter(x => x[k]).map(x => ({d: x.d, v: x[k]}));
+      if (pts.length >= 2) draws.push(() => line($('ch_' + k), pts, x => eur(x, x < 10 ? 2 : 0))); else $('ch_' + k).innerHTML = '<p class="note">Courbe relevée chaque jour à partir d\'aujourd\'hui.</p>';
+    }
+  }
+  const l = d.lettre || {};
+  if (l.erreur) { $('ins').textContent = '—'; $('letSub').textContent = ''; err($('chLettre'), l.erreur); }
+  else {
+    $('ins').innerHTML = num(l.inscrits) + '<small>inscrits</small>';
+    const parts = [];
+    if (l.derniere) parts.push(`Dernière lettre : <b>${num(l.derniere.tauxOuverture)} %</b> d'ouverture · <b>${num(+l.derniere.clics || 0)}</b> clic${l.derniere.clics > 1 ? 's' : ''}`);
+    if (l.prochaine) parts.push(`Prochaine : <b>${new Date(l.prochaine.date).toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'})}</b>`);
+    $('letSub').innerHTML = parts.join('<br>');
+    const pts = h.filter(x => x.inscrits != null).map(x => ({d: x.d, v: x.inscrits}));
+    if (pts.length >= 2) draws.push(() => line($('chLettre'), pts, num)); else $('chLettre').innerHTML = '<p class="note">Courbe des inscrits relevée chaque jour à partir d\'aujourd\'hui.</p>';
+  }
+  requestAnimationFrame(() => draws.forEach(f => f()));
+}
+
+/* données d'exemple pour l'aperçu (#demo) : clairement signalées */
+function demo() {
+  const days = Array.from({length: 30}, (_, i) => new Date(Date.now() - (29 - i) * 864e5).toISOString().slice(0, 10));
+  const r = i => (Math.sin(i * 12.9898) * 43758.5453) % 1;
+  const ventes = days.map((d, i) => ({d, ca: Math.abs(r(i)) > .62 ? Math.round(40 + Math.abs(r(i + 7)) * 260) : 0, n: 1}));
+  return {maj: new Date().toISOString(),
+    ventes: {jours: ventes, mois: {ca: 1284, n: 9}, moisPrec: {ca: 1105, n: 8}},
+    visites: {jours: days.map((d, i) => ({d, visites: Math.round(18 + i * .9 + Math.abs(r(i)) * 22), pages: 0})), semaine: {visites: 312, pages: 1040}, mois: {visites: 1180, pages: 3920}, top: [{page: '/', vues: 812}, {page: '/boutique', vues: 604}, {page: '/tarifs', vues: 233}]},
+    metaux: {or: 123.41, argent: 1.52, platine: 38.9},
+    lettre: {inscrits: 42, derniere: {tauxOuverture: 58.3, clics: 11}, prochaine: {date: new Date(Date.now() + 4 * 864e5).toISOString()}},
+    histo: days.map((d, i) => ({d, or: 118 + i * .18 + r(i) * 1.4, argent: 1.45 + i * .0025 + r(i + 3) * .03, platine: 37.6 + r(i + 5) * .8 + i * .04, inscrits: 20 + Math.floor(i * .75)}))};
+}
+
+async function load() {
+  if (DEMO) { document.body.insertAdjacentHTML('beforeend', '<div id="demo">Aperçu · données d\'exemple</div>'); render(demo()); return; }
+  if (!KEY) { $('maj').textContent = 'Clé manquante : ⚙ ou Personnaliser dans Lively'; return; }
+  try {
+    const r = await fetch(API, {headers: {'x-cle': KEY}, cache: 'no-store'});
+    const d = await r.json();
+    if (!r.ok) { $('maj').textContent = d.erreur || ('Erreur ' + r.status); return; }
+    render(d);
+  } catch (e) { $('maj').textContent = 'Hors ligne · nouvel essai dans 5 min'; if (DATA) render(DATA); }
+}
+load();
+setInterval(() => { if (!DEMO) load(); }, 5 * 60 * 1000);
+addEventListener('resize', () => DATA && render(DATA));
+
+/* réglages dans un navigateur ordinaire */
+$('gear').onclick = () => $('setup').classList.toggle('on');
+$('setup').onsubmit = e => {
+  e.preventDefault();
+  const k = $('sKey').value.trim(), f = $('sImg').files[0];
+  if (k) { KEY = k; try { localStorage.setItem('gor-dash-key', k); } catch (x) {} }
+  if (f) { const rd = new FileReader(); rd.onload = () => { setBg(rd.result); try { localStorage.setItem('gor-dash-bg', rd.result); } catch (x) {} }; rd.readAsDataURL(f); }
+  $('setup').classList.remove('on'); load();
+};
+if (DEMO || window.chrome && window.chrome.webview) $('gear').style.display = 'none';
+</script>
+</body>
+</html>

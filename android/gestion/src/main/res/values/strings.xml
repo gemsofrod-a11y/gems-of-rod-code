@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Gems of Rod Gestion</string>
+    <string name="widget_tableau_description">Tableau de bord Gems of Rod : ventes, visites du site, cours de l\'or et lettre d\'information. Toucher pour actualiser.</string>
 </resources>

@@ -1,0 +1,44 @@
+/* Effets « écrin » sur tout le site (validés par Sébastien le 20/12/2026), appliqués aux éléments existants.
+   Rien ne bouge si le téléphone demande moins d'animations ; reflets à la souris sur ordinateur seulement. */
+
+/* 1. grain de pellicule très léger sur le fond */
+.fx-grain{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:radial-gradient(#f1dca6 .55px,transparent .6px),radial-gradient(#f1dca6 .5px,transparent .55px);
+  background-size:3px 3px,5px 5px;background-position:0 0,1px 2px}
+
+/* 2. or liquide : les mots déjà mis en italique dans les titres */
+.fx-or em{background:linear-gradient(110deg,#b8934f 0%,#f1dca6 24%,#d9b673 46%,#fff4d6 62%,#d9b673 78%,#b8934f 100%);
+  background-size:220% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fxOr 7s linear infinite}
+@keyframes fxOr{to{background-position:220% center}}
+
+/* 3. titres qui montent d'un masque */
+.fx-mask{display:block;overflow:hidden;padding-bottom:.08em}
+.fx-mask>span{display:block;transform:translateY(105%);opacity:0;transition:transform 1.05s cubic-bezier(.16,1,.3,1),opacity .8s ease}
+.fx-in .fx-mask>span{transform:none;opacity:1}
+
+/* 4. bandeau défilant à double sens, fait des univers de la boutique */
+.fx-band{overflow:hidden;padding:clamp(20px,4vw,40px) 0;border-block:1px solid #d9b67340;background:#1a050be6;user-select:none}
+.fx-track{display:flex;width:max-content;gap:1.2em;white-space:nowrap;will-change:transform}
+.fx-track span{flex:none}
+.fx-l{font:500 clamp(30px,5.4vw,64px)/1.15 var(--serif);color:var(--gold2);animation:fxL 34s linear infinite}
+.fx-r{font:italic 400 clamp(30px,5.4vw,64px)/1.15 var(--serif);color:transparent;-webkit-text-stroke:1px #d9b6739e;animation:fxR 40s linear infinite;margin-top:.15em}
+.fx-track i{font-style:normal;color:var(--gold);margin:0 .5em;-webkit-text-stroke:0}
+@keyframes fxL{to{transform:translateX(-50%)}}
+@keyframes fxR{from{transform:translateX(-50%)}to{transform:none}}
+.fx-band:hover .fx-track{animation-play-state:paused}
+
+/* 5. reflet doré qui suit la souris : vitrine et chiffres clés (le liseré or d'origine est gardé) */
+@property --fxa{syntax:"<number>";inherits:true;initial-value:0}
+.fx-spot{position:relative;isolation:isolate;--mx:50%;--my:50%;transition:--fxa .45s ease}
+@media (hover:hover) and (pointer:fine){.fx-spot:hover{--fxa:1}}
+.fx-spot::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:51;padding:1.5px;opacity:var(--fxa);
+  background:radial-gradient(300px circle at var(--mx) var(--my),#fff4d6,#d9b67380 35%,transparent 70%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.fx-spot::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:50;box-shadow:inset 0 0 0 1px #d9b67340;
+  background:radial-gradient(360px circle at var(--mx) var(--my),rgb(241 220 166/calc(var(--fxa)*.22)),transparent 60%);mix-blend-mode:screen}
+.x-fact.fx-spot::after{box-shadow:none}
+
+@media (prefers-reduced-motion:reduce){
+  .fx-or em,.fx-l,.fx-r{animation:none}
+  .fx-mask>span{transform:none;opacity:1;transition:none}
+}
