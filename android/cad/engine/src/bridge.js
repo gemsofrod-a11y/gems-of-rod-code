@@ -49,6 +49,20 @@ function ensureView() {
   dirty = true;
 }
 
+// ---------- Sélection sans reconstruction (23/12/2026, demande de Sébastien : « attention à la lenteur ») ----------
+const under = (tag, sel) => sel.some(s => tag === s || tag.startsWith(s + ':'));
+const cutsPick = sel => (cfg.elements || []).some((E, i) => E && E.engraved && isEngraving(E.type) && under(`elem:${i + 1}`, sel || []));
+/** Repeint ce qui est choisi (bleu), en défaut (rouge) ou ni l'un ni l'autre, sur le bijou déjà construit. */
+function paintPick(sel = view.select || []) {
+  for (const p of ring.parts) { p.picked = under(p.tag || '', sel); p.mesh.material = p.bad ? v.mats.float : p.picked ? (p.kind === 'gem' ? v.mats.selGem : v.mats.sel) : p.base; }
+  ring.group.traverse(o => { if (o.userData.overlay) o.visible = !under(o.userData.tag || '', sel); }); dirty = true;
+}
+/** Seule la vue a changé (sélection, outil) : rien n'est reconstruit. Faux si le métal doit changer. */
+function onlyView(prev, a, b) {
+  if (!ring || ring.live || a.thickness || b.thickness || dragPreview !== undefined || cutsPick(b.select) || canon(prev) !== canon(cfg)) return false;
+  paintPick(); placeGizmo(); builtKey = canon(cfg) + '|' + canon(view); return true;
+}
+
 // ---------- Construction ----------
 let buildMs = 0;                                     // durée de la dernière reconstruction (rythme du gizmo adapté au téléphone)
 function rebuild({ check = true } = {}) {
@@ -56,7 +70,8 @@ function rebuild({ check = true } = {}) {
   const t0 = performance.now(), before = ring?.world && ring.jewelKind === cfg.jewel ? ring.world.state() : null;   // position des chaînes, reprise après la construction
   if (pull) { pull = null; controls.enabled = true; }
   if (ring) { v.scene.remove(ring.group); dispose(ring.group); }
-  ring = buildRing({ ...cfg, select: view.select, preview: dragPreview }, v.mats);
+  const live = cutsPick(view.select);                  // gravure creusée choisie : montrée en calque, donc construite ainsi
+  ring = buildRing({ ...cfg, select: live ? view.select : [], preview: dragPreview }, v.mats); ring.live = live; ring.parts.forEach(p => { p.base = p.mesh.material; }); if (!live) paintPick();
   ring.jewelKind = cfg.jewel; ring.world = swayWorld(ring, cfg); shadows();
   builtKey = canon(cfg) + '|' + canon(view);
   v.scene.add(ring.group);
@@ -88,12 +103,12 @@ function rebuild({ check = true } = {}) {
   }, 200); return; }
   if (check) { linkTimer = setTimeout(() => still(() => {
     const L = checkLinks(ring.parts);
-    L.floating.forEach(p => { p.mesh.material = v.mats.float; });
+    const bad = p => { p.bad = true; p.mesh.material = v.mats.float; }; L.floating.forEach(bad);
     // pierres qui se touchent ou se chevauchent (moins de 0,08 mm) : en rouge, comme une pièce flottante
     const seats = gemSeats(ring.parts), gaps = gemGaps(seats);
-    gaps.pairs.forEach(([i, j]) => { seats[i].part.mesh.material = v.mats.float; seats[j].part.mesh.material = v.mats.float; });
+    gaps.pairs.forEach(([i, j]) => { bad(seats[i].part); bad(seats[j].part); });
     let cuts = []; try { cuts = gemCutsOf(L); } catch (e) { /* contrôle indisponible : rien signalé */ }
-    cuts.forEach(f => { f.part.mesh.material = v.mats.float; });
+    cuts.forEach(f => bad(f.part));
     const thick = view.thickness && manifold ? thicknessOverlay() : null;
     dirty = true;
     send('onState', { ...state, checking: false, total: L.total, floating: [...new Set(L.floating.map(p => p.name))], floatingCount: L.floating.length,
@@ -124,6 +139,7 @@ function motion(dt) {
 function shadows() {
   const on = !!ring.ear; v.scene.environmentRotation.set(on ? (globalThis.__envx ?? 1.15) : 0, on ? (globalThis.__envy ?? 0) : 0, 0);   // un bijou d'oreille se regarde de face : les boîtes à lumière du studio passent devant lui
   const key = v.scene.children.find(c => c.isDirectionalLight); if (!key) return;
+  v.r.shadowMap.autoUpdate = false; v.r.shadowMap.needsUpdate = true;
   if (v.r.shadowMap.enabled !== on) { v.r.shadowMap.enabled = on; v.r.shadowMap.type = THREE.PCFSoftShadowMap; v.scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); }
   key.castShadow = on; if (!on) { key.position.set(-6, 14, 10); key.intensity = 1.2; return; }
   key.position.set(-26, 44, 62); key.intensity = 1.7; key.shadow.mapSize.set(2048, 2048); const c = key.shadow.camera; c.left = -34; c.right = 34; c.top = 44; c.bottom = -56; c.near = 10; c.far = 150; c.updateProjectionMatrix(); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.05; key.shadow.radius = 5;
@@ -159,6 +175,7 @@ function fastCalque(k) {
   const t0 = performance.now();
   const done = ring.redoCalque(cfg.elements[k], k);
   if (!done) return false;
+  ring.parts.forEach(p => { p.base = p.base || p.mesh.material; }); paintPick();
   builtKey = canon(cfg) + '|' + canon(view);
   placeGizmo(); dirty = true; buildMs = Math.max(8, performance.now() - t0);
   window.cad && (window.cad.stats = { ...window.cad.stats, builds: (window.cad.stats?.builds || 0) + 1, lastMs: buildMs, fast: (window.cad.stats?.fast || 0) + 1 });
@@ -173,6 +190,7 @@ function flushLoad() {
   const prev = cfg, prevView = view;
   cfg = { ...DEFAULT, ...o.cfg }; view = { ...view, ...(o.view || {}), thickness: !!(o.view || {}).thickness };
   if (ring && canon(cfg) + '|' + canon(view) === builtKey) return;                 // rien n'a changé
+  if (onlyView(prev, prevView, view)) return;
   const k = ring && canon(view) === canon(prevView) ? onlyCalqueChanged(prev, cfg) : -1;
   if (k >= 0 && cfg.elements[k].engraved && !dragging) { previewEngraved(k); return; }
   if (k >= 0 && fastCalque(k)) return;
@@ -200,7 +218,8 @@ function frame() {
   if (!v || globalThis.__film) return;
   if (controls && controls.update()) dirty = true;
   const now = performance.now(), gap = now - tickAt; tickAt = now;
-  if (moving() && !globalThis.__film) { const ran = motion(Math.min(1 / 30, Math.max(1 / 240, gap / 1000))); if (ran) { dirty = true; if (gap < 200) slow += (gap - slow) * 0.08; } else slow = 16; }
+  let ran = false;
+  if (moving() && !globalThis.__film) { ran = motion(Math.min(1 / 30, Math.max(1 / 240, gap / 1000))); if (ran) { dirty = true; if (gap < 200) slow += (gap - slow) * 0.08; } else slow = 16; }
   // téléphone modeste : si le balancement passe sous 30 images/s, il se dessine en définition réduite, puis l'image nette revient
   const low = (moving() && ring.world.awake && slow > 33) || orbiting || dragging || performance.now() < lowUntil;
   if (!low && renderedLow) dirty = true;            // geste fini : une image nette
@@ -209,6 +228,7 @@ function frame() {
   const fresh = pr !== curPR || w !== curW || h !== curH;
   if (fresh) { v.r.setPixelRatio(pr); v.r.setSize(w, h, false); curPR = pr; curW = w; curH = h; camera.aspect = w / h; camera.updateProjectionMatrix(); }
   applyAmbiance(view.ambiance);
+  if (!orbiting || ran) v.r.shadowMap.needsUpdate = true;   // on tourne seulement la vue : les ombres n'ont pas bougé
   paint(v.r, v.scene, camera, fresh || !(low || (moving() && ring.world.awake))); dirty = false; renderedLow = low;
 }
 requestAnimationFrame(frame);
@@ -530,7 +550,7 @@ function snapshot(w, h, cam, amb = view.ambiance, jpeg = false) {
   const old = v.r.getPixelRatio(); v.r.setPixelRatio(1); v.r.setSize(w, h, false);
   const c = cam || camera.clone(); c.aspect = w / h; c.updateProjectionMatrix();
   const giz = gizmo && gizmo.group.visible; if (gizmo) gizmo.group.visible = false;
-  applyAmbiance(amb); paint(v.r, v.scene, c, true);
+  applyAmbiance(amb); paintPick([]); v.r.shadowMap.needsUpdate = true; paint(v.r, v.scene, c, true); paintPick();   // image livrée : jamais de bleu de sélection
   const url = jpeg ? v.r.domElement.toDataURL('image/jpeg', 0.9) : v.r.domElement.toDataURL('image/png');
   if (gizmo) gizmo.group.visible = giz; v.r.setPixelRatio(old); curPR = 0; dirty = true;
   return url.split(',')[1];
@@ -596,18 +616,18 @@ window.cad = {
   // carte des épaisseurs : seulement quand l'app la demande (pas de reste d'un écran précédent)
   load(json) { pendingLoad = JSON.parse(json); if (!loadScheduled) { loadScheduled = true; setTimeout(flushLoad, 0); } },
   loadNow(json) { pendingLoad = JSON.parse(json); flushLoad(); },
-  setView(json) { if (pendingLoad) flushLoad(); view = { ...view, ...JSON.parse(json) }; if (ring) { rebuild({ check: false }); } },
+  setView(json) { if (pendingLoad) flushLoad(); const was = view; view = { ...view, ...JSON.parse(json) }; if (ring && !onlyView(cfg, was, view)) { rebuild({ check: false }); } },
   camera(preset) {
     if (pendingLoad) flushLoad();
     // Direction de la vue, puis cadrage sur ce qui est réellement construit (à l'étape Chaton, la tête seule).
     const D = { iso: [42, 26, 32], face: [0, 4, 62], profil: [62, 4, 0], dessus: [0, 64, 0.01], tete: [16, 20, 18], dos: [0, 4, -62], ...(flatJewel() ? { iso: [17, 46, 24], face: [0, 64, 0.01], dessus: [0, 6, -62], profil: [62, 4, 0.01], dos: [0, -64, 0.01] } : {}) }[preset] || [42, 26, 32];   // bijou qui pend : toujours présenté de face, jamais couché
-    const box = jewelBox(), c = box.getCenter(new THREE.Vector3());
+    const box = still(jewelBox), c = box.getCenter(new THREE.Vector3());   // cadré sur le bijou d'aplomb, même s'il balance encore
     const r = Math.max(2, box.getSize(new THREE.Vector3()).length() / 2);
     const half = Math.min(camera.fov, 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * (camera.aspect > 0 ? camera.aspect : 0.6)) * 180 / Math.PI) * Math.PI / 360;
     const d = Math.min(controls.maxDistance, Math.max(controls.minDistance, (cfg.jewel === 'jonc' ? 1.34 : 1.15) * r / Math.sin(half)));   // bracelet : le centre reste sous le bandeau « pièces reliées »
     if (cfg.jewel === 'jonc') c.y += 0.08 * r;
     camera.position.copy(c).add(new THREE.Vector3(...D).normalize().multiplyScalar(d));
-    controls.target.copy(c); controls.update(); dirty = true;
+    controls.target.copy(c); controls.update(); dirty = true; camDir = camW = null;   // saut de vue (Face, Profil…) : pas un mouvement de tête, rien ne balance
   },
   /** Téléphone penché (degrés, autour de l'axe du regard) : la pesanteur suit, ce qui pend aussi. */
   lean(deg) {
@@ -621,7 +641,7 @@ window.cad = {
     globalThis.__film = true; window.cad.screen = screenState;
     if (o.az !== undefined) { const r = o.r || camera.position.distanceTo(controls.target), a = o.az * Math.PI / 180, e = (o.el || 0) * Math.PI / 180; if (o.at) controls.target.set(...o.at); const f = flatJewel(); camera.up.set(0, f ? 0 : 1, f ? -1 : 0); (f ? camera.position.set(Math.sin(a) * Math.cos(e), Math.cos(a) * Math.cos(e), -Math.sin(e)) : camera.position.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e))).multiplyScalar(r).add(controls.target); camera.lookAt(controls.target); camera.updateMatrixWorld(); }
     if (moving()) for (let t = 0; t < ms - 0.01; t += 1000 / 60) motion(1 / 60);
-    if (!o.skip) { applyAmbiance(view.ambiance); paint(v.r, v.scene, camera); }
+    if (!o.skip) { applyAmbiance(view.ambiance); v.r.shadowMap.needsUpdate = true; paint(v.r, v.scene, camera); }
   },
   world() { return ring && ring.world; },
   // cadrer une seule pièce (tag ou préfixe de tag), vue de face

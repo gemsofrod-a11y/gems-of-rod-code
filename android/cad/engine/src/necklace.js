@@ -97,6 +97,11 @@ export function axes(y) {                                     // demi-axes (larg
   const d = -y; return [A0 + 58 * (1 - Math.exp(-d / 26)), B0 + 20 * (1 - Math.exp(-d / 34)), 0];   // épaules arrondies, poitrine qui avance
 }
 export function surf(phi, y) { const [a, b, z] = axes(y); return V(a * Math.sin(phi), y, z + b * Math.cos(phi)); }
+/** Profondeur (négative) d'un point sous la peau, 0 s'il est dehors : le buste est une pile d'ellipses, on cherche sa surface la plus proche. */
+export function under(p) {
+  const [ax, bz, cz] = axes(p.y); if (Math.hypot(p.x / ax, (p.z - cz) / bz) >= 1) return 0;
+  let best = 1e9, s = 0; for (let y = p.y - 9; y <= p.y + 9; y += 0.5) { const [a, b, z] = axes(y), phi = Math.atan2(p.x / a, (p.z - z) / b), d = p.clone().sub(surf(phi, y)), L = d.length(); if (L < best) { best = L; s = d.dot(surfNormal(phi, y)); } } return s;
+}
 export function surfNormal(phi, y) {
   const e = 0.01, dp = surf(phi + e, y).sub(surf(phi - e, y)), dy = surf(phi, y + e).sub(surf(phi, y - e));
   const n = dp.cross(dy).normalize(), [, , z] = axes(y);
@@ -317,38 +322,52 @@ export function buildNecklace(cfg, mats, G) {
     const picked = isPicked(tag);
     for (const [o, kind, name] of list) o.traverse(x => { if (!x.isMesh) return; parts.push({ mesh: x, stage: 1, kind, name, tag, picked, metal: kind === 'metal' ? NM[0] : null, cast: kind === 'metal', piece, key }); if (picked) x.material = kind === 'gem' ? mats.selGem : mats.sel; });
   }
+  /** Contour d'un chaton : ses points les plus écartés, par tranches de hauteur. */
+  const hullOf = H => { if (H.under.hull) return H.under.hull; const P = H.geo.attributes.position, best = new Map(), y0 = H.lowY - 0.3, hs = Math.max(0.1, (H.top - y0) / 6); for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), b = Math.max(0, Math.min(5, Math.floor((y - y0) / hs))), k = b * 64 + Math.floor((Math.atan2(z, x) / Math.PI + 1) * 15.99), R = x * x + z * z, o = best.get(k), l = best.get(k + 1000); if (!o || R > o.R) best.set(k, { R, x, y, z }); if (!l || y < l.y) best.set(k + 1000, { R, x, y, z }); } return H.under.hull = [...best.values()]; };
   /** Rivière (22/12/2026) : un vrai chaton par maillon, relié au suivant par deux anneaux soudés, l'un à plat, l'autre debout, passés l'un dans l'autre. */
   function layRiver(r, ri, tr, end, F, label, tag, J) {
     const pat = (r.stones && r.stones.length ? r.stones : [{ cut: 'rond', gem: 'diamant', d: 3 }]).slice(0, 4), base = pat.map(o => num(o.d, 3, 1.5, 14)), grad = num(r.grad, 0, 0, 0.65), gap = num(r.gap, 0.15, 0.08, 8);
     const wr = Math.max(0.2, Math.min(0.3, 0.15 + 0.02 * Math.min(...base))), Rl = 2 * wr + 0.14, D = 2 * Rl - 2 * wr - 0.015;
     let lim = end - 6;
-    const cell = (i, m) => {
-      const k = Math.abs(i) % pat.length, S = headSpec({ setting: r.setting, prongs: r.prongs, ...pat[k] }, Math.max(1.5, base[k] * (1 - grad * (m ? Math.abs(i) / m : 0))), !!pat[k].turn), H = headKit(S, 'Maillon', mats);
+    const size = (i, m) => Math.max(1.5, base[Math.abs(i) % pat.length] * (1 - grad * (m ? Math.abs(i) / m : 0)));
+    const cell = (i, m, d = size(i, m)) => {
+      const k = Math.abs(i) % pat.length, S = headSpec({ setting: r.setting, prongs: r.prongs, ...pat[k] }, d, !!pat[k].turn), H = headKit(S, 'Maillon', mats);
       const L = Math.max(2 * H.hx + gap, 2 * (H.lowR + 0.3 + 2 * wr + 0.15)), x0 = L / 2 - D / 2 - Rl - wr - 0.06;
       if (!H.under) H.under = new Map(); const uk = x0.toFixed(2) + wr; let y = H.under.get(uk);   // dessous du chaton et de la pierre là où passent les anneaux
       if (y === undefined) { y = 1e3; const v = V(0, 0, 0), P0 = H.geo.attributes.position; for (let q = 0; q < P0.count; q++) if (Math.abs(P0.getX(q)) > x0 && Math.abs(P0.getZ(q)) < Rl + wr + 0.1) y = Math.min(y, P0.getY(q)); for (const g of H.gems) { const A = g.mesh.geometry.attributes.position; for (let q = 0; q < A.count; q++) { v.fromBufferAttribute(A, q).applyMatrix4(g.M); if (Math.abs(v.x) > x0 - 0.3 && Math.abs(v.z) < Rl + wr + 0.1) y = Math.min(y, v.y - 0.1); } } H.under.set(uk, y); }
       return { S, H, L, yL: Math.min(H.lowY, y - Rl - wr - 0.08) };
     };
-    const lift = Rl + wr + 0.35, at = x => tr.at(x, lift).p;            // charnières à cette hauteur au-dessus de la peau
+    // recherche du nombre de pierres d'un dégradé : cotes lues entre deux chatons voisins (pas de 0,25 mm), sans bâtir toutes les tailles
+    const rough = (i, m) => { const d = size(i, m), a = Math.floor(d * 4) / 4, u = (d - a) * 4; if (!grad || u < 1e-6 || a < 1.5) return cell(i, m); const p = cell(i, m, a), q = cell(i, m, a + 0.25), mix = (x, y) => x + (y - x) * u; return { L: mix(p.L, q.L), yL: mix(p.yL, q.yL), H: { hz: mix(p.H.hz, q.H.hz), girdleY: mix(p.H.girdleY, q.H.girdleY) } }; };
+    const lift = Rl + wr + 0.35, bumps = [];        // charnières à cette hauteur au-dessus de la peau, un peu plus au creux du cou et de l'épaule quand un gros chaton y toucherait
+    const at = x => { let h = lift; for (const b of bumps) { const u = Math.abs(Math.abs(x) - b.x) / b.w; if (u < 1) h = Math.max(h, lift + b.h * (1 - u * u * (3 - 2 * u))); } return tr.at(x, h).p; };
     const hzMax = Math.max(...pat.map((_, k) => cell(k, 0).H.hz)); rowHalf[ri] = hzMax;
     for (let q = 0; q < ri; q++) {                      // rang plus long sous un autre : les pierres s'arrêtent là où les deux rangs se rejoignent sur la nuque
       const O = T[q], ow = rowHalf[q] ?? 1, near = x => { const p = tr.at(x, 1).p; let b = 1e9; for (let z = Math.max(0, x - 45); z < Math.min(O.half, x + 45); z += 1.5) b = Math.min(b, O.at(z, 1).p.distanceTo(p)); return b; };
       for (let x = 0; x < lim; x += 2) if (near(x) < ow + hzMax + 0.4) { lim = Math.max(12, x - 2); break; }
     }
     /** Abscisses des charnières du côté droit pour m maillons par côté ; `ex[i]` = place en plus demandée par la courbe du cou. */
-    const hinge = (m, ex) => {
-      const s = [], step = (from, len) => { let a = from, b = from + len * 1.25 + 0.5; const p = at(from); for (let k = 0; k < 26; k++) { const q = (a + b) / 2; at(q).distanceTo(p) < len ? a = q : b = q; } return (a + b) / 2; };
-      { const L0 = cell(0, m).L + (ex[0] || 0); let a = 0, b = L0; for (let k = 0; k < 26; k++) { const q = (a + b) / 2; at(q).distanceTo(at(-q)) < L0 ? a = q : b = q; } s.push((a + b) / 2); }
+    const hinge = (m, ex, cell) => {
+      const fine = cell === rough ? 13 : 26;          // recherche du compte : au millième ; pose finale : exacte
+      const s = [], step = (from, len) => { let a = from, b = from + len * 1.25 + 0.5; const p = at(from); for (let k = 0; k < fine; k++) { const q = (a + b) / 2; at(q).distanceTo(p) < len ? a = q : b = q; } return (a + b) / 2; };
+      { const L0 = cell(0, m).L + (ex[0] || 0); let a = 0, b = L0; for (let k = 0; k < fine; k++) { const q = (a + b) / 2; at(q).distanceTo(at(-q)) < L0 ? a = q : b = q; } s.push((a + b) / 2); }
       for (let i = 1; i <= m; i++) { if (s[i - 1] > lim) return null; s.push(step(s[i - 1], cell(i, m).L + (ex[i] || 0))); }
       return s[m] <= lim ? s : null;
     };
     const frames = (s, m) => Array.from({ length: m + 1 }, (_, i) => { const A = i ? at(s[i - 1]) : at(-s[0]), B = at(s[i]), c = tr.at(i ? (s[i - 1] + s[i]) / 2 : 0, 0), x = B.clone().sub(A).normalize(), y = c.n.clone().addScaledVector(x, -c.n.dot(x)).normalize(); return { A, B, x, y, z: x.clone().cross(y) }; });
-    const solve = m => { let ex = [], s = null; for (let k = 0; k < 4; k++) { s = hinge(m, ex); if (!s) return null; const f = frames(s, m), bend = i => Math.abs(Math.asin(Math.max(-1, Math.min(1, f[i].x.clone().cross(f[i + 1].x).dot(f[i].y))))); if (m === 0) break; const fold = i => Math.max(0, Math.asin(Math.max(-1, Math.min(1, f[i + 1].x.dot(f[i].y))))), hi = c => c.H.girdleY + 0.4 - c.yL;   // creux entre cou et épaule : les dessus se rapprochent
-        ex = f.map((_, i) => { const c = cell(i, m), a = Math.max(0, i - 1), b = Math.min(m - 1, i); return Math.max(bend(a), bend(b)) * c.H.hz * 1.03 + Math.max(fold(a), fold(b)) * hi(c) * 1.03; }); } return hinge(m, ex); };
-    let max = 0; { let lo = 0, hi = Math.ceil(lim / (Math.min(...pat.map((_, k) => cell(k, 0).L)) * (1 - 0.5 * grad))) + 1; while (hi - lo > 1) { const q = (lo + hi) >> 1; solve(q) ? lo = q : hi = q; } max = lo; }
-    const want = Math.max(0, Math.round(r.count || 0)); let m = want ? Math.min(max, Math.round((want - 1) / 2)) : max; if (!want) { let lo = 0, hi = max + 1; while (hi - lo > 1) { const q = (lo + hi) >> 1, s = solve(q); s && s[q] <= F + 0.5 ? lo = q : hi = q; } m = lo; }
-    let s = solve(m); while (!s && m > 0) s = solve(--m); if (!s) s = [cell(0, 0).L / 2];
-    const fr = frames(s, m), geos = new Map(), half = c => { const u = c.H.gems[0].mesh.geometry.userData; return (c.S.turn ? u.L : u.w) / 2; };
+    const solve = (m, cell) => { let ex = [], s = null; for (let k = 0; k < 4; k++) { s = hinge(m, ex, cell); if (!s) return null; const f = frames(s, m), bend = i => Math.abs(Math.asin(Math.max(-1, Math.min(1, f[i].x.clone().cross(f[i + 1].x).dot(f[i].y))))); if (m === 0) break; const fold = i => Math.max(0, Math.asin(Math.max(-1, Math.min(1, f[i + 1].x.dot(f[i].y))))), hi = c => c.H.girdleY + 0.4 - c.yL;   // creux entre cou et épaule : les dessus se rapprochent
+        ex = f.map((_, i) => { const c = cell(i, m), a = Math.max(0, i - 1), b = Math.min(m - 1, i); return Math.max(bend(a), bend(b)) * c.H.hz * 1.03 + Math.max(fold(a), fold(b)) * hi(c) * 1.03; }); } return hinge(m, ex, cell); };
+    let max = 0; { let lo = 0, hi = Math.ceil(lim / (Math.min(...pat.map((_, k) => cell(k, 0).L)) * (1 - 0.5 * grad))) + 1; while (hi - lo > 1) { const q = (lo + hi) >> 1; solve(q, rough) ? lo = q : hi = q; } max = lo; }
+    const want = Math.max(0, Math.round(r.count || 0)); let m = want ? Math.min(max, Math.round((want - 1) / 2)) : max; if (!want) { let lo = 0, hi = max + 1; while (hi - lo > 1) { const q = (lo + hi) >> 1, s = solve(q, rough); s && s[q] <= F + 0.5 ? lo = q : hi = q; } m = lo; }
+    let s = solve(m, cell); while (!s && m > 0) s = solve(--m, cell); if (!s) s = [cell(0, 0).L / 2];
+    let fr = frames(s, m);
+    for (let k = 0; k < 5; k++) {                        // aucun maillon dans la peau : on mesure son contour, on relève le rang là où il faut, on repose
+      const more = []; for (let i = 0; i <= m; i++) { const c = cell(i, m), f = fr[i], o = f.A.clone().add(f.B).multiplyScalar(0.5).addScaledVector(f.y, -c.yL), q = V(0, 0, 0); let d = 0; for (const h of hullOf(c.H)) d = Math.max(d, -under(q.copy(o).addScaledVector(f.x, h.x).addScaledVector(f.y, h.y).addScaledVector(f.z, h.z))); if (d > 0.03) more.push({ i, d, c }); }
+      if (!more.length) break;
+      for (const { i, d, c } of more) { const x = i ? (s[i - 1] + s[i]) / 2 : 0, o = bumps.find(b => b.i === i); if (o) o.h += d + 0.05; else bumps.push({ i, x, w: 3 * c.L, h: d + 0.05 }); }
+      let t = solve(m, cell); while (!t && m > 0) { t = solve(--m, cell); max = Math.min(max, m); } if (!t) break; s = t; fr = frames(s, m);
+    }
+    const geos = new Map(), half = c => { const u = c.H.gems[0].mesh.geometry.userData; return (c.S.turn ? u.L : u.w) / 2; };
     let gg = 1e9; for (let i = 0; i < m; i++) gg = Math.min(gg, (fr[i].B.distanceTo(fr[i].A) + fr[i + 1].B.distanceTo(fr[i + 1].A)) / 2 - half(cell(i, m)) - half(cell(i + 1, m)));
     for (let i = 0; i <= m; i++) for (const sg of i ? [1, -1] : [1]) {
       const c = cell(i, m), H = c.H, f = fr[i], L = f.B.distanceTo(f.A), xL = L / 2 - D / 2, key = JSON.stringify([c.S.cut, c.S.d, c.S.turn, L.toFixed(3), i === 0]);

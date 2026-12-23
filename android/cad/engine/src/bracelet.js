@@ -28,12 +28,18 @@ function linkOf(kind, w, i, s) {
   return { key: `${kind}${up}`, r, pts: P.map(([x, q]) => up ? V(x, q, 0) : V(x, 0, q)), bar: kind === 'marine' ? (up ? V(0, kb * w, 0) : V(0, 0, kb * w)) : null };
 }
 const halfH = (kind, w) => (kind === 'gourmette' || kind === 'figaro' ? 0.8 : { forcat: 1.6, trombone: 1.6, marine: 1.95 }[kind]) * w + w / 2;
-const segD2 = (p, a, b) => { const x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, k = Math.max(0, Math.min(1, ((p.x - a.x) * x + (p.y - a.y) * y + (p.z - a.z) * z) / (x * x + y * y + z * z || 1))); return (p.x - a.x - x * k) ** 2 + (p.y - a.y - y * k) ** 2 + (p.z - a.z - z * k) ** 2; };
 /** Angle qui sépare deux mailles tendues l'une sur l'autre (B après A sur le cercle de rayon R) : leurs fils s'appuient sans se pénétrer. */
+const QB = new Float64Array(3 * 4 * NP), PULLS = new Map();   // PULLS : angles déjà trouvés, gardés d'une construction à l'autre
 function pull(A, B, R) {
+  const PA = new Float64Array(A.pts.length * 3); A.pts.forEach((p, i) => { PA[3 * i] = p.x; PA[3 * i + 1] = p.y; PA[3 * i + 2] = p.z; });
   const want = (A.r + B.r) * 0.965 - 0.02, d = al => {
-    const c = Math.cos(al), s = Math.sin(al), Q = B.pts.map(p => V((R + p.y) * s + p.x * c, (R + p.y) * c - p.x * s - R, p.z)); let m = 1e9;
-    for (const p of A.pts) for (let i = 0; i < NP; i++) m = Math.min(m, segD2(p, Q[i], Q[(i + 1) % NP])); return Math.sqrt(m);
+    const c = Math.cos(al), s = Math.sin(al), n = B.pts.length; let m = 1e18;
+    for (let i = 0; i < n; i++) { const p = B.pts[i], k = 3 * i; QB[k] = (R + p.y) * s + p.x * c; QB[k + 1] = (R + p.y) * c - p.x * s - R; QB[k + 2] = p.z; }
+    for (let i = 0; i < n; i++) {
+      const k = 3 * i, j = i + 1 < n ? k + 3 : 0, ax = QB[k], ay = QB[k + 1], az = QB[k + 2], x = QB[j] - ax, y = QB[j + 1] - ay, z = QB[j + 2] - az, L = x * x + y * y + z * z || 1;
+      for (let a = 0; a < PA.length; a += 3) { const px = PA[a] - ax, py = PA[a + 1] - ay, pz = PA[a + 2] - az; let t = (px * x + py * y + pz * z) / L; t = t < 0 ? 0 : t > 1 ? 1 : t; const u = px - x * t, v = py - y * t, w = pz - z * t, q = u * u + v * v + w * w; if (q < m) m = q; }
+    }
+    return Math.sqrt(m);
   };
   const mx = Math.max(...A.pts.map(p => p.x)), mn = Math.min(...B.pts.map(p => p.x)), top = (mx - mn) / R, st = 0.12 * Math.min(A.r, B.r) / R;
   let hi = top, lo = null; for (let a = top - st; a > top - 5 * (A.r + B.r) / R; a -= st) { if (d(a) >= want) { lo = a; break; } hi = a; }
@@ -42,10 +48,10 @@ function pull(A, B, R) {
 }
 /** Mailles tendues entre deux boucles soudées (`A` à l'angle a, `B` à l'angle b) : nombre entier, taille ajustée pour tomber juste. */
 function layArc(A, a, B, b, kind, w, R) {
-  const alt = !['gourmette', 'figaro'].includes(kind), odd = B.key === 'anneau' ? 0 : 1, memo = new Map();
+  const alt = !['gourmette', 'figaro'].includes(kind), odd = B.key === 'anneau' ? 0 : 1, memo = PULLS, sig = `${kind}|${w}|${R}|`; if (memo.size > 6000) memo.clear();
   const run = (n, s) => {
     const L = Array.from({ length: n }, (_, i) => { const q = linkOf(kind, w, i, s); if (q.key === 'gtrue') q.pts = q.pts.map(p => V((R + p.y) * Math.sin(p.x / R), (R + p.y) * Math.cos(p.x / R) - R, p.z)); return q; }), P = []; let th = a, prev = A;
-    for (let i = 0; i <= n; i++) { const q = i < n ? L[i] : B, k = i === 0 || i === n ? null : `${prev.key}|${q.key}|${s}`; let x = k && memo.get(k); if (!x) { x = pull(prev, q, R); if (x === null) return null; if (k) memo.set(k, x); } th += x; if (i < n) P.push({ link: q, th }); prev = q; }
+    for (let i = 0; i <= n; i++) { const q = i < n ? L[i] : B, k = i === 0 || i === n ? null : `${sig}${prev.key}|${q.key}|${s}`; let x = k && memo.get(k); if (!x) { x = pull(prev, q, R); if (x === null) return null; if (k) memo.set(k, x); } th += x; if (i < n) P.push({ link: q, th }); prev = q; }
     return { P, end: th };
   };
   const one = run(alt ? 2 + odd : 4, 1), more = run(alt ? 4 + odd : 8, 1); if (!one || !more) return null;
@@ -61,7 +67,7 @@ function layArc(A, a, B, b, kind, w, R) {
     const s = (lo + hi) / 2; if (!best || Math.abs(s - 1) < Math.abs(best.s - 1)) best = { s, n };
     if (Math.abs(s - 1) < 0.1) break;
   }
-  memo.clear(); return best && { ...run(best.n, best.s), s: best.s };
+  return best && { ...run(best.n, best.s), s: best.s };
 }
 
 /** @returns {{ info, castPieces }} */

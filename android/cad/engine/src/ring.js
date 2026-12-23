@@ -406,7 +406,7 @@ export function buildRing(cfg0, mats) {
     const picked = sel.some(s => tag === s || tag.startsWith(s + ':'));   // « prong:main:1 » ne sélectionne pas « prong:main:10 »
     const mk = kind === 'metal' ? (metalOfTag(tag) || cfg.metal || 'jaune') : null;
     obj.traverse(o => {
-      if (!o.isMesh) return; if (o.userData.overlay) { if (picked) o.visible = false; return; }
+      if (!o.isMesh) return; if (o.userData.overlay) { o.userData.tag = tag; if (picked) o.visible = false; return; }
       parts.push({ mesh: o, stage, kind, name, tag, picked, metal: mk });
       if (picked) o.material = kind === 'gem' ? mats.selGem : mats.sel;
       else if (mk && mats.metalOf && (o.material === mats.metal || o.material === mats.facetMetal)) o.material = mats.metalOf(mk, o.material === mats.facetMetal);
@@ -1221,26 +1221,44 @@ function worldBVH(mesh) {
   // positions seules (audit du 19/12/2026) : avec les normales, three-mesh-bvh interpole la normale au point touché et
   // plante (« normal est null ») sur un triangle aplati, ce qui arrive au sommet d'un cabochon : le contrôle des liaisons
   // s'arrêtait et l'atelier restait sur « contrôle en cours ». Les normales ne servent à rien ici (face.normal suffit).
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', mesh.geometry.attributes.position.clone()); if (mesh.geometry.index) g.setIndex(mesh.geometry.index.clone());
-  g.applyMatrix4(mesh.matrixWorld);
-  if (!g.index) { const n = g.attributes.position.count; g.setIndex([...Array(n).keys()]); }
-  g.computeBoundingBox();
-  return { g, bvh: new MeshBVH(g), box: g.boundingBox };
+  const M = mesh.matrixWorld.clone(), src = mesh.geometry, L = localBVH(src); let w = null;
+  // repère du bijou (contrôle des sièges, épaisseurs) : préparé seulement si on le demande
+  const world = () => { if (!w) { const g = bare(src); g.applyMatrix4(M); g.computeBoundingBox(); w = { g, bvh: new MeshBVH(g) }; } return w; };
+  const e = M.elements, len = k => Math.hypot(e[k], e[k + 1], e[k + 2]), rigid = [0, 4, 8].every(k => Math.abs(len(k) - 1) < 1e-4);
+  return { M, L, rigid, id: src.id, box: worldBox(L.g, M), get g() { return world().g; }, get bvh() { return world().bvh; } };
 }
+const bare = src => { const g = new THREE.BufferGeometry(); g.setAttribute('position', src.attributes.position.clone()); if (src.index) g.setIndex(src.index.clone()); else { const n = g.attributes.position.count; g.setIndex([...Array(n).keys()]); } return g; };
+// Arbre de recherche de chaque géométrie, dans son propre repère : une rivière de 55 chatons identiques n'en demande qu'un (23/12/2026)
+const LOCAL = new WeakMap();
+function localBVH(src) { let L = LOCAL.get(src); if (!L || L.pos !== src.attributes.position || L.v !== src.attributes.position.version) { const g = bare(src); g.computeBoundingBox(); L = { g, bvh: null, pos: src.attributes.position, v: src.attributes.position.version, get tree() { if (!this.bvh) { this.bvh = new MeshBVH(g); g.boundsTree = this.bvh; } return this.bvh; } }; LOCAL.set(src, L); } return L; }
+const worldBox = (g, M) => { const b = new THREE.Box3(), p = g.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) b.expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(M)); return b; };
 const RAY_DIR = new THREE.Vector3(0.317, 0.837, 0.446).normalize(), IDENT = new THREE.Matrix4();
 function inside(bvh, p) {
   const hits = bvh.raycast(new THREE.Ray(p, RAY_DIR), THREE.DoubleSide);
   return hits.length % 2 === 1;
 }
-function touches(A, B, eps) {
-  const pa = A.g.attributes.position, step = Math.max(1, Math.floor(pa.count / 600)), v = new THREE.Vector3(), hit = {};
-  for (let i = 0; i < pa.count; i += step) {
-    v.fromBufferAttribute(pa, i);
-    if (!B.box.containsPoint(v) && B.box.distanceToPoint(v) > eps) continue;
-    if (B.bvh.closestPointToPoint(v, hit) && hit.distance <= eps) return true;
-    if (inside(B.bvh, v)) return true;
-  }
+/** Un sommet de A (au plus `max`, pris là où les deux pièces se côtoient) touche-t-il B ou s'y trouve-t-il ? */
+function touches(A, B, eps, max = 600) {
+  const rigid = B.rigid, G = rigid ? B.L.g : B.g, bvh = rigid ? B.L.tree : B.bvh, M = rigid ? B.M.clone().invert().multiply(A.M) : A.M;
+  const pa = A.L.g.attributes.position, box = G.boundingBox.clone().expandByScalar(eps), v = new THREE.Vector3(), near = [], hit = {};
+  for (let i = 0; i < pa.count; i++) if (box.containsPoint(v.fromBufferAttribute(pa, i).applyMatrix4(M))) near.push(v.x, v.y, v.z);
+  const n = near.length / 3, step = Math.max(1, Math.ceil(n / max));
+  for (let i = 0; i < n; i += step) if (bvh.closestPointToPoint(v.fromArray(near, 3 * i), hit, 0, eps * 1.001) && hit.distance <= eps) return true;
+  for (let i = 0; i < n; i += step) if (inside(bvh, v.fromArray(near, 3 * i))) return true;
   return false;
+}
+/** Vraie intersection de triangles, dans le repère de l'une des deux pièces. */
+function crosses(A, B) {
+  if (A.rigid && B.rigid) return !!A.L.tree && B.L.tree.intersectsGeometry(A.L.g, B.M.clone().invert().multiply(A.M));
+  return A.g.index.count < B.g.index.count ? B.bvh.intersectsGeometry(A.g, IDENT) : A.bvh.intersectsGeometry(B.g, IDENT);
+}
+// Deux pièces déjà comparées dans la même position l'une par rapport à l'autre (maillons d'une rivière) : réponse gardée
+const PAIRS = new Map();
+function contact(A, B, eps, deep) {
+  let k = null;
+  if (A.rigid && B.rigid) { k = `${A.id}|${B.id}|${eps}|${deep}|` + B.M.clone().invert().multiply(A.M).elements.map(x => Math.round(x * 1e4)).join(','); if (PAIRS.has(k)) return PAIRS.get(k); if (PAIRS.size > 8000) PAIRS.clear(); }
+  const r = deep ? touches(A, B, eps, 5000) || touches(B, A, eps, 5000) || crosses(A, B) : touches(A, B, eps) || touches(B, A, eps);
+  if (k) PAIRS.set(k, r); return r;
 }
 export function checkLinks(parts, eps = 0.02) {
   // Le métal doit former un seul bloc par lui-même ; une pierre ne soude rien : elle doit seulement
@@ -1250,12 +1268,10 @@ export function checkLinks(parts, eps = 0.02) {
   const parent = parts.map((_, i) => i), find = i => parent[i] === i ? i : (parent[i] = find(parent[i]));
   const near = (i, j) => W[i].box.clone().expandByScalar(eps).intersectsBox(W[j].box);
   const metal = parts.map((_, i) => i).filter(isMetal), others = parts.map((_, i) => i).filter(i => !isMetal(i));
-  const contact = (i, j, deep) => touches(W[i], W[j], eps) || touches(W[j], W[i], eps) ||
-    (deep && (W[i].g.index.count < W[j].g.index.count ? W[j].bvh.intersectsGeometry(W[i].g, IDENT) : W[i].bvh.intersectsGeometry(W[j].g, IDENT)));
   for (let a = 0; a < metal.length; a++) for (let b = a + 1; b < metal.length; b++) {
     const i = metal[a], j = metal[b];
     if (find(i) === find(j) || !near(i, j)) continue;
-    if (contact(i, j, false)) parent[find(i)] = find(j);
+    if (contact(W[i], W[j], eps, false)) parent[find(i)] = find(j);
   }
   // 2e passe, pour les seules pièces encore isolées : vraie intersection de triangles. Deux faces
   // planes qui se croisent sans qu'aucun sommet de l'une soit dans l'autre (feuille posée sur un
@@ -1265,14 +1281,14 @@ export function checkLinks(parts, eps = 0.02) {
     const main = mainOf(); let joined = false;
     for (const i of metal) {
       if (find(i) === find(main)) continue;
-      for (const j of metal) if (find(i) !== find(j) && near(i, j) && contact(i, j, true)) { parent[find(i)] = find(j); joined = true; }
+      for (const j of metal) if (find(i) !== find(j) && near(i, j) && contact(W[i], W[j], eps, true)) { parent[find(i)] = find(j); joined = true; }
     }
     if (!joined) break;
   }
   const main = metal.length ? find(mainOf()) : -1;
   // pierre tenue : d'abord le test rapide (sommets) contre tout le métal proche, puis seulement le test des triangles
   // (audit vitesse du 19/12/2026 : le test lent passait sur chaque pièce voisine avant d'arriver à celle qui tient la pierre)
-  const held = new Set(others.filter(g => { const ms = metal.filter(i => find(i) === main && near(g, i)); return ms.some(i => contact(g, i, false)) || ms.some(i => contact(g, i, true)); }));
+  const held = new Set(others.filter(g => { const ms = metal.filter(i => find(i) === main && near(g, i)); return ms.some(i => contact(W[g], W[i], eps, false)) || ms.some(i => contact(W[g], W[i], eps, true)); }));
   const floating = parts.map((p, i) => ({ ...p, i })).filter(p => isMetal(p.i) ? find(p.i) !== main : !held.has(p.i));
   const blocks = new Set(metal.map(find)).size;
   return { total: parts.length, blocks, floating, W };

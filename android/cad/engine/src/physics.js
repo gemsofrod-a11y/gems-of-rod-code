@@ -276,7 +276,8 @@ export function makeWorld(field = null, down = DOWN) {
   function restore(m) {
     for (const R of ropes) { const o = m.get(R.key); if (!o || !!o.b !== !!R.b) continue; point(R.a, v1); const dA = v1.clone().sub(v0.fromArray(o.a)), dB = R.b ? point(R.b, v1).clone().sub(v0.fromArray(o.b)) : null; if (dA.length() > 25 || (dB && dB.length() > 25)) continue;
       resample(o.P, R.x, R.n, R.cum); for (let i = 0; i < R.n; i++) { const t = R.cum[i] / R.L, ka = dB ? 1 - t : Math.exp(-3 * t); for (let k = 0; k < 3; k++) R.x[3 * i + k] += dA.getComponent(k) * ka + (dB ? dB.getComponent(k) * t : 0); } R.v.fill(0); }
-    for (const B of bodies) { const o = m.get(B.key); if (!o) continue; point(B.a, B.at); const l = Math.hypot(...o.off) || 1; v1.copy(B.at).sub(v0.fromArray(o.at)); if (v1.length() > 25) continue; const lag = B.a.fix ? 1 : 0; for (let k = 0; k < 3; k++) { B.c[k] = B.at.getComponent(k) + o.off[k] / l * B.h - v1.getComponent(k) * lag * 0.8; B.v[k] = o.v[k]; } B.th = o.th; B.om = o.om; }
+    for (const B of bodies) { const o = m.get(B.key); if (!o) continue; point(B.a, B.at); const l = Math.hypot(...o.off) || 1; v1.copy(B.at).sub(v0.fromArray(o.at)); if (v1.length() > 25) continue; const lag = B.a.fix ? Math.min(0.8, 0.2 * B.h / (v1.length() || 1)) : 0;   // l'accroche a bougé : la pièce traîne de 11° au plus (changer la pierre d'un pendentif ne le fait plus basculer)
+      for (let k = 0; k < 3; k++) { B.c[k] = B.at.getComponent(k) + o.off[k] / l * B.h - v1.getComponent(k) * lag; B.v[k] = o.v[k]; } B.th = o.th; B.om = o.om; }
     awake = true; calm = idle = 0; pose();
   }
   /** Exécute fn sur la position de repos, puis reprend le mouvement où il en était. */

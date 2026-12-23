@@ -27,7 +27,8 @@ function run(label, N, { river = true, cast = true } = {}) {
   if (river && !(I.beads >= 1 && I.gap !== undefined)) fail('pas de rivière');
   const want = N.rows[0].count; if (river && want && I.beads !== Math.min(I.max, 2 * Math.round((want - 1) / 2) + 1)) fail(`${I.beads} maillons pour ${want} (max ${I.max})`);
   const v = new THREE.Vector3(), P = [];
-  let deep = 0; for (const p of r.parts.filter(p => p.piece)) { const Q = p.mesh.geometry.attributes.position, st = Math.max(1, Math.floor(Q.count / 60)); for (let i = 0; i < Q.count; i += st) deep = Math.min(deep, under(v.fromBufferAttribute(Q, i).applyMatrix4(p.mesh.matrixWorld))); } if (deep < -0.35) fail(`${(-deep).toFixed(2)} mm sous la peau`);
+  // tous les points ; un maillon de rivière à 0,12 mm près, une pièce qui pend à 0,25 mm (son attache repose sur la peau)
+  for (const link of [true, false]) { let deep = 0; for (const p of r.parts.filter(p => p.piece && /^row:/.test(p.piece) === link)) { const Q = p.mesh.geometry.attributes.position; for (let i = 0; i < Q.count; i++) deep = Math.min(deep, under(v.fromBufferAttribute(Q, i).applyMatrix4(p.mesh.matrixWorld))); } if (deep < (link ? -0.12 : -0.25)) fail(`${(-deep).toFixed(2)} mm sous la peau`); }
   if (!cast || !r.castPieces) { if (river) { if (!r.castPieces) fail('rien à couler'); return; } }
   const pieces = r.castPieces ? r.castPieces() : Object.values(r.parts.filter(p => p.piece).reduce((m, p) => { const q = m[p.piece] = m[p.piece] || { name: p.piece, parts: [], gems: [] }; (p.kind === 'gem' ? q.gems : q.parts).push(p); return m; }, {})), done = new Set();
   for (const c of pieces) {

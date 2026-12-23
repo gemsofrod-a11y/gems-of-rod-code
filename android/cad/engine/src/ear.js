@@ -191,8 +191,19 @@ function corner(i, j) {
   if (Number.isNaN(GRID[k])) { const v = earExact(GX_ + i * GH_, GY_ + j * GH_); GRID[k] = v[0]; GRID[k + 1] = v[1]; GRID[k + 2] = v[2]; }
   return k;
 }
+// Dedans ou dehors : une case de la grille que le contour ne traverse pas l'est tout entière (réponse exacte, une fois par case)
+let CELL = null;
+function cells() {
+  CELL = new Uint8Array(GNX * GNY); const P = OUTLINE.slice(0, NOUT).map(p => mm(p)), c = (v, o) => Math.floor((v - o) / GH_);
+  for (let a = 0; a < NOUT; a++) { const p = P[a], q = P[(a + 1) % NOUT];
+    for (let j = c(Math.min(p[1], q[1]), GY_) - 1; j <= c(Math.max(p[1], q[1]), GY_) + 1; j++) for (let i = c(Math.min(p[0], q[0]), GX_) - 1; i <= c(Math.max(p[0], q[0]), GX_) + 1; i++) if (i >= 0 && j >= 0 && i < GNX && j < GNY) CELL[j * GNX + i] = 3; }
+}
+function insideAt(x, y) {
+  if (!CELL) cells(); const i = Math.floor((x - GX_) / GH_), j = Math.floor((y - GY_) / GH_); if (i < 0 || j < 0 || i >= GNX || j >= GNY) return insidePoly(unmm(x, y));
+  const k = j * GNX + i; if (!CELL[k]) CELL[k] = insidePoly(unmm(x, y)) ? 1 : 2; return CELL[k] === 3 ? insidePoly(unmm(x, y)) : CELL[k] === 1;
+}
 export function earAt(x, y) {
-  const inside = insidePoly(unmm(x, y)); if (!inside) return { inside: false, front: 0, back: 0, edge: 0 };
+  const inside = insideAt(x, y); if (!inside) return { inside: false, front: 0, back: 0, edge: 0 };
   const fx = (x - GX_) / GH_, fy = (y - GY_) / GH_, i = Math.floor(fx), j = Math.floor(fy);
   if (i < 0 || j < 0 || i >= GNX - 1 || j >= GNY - 1) { const v = earExact(x, y); return { inside, front: v[0], back: v[1], edge: v[2] }; }
   const u = fx - i, w = fy - j, a = corner(i, j), b = corner(i + 1, j), c = corner(i, j + 1), d = corner(i + 1, j + 1);
