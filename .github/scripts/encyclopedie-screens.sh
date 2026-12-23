@@ -140,13 +140,12 @@ if [ "$PARCOURS" = articles ]; then
   rec_start v20_article_roches 18; rec_stop; shot 40_roches
   adb shell input swipe 120 620 600 620 1200; sleep 1; shot 41_roches_glissees; vivante "le glissement"
   for i in 1 2 3; do adb shell input swipe 360 1300 360 500 700; sleep 6; shot 42_roches_$i; done; vivante "les roches"
-  adb shell input keyevent BACK; sleep 2; cherche "Systèmes cristallins"; sleep 4
+  launch; sleep 7; cherche "Laboratoire"; sleep 4; cherche "Systèmes cristallins"; sleep 4
   adb shell input swipe 360 1200 360 700 700; rec_start v21_article_cristaux 14; rec_stop; shot 43_cristaux
   for i in 1 2 3; do adb shell input swipe 360 1300 360 500 600; sleep 5; shot 44_cristaux_$i; done; vivante "les cristaux"
-  launch; sleep 7; cherche "Coquillages"; sleep 4; cherche "Classification"; sleep 4
-  for i in 1 2 3; do adb shell input swipe 360 1300 360 600 600; sleep 9; shot 45_coquillages_$i; done; vivante "les coquillages"
-  launch; sleep 7; cherche "Fossiles"; sleep 4; cherche "Classification"; sleep 4
-  for i in 1 2 3 4 5; do adb shell input swipe 360 1300 360 500 600; sleep 7; shot 46_fossiles_$i; done; vivante "les fossiles"
+  adb shell input keyevent BACK; sleep 3; cherche "Formation des minéraux"; sleep 9; shot 47_formation; adb shell input swipe 360 1300 360 500 600; sleep 6; shot 47_formation_2; vivante "la formation"
+  launch; sleep 7; cherche "Lapidaire"; sleep 5
+  for i in 1 2 3; do adb shell input swipe 360 1300 360 700 600; sleep 5; shot 48_lapidaire_$i; done; vivante "le lapidaire"
 fi
 
 if [ "$PARCOURS" != articles ]; then

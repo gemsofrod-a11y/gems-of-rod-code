@@ -9,12 +9,15 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import fr.gemsofrod.encyclopedie.data.LithotherapieInfo
 import fr.gemsofrod.encyclopedie.ui.screens.BuyingGuidesScreen
 import fr.gemsofrod.encyclopedie.ui.screens.CoquillageClassificationScreen
 import fr.gemsofrod.encyclopedie.ui.screens.CrystalSystemsScreen
 import fr.gemsofrod.encyclopedie.ui.screens.DiamondGradingScreen
 import fr.gemsofrod.encyclopedie.ui.screens.FossileClassificationScreen
 import fr.gemsofrod.encyclopedie.ui.screens.InstrumentsScreen
+import fr.gemsofrod.encyclopedie.ui.screens.LapidaireScreen
+import fr.gemsofrod.encyclopedie.ui.screens.LithotherapieInfoScreen
 import fr.gemsofrod.encyclopedie.ui.screens.MeteoriteClassificationScreen
 import fr.gemsofrod.encyclopedie.ui.screens.NuancierScreen
 import fr.gemsofrod.encyclopedie.ui.screens.RochesMeresScreen
@@ -62,10 +65,17 @@ class ArticleScreenshotTest {
     @Test fun fossils() = capture("38_article_fossiles") { FossileClassificationScreen {} }
     @Test fun shells() = capture("39_article_coquillages") { CoquillageClassificationScreen {} }
 
+    @Test fun recharge() = capture("41_article_rechargement") { LithotherapieInfoScreen(LithotherapieInfo.NETTOYAGE_RECHARGEMENT) {} }
+    @Test fun pairing() = capture("42_article_associations") { LithotherapieInfoScreen(LithotherapieInfo.ASSOCIATIONS) {} }
+
     @Test
-    @Config(qualifiers = "de-w360dp-h1900dp-night-xhdpi")
-    fun germanLargeText() {
+    @Config(qualifiers = "fr-w392dp-h6500dp-mdpi")
+    fun lapidary() = capture("43_article_lapidaire") { LapidaireScreen {} }
+
+    @Test
+    @Config(qualifiers = "fr-w360dp-h1900dp-night-xhdpi")
+    fun largeText() {
         RuntimeEnvironment.setFontScale(1.3f)
-        capture("40_article_allemand_grands_textes") { CrystalSystemsScreen {} }
+        capture("40_article_grands_textes") { CrystalSystemsScreen {} }
     }
 }
