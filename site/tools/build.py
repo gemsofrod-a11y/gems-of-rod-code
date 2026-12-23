@@ -137,12 +137,13 @@ TOOLS = ('<!--LANGSEL-->' + '<a class="icon-btn acct-btn" id="acctBtn" href="{R}
          f'<button class="icon-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">{ICON["menu"]}</button>')
 
 def home_header(r):
-    """Barre transparente de l'accueil immersif : petit logo (apparaît quand le grand logo part),
-    liens, bouton Boutique doré, panier et menu."""
-    return f"""<header class="x-top">
-<a href="{r}index.html" id="xTopLogo" class="x-tl" aria-label="Gems of Rod, accueil"><img src="{r}img/logo/logo.webp" srcset="{r}img/logo/logo-480.webp 480w, {r}img/logo/logo.webp 1000w" sizes="240px" alt="" width="1000" height="617"></a>
-<span class="x-mid">PIERRES PRÉCIEUSES &amp; FINES</span>
-<nav class="x-nav" aria-label="Navigation principale"><a class="x-menu x-hideS" href="{r}histoire.html">Notre histoire</a><a class="x-menu x-hideS" href="{r}tarifs.html">Tarifs</a><a class="x-menu x-hideS" href="#atelier">L'atelier</a><a class="x-menu x-hideS" href="#sur-mesure">Sur mesure</a><a class="x-shop" href="{r}boutique.html">{ICON['cart']}Boutique</a>{TOOLS.replace("{R}", r)}</nav>
+    """Barre de l'accueil : logo, chapitres du film, boutique, langue, compte, panier, menu."""
+    chap = "".join(f'<li><button type="button">{c}</button></li>' for c in ("Gems of Rod", "Pierres", "Taille", "Sertissage", "Sur mesure"))
+    return f"""<div class="k-prog" aria-hidden="true"></div>
+<header class="k-hdr">
+<a class="k-brand" href="{r}index.html" aria-label="Gems of Rod, accueil"><img src="{r}img/logo/monogramme.webp" alt="" width="77" height="48"></a>
+<nav aria-label="Chapitres du film"><ul class="k-chap">{chap}</ul></nav>
+<div class="k-tools"><a class="btn solid" href="{r}boutique.html">Boutique</a>{TOOLS.replace("{R}", r)}</div>
 </header>"""
 
 def page(r, title, desc, body, path, current="", head_extra="", search="", home=False):
@@ -159,8 +160,8 @@ def page(r, title, desc, body, path, current="", head_extra="", search="", home=
         top = ('<div class="ribbon">' + " · ".join(e(t) for t in TERMS) + '</div>\n<header><div class="bar">\n'
                f'<a class="logo" href="{r}index.html" aria-label="Gems of Rod, accueil"><img src="{r}img/logo/monogramme.webp" alt="" width="77" height="48">Gems of Rod</a>\n'
                f'<nav class="main" aria-label="Navigation principale">{links}</nav>\n<div class="tools">{TOOLS.replace("{R}", r)}</div>\n</div></header>')
-    home_js = f'<script src="{r}assets/gem.js?v={ver("gem.js")}"></script><script src="{r}assets/home.js?v={ver("home.js")}"></script>' if home else ""
-    body_cls = ' class="imm"' if home else ""
+    home_js = "".join(f'<script src="{r}assets/{f}?v={ver(f)}"></script>' for f in ("gsap.min.js", "ScrollTrigger.min.js", "film-data.js", "film.js")) if home else ""
+    body_cls = ' class="film-home"' if home else ""
     return f"""<!DOCTYPE html>
 <html lang="fr" data-root="{r}">
 <head>
@@ -178,7 +179,7 @@ def page(r, title, desc, body, path, current="", head_extra="", search="", home=
 <link rel="stylesheet" href="{r}assets/site.css?v={ver('site.css')}">
 <link rel="stylesheet" href="{r}assets/fx.css?v={ver('fx.css')}">
 <!--I18NJS--><script>window.tr=s=>(window.GOR_T||{{}})[s]||s</script>
-{head_extra}<link rel="stylesheet" href="{r}assets/refonte.css?v={ver('refonte.css')}">
+{head_extra}<link rel="stylesheet" href="{r}assets/refonte.css?v={ver('refonte.css')}">{f'<link rel="stylesheet" href="{r}assets/film.css?v={ver("film.css")}">' if home else ""}
 </head>
 <body{body_cls}>
 {top}
@@ -258,144 +259,144 @@ def teinte(p):
     return MAISON.get("accueil_teintes", {}).get(p["slug"]) or TEINTES.get(cols[0] if cols else "", "#4a1022")
 
 
+SVC_ICONS = {  # traits simples, dessinés à l'apparition (film.js)
+ "coll": '<path d="M9 7h14l5 7-12 13L4 14z"/><path d="M4 14h24"/><path d="M9 7l3 7 4 13 4-13 3-7"/>',
+ "taille": '<path d="M16 4l10.4 6v12L16 28 5.6 22V10z"/><path d="M16 10l5.2 3v6L16 22l-5.2-3v-6z"/><path d="M16 4v6M26.4 10l-5.2 3M26.4 22l-5.2-3M16 28v-6M5.6 22l5.2-3M5.6 10l5.2 3"/>',
+ "serti": '<path d="M10 9h12l4 5-10 9L6 14z"/><path d="M6 8v7l6 12M26 8v7l-6 12"/>',
+ "mesure": '<circle cx="16" cy="20" r="8"/><path d="M12 4h8l3 4-7 5-7-5z"/>',
+ "retaille": '<path d="M27 16a11 11 0 1 1-3.4-8"/><path d="M24 3v5h-5"/><path d="M12 13h8l2 3-6 6-6-6z"/>',
+ "repar": '<path d="M9 7h14l5 7-12 13L4 14z"/><path d="M18 7l-3 6 4 3-4 5"/>',
+ "preforme": '<path d="M7 11l8-6 9 4 3 9-7 9-11-2-4-7z"/><path d="M7 11l9 3 8-5M16 14l4 13"/>',
+ "certif": '<path d="M7 4h13l5 5v19H7z"/><path d="M11 13h10M11 18h10"/><path d="M11 23h5"/>',
+}
+
+
+def ico(k):
+    return f'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true">{SVC_ICONS[k]}</svg>'
+
+
 def home():
-    """Accueil de la refonte (23/12/2026, validée par Sébastien sur la vidéo « Projet de refonte ») :
-    pierre taillée au défilement (gem.js + home.js), pièces, boutique par couleur, bague sur mesure."""
+    """Accueil « film » (23/12/2026, skill 3D Premium Website demandé par Sébastien) : le vrai logo en verre
+    grenat et arêtes d'or, filmé en 5 plans avancés par le défilement (film.js), puis les pièces, les 8 services,
+    la méthode, l'atelier, les questions et la demande de devis. Prix tirés de tarifs.json, jamais écrits à la main."""
     r = ""
-    count = lambda *ks: sum(1 for p in avail if catkey(p)[0] in ks)
-    # 1. pièces mises en avant (01/06) : choix et textes de maison.json, pièces vendues retirées
-    pieces = [(BY[s], t, m) for s, t, m in MAISON.get("accueil_pieces", []) if s in BY and BY[s]["available"]]
-    if len(pieces) < 3:
-        pieces += [(p, short(p), card_meta(p)) for p in sorted(avail, key=lambda p: -p["price"]) if p not in [x[0] for x in pieces]][:6 - len(pieces)]
-    slides = "".join(
-        f'<div class="g-sl" data-name="{e(t)}" data-meta="{e(m)}" data-price="{e(eur(p["price"]))}" data-href="produit/{p["slug"]}.html" data-tint="{teinte(p)}">'
-        f'<img src="{e(img(p))}" alt="{e(p["name"])}"{LAZY}></div>'
-        for i, (p, t, m) in enumerate(pieces))
-    p0, t0, m0 = pieces[0]
-    # 2. par la couleur : toutes les pièces en vente qui ont une couleur, rangées par famille
+    cat1, pose = TARIFS["categories"][0]["prix"][0], TARIFS["simulateur"]["griffes"][0][1]
+    fines = sum(1 for p in avail if catkey(p)[0] == "pierres-fines")
+    jours, acompte = MAISON["devis_validite_jours"], MAISON["acompte_pourcent"]
+    chapters = [
+        ("coll", "Des pierres choisies une à une.", "Spinelles, aigues-marines, grenats, héliodores : chaque pierre est décrite avec son poids, ses dimensions et son traitement.",
+         f"<b>{fines}</b>", "pierres fines en vente aujourd'hui", "boutique.html#pierres-fines", "Voir les pierres fines"),
+        ("taille", "Taillées à la main, facette par facette.", "La taille est choisie selon la pierre brute, pour faire ressortir son éclat et sa couleur.",
+         f"<b>{cat1} €</b>", "prix de départ d'une taille, selon la pierre et le poids", "tarifs.html", "Calculer un tarif"),
+        ("serti", "Serties pour être portées.", "Serti griffes ou serti clos, selon la forme de la pierre et la façon dont vous la porterez.",
+         f"<b>{pose} €</b>", "prix de départ d'un serti griffes", "tarifs.html", "Voir les tarifs"),
+        ("mesure", "Votre bijou, dessiné autour de votre pierre.", "Bague, pendentif, boucles d'oreilles ou chevalière : vous validez le dessin en 3D avant la fabrication.",
+         f"<b>{jours}<small>jours</small></b>", "pour réfléchir : la durée de validité de votre devis", "#devis", "Demander un devis"),
+    ]
+    heights = (180, 200, 200, 200, 200)
+    layer = lambda i: (f'<div class="k-layer"><picture><source media="(max-aspect-ratio: 1/1)" srcset="film/f{i}-m.webp"><img src="film/f{i}.webp" alt=""'
+                       + (' fetchpriority="high"' if i == 1 else LAZY) + '></picture></div>')
+    caps = "".join(
+        f'<div class="k-band" style="height:{h}vh"><div class="k-pin"><div class="k-cap"><span class="k-ico" data-fade>{ico(k)}</span><h2 class="k-d2" data-lines>{t}</h2><p class="k-p" data-fade>{p}</p>'
+        f'<div class="k-data" data-fade>{n}<p class="k-p">{leg}</p></div><div class="k-cta" data-fade><a class="k-lnk" href="{href}">{lab}</a></div></div></div></div>'
+        for (k, t, p, n, leg, href, lab), h in zip(chapters, heights[1:]))
+    # pièces : les choix de maison.json d'abord, puis tout le reste, triable par couleur
     order = [k for k, _, _ in COULEURS]
     cols = lambda p: CARTES.get(p["slug"], {}).get("couleurs", [])
-    tinted = sorted((p for p in avail if cols(p)), key=lambda p: (order.index(cols(p)[0]), -p["price"]))
-    heart = max(tinted, key=lambda p: (p["slug"].startswith("l-eclat-des-profondeurs"), p["price"]))["slug"]
-    stones = "".join(f'<a class="g-st" href="produit/{p["slug"]}.html" data-col="{" ".join(cols(p))}"{" data-heart" if p["slug"] == heart else ""}>'
-                     f'<img src="{e(img(p))}"{srcset("", img(p), "200px")} alt="" loading="lazy" width="200" height="200"><span><b>{e(p["name"])}</b><small>{eur(p["price"])}</small></span></a>' for p in tinted)
-    hues = '<button type="button" data-c="" data-tint="#4a1022" aria-pressed="true">Toutes</button>' + "".join(
-        f'<button type="button" data-c="{k}" data-tint="{TEINTES[k]}" aria-pressed="false">{l}</button>' for k, l, _ in COULEURS if any(k in cols(p) for p in tinted))
-    # 3. univers (catégories ayant au moins une pièce en vente)
-    peek_img = {"pierres-fines": "spinelle-rose-0-875-carat", "pierres-brutes": "lot-apatite-bleue-28-596-carat",
-                "bijoux": "bague-solitaire-argent-925-and-saphir-rose-synthetique", "collaborations": "pendentif-citrine-et-argent-925",
-                "pierres-de-synthese": "saphir-synthetique-rose-carre-taille-main-5-615-carats", "materiel": "schweizer-loupe-d-horloger-joaillier-tech-line-15x"}
-    univ = []
-    for k, l, _ in CATS:
-        n = count(k)
-        if not n:
-            continue
-        s = peek_img.get(k)
-        pic = BY[s] if s in BY and BY[s]["available"] and catkey(BY[s])[0] == k else next(p for p in avail if catkey(p)[0] == k)
-        univ.append((k, l, n, pic))
-    rows = "".join(f'<a class="x-c" href="boutique.html#{k}"><span>{l}</span><span class="x-n">{n}</span></a>' for k, l, n, _ in univ)
-    peeks = "".join(f'<img src="{e(img(p))}"{srcset("", img(p), "(max-width:760px) 40vw, 22vw")} alt="" loading="lazy">' for _, _, _, p in univ)
-    # 4. chiffres (la grande aigue-marine seulement tant qu'elle est en vente)
-    big = BY.get("l-eclat-des-profondeurs-aigue-marine-de-22-48-carats")
-    facts = ['<div class="x-fact x-rv"><b data-n="8" data-d="0">8<small>/10</small></b><p><strong>Dureté du spinelle sur l\'échelle de Mohs</strong>Assez dure pour être portée tous les jours en bague, sans craindre les rayures du quotidien.</p></div>']
-    if big and big["available"]:
-        facts.append('<div class="x-fact x-rv"><b data-n="22.48" data-d="2">22,48<small>ct</small></b><p><strong>Notre plus grande aigue-marine</strong>« L\'Éclat des Profondeurs », 24 mm de long, sans aucun traitement.</p></div>')
-    facts.append(f'<div class="x-fact x-rv"><b data-n="{len(avail)}" data-d="0">{len(avail)}<small>pièces</small></b><p><strong>En ligne aujourd\'hui</strong>Pierres fines, pierres brutes, bijoux et collaborations, chacune expédiée en Colissimo suivi et assuré.</p></div>')
-    app = f"""<section class="band">
- <div class="wrap app">
+    une = [BY[s] for s, _, _ in MAISON.get("accueil_pieces", []) if s in BY and BY[s]["available"]]
+    une += [p for p in sorted(avail, key=lambda p: -p["price"]) if p not in une and cols(p)][:max(0, 6 - len(une))]
+    rest = sorted((p for p in avail if cols(p) and p not in une), key=lambda p: (order.index(cols(p)[0]), -p["price"]))
+    pcs = "".join(f'<a class="k-pc" href="produit/{p["slug"]}.html" data-col="{" ".join(cols(p))}"{" data-une" if p in une else " hidden"}>'
+                  f'<img src="{e(img(p))}"{srcset("", img(p), "(max-width:1080px) 50vw, 33vw")} alt="" loading="lazy" width="640" height="640"><span><b>{e(re.sub(r"(\d) ct", "\\1" + chr(160) + "ct", p["name"]))}</b><small>{eur(p["price"])}</small></span></a>' for p in une + rest)
+    hues = '<button type="button" data-c="" aria-pressed="true">Notre sélection</button>' + "".join(
+        f'<button type="button" data-c="{k}" aria-pressed="false">{l}</button>' for k, l, _ in COULEURS if any(k in cols(p) for p in une + rest))
+    svcs = "".join(f'<li class="k-svc">{ico(k)}<h3 class="k-d4">{t}</h3><p class="k-p">{p}</p></li>' for k, t, p in (
+        ("coll", "Pierres de collection", "Pierres fines et brutes, choisies pour leur couleur et leur rareté."),
+        ("taille", "Taille lapidaire", "Votre pierre brute, ou une des nôtres, taillée à la main."),
+        ("serti", "Sertissage", "Serti griffes ou serti clos, sur votre monture ou sur une nouvelle."),
+        ("mesure", "Bijoux sur mesure", "Une pièce créée autour de la pierre que vous aurez choisie."),
+        ("retaille", "Retaille", "Des proportions corrigées pour une pierre déjà taillée."),
+        ("repar", "Réparation et repolissage", "Éclats superficiels repris, facettes remises à neuf."),
+        ("preforme", "Préforme", "Le dégrossissage seul, si vous terminez la taille vous-même."),
+        ("certif", "Certificat", "Un certificat d'authenticité pour la pierre que vous nous confiez.")))
+    ring = BY.get("bague-solitaire-argent-925-and-saphir-rose-synthetique")
+    fab = img(ring) if ring else "img/maison/pierre-taillee.webp"
+    steps = "".join(f'<article class="k-step"><img src="{e(i)}" alt="" loading="lazy" width="640" height="420"><div><span class="k-n">{n}</span><h3 class="k-d4">{t}</h3><p class="k-p">{p}</p></div></article>' for n, i, t, p in (
+        ("Étape 1", "img/maison/hero-jenny.webp", "Un premier échange", "Vos envies, votre budget, vos mesures. Nous choisissons la pierre ensemble, puis vous recevez un devis."),
+        ("Étape 2", "img/maison/bague-sur-mesure.webp", "Le dessin en 3D", "Modélisation, vues cotées et rendu réaliste pour valider chaque détail avant la fonte."),
+        ("Étape 3", fab, "La fabrication", "Fonte, sertissage et polissage, puis remise en main propre ou envoi assuré.")))
+    qas = "".join(f'<details class="k-qa"{" open" if i == 0 else ""}><summary>{q.replace(" ?", chr(160) + "?")}</summary><p class="k-p">{a}</p></details>' for i, (q, a) in enumerate((
+        ("Combien coûte la taille d'une pierre ?", f'Le prix dépend de la pierre et de son poids. Il commence à {cat1} € pour un quartz de moins d\'un carat. <a href="tarifs.html">Le simulateur</a> vous donne une estimation tout de suite.'),
+        ("Combien de temps faut-il compter ?", "De 2 à 4 semaines selon la charge de l'atelier. Le délai vous est confirmé à la commande."),
+        ("Puis-je vous confier ma propre pierre ?", "Oui, sans supplément. Les chutes éventuelles vous sont rendues avec la pierre taillée. Une clause de risque de casse est signée avant de commencer."),
+        ("Que se passe-t-il si ma pierre casse pendant la taille ?", e(TARIFS["clause_casse"])),
+        ("Faut-il verser un acompte ?", f"Un acompte de {acompte} % est demandé à la commande pour toute prestation supérieure à 100 €. Son versement vaut validation et confirmation ferme de la commande. Le devis est valable {jours} jours."),
+        ("Comment se passent la livraison et les retours ?", 'Les pièces de la boutique partent en Colissimo suivi et assuré, et vous avez 14 jours pour les retourner. <a href="livraison-retours.html">Voir le détail</a>'))))
+    chip = lambda ls, on: "".join(f'<button type="button" aria-pressed="{"true" if i == on else "false"}">{l}</button>' for i, l in enumerate(ls))
+    app = f"""<section class="k-sec" style="padding-top:0"><div class="k-wrap app">
   <img src="img/maison/app.webp" alt="Icône de l'application Gems of Rod Encyclopédie" loading="lazy">
   <div><h3 style="font-size:28px">L'application Gems of Rod Encyclopédie</h3><p>173 pierres précieuses, pierres fines et minéraux ornementaux : fiches techniques, origines, prix indicatifs au carat et un atelier de facettage pour simuler vos tailles. Gratuite et entièrement hors-ligne.</p></div>
   <a class="btn" href="{e(PLAY)}">Google Play <span class="arrow">→</span></a>
- </div>
-</section>""" if PLAY else ""
-    mail = f'<a class="x-mail" href="{contact("Demande de pierre ou de bijou sur mesure")}">→ nous écrire</a>' + (f'<span class="x-cap">{e(EMAIL)}</span>' if EMAIL else "")
+ </div></section>""" if PLAY else ""
     body = f"""
-<canvas id="gGl" aria-hidden="true"></canvas>
-<section class="g-hero" id="gHero">
- <div class="g-pin">
-  <img class="g-poster" src="img/maison/pierre-taillee.webp" alt="" width="900" height="900" loading="lazy">
-  <div class="g-lay" id="gS1"><h1 id="gT1">Chaque pierre a traversé des millions d'années avant d'arriver jusqu'à vous.</h1>
-   <p>Pierres précieuses et fines, taillées à la main, choisies une à une par un lapidaire.</p></div>
-  <div class="g-lay g-hud" id="gHud" aria-hidden="true"><div class="g-r"><div><p>Facette</p><b id="gFn">0</b></div><span id="gAng"></span></div>
-   <ul class="g-stages" id="gStages"><li>Ébauche</li><li>Pavillon</li><li>Couronne</li><li>Table</li></ul></div>
-  <div class="g-lay" id="gS3"><h2 id="gT3">Nous choisissons celles qui méritent la lumière.</h2></div>
+<section class="k-film" id="film" aria-label="Gems of Rod, présentation">
+ <div class="k-stage" aria-hidden="true">{"".join(layer(i) for i in range(1, 6))}<div class="k-veil"></div></div>
+ <div class="k-bands">
+  <div class="k-band" style="height:{heights[0]}vh"><div class="k-pin"><div class="k-cap"><h1 class="k-d1" data-lines>Pierres rares, taillées à la main.</h1><p class="k-p" data-fade>Pierres de collection, taille lapidaire et bijoux sur mesure, en France.</p>
+   <div class="k-cta" data-fade><a class="btn solid" href="boutique.html">Voir les pierres</a><a class="k-lnk" href="#devis">Demander un devis</a></div></div></div></div>
+  {caps}
+  <div class="k-hold" aria-hidden="true"></div>
  </div>
 </section>
 
-<section class="g-pieces" id="gPieces" aria-label="Nos pièces" style="height:{170 + len(pieces) * 80}svh">
- <div class="g-pin">
-  <div class="g-bg"></div>
-  <div id="gFrame">{slides}</div>
-  <canvas id="gFacets" aria-hidden="true"></canvas>
-  <div class="g-info" id="gInfo">
-   <h3 id="xName">{e(t0)}</h3>
-   <p id="xMeta">{e(m0)}</p>
-   <div class="g-buy"><span class="price" id="xPrice">{eur(p0["price"])}</span><a class="btn solid" id="xLink" href="produit/{p0["slug"]}.html">Voir la pièce</a></div>
-  </div>
+<section class="k-sec k-first" id="pieces">
+ <div class="k-wrap">
+  <div class="k-top"><h2 class="k-d2" data-lines>En vente aujourd'hui.</h2><a class="btn" href="boutique.html">Toute la boutique</a></div>
+  <div class="k-hues" role="group" aria-label="Couleurs">{hues}</div>
+  <div class="k-pieces">{pcs}</div>
  </div>
 </section>
 
-<section class="g-col" id="gCol">
- <div class="g-in">
-  <div class="g-head"><h2>Par la couleur</h2><a class="btn" href="boutique.html">Toute la boutique</a></div>
-  <div class="g-hues" id="gHues" role="group" aria-label="Couleurs">{hues}</div>
-  <div class="g-wheel" id="gWheel">{stones}</div>
+<section class="k-sec" id="services">
+ <div class="k-wrap">
+  <div class="k-top"><h2 class="k-d2" data-lines>Un atelier, de la pierre brute au bijou.</h2><p class="k-p" data-fade>Huit services, à demander séparément ou à la suite.</p></div>
+  <ul class="k-svcs">{svcs}</ul>
  </div>
 </section>
 
-<section class="x-atl" id="atelier">
- <figure class="x-shot" id="xShot" style="margin:0"><img src="img/maison/bruts.webp" alt="Cristaux bruts de gemmes avant la taille à la main" loading="lazy"></figure>
- <div class="x-rv">
-  <p class="x-cap">L'atelier</p>
-  <h2>Taillées dans <em>mon atelier</em>, en France.</h2>
-  <p>Spinelles, topazes, grenats, aigues-marines : je les taille facette par facette pour faire ressortir leur éclat et leur couleur.</p>
-  <p>Je choisis la taille selon la pierre brute que j'ai sur la table. Les joailliers et les créateurs les montent en bijoux, les collectionneurs les gardent telles quelles.</p>
-  <a class="btn" href="boutique.html#pierres-fines" style="margin-top:10px">Voir les pierres taillées <span class="arrow">→</span></a>
+<section class="k-sec" id="sur-mesure">
+ <div class="k-wrap">
+  <div class="k-mid"><h2 class="k-d2" data-lines>Votre bijou, en trois étapes.</h2><p class="k-p" data-fade>Rien ne part à la fonte sans votre accord sur le dessin.</p></div>
+  <div class="k-steps">{steps}</div>
+  <div class="k-foot"><span class="k-p">Devis valable {jours} jours · acompte de {acompte} % à la commande, qui vaut validation.</span><a class="btn" href="#devis">Demander un devis <span class="arrow">→</span></a></div>
  </div>
 </section>
 
-<section class="x-me">
- <div class="x-in">
-  <figure style="margin:0"><div class="x-pic" id="xPic"><img src="img/maison/portrait.webp" alt="{e(MAISON['fondateur'])}, artisan lapidaire et fondateur de Gems of Rod" loading="lazy"></div><figcaption class="x-cap">{e(MAISON['fondateur'])} — lapidaire, fondateur</figcaption></figure>
-  <div class="x-rv">
-   <p class="x-cap">Le lapidaire</p>
-   <h2>Chaque pierre, <em>décrite sans détour.</em></h2>
-   <p>Pour chaque pierre, j'indique le poids, les dimensions, le traitement, et l'origine quand on peut l'établir. Une fiche d'identification est disponible sur demande.</p>
-   <a class="x-go" href="histoire.html">Lire notre histoire →</a>
-  </div>
+<section class="k-sec" id="atelier">
+ <div class="k-wrap">
+  <div class="k-duo"><img class="k-br" src="img/maison/bruts.webp" alt="Cristaux bruts de gemmes avant la taille à la main" loading="lazy" width="1400" height="908">
+   <div><h2 class="k-d2" data-lines>Taillées dans mon atelier, en France.</h2><p class="k-p" data-fade>Spinelles, topazes, grenats, aigues-marines : je les taille facette par facette pour faire ressortir leur éclat et leur couleur.</p><p class="k-p" data-fade>Je choisis la taille selon la pierre brute que j'ai sur la table. Les joailliers et les créateurs les montent en bijoux, les collectionneurs les gardent telles quelles.</p></div></div>
+  <div class="k-duo"><div><h2 class="k-d2" data-lines>Chaque pierre, décrite sans détour.</h2><p class="k-p" data-fade>Pour chaque pierre, j'indique le poids, les dimensions, le traitement, et l'origine quand on peut l'établir. Une fiche d'identification est disponible sur demande.</p><p class="k-lab">{e(MAISON['fondateur'])} — lapidaire, fondateur</p><a class="k-lnk" href="histoire.html">Lire notre histoire →</a></div>
+   <img class="k-por" src="img/maison/portrait.webp" alt="{e(MAISON['fondateur'])}, artisan lapidaire et fondateur de Gems of Rod" loading="lazy" width="1050" height="1400"></div>
  </div>
 </section>
 
-<section class="x-facts">{"".join(facts)}</section>
+<section class="k-sec" id="questions">
+ <div class="k-wrap k-faq"><div><h2 class="k-d2" data-lines>Vos questions.</h2><p class="k-p">Une autre question ? Écrivez à <a class="k-lnk" href="{contact("Question")}">{e(EMAIL)}</a></p></div><div>{qas}</div></div>
+</section>
 
-<section class="g-ring" id="sur-mesure">
- <div class="g-pin" id="gRing">
-  <img class="g-poster" src="img/maison/bague-sur-mesure.webp" alt="" width="900" height="900" loading="lazy">
-  <div class="g-lay" id="gRingT"><h2 id="gT7">Votre bijou, dessiné autour de votre pierre.</h2>
-   <div class="g-more"><p>Bague, pendentif, boucles d'oreilles ou chevalière : la pièce est créée autour de la pierre que vous aurez choisie.</p>
-   <a class="btn solid" href="{contact('Demande de devis sur mesure')}">Demander un devis</a></div></div>
+<section class="k-sec k-brief" id="devis">
+ <div class="k-wrap">
+  <div><h2 class="k-d1" data-lines>Parlez-nous de votre projet.</h2><ul><li>Un devis chiffré, valable {jours} jours</li><li>Un dessin en 3D validé avant la fabrication</li><li>Votre pierre acceptée, sans supplément</li></ul></div>
+  <form class="k-form" data-email="{e(EMAIL)}" novalidate>
+   <fieldset><legend>Votre demande</legend><div class="k-chips">{chip(("Trouver une pierre", "Faire tailler", "Faire sertir", "Bijou sur mesure", "Retaille ou réparation"), 3)}</div></fieldset>
+   <fieldset><legend>Budget</legend><div class="k-chips">{chip(("Moins de 100 €", "100 à 500 €", "500 à 1 500 €", "Plus de 1 500 €", "Je ne sais pas encore"), 4)}</div></fieldset>
+   <div class="k-row"><label class="k-fld"><span>Votre nom</span><input name="nom" autocomplete="name" required></label><label class="k-fld"><span>Pierre souhaitée ou confiée</span><input name="pierre" placeholder="Spinelle bleu, 2 ct"></label></div>
+   <label class="k-fld"><span>Votre projet en quelques lignes</span><textarea name="projet" rows="4" required></textarea></label>
+   <div class="k-foot"><button class="btn solid" type="submit">Préparer mon email <span class="arrow">→</span></button><span class="k-lab">Sans engagement</span></div>
+   <p class="k-etat" role="status" aria-live="polite"></p>
+  </form>
  </div>
-</section>
-
-<section class="x-sm">
- <div class="x-steps" id="xSteps">
-  <div class="x-step" style="--d:0s"><b>1</b><h3>Un premier échange</h3><p>Vos envies, l'occasion, votre budget et vos mesures, de vive voix ou par message.</p></div>
-  <div class="x-step" style="--d:.18s"><b>2</b><h3>Le choix de la pierre</h3><p>Une sélection de pierres avec leur poids, leur origine et leurs traitements.</p></div>
-  <div class="x-step" style="--d:.36s"><b>3</b><h3>Le dessin en 3D</h3><p>Modélisation, vues cotées et rendu réaliste pour valider chaque détail avant la fonte.</p></div>
-  <div class="x-step" style="--d:.54s"><b>4</b><h3>La fabrication</h3><p>Fonte, sertissage et polissage, puis remise en main propre ou envoi assuré.</p></div>
- </div>
- <div class="x-terms"><span>Devis valable {MAISON['devis_validite_jours']} jours · acompte de {MAISON['acompte_pourcent']} % à la commande, qui vaut validation.</span><a class="btn" href="{contact('Demande de devis sur mesure')}">Demander un devis <span class="arrow">→</span></a></div>
-</section>
-
-<section class="x-cats" id="xCats">
- <div class="x-head"><h2>Explorer</h2><span class="x-cap">{len(univ)} univers</span></div>
- <div>{rows}</div>
- <div class="x-peek" id="xPeek" aria-hidden="true">{peeks}</div>
-</section>
-
-<section class="x-end">
- <p class="x-big x-rv">Pour une pierre précise<br><em>et un bijou</em> sur mesure.</p>
- <div class="x-row x-rv">{mail}</div>
 </section>
 
 {app}"""
@@ -413,7 +414,7 @@ def home():
         org["sameAs"] = same
     org = [org, {"@context": "https://schema.org", "@type": "WebSite", "name": "Gems of Rod", "url": f"{SITE}/",
                  "inLanguage": "fr-FR", "publisher": {"@id": f"{SITE}/#maison"}}]
-    head = (f'<link rel="stylesheet" href="assets/home.css?v={ver("home.css")}">\n'
+    head = ('<link rel="preload" as="image" href="film/f1.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high"><link rel="preload" as="image" href="film/f1-m.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">\n'
             f'<meta property="og:image" content="{SITE}/img/maison/partage-jenny.jpg">\n'
             '<script>document.documentElement.classList.add("js")</script>\n'
             f'<script type="application/ld+json">{json.dumps(org, ensure_ascii=False)}</script>\n')
@@ -458,7 +459,7 @@ addEventListener('scroll',f,{{passive:true}});addEventListener('resize',f);f();
 const els=document.querySelectorAll('.x-rv');
 if('IntersectionObserver' in window){{const io=new IntersectionObserver(es=>es.forEach(x=>{{if(x.isIntersecting){{x.target.classList.add('x-shown');io.unobserve(x.target);}}}}),{{threshold:.3}});els.forEach(el=>io.observe(el));}}else els.forEach(el=>el.classList.add('x-shown'));}}
 </script>"""
-    head = (f'<link rel="stylesheet" href="assets/home.css?v={ver("home.css")}">\n'
+    head = ('<link rel="preload" as="image" href="film/f1.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high"><link rel="preload" as="image" href="film/f1-m.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">\n'
             '<script>document.documentElement.classList.add("js")</script>\n')
     return page(r, "Notre histoire | Gems of Rod",
                 "L'histoire de Gems of Rod : une passion pour les pierres née pendant le confinement, un apprentissage de lapidaire en autodidacte, une maison officielle depuis mars 2024.",
@@ -604,7 +605,7 @@ const m=new Date(d.maj);document.getElementById('xMaj').textContent=isNaN(m)?tr(
 document.getElementById('xMet').classList.add('x-live');}}).catch(()=>{{}});}}
 </script>
 <script src="assets/simu.js?v={ver("simu.js")}"></script>"""
-    head = (f'<link rel="stylesheet" href="assets/home.css?v={ver("home.css")}">\n'
+    head = ('<link rel="preload" as="image" href="film/f1.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high"><link rel="preload" as="image" href="film/f1-m.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">\n'
             '<script>document.documentElement.classList.add("js")</script>\n')
     return page("", "Tarifs et cours des métaux précieux | Gems of Rod",
                 "Tarifs de taille de pierres précieuses et fines par poids, 19 tailles expliquées, sertissage, simulateur de prix et cours de l'or et de l'argent actualisé.",
@@ -775,7 +776,7 @@ def main():
         shutil.rmtree(DIST)
     shutil.copytree(ROOT / "public", DIST)
     (DIST / "assets").mkdir()
-    for f in ("site.css", "site.js", "home.css", "refonte.css", "gem.js", "home.js", "simu.js", "fx.css", "fx.js", "compte.js"):
+    for f in ("site.css", "site.js", "home.css", "refonte.css", "film.css", "film.js", "film-data.js", "gsap.min.js", "ScrollTrigger.min.js", "simu.js", "fx.css", "fx.js", "compte.js"):
         shutil.copy(ROOT / "src" / f, DIST / "assets" / f)
     mini = {p["slug"]: {"name": p["name"], "price": p["price"], "img": img(p)} for p in avail}
     ship = {k: z.get("prix") for k, z in MAISON.get("livraison", {}).items()}
@@ -896,7 +897,7 @@ def main():
         # Cloudflare, sans cookie) ; aucune page ne peut être affichée dans le cadre d'un autre site.
         "  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; "
         "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; "
-        "connect-src 'self' https://gemsofrod.com https://cloudflareinsights.com; media-src 'self'; object-src 'none'; base-uri 'self'; "
+        "connect-src 'self' https://gemsofrod.com https://cloudflareinsights.com; media-src 'self' blob:; object-src 'none'; base-uri 'self'; "
         "form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests\n"
         "  Cross-Origin-Opener-Policy: same-origin\n"
         "/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n"

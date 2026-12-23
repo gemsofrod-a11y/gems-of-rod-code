@@ -35,18 +35,15 @@ toutes les pages et donne le style : police Geologica (axe SHRP : les lettres pa
 taillées ; latin + cyrillique, licence OFL), coins coupés comme une taille émeraude (`--oct`, `--cut`),
 texte et boutons clairs, or réservé au logo et aux arêtes.
 
-Accueil (`build.py` `home()`, `src/home.js`, classes `g-`) :
-1. pierre brute, taillée facette par facette au défilement (73 facettes), terminée, puis on y entre ;
-2. pièces en avant (`accueil_pieces` de `maison.json` : slug, titre court, détail) : la photo se
-   retourne facette par facette, la page prend la couleur de la pierre (`accueil_teintes`, sinon `TEINTES`) ;
-3. « Par la couleur » : toutes les pièces en vente disposées comme une pierre taillée, rangées par
-   couleur au toucher (couleurs de `cartes.json`) ;
-4. atelier, portrait, chiffres, bague qui se forme (`#sur-mesure`), étapes, univers, contact.
+Accueil (`build.py` `home()`, `src/film.css` + `src/film.js`, classes `k-`, GSAP 3.15.1 + ScrollTrigger servis par le site) :
+1. film piloté au défilement : le logo GR en verre grenat et arêtes d'or avec son diamant, en 5 plans d'un seul
+   mouvement ; un chapitre de texte fixe par plan (Gems of Rod, Pierres, Taille, Sertissage, Sur mesure) ;
+2. « En vente aujourd'hui » (6 pièces, filtre par couleur), 8 services, 3 étapes, atelier, questions, demande de devis
+   (prépare un email dans la messagerie du visiteur, rien n'est envoyé par le site).
 
-`src/gem.js` : lancer de rayons WebGL2 sans bibliothèque (réfraction, réflexion totale, dispersion),
-photos des pièces reflétées dans les facettes. La finesse s'ajuste seule à la puissance de l'appareil ;
-trop lent, sans WebGL ou si le visiteur demande moins d'animations, des images fixes prennent le relais
-(`public/img/maison/pierre-taillee.webp`, `bague-sur-mesure.webp`). `?3d` dans l'adresse force la 3D.
+Film : `public/film/f1-5` (ordinateur 1600×900, `-m` téléphone 720×1364, chaque image indépendante pour suivre le
+doigt), monté par `tools/film.py`, qui écrit aussi `src/film-data.js`. Animations réduites ou économie de données :
+images fixes, aucune vidéo chargée. Filmer la page : défilement `behavior:'instant'`, sinon l'image tremble.
 
 ## Paiement et commandes (Cloudflare Pages Functions)
 

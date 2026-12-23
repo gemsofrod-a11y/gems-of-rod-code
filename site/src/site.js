@@ -111,7 +111,7 @@ if (pop) {
   let seen = null; try { seen = localStorage.getItem(NLK); } catch (x) {}
   const fresh = !seen || (seen !== 'ok' && Date.now() - Number(seen) > 60 * 864e5);
   const inView = el => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; };
-  const busy = () => document.documentElement.classList.contains('x-intro-on') || ($('#cart') && $('#cart').getAttribute('aria-hidden') === 'false')
+  const busy = () => (document.getElementById('film') && !document.body.classList.contains('past-film')) || document.documentElement.classList.contains('x-intro-on') || ($('#cart') && $('#cart').getAttribute('aria-hidden') === 'false')
     || ($('#cookieNote') && !$('#cookieNote').hidden) || $$('.letter').some(inView);
   if (fresh && !$('#orderForm') && !$('#thanks')) {
     const t1 = Date.now();
@@ -130,7 +130,7 @@ if (pop) {
 function markSold(slugs) {
   slugs.forEach(s => sold.add(s));
   $$('.card').forEach(c => { const b = c.querySelector('.add'); if (b && sold.has(b.dataset.slug)) { c.classList.add('sold'); b.disabled = true; if (b.classList.contains('ico')) { b.setAttribute('aria-label', tr('Vendue')); b.title = tr('Vendue'); } else b.textContent = tr('Vendue'); } });
-  $$('.g-st').forEach(c => { if ([...sold].some(s => c.getAttribute('href').endsWith('/' + s))) { c.classList.add('sold'); c.querySelector('small').textContent = tr('Vendue'); } });
+  $$('.g-st,.k-pc').forEach(c => { if ([...sold].some(s => c.getAttribute('href').replace(/\.html$/, '').endsWith('/' + s))) { c.classList.add('sold'); c.querySelector('small').textContent = tr('Vendue'); } });
   $$('.g-sl').forEach(c => { if ([...sold].some(s => c.dataset.href.endsWith('/' + s + '.html') || c.dataset.href.endsWith('/' + s))) c.dataset.price = tr('Vendue'); });
   $$('.buybar .add').forEach(b => { if (sold.has(b.dataset.slug)) { b.disabled = true; b.setAttribute('aria-label', tr('Vendue')); b.title = tr('Vendue'); } });
   $$('.info .add').forEach(b => { if (sold.has(b.dataset.slug)) { b.disabled = true; b.textContent = tr('Cette pièce est vendue'); const st = $('.info .stock'); if (st) { st.textContent = tr('Vendue'); st.classList.add('gone'); } } });
