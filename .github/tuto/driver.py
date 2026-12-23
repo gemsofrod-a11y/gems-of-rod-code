@@ -426,6 +426,11 @@ class Driver:
             bar = min(bars, key=lambda m: m.b[1]); return n, val, bar.b[0] + 26, bar.b[2] - 26, bar.cy
         return n, val, 74, 1006, n.b[3] + 48
 
+    def frame(self, view="ISO"):
+        """Bijou cadré en grand dès l'ouverture, sans geste montré (l'app publiée avant le 23/12/2026 l'ouvrait petit)."""
+        if self.mode != "run": return
+        x, y = FIXED[view]; sh("shell", "input", "tap", str(x), str(y)); time.sleep(1.5)
+
     def orbit(self, dx, dy, dur=2.5, x=560, y=900):
         """Fait tourner la vue 3D d'un glissé du doigt sur la bague."""
         if self.mode != "run": return

@@ -27,6 +27,7 @@ def new_project(d, cell, name, client):
     d.say("Je valide avec « Créer ». L’atelier s’ouvre et le moteur 3D construit le bijou.")
     d.tap("Créer", zoom=True)
     d.settle(8, 120)
+    d.frame()
     d.project = name                      # pour le rouvrir si l'app retombe sur l'accueil
 
 
@@ -422,6 +423,7 @@ def quick_project(d, cell):
     d.say(f"Je touche la case « {cell} », puis « Créer ».")
     d.tap(cell, scroll=True); d.pause(1); d.tap("Créer", zoom=True)
     d.settle(8, 120); d.project = cell
+    d.frame("FACE" if cell == "Oreille et piercings" else "ISO")
 
 
 def views(d):
