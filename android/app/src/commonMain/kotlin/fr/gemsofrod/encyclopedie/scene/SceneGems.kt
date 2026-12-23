@@ -14,7 +14,7 @@ internal val SAPPHIRE = rgb(0x2450B8)
 internal val STEEL = rgb(0x8C9A9B)
 
 internal fun ScenePen.studio(tint: Int = rgb(0x35503F)) {
-    vertical(rect(0f, 0f, SCENE_W, SCENE_H), 0f, SCENE_H, dark(tint, 0.58f), dark(tint, 0.46f), dark(tint, 0.64f), dark(tint, 0.84f))
+    vertical(rect(0f, 0f, SCENE_W, SCENE_H), 0f, SCENE_H, dark(tint, 0.52f), dark(tint, 0.56f), dark(tint, 0.84f))
     glow(180f, 84f, 190f, light(tint, 0.05f), 0.70f)
 }
 

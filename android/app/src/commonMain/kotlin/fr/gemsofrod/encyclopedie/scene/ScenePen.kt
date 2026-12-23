@@ -49,6 +49,7 @@ sealed class Ink {
     class Radial(val x: Float, val y: Float, val r: Float, val colors: IntArray) : Ink()
 }
 
+/** Dégradés : 3 couleurs au plus. À 4, un fond animé arrêtait le moteur graphique du simulateur. */
 interface ScenePen {
     fun fill(path: ScenePath, ink: Ink)
     fun stroke(path: ScenePath, color: Int, width: Float)
@@ -67,7 +68,7 @@ class ArticleScene(val id: String, val steps: Int, private val content: ScenePen
 /** Finition commune : coins assombris et léger reflet en haut, comme une image sous verre. */
 private fun ScenePen.finish() {
     val dark = 0xFF shl 24
-    fill(frame, Ink.Radial(180f, 98f, 235f, intArrayOf(0, 0, 0, fade(dark, 0.16f), fade(dark, 0.52f))))
+    fill(frame, Ink.Radial(180f, 98f, 235f, intArrayOf(0, fade(dark, 0.05f), fade(dark, 0.52f))))
     fill(gloss, Ink.Linear(0f, 0f, 0f, 46f, intArrayOf(fade(rgb(0xFFFFFF), 0.045f), fade(rgb(0xFFFFFF), 0f))))
 }
 

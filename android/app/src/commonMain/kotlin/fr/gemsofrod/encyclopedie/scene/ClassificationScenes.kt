@@ -76,7 +76,7 @@ private fun ScenePen.iron(t: Float) {
     if (slice > 0f) {
         // étape 3 : tranche polie, puis l'acide révèle les lamelles
         val shape = blob(180f, 105f, 132f * slice, 86f * slice, 12, 0.10f, 16)
-        vertical(shape, 19f, 191f, rgb(0xDDE2E4), rgb(0xB4BBBF), rgb(0xC9CFD2), rgb(0x8D969B)); val etch = ease(t, 2.4f, 2.85f)
+        vertical(shape, 19f, 191f, rgb(0xE0E5E7), rgb(0xBAC1C5), rgb(0x8D969B)); val etch = ease(t, 2.4f, 2.85f)
         clip(shape) {
             val d = Dice(44)
             for (k in 0 until 96) { val b = (k % 3) * PI.toFloat() / 3 + 0.25f; val x = d.range(40f, 320f); val y = d.range(15f, 195f); val l = d.range(18f, 62f) * ease(etch, d.next() * 0.5f, 0.5f + d.next() * 0.4f); val w = d.range(2.5f, 6f); if (l > 2f) { line(x - l * cos(b), y - l * sin(b), x + l * cos(b), y + l * sin(b), rgb(0x6E777B), w + 1.4f); line(x - l * cos(b), y - l * sin(b), x + l * cos(b), y + l * sin(b), mix(rgb(0xC9CED0), rgb(0x9BA4A8), d.next()), w) } }
