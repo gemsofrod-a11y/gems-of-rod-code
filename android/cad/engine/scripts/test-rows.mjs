@@ -30,7 +30,7 @@ function run(label, rows, extra = {}, min = 1) {
     if (L.floating.length) fail('flottant : ' + [...new Set(L.floating.map(p => p.name))].join(', '));
     if (ring.rows.reduce((m, r) => m + r.n, 0) < min) fail(`${ring.rows.map(r => r.n)} pierre(s), ${min} au moins attendues`);
     const seats = gemSeats(ring.parts), gaps = gemGaps(seats); if (gaps.pairs.length) fail(`${gaps.pairs.length} pierre(s) qui se touchent`);
-    const u = solid(ring.parts), v = cutSeats(wasm, u, seats, pred => { const q = ring.parts.filter(p => p.kind === 'metal' && pred(p.tag)); return q.length ? solid(q) : null; }), ps = v.decompose(), k = ps.filter(x => x.volume() > 0.01).length; ps.forEach(x => x.delete());
+    const u = solid(ring.parts), v = cutSeats(wasm, u, seats, pred => { const q = ring.parts.filter(p => p.kind === 'metal' && pred(p.tag)); return q.length ? solid(q) : null; }), ps = v.decompose(), k = ps.filter(x => x.volume() > 0.01).length; [...ps, v].forEach(x => x.delete());
     if (k !== 1) fail(`${k} morceaux à la fonte`);
     const I = confirmCuts(wasm, gemIntrusions(ring.parts, p => L.W[ring.parts.indexOf(p)], 0.3, intrusionExempt(cfg)), solid); if (I.length) fail(`métal tranché par ${I.length} pierre(s)`);
   } catch (e) { fail('plantage : ' + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }

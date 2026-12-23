@@ -22,7 +22,7 @@ const run = (at, open, extra = {}) => {
   const cfg = { ...DEFAULT, mode: 'libre', noHead: true, halo: 0, pave: false, shankStyle: 'ouvert', open, stage: 3, ...extra }, r = buildRing(cfg, mats), L = checkLinks(r.parts);
   if (L.floating.length) bad.push(`${at} : flottant (${[...new Set(L.floating.map(p => p.name))].join(', ')})`);
   const I = confirmCuts(wasm, gemIntrusions(r.parts, p => L.W[r.parts.indexOf(p)], 0.3, intrusionExempt(cfg)), solid); if (I.length) bad.push(`${at} : métal tranché par ${I.length} pierre(s)`);
-  const u = solid(r.parts), v = cutSeats(wasm, u, gemSeats(r.parts), pred => { const q = r.parts.filter(p => p.kind === 'metal' && pred(p.tag)); return q.length ? solid(q) : null; }), ps = v.decompose(), m1 = ps.filter(x => x.volume() > 0.01).length; ps.forEach(x => x.delete()); if (m1 !== 1) bad.push(`${at} : ${m1} morceaux à la fonte`);
+  const u = solid(r.parts), v = cutSeats(wasm, u, gemSeats(r.parts), pred => { const q = r.parts.filter(p => p.kind === 'metal' && pred(p.tag)); return q.length ? solid(q) : null; }), ps = v.decompose(), m1 = ps.filter(x => x.volume() > 0.01).length; [...ps, v].forEach(x => x.delete()); if (m1 !== 1) bad.push(`${at} : ${m1} morceaux à la fonte`);
   const box = new THREE.Box3(); r.parts.filter(p => p.tag === 'shank:1').forEach(p => box.expandByObject(p.mesh)); if (box.max.y > 14 || box.max.z - box.min.z > 22) bad.push(`${at} : corps déformé`);
   // les deux bouts (premiers et derniers anneaux du balayage) ne se touchent pas
   const A = r.parts.find(p => p.tag === 'shank:1').mesh.geometry.attributes.position, K = 32, row = Math.floor(A.count / K), P = (a, b) => { const o = []; for (let i = a * K; i < b * K; i++) o.push(new THREE.Vector3().fromBufferAttribute(A, i)); return o; };
