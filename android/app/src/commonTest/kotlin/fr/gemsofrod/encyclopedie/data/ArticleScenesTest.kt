@@ -42,7 +42,7 @@ class ArticleScenesTest {
             val t = (scene.steps * 0.9995f) * i / (scene.steps * 60)
             pen.start("${scene.id} à $t")
             scene.draw(pen, t)
-            assertTrue(pen.shapes in 1..1100, "${pen.where} : ${pen.shapes} formes")
+            assertTrue(pen.shapes in 1..1300, "${pen.where} : ${pen.shapes} formes")
             assertTrue(pen.gradients <= 26, "${pen.where} : ${pen.gradients} dégradés")
         }
     }
@@ -59,8 +59,8 @@ class ArticleScenesTest {
         private fun path(p: ScenePath) { shapes++; for (i in 0 until p.ptCount) number(p.pts[i]); assertTrue(p.opCount > 0 && p.ops[0] == ScenePath.MOVE, "$where : tracé sans départ") }
         override fun fill(path: ScenePath, ink: Ink) {
             path(path)
-            if (ink is Ink.Radial) { gradients++; assertTrue(ink.r > 0f && ink.colors.size > 1, "$where : halo sans rayon") }
-            if (ink is Ink.Linear) { gradients++; assertTrue(ink.colors.size > 1 && (ink.x0 != ink.x1 || ink.y0 != ink.y1), "$where : dégradé sans longueur") }
+            if (ink is Ink.Radial) { gradients++; assertTrue(ink.r > 0f && ink.colors.size in 2..3, "$where : halo sans rayon ou à plus de 3 couleurs") }
+            if (ink is Ink.Linear) { gradients++; assertTrue(ink.colors.size in 2..3 && (ink.x0 != ink.x1 || ink.y0 != ink.y1), "$where : dégradé sans longueur ou à plus de 3 couleurs") }
         }
         override fun stroke(path: ScenePath, color: Int, width: Float) { path(path); assertTrue(width >= 0f, "$where : trait $width") }
         override fun disc(x: Float, y: Float, r: Float, color: Int) { shapes++; number(x); number(y); number(r) }

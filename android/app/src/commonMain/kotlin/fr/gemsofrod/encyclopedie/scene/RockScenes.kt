@@ -33,7 +33,8 @@ private val coarse by lazy { Mosaic(16f, 84f, 152f, 152f, 34, 11, GRANITE) }
 private val fine by lazy { Mosaic(84f, 4f, 148f, 68f, 190, 3, intArrayOf(rgb(0x4A4443), rgb(0x5C5451), rgb(0x37322F), rgb(0x6A615C))) }
 
 private fun ScenePen.igneous(t: Float) {
-    vertical(rect(0f, 0f, SCENE_W, GROUND + 4), 0f, GROUND, rgb(0x16262A), rgb(0x3C5048), rgb(0xB08B5A))
+    vertical(rect(0f, 0f, SCENE_W, GROUND + 4), 0f, GROUND, rgb(0x101C28), rgb(0x34464C), rgb(0xD09A5E))
+    duskDetails(GROUND, t)
     // croûte en couches
     val strata = intArrayOf(rgb(0x5B4A3A), rgb(0x4C3E33), rgb(0x43372F), rgb(0x382E29))
     for (i in strata.indices) {
@@ -41,11 +42,13 @@ private fun ScenePen.igneous(t: Float) {
         val band = ScenePath().move(0f, y)
         for (k in 1..12) band.line(k * 30f, y + if (i == 0) 0f else 3f * wave(k * 0.21f + i * 0.4f))
         fill(band.line(SCENE_W, SCENE_H).line(0f, SCENE_H).close(), strata[i])
+        rockTexture({ x -> y + if (i == 0) 0f else 3f * wave(x / 30f * 0.21f + i * 0.4f) }, 19f, strata[i], 40 + i)
     }
     // manteau
     val roof = ScenePath().move(0f, MANTLE)
     for (k in 1..24) roof.line(k * 15f, MANTLE + 3f * wave(k * 0.13f + t * 0.10f))
     vertical(roof.line(SCENE_W, SCENE_H).line(0f, SCENE_H).close(), MANTLE - 4, SCENE_H, rgb(0x7A2413), rgb(0xC24A1E), rgb(0xF08A35))
+    for (n in 0 until 9) { val x = 20f + n * 41f + 6f * wave(t * 0.2f + n * .3f); val y = 178f + 9f * wave(n * 0.37f); stroke(ScenePath().move(x - 17f, y).quad(x - 5f, y - 8f, x + 4f, y).quad(x + 12f, y + 6f, x + 20f, y - 1f), fade(rgb(0xFFC46A), 0.32f + 0.14f * wave(t * 0.4f + n * .21f)), 1.7f) }
 
     // volcan
     val cone = ScenePath().move(VOLCANO - 52f, GROUND + 1).quad(VOLCANO - 20f, GROUND - 8f, VOLCANO - 8f, 34f)
@@ -53,12 +56,17 @@ private fun ScenePen.igneous(t: Float) {
     fill(cone, rgb(0x46392F))
     fill(ScenePath().move(VOLCANO, 34f).line(VOLCANO + 8f, 34f).quad(VOLCANO + 20f, GROUND - 8f, VOLCANO + 52f, GROUND + 1).line(VOLCANO, GROUND + 1).close(), rgb(0x382D26))
 
+    // ravines du cône et panache de fumée
+    for (k in -3..3) line(VOLCANO + k * 2f, 37f, VOLCANO + k * 13f, GROUND - 3f, fade(if (k < 0) rgb(0x6A5644) else rgb(0x241C17), 0.45f), 1.2f)
+    for (n in 0 until 7) { val u = (t * 0.32f + n / 7f) % 1f; disc(VOLCANO + 34f * u * u + 4f * wave(u * 1.4f + n), 31f - 31f * u, 3f + 8f * u, fade(rgb(0xB8A898), 0.20f * (1f - u) * wave(u / 2 + 0.05f))) }
     // étape 1 : le magma monte
     val rise = ease(t, 0.05f, 0.85f)
     val cooled = ease(t, 1.05f, 1.9f)
     val feeder = lerp(MANTLE + 6f, 126f, ease(t, 0.05f, 0.45f))
     fill(ScenePath().move(78f, MANTLE + 6).quad(84f, 146f, 82f, feeder).line(94f, feeder).quad(92f, 146f, 100f, MANTLE + 6).close(), mix(MAGMA, rgb(0x6A5A52), cooled))
+    lavaCore(88f, MANTLE + 6f, 88f, feeder, 9f, t, 1f - cooled)
     val fillUp = ease(t, 0.35f, 0.95f)
+    glow(84f, 118f, 82f, rgb(0xFF7A2A), 0.42f * fillUp * (1f - cooled))
     if (fillUp > 0) clip(pluton) {
         val top = lerp(150f, 86f, fillUp)
         fill(rect(16f, top, 152f, 152f), mix(MAGMA, rgb(0x8A5A44), cooled))
@@ -71,6 +79,7 @@ private fun ScenePen.igneous(t: Float) {
     val conduit = lerp(MANTLE + 6f, 36f, rise)
     val spent = ease(t, 2.6f, 3f)
     fill(ScenePath().move(VOLCANO - 10f, MANTLE + 6).quad(VOLCANO - 3f, 130f, VOLCANO - 3.5f, conduit).line(VOLCANO + 3.5f, conduit).quad(VOLCANO + 3f, 130f, VOLCANO + 10f, MANTLE + 6).close(), mix(MAGMA, rgb(0x5A2A1E), spent))
+    lavaCore(VOLCANO, MANTLE + 6f, VOLCANO, conduit, 7f, t, 1f - spent)
 
     // étape 3 : la lave sort et fige vite
     val flow = ease(t, 2.02f, 2.55f)
@@ -109,7 +118,8 @@ private fun ScenePen.igneous(t: Float) {
         val w = lerp(3f, 15f, up)
         val old = ease(t, 3.65f, 3.95f)
         fill(ScenePath().move(PIPE - 5f, MANTLE + 8).quad(PIPE - 4f, 120f, PIPE - w, y).line(PIPE + w, y).quad(PIPE + 4f, 120f, PIPE + 5f, MANTLE + 8).close(), mix(MAGMA, rgb(0x4F6A66), old))
-        glow(PIPE, y, 20f, MAGMA_HOT, 0.8f * (1f - old))
+        lavaCore(PIPE, MANTLE + 8f, PIPE, y, 9f, t, 1f - old)
+        glow(PIPE, y, 26f, MAGMA_HOT, 0.8f * (1f - old))
         for (i in 0 until 9) {
             val u = ((t - 3.45f) * 2.4f).coerceIn(0f, 1f)
             val a = -PI / 2 + (i - 4) * 0.22
@@ -150,6 +160,7 @@ private val gems = listOf(
 private fun ScenePen.pegmatite(t: Float) {
     vertical(rect(0f, 0f, SCENE_W, SCENE_H), 0f, SCENE_H, mix(rgb(0xE0702C), rgb(0x4A3F3A), ease(t, 0.9f, 1.5f)), mix(rgb(0xB6431F), rgb(0x3D3430), ease(t, 0.9f, 1.5f)))
     if (t < 1f) for (i in 0 until 7) glow(30f + i * 52f, 105f + 50f * wave(i * 0.37f + t * 0.3f), 46f, MAGMA_HOT, 0.5f * (1f - ease(t, 0.5f, 1f)))
+    if (t < 1.2f) for (n in 0 until 16) { val x = 40f + (n * 83 % 280); val y = 36f + (n * 57 % 140) + 5f * wave(t * 0.5f + n * .2f); stroke(ScenePath().move(x - 20f, y).quad(x - 6f, y - 10f, x + 5f, y).quad(x + 14f, y + 8f, x + 24f, y - 2f), fade(rgb(0xFFD98A), 0.40f * (1f - ease(t, 0.8f, 1.2f))), 2f) }
     // étape 1 : le granite fige depuis les bords, il reste une poche
     wall.draw(this) { x, y ->
         val dx = (x - 180f) / 180f; val dy = (y - 105f) / 105f
@@ -219,6 +230,7 @@ private fun ScenePen.metamorphic(t: Float) {
     for (i in BANDS.indices) {
         val tone = mix(BANDS[i], warm, heat * (0.05f + 0.06f * i))
         fill(band({ top(i, it) }, { if (i == BANDS.lastIndex) SCENE_H else top(i + 1, it) + 0.6f }), tone)
+        rockTexture({ top(i, it) }, 21f, tone, 60 + i, 0.8f, 14)
     }
     // les minéraux : en désordre, puis couchés le long des plis
     val dice = Dice(19)
@@ -271,6 +283,7 @@ private fun ScenePen.sedimentary(t: Float) {
     val dry = ease(t, 1.95f, 2.25f)
     val climate = ease(t, 3f, 3.4f)
     vertical(rect(0f, 0f, SCENE_W, 80f), 0f, 74f, mix(rgb(0x1B3038), rgb(0x3A4A48), climate), mix(rgb(0x54757A), rgb(0xD9A35E), climate))
+    if (climate > 0.5f) duskDetails(74f, t, climate)
     glow(300f, 26f, 40f, rgb(0xFFE0A0), 0.75f * climate); disc(300f, 26f, 10f, fade(rgb(0xFFE9BE), climate))
 
     // le lit monte à mesure que les grains se déposent, puis se tasse
@@ -282,6 +295,7 @@ private fun ScenePen.sedimentary(t: Float) {
     if (dry < 1f) {
         fill(rect(0f, sea, SCENE_W, SCENE_H), fade(rgb(0x2E6677), 1f - dry))
         vertical(rect(0f, sea, SCENE_W, SCENE_H), sea, SCENE_H, fade(rgb(0x4E95A8), 0.9f * (1f - dry)), fade(rgb(0x1D4A5A), 0.95f * (1f - dry)))
+        clip(rect(0f, sea, SCENE_W, maxOf(bed, sea + 1f))) { seaLight(t, SCENE_H, 1f - dry) }
         val ripple = ScenePath().move(0f, sea)
         for (k in 1..36) ripple.line(k * 10f, sea + 1.6f * wave(k * 0.14f + t * 0.8f))
         stroke(ripple, fade(rgb(0xCDE9EC), 0.7f * (1f - dry)), 1.4f)
@@ -293,6 +307,7 @@ private fun ScenePen.sedimentary(t: Float) {
         val p = ScenePath().move(0f, y)
         for (k in 1..18) p.line(k * 20f, y + 2.2f * (1f - pressed * 0.6f) * wave(k * 0.17f + i * 0.31f))
         fill(p.line(SCENE_W, y + step + 3).line(0f, y + step + 3).close(), mix(SAND[i % SAND.size], dark(SAND[i % SAND.size], 0.35f), 0.35f + 0.4f * pressed))
+        rockTexture({ x -> y + 2.2f * (1f - pressed * 0.6f) * wave(x / 20f * 0.17f + i * 0.31f) }, step, SAND[i % SAND.size], 20 + i, 0.7f, 7)
     }
     // grains : serrés et cimentés à la fin
     val dice = Dice(63)

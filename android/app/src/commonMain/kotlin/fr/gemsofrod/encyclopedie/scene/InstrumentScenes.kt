@@ -70,7 +70,7 @@ private fun ScenePen.hydrostatic(t: Float) {
     val tilt = 9f * ease(t, 1.45f, 1.9f) - 9f * ease(t, 2.2f, 2.65f) + 2.5f * swing * wave(t * 3f)
     val a = tilt * PI.toFloat() / 180f
     val lx = 180f - 92f * cos(a); val ly = 44f - 92f * sin(a); val rx = 180f + 92f * cos(a); val ry = 44f + 92f * sin(a)
-    fill(poly(174f, 44f, 186f, 44f, 191f, 194f, 169f, 194f), rgb(0x9A7B3C)); fill(rect(130f, 192f, 230f, 200f), rgb(0x7E5F2A))
+    fill(poly(174f, 44f, 186f, 44f, 191f, 194f, 169f, 194f), rgb(0x9A7B3C)); fill(poly(176f, 48f, 180f, 48f, 179f, 192f, 173f, 192f), light(GOLD, 0.45f)); metalBar(130f, 190f, 230f, 200f, rgb(0xA88440))
     // bras : la pierre pend à droite et devient plus légère dans l'eau
     line(lx, 2 * 44f - ly, rx, 2 * 44f - ry, GOLD, 6f); disc(180f, 44f, 7f, light(GOLD, 0.4f))
     val sy = 2 * 44f - ry; val wy = 2 * 44f - ly
@@ -96,7 +96,7 @@ private fun ScenePen.dichroscope(t: Float) {
     lamp(26f, 96f, 1f)
     brilliant(92f, 104f, 32f, rgb(0x5B4FC8), 0.1f + t * 0.08f)
     // tube et cristal de calcite
-    fill(rect(160f, 78f, 262f, 130f), rgb(0x46504C)); fill(rect(156f, 82f, 162f, 126f), GOLD); fill(rect(260f, 82f, 266f, 126f), GOLD)
+    shadow(211f, 140f, 60f, 8f, 0.7f); metalBar(160f, 76f, 262f, 132f, rgb(0x66757A)); fill(rect(178f, 83f, 250f, 125f), rgb(0x141C1A)); metalBar(154f, 80f, 162f, 128f, GOLD); metalBar(260f, 80f, 268f, 128f, GOLD)
     fill(poly(186f, 86f, 232f, 86f, 242f, 122f, 196f, 122f), fade(rgb(0xDCEFF2), 0.85f)); stroke(poly(186f, 86f, 232f, 86f, 242f, 122f, 196f, 122f), rgb(0xFFFFFF), 1f)
     ray(40f, 96f, 62f, 101f, LIGHT, 1f, ease(t, 0.1f, 0.3f)); ray(122f, 104f, 192f, 104f, rgb(0x8E7CE8), 1f, ease(t, 0.35f, 0.7f))
     val split = ease(t, 1.05f, 1.45f)
@@ -197,7 +197,7 @@ private fun ScenePen.ultraviolet(t: Float) {
     studio(mix(rgb(0x35503F), rgb(0x1C1636), night))
     // tube UV : ondes longues puis courtes
     val uv = mix(rgb(0x7A4CFF), rgb(0x4C7CFF), swap)
-    fill(rect(60f, 14f, 300f, 34f), rgb(0x4A5250)); fill(rect(72f, 28f, 288f, 38f), mix(rgb(0x6A6A74), uv, night))
+    metalBar(60f, 14f, 300f, 34f, rgb(0x7A868A)); fill(rect(72f, 28f, 288f, 38f), mix(rgb(0x6A6A74), uv, night))
     if (night > 0) for (i in 0 until 4) vertical(poly(76f + i * 54f, 38f, 122f + i * 54f, 38f, 134f + i * 54f, 170f, 64f + i * 54f, 170f), 38f, 170f, fade(uv, 0.30f * night), fade(uv, 0f))
     if (night > 0) for (i in 0 until 6) { // vagues plus serrées en ondes courtes
         val x = 84f + i * 38f; val p = ScenePath(); val f = lerp(0.045f, 0.10f, swap)
@@ -268,7 +268,7 @@ private fun ScenePen.conductivity(t: Float) {
         if (s == 0 && flow > 0) for (k in 0 until 7) { val a = (20f + k * 23f) * PI.toFloat() / 180f; val u = (t * 1.3f + k * 0.05f) % 1f; val r = 12f + 38f * u; arrow(x + r * cos(a), 110f + r * sin(a) * 0.9f, x + (r + 11f) * cos(a), 110f + (r + 11f) * sin(a) * 0.9f, fade(rgb(0xFFD9A0), flow * wave(u / 2) * (1f - ease(t, 2.5f, 2.9f))), 3f) }
         // sonde
         val y = lerp(70f, 107f, touch)
-        fill(poly(x - 9f, y - 78f, x + 9f, y - 78f, x + 9f, y - 30f, x - 9f, y - 30f), rgb(0x3C4643)); fill(poly(x - 7f, y - 30f, x + 7f, y - 30f, x + 2f, y, x - 2f, y), mix(rgb(0xB87A4A), rgb(0xFF7A3A), warm * (if (s == 0) 1f - 0.7f * flow else 1f)))
+        metalBar(x - 9f, y - 78f, x + 9f, y - 30f, rgb(0x73848A)); fill(poly(x - 7f, y - 30f, x + 7f, y - 30f, x + 2f, y, x - 2f, y), mix(rgb(0xB87A4A), rgb(0xFF7A3A), warm * (if (s == 0) 1f - 0.7f * flow else 1f)))
         glow(x, y - 4f, 16f, rgb(0xFF9A4A), 0.8f * warm * (if (s == 0) 1f - 0.8f * flow else 1f))
         // voyants : plein pour le diamant, deux barres pour l'imitation
         val lit = ease(t, 2.05f, 2.6f) * (if (s == 0) 8f else 2f)

@@ -34,21 +34,21 @@ internal fun hsv(h: Float, s: Float, v: Float): Int {
 private fun ScenePen.machine(t: Float) {
     studio()
     val lift = during(t, 1.05f, 1.2f, 1.4f, 1.55f); val turn = ease(t, 1.15f, 1.45f); val steep = ease(t, 2.1f, 2.6f)
-    fill(rect(18f, 184f, 342f, 200f), rgb(0x3B4743))
+    metalBar(18f, 184f, 342f, 202f, rgb(0x5E6E72))
     // plateau qui tourne
-    fill(rect(118f, 170f, 132f, 186f), STEEL); val spin = t * 1.5f
-    fill(oval(125f, 164f, 104f, 15f), rgb(0xA9762F)); fill(oval(125f, 160f, 104f, 15f), rgb(0xD29A48))
+    metalBar(118f, 170f, 132f, 186f, STEEL); val spin = t * 1.5f
+    fill(oval(125f, 164f, 104f, 15f), rgb(0xA9762F)); fill(oval(125f, 160f, 104f, 15f), rgb(0xD29A48)); for (k in 1..5) stroke(oval(125f, 160f, 104f - k * 17f, 15f - k * 2.4f), fade(rgb(0x8A5A1E), 0.35f), 0.8f); clip(oval(125f, 160f, 104f, 15f)) { fill(poly(40f, 140f, 78f, 140f, 122f, 160f, 60f, 180f, 20f, 180f), fade(rgb(0xFFF0C8), 0.28f)) }; stroke(oval(125f, 160f, 104f, 15f), fade(rgb(0xFFE6B0), 0.7f), 1.1f)
     for (i in 0 until 7) { val a = (spin + i / 7f) * 2 * PI.toFloat(); disc(125f + 90f * cos(a), 160f + 12f * sin(a), 2.2f, rgb(0x8A5A1E)) }
     // mât, chariot et quille réglée en angle
-    fill(rect(252f, 8f, 264f, 186f), light(STEEL, 0.15f)); fill(rect(236f, 178f, 280f, 188f), STEEL)
+    metalBar(252f, 8f, 264f, 186f, STEEL); metalBar(236f, 176f, 280f, 188f, STEEL)
     val angle = lerp(41f, 58f, steep) // angle de la facette : écart entre la quille et la verticale
     val gx = 158f + 9f * wave(t * 0.7f) * (1f - lift); val gy = 146f - 12f * lift
     val a = rad(90f - angle); val ux = cos(a); val uy = -sin(a)
     val hx = 258f; val l = (hx - gx) / ux; val hy = gy + uy * l
     val top = maxOf(hy, 30f); val k = if (hy < 30f) (gy - 30f) / (gy - hy) else 1f
     val ex = gx + (hx - gx) * k
-    line(gx + ux * 22f, gy + uy * 22f, ex, top, light(STEEL, 0.4f), 7f)
-    fill(rect(244f, top - 13f, 272f, top + 13f), GOLD)
+    line(gx + ux * 22f, gy + uy * 22f, ex, top, dark(STEEL, 0.15f), 7.4f); line(gx + ux * 22f - 1f, gy + uy * 22f - 1f, ex - 1f, top - 1f, light(STEEL, 0.75f), 2.2f)
+    metalBar(244f, top - 13f, 272f, top + 13f, GOLD)
     // tête d'index : une roue dentée sur la quille
     val ix = gx + ux * 78f; val iy = gy + uy * 78f; val vx = -uy; val vy = ux
     line(ix - vx * 26f, iy - vy * 26f, ix + vx * 26f, iy + vy * 26f, rgb(0xB08A3E), 11f)
