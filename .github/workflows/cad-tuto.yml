@@ -149,9 +149,13 @@ jobs:
 
       - name: Publier (release cad-tuto)
         run: |
+          if [ -f out/ARRET ]; then rm -f tuto-*.mp4; fi   # tournage arrêté : seulement le journal et l'aperçu
           export GH_TOKEN="$PUBLIC_TOKEN" GH_REPO=gemsofrod-a11y/gems-of-rod
           gh release view cad-tuto > /dev/null 2>&1 || gh release create cad-tuto --title "Studio CAO — tutoriels filmés" --notes "Tutoriels vidéo de Studio CAO tournés dans l'app réelle (bague, collier)." --prerelease || true
           # fichiers vides (journal sans incident) refusés par GitHub : on ne les envoie pas
           files=$(find . -maxdepth 2 \( -name "tuto-$PART.mp4" -o -path "./apercu/*" \) -type f -size +0 | sort)
           echo "$files"
           for i in 1 2 3; do gh release upload cad-tuto $files --clobber && break; sleep 10; done
+
+      - name: Tournage complet ?
+        run: if [ -f out/ARRET ]; then echo "Tournage arrêté :"; cat out/ARRET; exit 1; fi

@@ -201,7 +201,8 @@ class Driver:
         self.diag(text)
         if not retry and self._resume():           # l'app est retombée sur l'accueil : projet rouvert, on recherche
             return self.find(text, region, exact, scroll, desc, None, up, last, retry=True)
-        return None
+        # un bouton manque : la suite ne montrerait plus ce que dit la voix — on arrête au lieu de tourner dans le vide
+        raise RuntimeError(f"bouton introuvable : « {text} »")
 
     def _resume(self):
         """L'app est revenue à l'accueil (processus relancé) : rouvrir le projet en cours par sa carte."""
@@ -211,7 +212,7 @@ class Driver:
         if not any(PKG in l for l in top.splitlines() if "topResumedActivity" in l):
             # l'app a été fermée (gel de plus de 5 s sous l'émulateur sans carte graphique) : la relancer
             self.note("  reprise : app relancée")
-            sh("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity", timeout=90); time.sleep(8)
+            sh("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity", "--es", "lang", "fr", timeout=90); time.sleep(8)   # l'émulateur est en anglais
         nodes = self.dump()
         if not any(n.text == "Nouveau projet" for n in nodes): return False
         card = next((n for n in nodes if n.text == name and n.area > 0), None)
@@ -344,7 +345,8 @@ class Driver:
 
     def callout_text(self, text, label, dur=4.0):
         if self.mode != "run": return
-        n = self.find(text, region="any", exact=False, scroll=False)
+        try: n = self.find(text, region="any", exact=False, scroll=False)
+        except RuntimeError: return                # simple encadré d'explication : la suite reste juste sans lui
         if n: self.callout(label, box=(max(0, n.b[0] - 10), n.b[1] - 8, min(W, n.b[2] + 10), n.b[3] + 8), dur=dur)
 
     def tap_view(self, points, expect):
@@ -458,7 +460,7 @@ class Driver:
         sh("shell", "pm", "clear", PKG)                     # pas de projets d'un tournage précédent
         sh("shell", "settings", "put", "system", "screen_off_timeout", "1800000")
         sh("shell", "settings", "put", "secure", "show_ime_with_hard_keyboard", "1")
-        sh("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity", timeout=90)
+        sh("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity", "--es", "lang", "fr", timeout=90)   # l'émulateur est en anglais
         time.sleep(6)
         self.t0 = time.time()
 
@@ -486,5 +488,6 @@ if __name__ == "__main__":
     try:
         getattr(scenario, part)(d)
     except Exception as e:                    # le tournage déjà fait reste exploitable
-        import traceback; traceback.print_exc(); d.note(f"ARRÊT : {e!r}")
+        import traceback; traceback.print_exc(); d.note(f"ARRÊT : {e!r}"); d.stopped = True
     d.finish(part)
+    if getattr(d, "stopped", False): open(os.path.join(out, "ARRET"), "w").write(d.log[-1])
