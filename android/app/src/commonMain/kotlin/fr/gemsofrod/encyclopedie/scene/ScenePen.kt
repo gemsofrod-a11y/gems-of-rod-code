@@ -57,7 +57,22 @@ interface ScenePen {
 }
 
 /** Une animation : [steps] étapes ; [draw] reçoit le temps en étapes, de 0 à [steps]. */
-class ArticleScene(val id: String, val steps: Int, val draw: ScenePen.(Float) -> Unit)
+class ArticleScene(val id: String, val steps: Int, private val content: ScenePen.(Float) -> Unit) {
+    fun draw(pen: ScenePen, t: Float) {
+        pen.content(t)
+        pen.finish()
+    }
+}
+
+/** Finition commune : coins assombris et léger reflet en haut, comme une image sous verre. */
+private fun ScenePen.finish() {
+    val dark = 0xFF shl 24
+    fill(frame, Ink.Radial(180f, 98f, 235f, intArrayOf(0, 0, 0, fade(dark, 0.16f), fade(dark, 0.52f))))
+    fill(gloss, Ink.Linear(0f, 0f, 0f, 46f, intArrayOf(fade(rgb(0xFFFFFF), 0.045f), fade(rgb(0xFFFFFF), 0f))))
+}
+
+private val frame = rect(0f, 0f, SCENE_W, SCENE_H)
+private val gloss = rect(0f, 0f, SCENE_W, 46f)
 
 // ---- temps -------------------------------------------------------------------------------
 
@@ -186,41 +201,67 @@ internal fun ScenePen.prism(x: Float, y: Float, length: Float, width: Float, ang
     val ux = sin(r); val uy = -cos(r); val vx = cos(r); val vy = sin(r)
     fun px(s: Float, l: Float) = x + vx * s * width / 2 + ux * l
     fun py(s: Float, l: Float) = y + vy * s * width / 2 + uy * l
+    fun quad(s0: Float, s1: Float, l0: Float, l1: Float, tone: Int, alpha: Float) =
+        fill(poly(px(s0, l0), py(s0, l0), px(s1, l0), py(s1, l0), px(s1, l1), py(s1, l1), px(s0, l1), py(s0, l1)), fade(tone, alpha * a))
     val shoulder = if (flat) length - width * 0.10f else maxOf(length - width * 0.75f, length * 0.35f)
-    val tip = length
-    val e = floatArrayOf(-1f, -0.42f, 0.38f, 1f)
-    val tones = intArrayOf(dark(color, 0.32f), light(color, 0.20f), dark(color, 0.10f))
+    val edges = floatArrayOf(-1f, -0.42f, 0.38f, 1f)
+    val tones = intArrayOf(dark(color, 0.38f), light(color, 0.14f), dark(color, 0.16f))
+    val white = rgb(0xFFFFFF)
     for (i in 0..2) {
-        fill(poly(px(e[i], 0f), py(e[i], 0f), px(e[i + 1], 0f), py(e[i + 1], 0f), px(e[i + 1], shoulder), py(e[i + 1], shoulder), px(e[i], shoulder), py(e[i], shoulder)), fade(tones[i], a))
-        if (!flat) fill(poly(px(e[i], shoulder), py(e[i], shoulder), px(e[i + 1], shoulder), py(e[i + 1], shoulder), px(0f, tip), py(0f, tip)), fade(light(tones[i], 0.22f), a))
+        quad(edges[i], edges[i + 1], 0f, shoulder, tones[i], 1f)
+        if (!flat) fill(poly(px(edges[i], shoulder), py(edges[i], shoulder), px(edges[i + 1], shoulder), py(edges[i + 1], shoulder), px(0.06f, length), py(0.06f, length)), fade(light(tones[i], 0.30f), a))
     }
-    if (flat) fill(poly(px(-1f, shoulder), py(-1f, shoulder), px(-0.42f, tip), py(-0.42f, tip), px(0.38f, tip), py(0.38f, tip), px(1f, shoulder), py(1f, shoulder)), fade(light(color, 0.45f), a))
-    line(px(-0.25f, length * 0.12f), py(-0.25f, length * 0.12f), px(-0.25f, shoulder * 0.86f), py(-0.25f, shoulder * 0.86f), fade(rgb(0xFFFFFF), 0.42f * a), maxOf(width * 0.06f, 0.5f))
+    // matière : pied plus sombre, cœur éclairé, voile interne et liseré de lumière
+    quad(-1f, 1f, 0f, shoulder * 0.24f, dark(color, 0.75f), 0.30f)
+    quad(-1f, 1f, 0f, shoulder * 0.10f, dark(color, 0.75f), 0.30f)
+    quad(-0.42f, 0.38f, shoulder * 0.42f, shoulder, light(color, 0.75f), 0.20f)
+    fill(poly(px(-0.42f, shoulder * 0.30f), py(-0.42f, shoulder * 0.30f), px(0.38f, shoulder * 0.52f), py(0.38f, shoulder * 0.52f), px(0.38f, shoulder * 0.60f), py(0.38f, shoulder * 0.60f), px(-0.42f, shoulder * 0.36f), py(-0.42f, shoulder * 0.36f)), fade(white, 0.16f * a))
+    if (flat) fill(poly(px(-1f, shoulder), py(-1f, shoulder), px(-0.42f, length), py(-0.42f, length), px(0.38f, length), py(0.38f, length), px(1f, shoulder), py(1f, shoulder)), fade(light(color, 0.58f), a))
+    quad(-0.34f, -0.20f, shoulder * 0.10f, shoulder * 0.94f, white, 0.36f)
+    quad(0.80f, 0.88f, shoulder * 0.20f, shoulder * 0.90f, white, 0.20f)
+    val thin = maxOf(width * 0.035f, 0.45f)
+    for (e in floatArrayOf(-0.42f, 0.38f)) line(px(e, 0f), py(e, 0f), px(e, shoulder), py(e, shoulder), fade(light(color, 0.7f), 0.55f * a), thin)
+    line(px(-1f, shoulder), py(-1f, shoulder), px(1f, shoulder), py(1f, shoulder), fade(light(color, 0.8f), 0.55f * a), thin)
 }
 
 /** Octaèdre : le cristal brut du diamant. */
 internal fun ScenePen.octahedron(x: Float, y: Float, r: Float, color: Int, a: Float = 1f) {
     if (r < 0.4f || a <= 0f) return
-    val w = r * 0.86f; val m = r * 0.18f; val n = r * 0.14f
-    fill(poly(x, y - r, x - w, y + n * 0.2f, x - m, y + n), fade(light(color, 0.55f), a))
-    fill(poly(x, y - r, x + w, y + n * 0.2f, x - m, y + n), fade(light(color, 0.15f), a))
-    fill(poly(x, y + r, x - w, y + n * 0.2f, x - m, y + n), fade(dark(color, 0.12f), a))
-    fill(poly(x, y + r, x + w, y + n * 0.2f, x - m, y + n), fade(dark(color, 0.38f), a))
+    val w = r * 0.86f; val n = r * 0.14f; val mx = x - r * 0.18f; val my = y + n; val sy = y + n * 0.2f
+    fill(poly(x, y - r, x - w, sy, mx, my), fade(light(color, 0.62f), a))
+    fill(poly(x, y - r, x + w, sy, mx, my), fade(light(color, 0.12f), a))
+    fill(poly(x, y + r, x - w, sy, mx, my), fade(dark(color, 0.16f), a))
+    fill(poly(x, y + r, x + w, sy, mx, my), fade(dark(color, 0.46f), a))
+    if (r < 9f) return
+    // reflets du fond vus à travers, triangles de croissance et arêtes brillantes
+    fill(poly(x, y - r, mx + r * .10f, my, x + r * .34f, y + n * .7f), fade(rgb(0xFFFFFF), 0.38f * a))
+    fill(poly(x, y + r, mx - r * .22f, my - r * .01f, mx + r * .08f, my), fade(rgb(0xFFFFFF), 0.30f * a))
+    fill(poly(x, y + r, x + w * .62f, y + n * .45f, x + w * .86f, y + n * .3f), fade(light(color, 0.5f), 0.32f * a))
+    for (k in 0..2) { val u = 0.34f + k * 0.17f; val cx = lerp(x, x - w * .55f, u); val cy = lerp(y - r, y + n * .5f, u); val h = r * (0.05f + 0.018f * k); stroke(poly(cx, cy + h, cx - h, cy - h * .7f, cx + h, cy - h * .7f), fade(dark(color, 0.35f), 0.45f * a), 0.7f) }
+    val edge = fade(rgb(0xFFFFFF), 0.75f * a)
+    stroke(poly(x, y - r, x + w, sy, x, y + r, x - w, sy), edge, 1f)
+    for (p in arrayOf(floatArrayOf(x, y - r), floatArrayOf(x, y + r), floatArrayOf(x - w, sy), floatArrayOf(x + w, sy))) line(mx, my, p[0], p[1], edge, 0.8f)
 }
 
 /** Grenat ou rubis dans sa roche : polygone à facettes. */
 internal fun ScenePen.facetedGrain(x: Float, y: Float, r: Float, color: Int, sides: Int = 6, turn: Float = 0f, a: Float = 1f) {
     if (r < 0.4f || a <= 0f) return
-    fun vx(i: Int, k: Float) = x + r * k * cos(turn + 2.0 * PI * i / sides).toFloat()
-    fun vy(i: Int, k: Float) = y + r * k * sin(turn + 2.0 * PI * i / sides).toFloat()
-    for (i in 0 until sides) {
-        val up = -sin(turn + 2.0 * PI * (i + 0.5) / sides).toFloat()
-        val tone = if (up > 0) light(color, up * 0.35f) else dark(color, -up * 0.45f)
+    fun vx(i: Float, k: Float) = x + r * k * cos(turn + 2.0 * PI * i / sides).toFloat()
+    fun vy(i: Float, k: Float) = y + r * k * sin(turn + 2.0 * PI * i / sides).toFloat()
+    val fine = r > 6f
+    if (r > 12f) disc(x + r * 0.06f, y + r * 0.10f, r * 1.04f, fade(0xFF shl 24, 0.28f * a))
+    for (n in 0 until sides) {
+        val i = n.toFloat(); val up = -sin(turn + 2.0 * PI * (i + 0.5) / sides).toFloat()
+        val tone = if (up > 0) light(color, up * 0.42f) else dark(color, -up * 0.52f)
         fill(poly(vx(i, 1f), vy(i, 1f), vx(i + 1, 1f), vy(i + 1, 1f), vx(i + 1, 0.55f), vy(i + 1, 0.55f), vx(i, 0.55f), vy(i, 0.55f)), fade(tone, a))
+        if (fine) fill(poly(vx(i, 1f), vy(i, 1f), vx(i + 0.5f, 0.86f), vy(i + 0.5f, 0.86f), vx(i, 0.55f), vy(i, 0.55f)), fade(if (n % 2 == 0) light(tone, 0.28f) else dark(tone, 0.24f), 0.75f * a))
     }
     val top = ScenePath()
-    for (i in 0 until sides) if (i == 0) top.move(vx(0, 0.56f), vy(0, 0.56f)) else top.line(vx(i, 0.56f), vy(i, 0.56f))
-    fill(top.close(), fade(light(color, 0.18f), a))
+    for (n in 0 until sides) if (n == 0) top.move(vx(0f, 0.56f), vy(0f, 0.56f)) else top.line(vx(n.toFloat(), 0.56f), vy(n.toFloat(), 0.56f))
+    fill(top.close(), fade(light(color, 0.12f), a))
+    if (!fine) return
+    for (n in 0 until sides) if (n % 2 == 0) fill(poly(x, y, vx(n.toFloat(), 0.55f), vy(n.toFloat(), 0.55f), vx(n + 0.6f, 0.50f), vy(n + 0.6f, 0.50f)), fade(light(color, 0.55f), 0.42f * a))
+    stroke(top, fade(light(color, 0.75f), 0.7f * a), maxOf(r * 0.03f, 0.5f))
 }
 
 /** Mosaïque de grains serrés, comme une lame de granite : chaque grain pousse depuis son germe. */
@@ -228,6 +269,7 @@ internal class Mosaic(x0: Float, y0: Float, x1: Float, y1: Float, count: Int, se
     private class Grain(val x: Float, val y: Float, val pts: FloatArray, val tone: Int)
 
     private val grains: List<Grain>
+    private val reach = kotlin.math.sqrt((x1 - x0) * (y1 - y0) / count)
 
     init {
         val dice = Dice(seed)
@@ -273,7 +315,14 @@ internal class Mosaic(x0: Float, y0: Float, x1: Float, y1: Float, count: Int, se
                 val x = g.x + (g.pts[i] - g.x) * k; val y = g.y + (g.pts[i + 1] - g.y) * k
                 if (i == 0) path.move(x, y) else path.line(x, y)
             }
-            pen.fill(path.close(), fade(g.tone, a))
+            pen.fill(path.close(), fade(dark(g.tone, 0.20f), a))
+            // face éclairée, décalée vers la lumière : le grain prend du relief
+            val lit = ScenePath(); val m = k * 0.80f; val dx = -k * reach * 0.05f; val dy = -k * reach * 0.07f
+            for (i in g.pts.indices step 2) {
+                val x = g.x + (g.pts[i] - g.x) * m + dx; val y = g.y + (g.pts[i + 1] - g.y) * m + dy
+                if (i == 0) lit.move(x, y) else lit.line(x, y)
+            }
+            pen.fill(lit.close(), fade(light(g.tone, 0.10f), a))
         }
     }
 }

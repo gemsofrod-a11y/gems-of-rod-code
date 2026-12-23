@@ -42,7 +42,7 @@ class ArticleScenesTest {
             val t = (scene.steps * 0.9995f) * i / (scene.steps * 60)
             pen.start("${scene.id} à $t")
             scene.draw(pen, t)
-            assertTrue(pen.shapes in 1..1100, "${pen.where} : ${pen.shapes} formes")
+            assertTrue(pen.shapes in 1..1300, "${pen.where} : ${pen.shapes} formes")
             assertTrue(pen.gradients <= 26, "${pen.where} : ${pen.gradients} dégradés")
         }
     }

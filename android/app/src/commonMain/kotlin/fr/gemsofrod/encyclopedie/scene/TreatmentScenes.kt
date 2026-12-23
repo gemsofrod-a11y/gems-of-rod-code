@@ -115,17 +115,22 @@ private fun ScenePen.diffusion(t: Float) {
     val heat = during(t, 0.35f, 0.7f, 1.8f, 2f)
     studio(mix(rgb(0x35503F), rgb(0x6A3318), heat))
     glow(GX, 96f, 150f, rgb(0xFF8A3A), 0.6f * heat)
+    val cutLine = lerp(50f, 64f, ease(t, 2.1f, 2.7f))
     // coupe de deux pierres : diffusion classique (en surface) et au béryllium (dans la masse)
     val soak = ease(t, 0.8f, 1.85f)
     for (s in 0..1) {
         val x = 98f + s * 164f; val shape = profile(x, 76f, 68f)
-        fill(shape, rgb(0xE9E6E2))
-        clip(shape) {
+        // repolir abaisse la table : tout ce qui dépasse la ligne a disparu
+        shadow(x, 150f, 46f, 9f, 0.7f)
+        clip(rect(0f, if (t > 2.1f) cutLine else 0f, SCENE_W, SCENE_H)) { clip(shape) {
+            fill(rect(x - 70f, 40f, x + 70f, 150f), rgb(0xE9E6E2))
             val c = if (s == 0) rgb(0x2050C0) else rgb(0xF08A3C)
             if (s == 0) for (k in 0 until 4) stroke(shape, fade(c, 0.32f * soak), (5f + k * 6f) * soak)
             else for (k in 0 until 9) stroke(shape, fade(c, 0.20f * soak), (6f + k * 15f) * soak)
+            val e = floatArrayOf(-0.97f, -0.45f, 0.1f, 0.6f, 0.97f)
+            for (i in 0..3) fill(poly(x + e[i] * 68f, 79f, x + e[i + 1] * 68f, 79f, x, 135f), fade(if (i % 2 == 0) rgb(0xFFFFFF) else (0xFF shl 24), 0.13f))
         }
-        stroke(shape, fade(IVORY, 0.8f), 1.2f)
+        stroke(shape, fade(IVORY, 0.8f), 1.2f); line(x - 68f, 77f, x + 68f, 77f, fade(IVORY, 0.45f), 1f) }
         val d = Dice(61 + s)
         for (i in 0 until 34) {
             val a = d.next() * 2 * PI.toFloat(); val k = d.next()
@@ -137,15 +142,11 @@ private fun ScenePen.diffusion(t: Float) {
     }
     flames(208f, heat, t)
     // étape 3 : repolir enlève la couleur de surface
-    val polish = ease(t, 2.1f, 2.7f)
-    if (polish > 0) for (s in 0..1) {
-        val x = 98f + s * 164f
-        fill(poly(x - 71f, 72f - 30f, x + 71f, 72f - 30f, x + 71f, 72f - 30f + 15f * polish, x - 71f, 72f - 30f + 15f * polish), rgb(0x22362A))
-        fill(poly(x - 71f, 58f + 0f, x - 39f, 46f + 0f, x - 39f, 40f, x - 71f, 40f), fade(rgb(0x22362A), polish))
-        fill(poly(x + 71f, 58f, x + 39f, 46f, x + 39f, 40f, x + 71f, 40f), fade(rgb(0x22362A), polish))
-        line(x - 52f, 72f - 30f + 15f * polish, x + 52f, 72f - 30f + 15f * polish, IVORY, 1.4f)
-        val w = x + 34f * wave(t * 1.6f)
-        fill(rect(w - 34f, 72f - 44f + 15f * polish, w + 34f, 72f - 31f + 15f * polish), fade(STEEL, 1f - ease(t, 2.75f, 2.95f)))
+    if (t > 2.05f) for (s in 0..1) {
+        val x = 98f + s * 164f; val w = x + 34f * wave(t * 1.6f); val a = 1f - ease(t, 2.75f, 2.95f)
+        line(x - 50f, cutLine, x + 50f, cutLine, IVORY, 1.6f)
+        fill(rect(w - 34f, cutLine - 14f, w + 34f, cutLine - 1f), fade(STEEL, a)); fill(rect(w - 34f, cutLine - 14f, w + 34f, cutLine - 11f), fade(light(STEEL, 0.5f), a))
+        for (n in 0 until 6) { val u = (t * 3f + n * .381f) % 1f; disc(w + 36f + 20f * u, cutLine - 8f * u + n % 3, 1.3f, fade(rgb(0xDDF4FA), a * (1f - u))) }
     }
 }
 

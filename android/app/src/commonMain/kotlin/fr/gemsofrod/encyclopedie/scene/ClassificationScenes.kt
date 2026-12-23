@@ -25,21 +25,25 @@ object ClassificationScenes {
 }
 
 private fun ScenePen.space(t: Float) {
-    vertical(rect(0f, 0f, SCENE_W, SCENE_H), 0f, SCENE_H, rgb(0x0B0F1C), rgb(0x1B2030))
+    vertical(rect(0f, 0f, SCENE_W, SCENE_H), 0f, SCENE_H, rgb(0x070A16), rgb(0x1A1F34))
+    glow(292f, 40f, 150f, rgb(0x5A3A7A), 0.34f); glow(50f, 176f, 150f, rgb(0x1F5A74), 0.32f)
     val d = Dice(2)
-    for (i in 0 until 60) { val x = d.range(0f, 360f); val y = d.range(0f, 210f); disc(x, y, 0.6f + d.next(), fade(rgb(0xFFFFFF), 0.35f + 0.4f * abs(wave(t * 0.3f + d.next())))) }
+    for (i in 0 until 90) { val x = d.range(0f, 360f); val y = d.range(0f, 210f); disc(x, y, 0.35f + 1.1f * d.next().let { it * it * it }, fade(rgb(0xFFFFFF), 0.35f + 0.4f * abs(wave(t * 0.3f + d.next())))) }
 }
 
-private fun ScenePen.sea(top: Int = rgb(0x3E8FA4), low: Int = rgb(0x14384A)) = vertical(rect(0f, 0f, SCENE_W, SCENE_H), 0f, SCENE_H, top, low)
+private fun ScenePen.sea(t: Float, top: Int = rgb(0x4AA3B4), low: Int = rgb(0x0E2C40)) {
+    vertical(rect(0f, 0f, SCENE_W, SCENE_H), 0f, SCENE_H, top, mix(top, low, 0.62f), low); seaLight(t, SCENE_H)
+}
 
 private fun ScenePen.floor(y: Float, color: Int) {
     val p = ScenePath().move(0f, y); for (k in 1..18) p.line(k * 20f, y + 3f * wave(k * 0.17f)); fill(p.line(SCENE_W, SCENE_H).line(0f, SCENE_H).close(), color)
+    sandTexture({ y + 3f * wave(it / 20f * 0.17f) }, color)
 }
 
 /** Couches qui recouvrent peu à peu ; [a] de 0 à 1. */
 private fun ScenePen.burial(a: Float, y0: Float, y1: Float) {
     val tones = intArrayOf(rgb(0xA08A66), rgb(0x8A7352), rgb(0x9C825C), rgb(0x76613F))
-    for (i in 0 until 4) { val u = ease(a, i * 0.2f, i * 0.2f + 0.4f); if (u <= 0) continue; val h = (y0 - y1) / 4; val b = y0 - i * h; val p = ScenePath().move(0f, b - h * u); for (k in 1..18) p.line(k * 20f, b - h * u + 2.5f * wave(k * 0.13f + i * 0.4f)); fill(p.line(SCENE_W, b + 4f).line(0f, b + 4f).close(), tones[i]) }
+    for (i in 0 until 4) { val u = ease(a, i * 0.2f, i * 0.2f + 0.4f); if (u <= 0) continue; val h = (y0 - y1) / 4; val b = y0 - i * h; val p = ScenePath().move(0f, b - h * u); for (k in 1..18) p.line(k * 20f, b - h * u + 2.5f * wave(k * 0.13f + i * 0.4f)); fill(p.line(SCENE_W, b + 4f).line(0f, b + 4f).close(), tones[i]); rockTexture({ b - h * u + 2.5f * wave(it / 20f * 0.13f + i * 0.4f) }, h * u, tones[i], 80 + i, u, 16) }
 }
 
 /** Eau chargée de silice qui descend à travers la roche. */
@@ -97,7 +101,7 @@ private fun ScenePen.pallasite(t: Float) {
         vertical(metal, 90f, 210f, mix(rgb(0xF0A050), IRON, cool), mix(rgb(0xD86A2C), rgb(0x868E92), cool))
         if (cool < 1) glow(180f, 210f, 160f, rgb(0xFFD08A), 0.6f * (1f - cool))
         val d = Dice(26)
-        for (n in 0 until 66) { val x = d.range(0f, 360f); val y0 = d.range(-4f, 96f); val sink = (d.next()) * 116f * mixUp; val r = d.range(8f, 14f); facetedGrain(x + 5f * wave(t * 0.3f + n * .1f), y0 + sink, r, mix(OLIVINE, rgb(0x8F9A2E), d.next()), 6 + n % 3, d.next() * 2f) }
+        for (n in 0 until 44) { val x = d.range(0f, 360f); val y0 = d.range(-4f, 96f); val sink = (d.next()) * 116f * mixUp; val r = d.range(10f, 16f); facetedGrain(x + 5f * wave(t * 0.3f + n * .1f), y0 + sink, r, mix(OLIVINE, rgb(0x8F9A2E), d.next()), 6 + n % 3, d.next() * 2f) }
         if (mixUp > 0 && mixUp < 1) for (k in 0 until 5) arrow(48f + k * 66f, 92f + 6f * wave(t * 1.5f), 48f + k * 66f, 122f + 6f * wave(t * 1.5f), fade(IVORY, wave(mixUp / 2)), 7f)
     }
     if (cut > 0f) {
@@ -145,6 +149,7 @@ private fun ScenePen.achondrite(t: Float) {
     val sort = ease(t, 0.2f, 0.9f); val fly = ease(t, 2.1f, 2.8f)
     val cx = lerp(180f, 78f, ease(t, 1.95f, 2.25f)); val cy = lerp(106f, 128f, ease(t, 1.95f, 2.25f)); val r = lerp(88f, 60f, ease(t, 1.95f, 2.25f))
     disc(cx, cy, r, mix(rgb(0xD86A2C), rgb(0x6E655E), sort)); disc(cx, cy, r * 0.93f, mix(rgb(0xD86A2C), rgb(0x8C7A4E), sort)); disc(cx, cy, r * 0.42f, mix(rgb(0xE88A3C), rgb(0xD4DADC), sort))
+    fill(oval(cx, cy, r, r), Ink.Radial(cx - r * .35f, cy - r * .4f, r * 1.7f, intArrayOf(fade(rgb(0xFFFFFF), 0.18f), 0, fade(0xFF shl 24, 0.62f))))
     glow(cx, cy, r * 1.05f, rgb(0xFFB45A), 0.65f * (1f - sort) + 0.12f)
     if (t < 1.1f) { val d = Dice(5); for (n in 0 until 40) { val a = d.next() * 6.28f; val k = d.next(); val heavy = n % 2 == 0; val rr = lerp(r * 0.88f * k, if (heavy) r * 0.4f * k else r * (0.6f + 0.3f * k), sort); disc(cx + rr * cos(a), cy + rr * sin(a), 3f, fade(if (heavy) rgb(0xEEF2F4) else rgb(0xB9B060), 1f - ease(t, 0.9f, 1.1f))) } }
     // étape 2 : la lave monte et s'étale en croûte
@@ -158,7 +163,7 @@ private fun ScenePen.achondrite(t: Float) {
     if (fly > 0 || t > 2.02f) {
         glow(cx + r * 0.7f, cy - r * 0.7f, 54f, rgb(0xFFE2A0), during(t, 2.05f, 2.14f, 2.25f, 2.5f))
         val ex = 304f; val ey = 60f; val e = ease(t, 2.02f, 2.3f)
-        glow(ex, ey, 54f * e, rgb(0x7CC4FF), 0.6f); disc(ex, ey, 34f * e, rgb(0x2E6FA8)); clip(oval(ex, ey, 34f * e, 34f * e)) { fill(blob(ex - 12f, ey - 8f, 15f, 11f, 4, 0.3f), rgb(0x4F8A4E)); fill(blob(ex + 14f, ey + 12f, 12f, 13f, 6, 0.3f), rgb(0x6A9A54)); fill(blob(ex + 2f, ey - 26f, 22f, 6f, 8, 0.3f), rgb(0xF2F6F8)) }
+        glow(ex, ey, 54f * e, rgb(0x7CC4FF), 0.6f); disc(ex, ey, 34f * e, rgb(0x2E6FA8)); clip(oval(ex, ey, 34f * e, 34f * e)) { fill(blob(ex - 12f, ey - 8f, 15f, 11f, 4, 0.3f), rgb(0x4F8A4E)); fill(blob(ex + 14f, ey + 12f, 12f, 13f, 6, 0.3f), rgb(0x6A9A54)); fill(blob(ex + 2f, ey - 26f, 22f, 6f, 8, 0.3f), rgb(0xF2F6F8)); fill(oval(ex, ey, 34f * e + 0.6f, 34f * e + 0.6f), Ink.Radial(ex - 12f, ey - 12f, 58f, intArrayOf(fade(rgb(0xFFFFFF), 0.22f), 0, fade(rgb(0x000814), 0.75f)))) }
         val x = lerp(cx + r * 0.7f, ex - 22f, fly); val y = lerp(cy - r * 0.7f, ey + 16f, fly) - 34f * sin(fly * PI.toFloat())
         val near = ease(fly, 0.75f, 0.92f) * (1f - ease(t, 2.82f, 2.95f)); if (near > 0) line(x - 30f, y - 6f, x, y, fade(rgb(0xFFB04A), 0.85f * near), 5f)
         fill(blob(x, y, 8f, 6.5f, 5, 0.25f, 8), rgb(0x5A524C)); for (k in 1..3) disc(cx + r * 0.7f + fly * 40f * k * 0.6f, cy - r * 0.7f - fly * 30f + k * 13f, 2.4f, fade(rgb(0x8C7A6A), 1f - fly))
@@ -196,7 +201,7 @@ private val ammolite by lazy { Mosaic(180f, 20f, 354f, 196f, 230, 27, PRECIOUS) 
 
 private fun ScenePen.ammonite(t: Float) {
     val sunk = ease(t, 0.75f, 1f); val buried = ease(t, 1.05f, 1.75f); val open = ease(t, 2.05f, 2.4f)
-    sea()
+    sea(t)
     for (k in 0 until 9) { val u = (t * 0.5f + k * .37f) % 1f; stroke(oval(k * 43 % 360f, 200f - 190f * u, 2.5f, 2.5f), fade(rgb(0xDDF3F5), 0.4f * (1f - buried)), 1f) }
     floor(178f, rgb(0xA08A66))
     val x = lerp(118f, 180f, ease(t, 0f, 0.8f)); val y = lerp(66f + 7f * wave(t * 1.2f), 128f, sunk)
@@ -211,13 +216,14 @@ private fun ScenePen.ammonite(t: Float) {
         for (i in 47 downTo 0) { val a = i * TAU / 14; if (a > 3.3f * TAU) continue; val tone = intArrayOf(rgb(0xE9DCC0), rgb(0xC98A4A), rgb(0xF2EBDC), rgb(0xA86A3C))[i % 4]; fill(g.ribbon(a, a + TAU / 14 + 0.01f, 0.36f), tone); val m = a; stroke(ScenePath().move(g.x(m, .98f), g.y(m, .98f)).quad(g.x(m + .22f, .68f), g.y(m + .22f, .68f), g.x(m, .38f), g.y(m, .38f)), rgb(0x5A3A20), 1.8f * g.radius(a) / 82f + 0.5f) }
         val e = ScenePath(); for (i in 0..136) { val a = i * TAU / 40; if (i == 0) e.move(g.x(a), g.y(a)) else e.line(g.x(a), g.y(a)) }; stroke(e, rgb(0x5A3A20), 2.6f)
         val h = Coil(268f, 108f, 74f * ease(t, 2.35f, 2.65f), 0.165f, 0.5f)
-        if (h.r > 2f) { fill(h.ribbon(0f, TAU, 0f), rgb(0x3A2A1C)); clip(h.ribbon(0f, TAU, 0f)) { ammolite.draw(this) { x, y -> 0.72f + 0.28f * wave(t * 0.7f + x * 0.021f + y * 0.017f) } }; for (i in 65 downTo 0) { val a = i * TAU / 20; line(h.x(a), h.y(a), h.x(a, .38f), h.y(a, .38f), fade(rgb(0x2A1C14), 0.55f), 1f) } }
+        if (h.r > 2f) { fill(h.ribbon(0f, TAU, 0f), rgb(0x3A2A1C)); clip(h.ribbon(0f, TAU, 0f)) { ammolite.draw(this) { x, y -> 0.94f + 0.05f * wave(t * 0.7f + x * 0.021f + y * 0.017f) } }; for (i in 65 downTo 0) { val a = i * TAU / 20; line(h.x(a), h.y(a), h.x(a, .38f), h.y(a, .38f), fade(rgb(0x2A1C14), 0.55f), 1f) } }
     }
 }
 
 private fun ScenePen.trilobiteBody(x: Float, y: Float, s: Float, color: Int, walk: Float) {
     if (walk > 0) for (k in 0 until 9) for (m in intArrayOf(-1, 1)) line(x - 26f * s + k * 7f * s, y, x - 28f * s + k * 7f * s + 5f * s * wave(walk + k * 0.12f), y + m * 30f * s, dark(color, 0.35f), 1.6f * s)
-    fill(oval(x, y, 48f * s, 25f * s), dark(color, 0.25f))
+    shadow(x + 2f * s, y + 7f * s, 52f * s, 27f * s, 0.6f)
+    fill(oval(x, y, 48f * s, 25f * s), dark(color, 0.35f)); fill(oval(x, y - 3f * s, 45f * s, 20f * s), dark(color, 0.10f))
     fill(ScenePath().move(x + 20f * s, y - 26f * s).quad(x + 58f * s, y - 20f * s, x + 56f * s, y).quad(x + 58f * s, y + 20f * s, x + 20f * s, y + 26f * s).quad(x + 28f * s, y, x + 20f * s, y - 26f * s).close(), light(color, 0.12f))
     for (k in 0 until 11) { val u = k / 10f; val px = x + 18f * s - k * 5.6f * s; val h = 24f * s * kotlin.math.sqrt(1f - u * u * 0.78f); stroke(ScenePath().move(px - 4f * s, y - h).quad(px + 4f * s, y - h * .4f, px, y).quad(px + 4f * s, y + h * .4f, px - 4f * s, y + h), light(color, 0.28f), 2.6f * s) }
     fill(ScenePath().move(x + 48f * s, y).quad(x + 44f * s, y - 12f * s, x + 24f * s, y - 9f * s).quad(x - 20f * s, y - 8f * s, x - 44f * s, y).quad(x - 20f * s, y + 8f * s, x + 24f * s, y + 9f * s).quad(x + 44f * s, y + 12f * s, x + 48f * s, y).close(), fade(light(color, 0.4f), 0.75f))
@@ -226,7 +232,7 @@ private fun ScenePen.trilobiteBody(x: Float, y: Float, s: Float, color: Int, wal
 
 private fun ScenePen.trilobite(t: Float) {
     val mud = ease(t, 1.05f, 1.7f); val split = ease(t, 2.1f, 2.6f)
-    sea(rgb(0x4A8C96), rgb(0x2A5560)); fill(rect(0f, 30f, SCENE_W, SCENE_H), rgb(0x8C7A5C)); vertical(rect(0f, 0f, SCENE_W, 62f), 0f, 62f, rgb(0x4A8C96), rgb(0x7A8468))
+    sea(t, rgb(0x4A8C96), rgb(0x2A5560)); fill(rect(0f, 30f, SCENE_W, SCENE_H), rgb(0x8C7A5C)); vertical(rect(0f, 0f, SCENE_W, 62f), 0f, 62f, rgb(0x4A8C96), rgb(0x7A8468))
     val d = Dice(3); for (n in 0 until 80) disc(d.range(0f, 360f), d.range(60f, 210f), d.range(1f, 3f), fade(rgb(0x6A5A42), 0.7f))
     val x = lerp(56f, 180f, ease(t, 0f, 0.95f))
     if (t < 1f) for (k in 0 until 10) { val px = x - 52f - k * 12f; if (px > 0) { line(px, 92f, px + 5f, 96f, fade(rgb(0x5E4F3A), 0.8f), 2f); line(px, 130f, px + 5f, 126f, fade(rgb(0x5E4F3A), 0.8f), 2f) } }
@@ -277,8 +283,14 @@ private fun ScenePen.wood(t: Float) {
         vertical(rect(0f, 0f, SCENE_W, SCENE_H), 0f, 170f, mix(rgb(0x5A8C96), rgb(0x5A5450), ash), mix(rgb(0xE0C894), rgb(0x8A7A6A), ash)); floor(164f, rgb(0x5E7A46))
         for (k in 0..2) { // forêt, puis troncs couchés
             val bx = 70f + k * 92f; val a = fall * 1.45f; val ux = sin(a); val uy = -cos(a); val h = 128f - k * 8f
-            if (fall < 1f) for (m in 0 until 7) { val l = h * (0.45f + m * 0.09f); for (s in intArrayOf(-1, 1)) { val w = 34f - m * 3.6f; line(bx + ux * l, 166f + uy * l, bx + ux * (l - 8f) + s * w * cos(a), 166f + uy * (l - 8f) + s * w * sin(a) + 7f, fade(rgb(0x3E6A3C), 1f - fall), 5f) } }
-            line(bx, 164f, bx + ux * h, 164f + uy * h, rgb(0x6E4A2C), 13f); line(bx - 2f, 162f, bx + ux * h - 2f, 162f + uy * h, rgb(0x8C6238), 4f)
+            fun at(l: Float, s: Float) = floatArrayOf(bx + ux * l + s * cos(a), 164f + uy * l + s * sin(a))
+            shadow(bx + 6f, 167f, 24f, 4f, 0.5f)
+            line(bx, 164f, bx + ux * h, 164f + uy * h, rgb(0x5A3A22), 12f); line(bx - 2.4f, 163f, bx + ux * h - 2.4f, 163f + uy * h, rgb(0x9A6C40), 3.4f)
+            for (n in 0 until 6) { val p = at(h * (0.1f + n * 0.14f), 1.5f); val q = at(h * (0.17f + n * 0.14f), 2.6f); line(p[0], p[1], q[0], q[1], rgb(0x3A2414), 1.2f) }
+            if (fall < 1f) for (m in 0 until 5) { // étages de branches, côté clair et côté sombre
+                val l = h * (0.36f + m * 0.14f); val w = 33f - m * 5f; val tip = at(l + 34f - m * 2f, 0f); val g = at(l, -w); val o = at(l, w); val c = at(l + 5f, 0f)
+                fill(poly(tip[0], tip[1], g[0], g[1], c[0], c[1]), fade(mix(rgb(0x4F8A4A), rgb(0x8FB05A), m * 0.09f), 1f - fall)); fill(poly(tip[0], tip[1], o[0], o[1], c[0], c[1]), fade(rgb(0x2C5534), 1f - fall))
+            }
         }
         burial(ash, 208f, 96f); val dust = Dice(12); for (n in 0 until 50) { val x0 = dust.range(0f, 360f); val u = (t * 1.1f + dust.next()) % 1f; disc(x0 + 8f * wave(u + n * .1f), 200f * u, 2f, fade(rgb(0xD0C8BE), 0.8f * during(t, 0.6f, 0.7f, 0.95f, 1.1f))) }
     }
@@ -334,7 +346,7 @@ private fun ScenePen.flower(x: Float, y: Float, r: Float, a: Int, b: Int, k: Flo
 
 private fun ScenePen.coral(t: Float) {
     val alive = 1f - ease(t, 0.95f, 1.25f); val buried = ease(t, 1.05f, 1.6f); val gem = ease(t, 2.1f, 2.45f)
-    sea(rgb(0x3FA2B4), rgb(0x16485C)); for (k in 0 until 5) fill(poly(40f + k * 70f, 0f, 66f + k * 70f, 0f, 30f + k * 70f, 160f, -6f + k * 70f, 160f), fade(rgb(0xD8F6F8), 0.09f * alive)); floor(176f, rgb(0xC0A878))
+    sea(t, rgb(0x4CB4C2), rgb(0x123E54)); floor(176f, rgb(0xC0A878))
     fun stem(x: Float, y: Float, a: Float, l: Float, w: Float, n: Int) { val g = ease(t, 0.05f + (4 - n) * 0.14f, 0.35f + (4 - n) * 0.14f); if (g <= 0f || n == 0) return; val ex = x + l * g * sin(a); val ey = y - l * g * cos(a); line(x, y, ex, ey, mix(rgb(0xE8705A), rgb(0xD9CDB4), 1f - alive), w); if (n == 1) for (k in 0 until 5) line(ex, ey, ex + 6f * sin(a + (k - 2) * .5f + .3f * wave(t * 1.4f + x * .01f)) * g, ey - 6f * cos(a + (k - 2) * .5f), fade(rgb(0xFFE4C0), alive), 1.5f); stem(ex, ey, a - 0.42f, l * .78f, w * .74f, n - 1); stem(ex, ey, a + 0.38f, l * .74f, w * .74f, n - 1) }
     stem(112f, 182f, -0.12f, 46f, 13f, 4); stem(248f, 184f, 0.14f, 42f, 12f, 4)
     if (buried > 0) { fill(rect(0f, 0f, SCENE_W, SCENE_H), fade(rgb(0x8A7352), buried * 0.5f)); burial(buried, 208f, 4f)
@@ -353,7 +365,7 @@ private fun ScenePen.nacre(path: ScenePath, x: Float, y: Float, r: Float, t: Flo
 
 private fun ScenePen.gastropod(t: Float) {
     val inside = ease(t, 1.05f, 1.35f); val polish = ease(t, 2.05f, 2.5f)
-    sea(); floor(164f, rgb(0xC0A878)); val grow = ease(t, 0.05f, 0.95f)
+    sea(t); floor(164f, rgb(0xC0A878)); val grow = ease(t, 0.05f, 0.95f)
     if (inside < 1f) { // l'animal rampe et sa coquille s'enroule en grandissant
         val x = 150f + 40f * grow; val s = 0.35f + 0.65f * grow
         fill(ScenePath().move(x - 78f * s, 168f).quad(x - 30f * s, 142f, x + 34f * s, 146f).quad(x + 84f * s, 132f, x + 90f * s, 152f).quad(x + 88f * s, 168f, x + 60f * s, 168f).close(), rgb(0xB99A7A))
@@ -384,7 +396,7 @@ private fun ScenePen.pearl(x: Float, y: Float, r: Float, t: Float, a: Float = 1f
 
 private fun ScenePen.bivalve(t: Float) {
     val zoom = ease(t, 1.02f, 1.3f) * (1f - ease(t, 2.02f, 2.25f)); val open = ease(t, 0.1f, 0.4f) * (1f - ease(t, 0.75f, 0.95f)) + ease(t, 2.1f, 2.5f)
-    sea(); floor(166f, rgb(0xC0A878))
+    sea(t); floor(166f, rgb(0xC0A878))
     valve(180f, 122f, 90f, false, 1f, t); val pr = 17f * ease(t, 2f, 2.1f)
     if (open > 0.1f) { fill(ScenePath().move(104f, 122f).quad(180f, 156f, 256f, 122f).quad(180f, 112f, 104f, 122f).close(), rgb(0xE0B49A)); if (pr > 1f) { glow(180f, 118f, 60f, rgb(0xFFFFFF), 0.5f * open); pearl(180f, 118f, pr * 1.25f, t) } }
     valve(180f, 116f - 26f * open, 90f, true, open, t)
@@ -399,7 +411,7 @@ private fun ScenePen.bivalve(t: Float) {
 
 private fun ScenePen.nautilus(t: Float) {
     val cut = ease(t, 0.95f, 1.2f); val dive = t - 2f
-    sea(rgb(0x2E7A94), rgb(0x0C2436))
+    sea(t, rgb(0x3A8EA8), rgb(0x081C2E))
     val s = if (t < 2f) 1f else lerp(1f, 0.56f, ease(t, 2f, 2.2f)); val y = if (t < 2f) 104f else 104f - 52f * sin((dive - 0.2f).coerceAtLeast(0f) * TAU * 1.15f)
     val x = if (t < 1f) lerp(130f, 168f, ease(t, 0f, 0.8f)) else lerp(168f, 180f, ease(t, 2f, 2.2f)); val c = Coil(x, y, 88f * s, 0.18f, 0.35f)
     for (k in 0 until 11) { val p = ScenePath().move(c.x(0.1f, 0.75f), c.y(0.1f, 0.75f)); p.quad(c.x(0f) + 22f * s, c.y(0f) + (k - 5) * 5f * s, c.x(0f) + (38f + 6f * wave(t * 1.5f + k * .13f)) * s, c.y(0f) + (k - 5) * 9f * s); stroke(p, rgb(0xE8B08A), 3.6f * s) }
