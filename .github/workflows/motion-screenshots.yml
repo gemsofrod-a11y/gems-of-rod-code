@@ -48,7 +48,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run motion screenshot tests
-        run: ./gradlew :app:testDebugUnitTest --tests "fr.gemsofrod.encyclopedie.MotionScreenshotTest" --no-daemon
+        run: ./gradlew :app:testDebugUnitTest --tests "fr.gemsofrod.encyclopedie.MotionScreenshotTest" --tests "fr.gemsofrod.encyclopedie.ArticleScreenshotTest" --no-daemon
 
       - name: Upload screenshots
         if: always()

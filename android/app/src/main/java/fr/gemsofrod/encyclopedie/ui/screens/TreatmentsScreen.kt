@@ -32,6 +32,9 @@ import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.TreatmentEntry
 import fr.gemsofrod.encyclopedie.data.TreatmentsInfo
 import fr.gemsofrod.encyclopedie.data.matchesSearch
+import fr.gemsofrod.encyclopedie.scene.ArticleScene
+import fr.gemsofrod.encyclopedie.scene.TreatmentScenes
+import fr.gemsofrod.encyclopedie.ui.components.ArticleAnimation
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
@@ -88,7 +91,7 @@ fun TreatmentsScreen(onBackClick: () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {
-                    displayedTraitements.forEach { treatment -> TreatmentCard(treatment) }
+                    displayedTraitements.forEach { treatment -> TreatmentCard(treatment, TreatmentScenes.all[page.traitements.indexOf(treatment)]) }
                 }
 
                 if (query.isBlank()) {
@@ -100,7 +103,7 @@ fun TreatmentsScreen(onBackClick: () -> Unit) {
 }
 
 @Composable
-private fun TreatmentCard(treatment: TreatmentEntry) {
+private fun TreatmentCard(treatment: TreatmentEntry, scene: ArticleScene) {
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -116,6 +119,7 @@ private fun TreatmentCard(treatment: TreatmentEntry) {
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
+            ArticleAnimation(scene)
             Text(
                 text = treatment.description,
                 style = MaterialTheme.typography.bodyMedium,

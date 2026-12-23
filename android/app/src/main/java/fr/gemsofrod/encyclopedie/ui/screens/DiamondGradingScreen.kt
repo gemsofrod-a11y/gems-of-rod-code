@@ -41,6 +41,8 @@ import fr.gemsofrod.encyclopedie.data.DiamondColorGrade
 import fr.gemsofrod.encyclopedie.data.DiamondColorMatcher
 import fr.gemsofrod.encyclopedie.data.DiamondGradingInfo
 import fr.gemsofrod.encyclopedie.data.DiamondGradingPage
+import fr.gemsofrod.encyclopedie.scene.WorkshopScenes
+import fr.gemsofrod.encyclopedie.ui.components.ArticleAnimation
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 
@@ -115,6 +117,7 @@ fun DiamondGradingScreen(onBackClick: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth()
             )
+            ArticleAnimation(WorkshopScenes.couleurDiamant)
 
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(
@@ -187,6 +190,7 @@ fun DiamondGradingScreen(onBackClick: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth()
             )
+            ArticleAnimation(WorkshopScenes.pureteDiamant)
 
             Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 page.clarityGrades.forEach { grade -> ClarityGradeCard(grade = grade) }

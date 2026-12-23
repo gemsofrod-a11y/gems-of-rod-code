@@ -177,7 +177,7 @@
     <string name="gemmologie_comparer_title">Comparer deux pierres</string>
     <string name="gemmologie_comparer_subtitle">Dureté, indice de réfraction, densité… en un coup d\'œil sur un graphique.</string>
     <string name="gemmologie_crystal_systems_title">Systèmes cristallins</string>
-    <string name="gemmologie_crystal_systems_subtitle">Les six systèmes cristallins et une esquisse simplifiée pour chacun.</string>
+    <string name="gemmologie_crystal_systems_subtitle">Les six systèmes cristallins, chacun expliqué par une animation.</string>
     <string name="gemmologie_roches_meres_title">Roches mères</string>
     <string name="gemmologie_roches_meres_subtitle">Magmatique, métamorphique, sédimentaire : où naissent les pierres précieuses.</string>
     <string name="comparer_gem_a_label">Pierre A</string>

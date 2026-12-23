@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       parcours:
-        description: "tout, atelier, couleurs, ou comparer (couleurs et atelier en parallèle)"
+        description: "tout, atelier, couleurs, articles, ou comparer (couleurs et atelier en parallèle)"
         default: tout
   push:
     branches-ignore:

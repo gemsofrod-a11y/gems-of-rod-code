@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.LithoInfoListItem
 import fr.gemsofrod.encyclopedie.data.LithotherapieInfo
+import fr.gemsofrod.encyclopedie.scene.WorkshopScenes
+import fr.gemsofrod.encyclopedie.ui.components.ArticleAnimation
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 
@@ -64,6 +66,7 @@ fun LithotherapieInfoScreen(topic: String, onBackClick: () -> Unit) {
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onBackground
             )
+            ArticleAnimation(if (topic == LithotherapieInfo.ASSOCIATIONS) WorkshopScenes.associations else WorkshopScenes.rechargement)
 
             page.sections.forEach { section ->
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

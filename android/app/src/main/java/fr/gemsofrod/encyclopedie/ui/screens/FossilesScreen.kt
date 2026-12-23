@@ -48,6 +48,9 @@ import fr.gemsofrod.encyclopedie.data.FossileFamilyExplainer
 import fr.gemsofrod.encyclopedie.data.FossilesRepository
 import fr.gemsofrod.encyclopedie.data.GemImages
 import fr.gemsofrod.encyclopedie.data.matchesSearch
+import fr.gemsofrod.encyclopedie.scene.ArticleScene
+import fr.gemsofrod.encyclopedie.scene.ClassificationScenes
+import fr.gemsofrod.encyclopedie.ui.components.ArticleAnimation
 import fr.gemsofrod.encyclopedie.ui.components.CatalogPhotoGallery
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.FavoriteToggleButton
@@ -208,7 +211,7 @@ fun FossileClassificationScreen(onBackClick: () -> Unit) {
                 color = MaterialTheme.colorScheme.onBackground
             )
 
-            page.familles.forEach { famille -> FossileFamilyExplainerCard(famille) }
+            page.familles.forEachIndexed { i, famille -> FossileFamilyExplainerCard(famille, ClassificationScenes.fossiles[i]) }
 
             FossileClassificationDisclaimer(title = page.disclaimerTitle, body = page.disclaimerBody)
         }
@@ -216,7 +219,7 @@ fun FossileClassificationScreen(onBackClick: () -> Unit) {
 }
 
 @Composable
-private fun FossileFamilyExplainerCard(famille: FossileFamilyExplainer) {
+private fun FossileFamilyExplainerCard(famille: FossileFamilyExplainer, scene: ArticleScene) {
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -234,6 +237,7 @@ private fun FossileFamilyExplainerCard(famille: FossileFamilyExplainer) {
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )
+            ArticleAnimation(scene)
             Text(
                 text = famille.description,
                 style = MaterialTheme.typography.bodyMedium,

@@ -26,8 +26,8 @@ android {
         applicationId = "fr.gemsofrod.encyclopedie"
         minSdk = 26
         targetSdk = 36
-        versionCode = 212
-        versionName = "10.09"
+        versionCode = 213
+        versionName = "10.10"
     }
 
     signingConfigs {

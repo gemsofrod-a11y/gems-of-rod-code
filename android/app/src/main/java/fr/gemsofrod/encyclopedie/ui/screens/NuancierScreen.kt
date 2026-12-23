@@ -39,6 +39,8 @@ import fr.gemsofrod.encyclopedie.data.NuancierColorMatcher
 import fr.gemsofrod.encyclopedie.data.NuancierCouleur
 import fr.gemsofrod.encyclopedie.data.NuancierInfo
 import fr.gemsofrod.encyclopedie.data.NuancierPage
+import fr.gemsofrod.encyclopedie.scene.WorkshopScenes
+import fr.gemsofrod.encyclopedie.ui.components.ArticleAnimation
 import fr.gemsofrod.encyclopedie.ui.components.DropdownField
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
@@ -183,6 +185,7 @@ fun NuancierScreen(onBackClick: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth()
             )
+            ArticleAnimation(WorkshopScenes.nuancier)
 
             DropdownField(
                 label = page.categoryPickerLabel,

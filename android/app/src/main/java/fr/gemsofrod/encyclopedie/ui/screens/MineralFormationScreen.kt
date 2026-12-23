@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.MineralFormationStone
 import fr.gemsofrod.encyclopedie.data.MineralFormationVideos
+import fr.gemsofrod.encyclopedie.scene.FormationScenes
+import fr.gemsofrod.encyclopedie.ui.components.ArticleAnimation
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.components.YouTubeEmbedPlayer
@@ -159,6 +161,13 @@ private fun MineralFormationCard(
                 text = description,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            ArticleAnimation(
+                when (stone) {
+                    MineralFormationStone.DIAMANT -> FormationScenes.diamant
+                    MineralFormationStone.EMERAUDE -> FormationScenes.emeraude
+                    MineralFormationStone.SAPHIR_RUBIS -> FormationScenes.corindon
+                }
             )
             if (playbackUnavailable) {
                 VideoUnavailableFallback(

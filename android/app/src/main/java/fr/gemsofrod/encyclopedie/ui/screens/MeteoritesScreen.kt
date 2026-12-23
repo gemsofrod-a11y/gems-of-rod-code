@@ -48,6 +48,9 @@ import fr.gemsofrod.encyclopedie.data.MeteoriteFamille
 import fr.gemsofrod.encyclopedie.data.MeteoriteFamilyExplainer
 import fr.gemsofrod.encyclopedie.data.MeteoritesRepository
 import fr.gemsofrod.encyclopedie.data.matchesSearch
+import fr.gemsofrod.encyclopedie.scene.ArticleScene
+import fr.gemsofrod.encyclopedie.scene.ClassificationScenes
+import fr.gemsofrod.encyclopedie.ui.components.ArticleAnimation
 import fr.gemsofrod.encyclopedie.ui.components.CatalogPhotoGallery
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.FavoriteToggleButton
@@ -207,7 +210,7 @@ fun MeteoriteClassificationScreen(onBackClick: () -> Unit) {
                 color = MaterialTheme.colorScheme.onBackground
             )
 
-            page.familles.forEach { famille -> FamilyExplainerCard(famille) }
+            page.familles.forEachIndexed { i, famille -> FamilyExplainerCard(famille, ClassificationScenes.meteorites[i]) }
 
             ClassificationDisclaimer(title = page.disclaimerTitle, body = page.disclaimerBody)
         }
@@ -215,7 +218,7 @@ fun MeteoriteClassificationScreen(onBackClick: () -> Unit) {
 }
 
 @Composable
-private fun FamilyExplainerCard(famille: MeteoriteFamilyExplainer) {
+private fun FamilyExplainerCard(famille: MeteoriteFamilyExplainer, scene: ArticleScene) {
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -233,6 +236,7 @@ private fun FamilyExplainerCard(famille: MeteoriteFamilyExplainer) {
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )
+            ArticleAnimation(scene)
             Text(
                 text = famille.description,
                 style = MaterialTheme.typography.bodyMedium,

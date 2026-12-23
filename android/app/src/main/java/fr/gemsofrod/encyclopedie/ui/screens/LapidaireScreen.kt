@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import fr.gemsofrod.encyclopedie.R
+import fr.gemsofrod.encyclopedie.data.FacetPresets
 import fr.gemsofrod.encyclopedie.data.LapidaireAngles
 import fr.gemsofrod.encyclopedie.data.LapidaireComponent
 import fr.gemsofrod.encyclopedie.data.LapidaireConservationTip
@@ -59,12 +60,13 @@ import fr.gemsofrod.encyclopedie.data.LapidaireInfo
 import fr.gemsofrod.encyclopedie.data.LapidaireMachineCategorie
 import fr.gemsofrod.encyclopedie.data.LapidaireMachineFiche
 import fr.gemsofrod.encyclopedie.data.LapidaireOptiqueEntry
-import fr.gemsofrod.encyclopedie.data.FacetPresets
 import fr.gemsofrod.encyclopedie.data.LapidairePoidsCalculator
 import fr.gemsofrod.encyclopedie.data.LapidaireTip
 import fr.gemsofrod.encyclopedie.data.LapidaireWeightEstimator
 import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.data.toDecimalOrNull
+import fr.gemsofrod.encyclopedie.scene.WorkshopScenes
+import fr.gemsofrod.encyclopedie.ui.components.ArticleAnimation
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.DropdownField
 import fr.gemsofrod.encyclopedie.ui.components.FullscreenDrawablePhoto
@@ -187,6 +189,7 @@ fun LapidaireScreen(onBackClick: () -> Unit) {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                        if (!isSearching) ArticleAnimation(WorkshopScenes.machine)
                         displayedMachines.forEach { ComponentCard(it) }
                     }
 
@@ -204,6 +207,7 @@ fun LapidaireScreen(onBackClick: () -> Unit) {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                        if (!isSearching) ArticleAnimation(WorkshopScenes.disques)
                         displayedDisques.forEach { DiscCard(it) }
                     }
                 }
@@ -246,6 +250,7 @@ fun LapidaireScreen(onBackClick: () -> Unit) {
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    ArticleAnimation(WorkshopScenes.index)
                     page.indexTable.forEach { IndexCard(it) }
 
                     SectionHeader(
@@ -285,6 +290,7 @@ fun LapidaireScreen(onBackClick: () -> Unit) {
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    ArticleAnimation(WorkshopScenes.optique)
                     page.optiqueTable.forEach { OptiqueCard(it) }
 
                     SectionHeader(
@@ -340,6 +346,7 @@ fun LapidaireScreen(onBackClick: () -> Unit) {
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    ArticleAnimation(WorkshopScenes.conservation)
                     page.conservation.forEach { ConservationCard(it) }
 
                     LapidaireDisclaimer(title = page.disclaimerTitle, body = page.disclaimerBody)

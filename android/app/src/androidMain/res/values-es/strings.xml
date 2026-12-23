@@ -177,7 +177,7 @@
     <string name="gemmologie_comparer_title">Comparar dos piedras</string>
     <string name="gemmologie_comparer_subtitle">Dureza, índice de refracción, densidad… de un vistazo en un gráfico.</string>
     <string name="gemmologie_crystal_systems_title">Sistemas cristalinos</string>
-    <string name="gemmologie_crystal_systems_subtitle">Los seis sistemas cristalinos, cada uno con un esquema simplificado.</string>
+    <string name="gemmologie_crystal_systems_subtitle">Los seis sistemas cristalinos, cada uno explicado con una animación.</string>
     <string name="gemmologie_roches_meres_title">Rocas madre</string>
     <string name="gemmologie_roches_meres_subtitle">Ígnea, metamórfica, sedimentaria: dónde nacen las piedras preciosas.</string>
     <string name="comparer_gem_a_label">Piedra A</string>
