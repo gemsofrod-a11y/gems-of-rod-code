@@ -117,7 +117,7 @@ def cgv(m, updated):
 <h2>Article 9 – Taille et retaille de pierres confiées par le client</h2>
 <p>Les présentes conditions s'appliquent aussi aux prestations commandées sur devis. Le devis est valable {e(m.get('devis_validite_jours', ''))} jours. Un acompte de {e(m.get('acompte_pourcent', ''))} % est demandé à la commande ; son versement vaut validation ferme.</p>
 <p>Le client envoie la pierre seule, sans monture, et signe la clause de risque de casse avant toute intervention.</p>
-<p>Il dispose d'un délai de rétractation de 14 jours. S'il demande expressément que la prestation commence avant la fin de ce délai, il reconnaît perdre ce droit une fois la prestation entièrement exécutée. S'il se rétracte en cours d'exécution, il paie la part déjà réalisée.</p>
+<p>Il dispose d'un délai de rétractation de 14 jours à compter de la commande. S'il demande expressément que la prestation commence avant la fin de ce délai, il reconnaît perdre ce droit une fois la prestation entièrement exécutée. S'il se rétracte en cours d'exécution, il paie la part déjà réalisée.</p>
 
 <h2>Article 10 – Données personnelles</h2>
 <p>Les données nécessaires au traitement des commandes sont traitées conformément à la <a href="confidentialite.html">politique de confidentialité</a>.</p>
