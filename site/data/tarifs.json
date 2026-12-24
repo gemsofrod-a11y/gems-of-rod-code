@@ -152,7 +152,7 @@
  "conditions": [
   "Délai standard : 2 à 4 semaines selon la charge de l'atelier, confirmé à la commande.",
   "Les chutes et refus éventuels sont retournés avec la pierre taillée.",
-  "Un acompte de 30 % est demandé à la commande pour toute prestation supérieure à 100 € ; son versement vaut validation et confirmation ferme de la commande.",
+  "Un acompte de 30 % est demandé à la commande pour toute prestation ; son versement vaut validation et confirmation ferme de la commande.",
   "Validité du devis : 15 jours à compter de sa date d'émission — au-delà, le cours des métaux précieux ayant pu varier, un nouveau chiffrage est nécessaire."
  ],
  "clause_casse": "La taille lapidaire implique un risque inhérent de bris ou d'éclat, notamment sur les pierres très incluses, fragiles ou présentant des clivages naturels. Gems of Rod met en œuvre tous les soins nécessaires lors de chaque intervention. Sa responsabilité ne saurait être engagée en cas de casse liée aux caractéristiques naturelles de la pierre. Le client est informé de ce risque et l'accepte formellement avant toute intervention, par signature d'une clause de risque.",
@@ -545,7 +545,6 @@
    ]
   ],
   "acompte_pourcent": 30,
-  "acompte_seuil": 100,
   "validite_jours": 15
  },
  "tailles": {

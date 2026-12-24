@@ -106,7 +106,7 @@ def cgv(m, updated):
 <h2>Article 6 – Droit de rétractation</h2>
 <p>Conformément aux articles L221-18 et suivants du Code de la consommation, le client dispose d'un délai de quatorze jours à compter de la réception de sa commande pour exercer son droit de rétractation, sans avoir à justifier de motif. Il en informe Gems of Rod par une déclaration dénuée d'ambiguïté, par exemple par email à <a href="mailto:{e(m.get('email', ''))}">{e(m.get('email', ''))}</a>, puis renvoie la pièce dans les quatorze jours suivant cette déclaration, dans son état d'origine et avec ses documents. {retour} Un envoi suivi et assuré est vivement recommandé.</p>
 <p>Gems of Rod rembourse la totalité des sommes versées, frais de livraison initiaux compris (sur la base du mode de livraison standard), au plus tard quatorze jours après avoir été informé de la rétractation. Ce remboursement peut être différé jusqu'à la réception de la pièce retournée. Il est effectué par le même moyen de paiement que celui utilisé pour la commande.</p>
-<p>Conformément à l'article L221-28 du Code de la consommation, le droit de rétractation ne s'applique pas aux biens confectionnés selon les spécifications du client ou nettement personnalisés, notamment les bijoux créés sur mesure et les pierres taillées à la demande.</p>
+<p>Conformément à l'article L221-28 du Code de la consommation, le droit de rétractation ne s'applique pas aux biens confectionnés selon les spécifications du client ou nettement personnalisés, notamment les bijoux créés sur mesure et les pierres vendues par Gems of Rod et taillées à la demande. La taille ou la retaille d'une pierre confiée par le client relève de l'article 9.</p>
 
 <h2>Article 7 – Garanties légales</h2>
 <p>Le client bénéficie de la garantie légale de conformité (articles L217-3 et suivants du Code de la consommation) pendant deux ans à compter de la délivrance du bien, et de la garantie des vices cachés (articles 1641 et suivants du Code civil) pendant deux ans à compter de la découverte du vice. Au titre de la garantie de conformité, le client peut obtenir la réparation ou le remplacement du bien, ou à défaut une réduction du prix ou la résolution de la vente ; il n'a pas à prouver l'existence du défaut de conformité apparu dans les deux ans suivant la délivrance.</p>
@@ -114,15 +114,20 @@ def cgv(m, updated):
 <h2>Article 8 – Sur-mesure</h2>
 <p>Les créations sur mesure font l'objet d'un devis valable {e(m.get('devis_validite_jours', ''))} jours. Un acompte de {e(m.get('acompte_pourcent', ''))} % est demandé à la commande ; son versement vaut validation ferme de la commande.</p>
 
-<h2>Article 9 – Données personnelles</h2>
+<h2>Article 9 – Taille et retaille de pierres confiées par le client</h2>
+<p>Les présentes conditions s'appliquent aussi aux prestations commandées sur devis. Le devis est valable {e(m.get('devis_validite_jours', ''))} jours. Un acompte de {e(m.get('acompte_pourcent', ''))} % est demandé à la commande ; son versement vaut validation ferme.</p>
+<p>Le client envoie la pierre seule, sans monture, et signe la clause de risque de casse avant toute intervention.</p>
+<p>Il dispose d'un délai de rétractation de 14 jours. S'il demande expressément que la prestation commence avant la fin de ce délai, il reconnaît perdre ce droit une fois la prestation entièrement exécutée. S'il se rétracte en cours d'exécution, il paie la part déjà réalisée.</p>
+
+<h2>Article 10 – Données personnelles</h2>
 <p>Les données nécessaires au traitement des commandes sont traitées conformément à la <a href="confidentialite.html">politique de confidentialité</a>.</p>
 
-<h2 id="mediation">Article 10 – Réclamations et médiation</h2>
+<h2 id="mediation">Article 11 – Réclamations et médiation</h2>
 <p>Toute réclamation peut être adressée à <a href="mailto:{e(m.get('email', ''))}">{e(m.get('email', ''))}</a>.</p>
 {mediation(m)}
 <p>Le médiateur ne peut être saisi qu'après une réclamation écrite adressée au préalable à Gems of Rod, et dans un délai d'un an à compter de cette réclamation.</p>
 
-<h2>Article 11 – Droit applicable</h2>
+<h2>Article 12 – Droit applicable</h2>
 <p>Les présentes CGV sont soumises au droit français. En cas de litige, le client consommateur peut saisir la juridiction de son lieu de domicile ou du lieu de livraison.</p>""")
 
 
@@ -154,7 +159,7 @@ def livraison(m, updated):
 <h2>Échanges</h2>
 <p>Nos pierres étant le plus souvent des pièces uniques, nous ne proposons pas d'échange : la pièce retournée est remboursée, et vous restez libre de passer une nouvelle commande.</p>
 <h2>Exceptions</h2>
-<p>Les bijoux créés sur mesure et les pierres taillées à la demande ne peuvent pas être retournés, sauf défaut de conformité. Le détail figure dans les <a href="cgv.html">conditions générales de vente</a>.</p>""")
+<p>Les bijoux créés sur mesure et les pierres vendues par Gems of Rod et taillées à la demande ne peuvent pas être retournés, sauf défaut de conformité. La taille ou la retaille d'une pierre que vous nous confiez suit l'article 9 des <a href="cgv.html">conditions générales de vente</a>.</p>""")
 
 
 def confidentialite(m, updated):
@@ -199,7 +204,7 @@ def commande(m):
      <label class="full">Un message pour l'atelier <small>(facultatif)</small><textarea id="f-message" name="message" rows="3"></textarea></label>
     </div>
     <label class="check"><input type="checkbox" id="f-cgv"> <span>J'ai lu et j'accepte les <a href="cgv.html">conditions générales de vente</a>.</span></label>
-    <p style="margin-top:8px;color:var(--mute);font-size:12.5px;line-height:1.55">En cas de litige, après nous avoir sollicités et à défaut de réponse vous satisfaisant, vous pouvez recourir gratuitement à la médiation de la consommation auprès de {e(m['legal'].get('mediateur_nom', ''))}, {e(m['legal'].get('mediateur_adresse', ''))} (<a href="{e(m['legal'].get('mediateur_saisine', ''))}" target="_blank" rel="noopener">déclarer un litige</a>, {e(m['legal'].get('mediateur_mail', ''))}). Voir <a href="cgv.html#mediation">l'article 10 des CGV</a>.</p>
+    <p style="margin-top:8px;color:var(--mute);font-size:12.5px;line-height:1.55">En cas de litige, après nous avoir sollicités et à défaut de réponse vous satisfaisant, vous pouvez recourir gratuitement à la médiation de la consommation auprès de {e(m['legal'].get('mediateur_nom', ''))}, {e(m['legal'].get('mediateur_adresse', ''))} (<a href="{e(m['legal'].get('mediateur_saisine', ''))}" target="_blank" rel="noopener">déclarer un litige</a>, {e(m['legal'].get('mediateur_mail', ''))}). Voir <a href="cgv.html#mediation">l'article 11 des CGV</a>.</p>
     <button class="btn solid wide" type="submit" id="orderPay">Payer par carte</button>
     <p class="msg" id="orderMsg" aria-live="polite"></p>
     <p class="small">Vous serez dirigé vers la page de paiement sécurisée de SumUp. Gems of Rod ne voit jamais les données de votre carte.</p>

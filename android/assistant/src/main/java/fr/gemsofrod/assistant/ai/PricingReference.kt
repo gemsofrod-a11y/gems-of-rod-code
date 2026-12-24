@@ -20,7 +20,7 @@ GEMS OF ROD — GRILLE TARIFAIRE (taille de pierres, sertissage, métaux précie
 
 Forfaits HT par pièce (taux horaire cible 55-60 €/h). TVA non applicable —
 Art. 293B du CGI (auto-entrepreneur). Un acompte de 30 % est demandé à la
-commande pour toute prestation supérieure à 100 €.
+commande pour toute prestation.
 
 FACETTAGE — TAILLE CLASSIQUE (rond, ovale, coussin, marquise, poire,
 émeraude, trillion...)
@@ -80,8 +80,8 @@ CONDITIONS GÉNÉRALES :
   - Délai standard : 2 à 4 semaines selon la charge d'atelier, confirmé à
     la commande.
   - Les chutes et refus éventuels sont retournés avec la pierre taillée.
-  - Un acompte de 30 % est demandé à la commande pour toute prestation
-    supérieure à 100 € ; son versement par le client vaut validation et
+  - Un acompte de 30 % est demandé à la commande pour toute prestation ;
+    son versement par le client vaut validation et
     confirmation ferme de la commande.
   - Validité du devis : $QUOTE_VALIDITY_DAYS jours à compter de sa date d'émission —
     au-delà, le cours des métaux précieux ayant pu varier, un nouveau

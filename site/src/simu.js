@@ -63,11 +63,7 @@ function out(lignes, lo, hi, devis, msg) {
   else {
     const same = Math.round(lo) === Math.round(hi);
     tot.textContent = same ? eur(lo) : eur(lo) + tr(' à ') + eur(hi);
-    ac.textContent = hi > S.acompte_seuil && lo <= S.acompte_seuil
-      ? tr('Acompte de {p} % à la commande si le total dépasse 100 € ; son versement vaut validation de la commande.').replace('{p}', S.acompte_pourcent)
-      : hi > S.acompte_seuil
-      ? tr('Acompte de {p} % à la commande : {m}. Son versement vaut validation de la commande.').replace('{p}', S.acompte_pourcent).replace('{m}', same ? eur(lo * .3) : eur(lo * .3) + tr(' à ') + eur(hi * .3))
-      : tr('Pas d’acompte en dessous de 100 €.');
+    ac.textContent = tr('Acompte de {p} % à la commande : {m}. Son versement vaut validation de la commande.').replace('{p}', S.acompte_pourcent).replace('{m}', same ? eur(lo * .3) : eur(lo * .3) + tr(' à ') + eur(hi * .3));
   }
   last = lignes.map(([l, v]) => `- ${l} : ${v}`).join('\n') + `\nEstimation : ${tot.textContent}`;
   const mail = $('sMail'); if (mail.dataset.to) mail.href = `mailto:${mail.dataset.to}?subject=${encodeURIComponent('Demande de devis — taille et sertissage')}&body=${encodeURIComponent('Bonjour,\n\nJe souhaiterais un devis pour :\n' + last + '\n\nPierre : ' + ($('sPierre').value === 'autre' ? 'autre' : $('sPierre').value) + '\n\nMerci,\n')}`;
