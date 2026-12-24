@@ -80,7 +80,7 @@ export async function onRequestPost({ request, env }) {
 <table style="border-collapse:collapse">${rows}</table>${d.message ? `<p><b>Message du client</b><br>${esc(d.message).replace(/\n/g, '<br>')}</p>` : ''}
 <p style="color:#666">${c.taille ? 'Le client reçoit automatiquement un accusé de réception avec le document à signer.' : 'Sertissage seul : le client reçoit un accusé de réception, sans le document de taille.'} L’estimation est indicative.</p>`,
     { replyTo: d.email });
-  if (!recu) return json({ code: 'panne' }, 502);
+  if (!recu) return json({ code: 'panne' }, 500);
 
   const doc = url.origin + DOC, p = s => `<p>${esc(s)}</p>`;
   const html = p(t.bonjour) + p(t.recu) + p(t.photos)

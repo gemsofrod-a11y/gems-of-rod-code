@@ -266,6 +266,9 @@ export async function sendMail(env, to, subject, html, opts = {}) {
         body: JSON.stringify({ sender: { name: 'Gems of Rod', email: maison.email }, to: [{ email: to }], subject, htmlContent: html,
           replyTo: opts.replyTo ? { email: opts.replyTo } : undefined, attachment: opts.attachments || undefined }),
       });
+      // Refus : motif gardé 30 jours dans KV (aucune adresse, aucun contenu), sinon la panne serait invisible.
+      if (!r.ok && env.ORDERS) await env.ORDERS.put('mail:refus', JSON.stringify({ le: new Date().toISOString(), statut: r.status,
+        motif: (await r.text()).slice(0, 300) }), { expirationTtl: 30 * 86400 });
       return r.ok;
     }
   } catch (e) {}
