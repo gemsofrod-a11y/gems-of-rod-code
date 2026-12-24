@@ -18,6 +18,10 @@ const line = (v, max) => str(v, max).replace(/\s+/g, ' ');
 const S = tarifs.simulateur;
 const SERTI = { griffes: 'Serti griffes', clos: 'Serti clos' };
 
+// Formulaire de l'accueil : même ordre que ses boutons (home() dans build.py). Le document à signer ne part que pour une taille.
+const BESOINS = [['Trouver une pierre'], ['Faire tailler', 1], ['Faire sertir'], ['Bijou sur mesure'], ['Retaille ou réparation', 1]];
+const BUDGETS = ['Moins de 100 €', '100 à 500 €', '500 à 1 500 €', 'Plus de 1 500 €', 'Je ne sais pas encore'];
+
 // Choix du simulateur, relus d'après la grille (rien d'inconnu ne passe).
 function choix(c = {}) {
   const p = S.prestations.find(x => x[0] === c.prest), out = [];
@@ -56,6 +60,8 @@ export async function onRequestPost({ request, env }) {
     nom: line(b.nom, 120), email: line(b.email, 120).toLowerCase(), telephone: line(b.telephone, 30),
     pierre: line(b.pierre, 160), brut: line(b.brut, 160), message: str(b.message, 2000), estimation: line(b.estimation, 60),
   };
+  const besoin = Number.isInteger(b.besoin) ? BESOINS[b.besoin] : null;
+  if (besoin && !d.pierre) d.pierre = besoin[0];
   if (!d.nom || !d.pierre) return json({ code: 'champs' }, 400);
   if (!/^[^@\s<>",;]+@[^@\s<>",;]+\.[^@\s<>",;]+$/.test(d.email)) return json({ code: 'email' }, 400);
   if (!env.ORDERS) return json({ code: 'panne' }, 503);
@@ -67,6 +73,7 @@ export async function onRequestPost({ request, env }) {
 
   const lang = Object.hasOwn(textes, b.lang) ? b.lang : 'fr', t = textes[lang];
   const c = choix(b.choix && typeof b.choix === 'object' ? b.choix : {});
+  if (besoin) { c.taille = !!besoin[1]; c.lignes.unshift(['Demande', besoin[0]]); if (BUDGETS[b.budget]) c.lignes.push(['Budget', BUDGETS[b.budget]]); }
   const ref = 'DEV-' + new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-'
     + [...crypto.getRandomValues(new Uint8Array(3))].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
   await env.ORDERS.put('demande:' + ref, JSON.stringify({ ref, date: new Date().toISOString(), lang, ...d, choix: c.lignes }), { expirationTtl: 90 * 86400 });
@@ -77,7 +84,7 @@ export async function onRequestPost({ request, env }) {
   const recu = await sendMail(env, BOITE, `Demande de devis ${ref} : ${d.pierre.slice(0, 60)}`,
     `<p>Nouvelle demande de devis reçue sur gemsofrod.com. <b>Pour écrire au client, il suffit de répondre à cet email.</b></p>
 <table style="border-collapse:collapse">${rows}</table>${d.message ? `<p><b>Message du client</b><br>${esc(d.message).replace(/\n/g, '<br>')}</p>` : ''}
-<p style="color:#666">${c.taille ? 'Le client reçoit automatiquement un accusé de réception avec le document à signer.' : 'Sertissage seul : le client reçoit un accusé de réception, sans le document de taille.'} L’estimation est indicative.</p>`,
+<p style="color:#666">${c.taille ? 'Le client reçoit automatiquement un accusé de réception avec le document à signer.' : 'Demande sans taille : le client reçoit un accusé de réception, sans le document à signer.'} L’estimation est indicative.</p>`,
     { replyTo: d.email });
   if (!recu) return json({ code: 'panne' }, 500);
   // compté seulement une fois la demande arrivée : une panne d'envoi ne bloque pas le client
