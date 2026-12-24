@@ -64,7 +64,6 @@ export async function onRequestPost({ request, env }) {
   // une même adresse ne peut recevoir que 3 accusés de réception par jour
   const kMail = 'rl:demande-mail:' + d.email, sent = Number(await env.ORDERS.get(kMail)) || 0;
   if (sent >= 3) return json({ code: 'trop' }, 429);
-  await env.ORDERS.put(kMail, String(sent + 1), { expirationTtl: 86400 });
 
   const lang = Object.hasOwn(textes, b.lang) ? b.lang : 'fr', t = textes[lang];
   const c = choix(b.choix && typeof b.choix === 'object' ? b.choix : {});
@@ -81,6 +80,8 @@ export async function onRequestPost({ request, env }) {
 <p style="color:#666">${c.taille ? 'Le client reçoit automatiquement un accusé de réception avec le document à signer.' : 'Sertissage seul : le client reçoit un accusé de réception, sans le document de taille.'} L’estimation est indicative.</p>`,
     { replyTo: d.email });
   if (!recu) return json({ code: 'panne' }, 500);
+  // compté seulement une fois la demande arrivée : une panne d'envoi ne bloque pas le client
+  await env.ORDERS.put(kMail, String(sent + 1), { expirationTtl: 86400 });
 
   const doc = url.origin + DOC, p = s => `<p>${esc(s)}</p>`;
   const html = p(t.bonjour) + p(t.recu) + p(t.photos)
