@@ -506,14 +506,13 @@ def tarifs():
         groups.setdefault(c, []).append(f'<option value="{e(n)}" data-c="{c}"{" selected" if n == "Spinelle" else ""}>{e(n)}</option>')
     pierres = "".join(f'<optgroup label="{e(t["categories"][c-1]["nom"])} · {e(t["categories"][c-1]["titre"])}">' + "".join(o) + "</optgroup>" for c, o in sorted(groups.items()))
     cats = "".join(f'<option value="{i+1}">{e(c["nom"])} · {e(c["titre"])}</option>' for i, c in enumerate(t["categories"]))
-    mailattr = f'href="mailto:{e(EMAIL)}" data-to="{e(EMAIL)}"' if EMAIL else 'href="index.html#sur-mesure"'
     simdata = json.dumps({"categories": t["categories"], "simulateur": sim}, ensure_ascii=False).replace("</", "<\\/")
     body = f"""
 <section class="x-hist">
  <p class="x-cap">Tarifs de l'atelier</p>
  <h1>La taille, <em>au juste prix.</em></h1>
  <p class="x-lead">Forfaits par pièce pour la taille de vos pierres et le sertissage, et le cours des métaux précieux. TVA non applicable, article 293 B du CGI.</p>
- <nav class="x-chips" aria-label="Sur cette page"><a href="#simulateur">Simulateur</a><a href="#tailles">Les tailles</a><a href="#taille">Taille</a><a href="#speciales">Tailles spéciales</a><a href="#sertissage">Sertissage</a><a href="#metaux">Cours des métaux</a></nav>
+ <nav class="x-chips" aria-label="Sur cette page"><a href="#simulateur">Simulateur</a><a href="#demande">Demande de devis</a><a href="#tailles">Les tailles</a><a href="#taille">Taille</a><a href="#speciales">Tailles spéciales</a><a href="#sertissage">Sertissage</a><a href="#metaux">Cours des métaux</a></nav>
 </section>
 
 <section class="x-tar" id="simulateur">
@@ -538,11 +537,30 @@ def tarifs():
    <ul id="sLignes"></ul>
    <p class="x-tot" id="sTotal">—</p>
    <p class="x-ac" id="sAcompte"></p>
-   <a class="btn solid wide" id="sMail" {mailattr}>Demander ce devis <span class="arrow">→</span></a>
+   <a class="btn solid wide" id="sMail" href="#demande">Demander ce devis <span class="arrow">→</span></a>
    <p class="x-sm2">Estimation indicative, sans engagement : le prix ferme est donné après examen de la pierre. Tarifs HT, TVA non applicable (art. 293 B du CGI). Sertissage : main d'œuvre seule, hors pierre et monture. Devis valable {t["simulateur"]["validite_jours"]} jours.</p>
   </aside>
  </div>
  <script type="application/json" id="xSimData">{simdata}</script>
+</section>
+
+<section class="x-tar" id="demande">
+ <div class="x-rv"><p class="x-cap">Votre demande</p><h2>Demandez <em>votre devis</em></h2>
+ <p class="x-note">Décrivez votre pierre et le travail souhaité : l'estimation du simulateur est jointe à votre demande. C'est gratuit et sans engagement.</p></div>
+ <form class="form x-dem" id="xDem" novalidate><div class="hp" aria-hidden="true"><input id="dHp" name="gor_verif" type="text" tabindex="-1" autocomplete="off"></div>
+  <div class="fields">
+   <label>Nom et prénom<input id="dNom" name="nom" autocomplete="name" maxlength="120" required></label>
+   <label>Email<input id="dEmail" name="email" type="email" autocomplete="email" maxlength="120" required></label>
+   <label>Téléphone <small>(facultatif)</small><input id="dTel" name="telephone" type="tel" autocomplete="tel" maxlength="30"></label>
+   <label>Votre pierre<input id="dPierre" name="pierre" maxlength="160" required></label>
+   <label class="full">Poids et dimensions actuels <small>(facultatif)</small><input id="dBrut" name="brut" maxlength="160"></label>
+   <label class="full">Le travail souhaité <small>(facultatif)</small><textarea id="dMsg" name="message" rows="4" maxlength="2000"></textarea></label>
+  </div>
+  <p class="x-dest" id="dEst"></p>
+  <button class="btn solid wide" type="submit" id="dGo">Envoyer ma demande</button>
+  <p class="msg" id="dRep" role="status"></p>
+  <p class="small">Vous recevez aussitôt un email de confirmation. Pour une taille ou une retaille, il contient le <a href="documents/accord-taille-gems-of-rod.pdf" target="_blank" rel="noopener">document à signer</a> si vous acceptez ensuite le devis. Vos informations servent uniquement à répondre à votre demande : voir la <a href="confidentialite.html">politique de confidentialité</a>.</p>
+ </form>
 </section>
 
 <section class="x-tar" id="tailles">
@@ -900,6 +918,7 @@ def main():
         "form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests\n"
         "  Cross-Origin-Opener-Policy: same-origin\n"
         "/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n"
+        "/documents/*\n  X-Robots-Tag: noindex\n"
         "/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n"
         "/img/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n")
     localise()

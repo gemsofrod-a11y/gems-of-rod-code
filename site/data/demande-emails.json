@@ -1,0 +1,137 @@
+{
+ "fr": {
+  "sujet": "Votre demande de devis – Gems of Rod",
+  "bonjour": "Madame, Monsieur,",
+  "recu": "Nous avons bien reçu votre demande de devis et vous en remercions. Nous l’étudions et vous répondons par email.",
+  "photos": "Pour nous aider, vous pouvez répondre à ce message avec des photos de votre pierre.",
+  "document": "Vous trouverez en pièce jointe le document à signer avant toute taille ou retaille. Il présente le risque de casse et votre délai de rétractation de 14 jours. Rien à signer pour l’instant : vous nous le renverrez signé si vous acceptez notre devis.",
+  "bouton": "Ouvrir le document (PDF)",
+  "garder": "Merci de ne pas envoyer votre pierre avant d’avoir accepté le devis.",
+  "ref": "Référence :",
+  "erreur": "Si vous n’êtes pas à l’origine de cette demande, ignorez simplement ce message.",
+  "signature": [
+   "Avec mes sincères salutations,",
+   "L’équipe Gems of Rod"
+  ]
+ },
+ "en": {
+  "sujet": "Your quote request – Gems of Rod",
+  "bonjour": "Dear Sir or Madam,",
+  "recu": "We have received your quote request and thank you for it. We are reviewing it and will reply by email.",
+  "photos": "To help us, you can reply to this message with photos of your stone.",
+  "document": "Attached is the document to sign before any cutting or recutting (in French). It sets out the breakage risk and your 14-day withdrawal period. There is nothing to sign for now: you will return it signed if you accept our quote.",
+  "bouton": "Open the document (PDF)",
+  "garder": "Please do not send your stone before you have accepted the quote.",
+  "ref": "Reference:",
+  "erreur": "If you did not make this request, simply ignore this message.",
+  "signature": [
+   "Yours sincerely,",
+   "The Gems of Rod team"
+  ]
+ },
+ "es": {
+  "sujet": "Su solicitud de presupuesto – Gems of Rod",
+  "bonjour": "Estimado/a cliente:",
+  "recu": "Hemos recibido su solicitud de presupuesto y se la agradecemos. La estamos estudiando y le responderemos por correo electrónico.",
+  "photos": "Para ayudarnos, puede responder a este mensaje con fotos de su piedra.",
+  "document": "Adjuntamos el documento que debe firmarse antes de cualquier talla o retalla (en francés). Presenta el riesgo de rotura y su plazo de desistimiento de 14 días. Por ahora no tiene que firmar nada: nos lo devolverá firmado si acepta nuestro presupuesto.",
+  "bouton": "Abrir el documento (PDF)",
+  "garder": "Le rogamos que no envíe su piedra antes de haber aceptado el presupuesto.",
+  "ref": "Referencia:",
+  "erreur": "Si no ha realizado esta solicitud, ignore simplemente este mensaje.",
+  "signature": [
+   "Atentamente,",
+   "El equipo de Gems of Rod"
+  ]
+ },
+ "it": {
+  "sujet": "La sua richiesta di preventivo – Gems of Rod",
+  "bonjour": "Gentile cliente,",
+  "recu": "Abbiamo ricevuto la sua richiesta di preventivo e la ringraziamo. La stiamo esaminando e le risponderemo via email.",
+  "photos": "Per aiutarci, può rispondere a questo messaggio con delle foto della sua pietra.",
+  "document": "In allegato trova il documento da firmare prima di qualsiasi taglio o ritaglio (in francese). Illustra il rischio di rottura e il suo termine di recesso di 14 giorni. Per ora non c’è nulla da firmare: ce lo restituirà firmato se accetta il nostro preventivo.",
+  "bouton": "Aprire il documento (PDF)",
+  "garder": "La preghiamo di non inviare la pietra prima di aver accettato il preventivo.",
+  "ref": "Riferimento:",
+  "erreur": "Se non ha effettuato questa richiesta, ignori semplicemente questo messaggio.",
+  "signature": [
+   "Cordiali saluti,",
+   "Il team Gems of Rod"
+  ]
+ },
+ "de": {
+  "sujet": "Ihre Angebotsanfrage – Gems of Rod",
+  "bonjour": "Sehr geehrte Damen und Herren,",
+  "recu": "wir haben Ihre Angebotsanfrage erhalten und danken Ihnen dafür. Wir prüfen sie und antworten Ihnen per E-Mail.",
+  "photos": "Um uns zu helfen, können Sie auf diese Nachricht mit Fotos Ihres Steins antworten.",
+  "document": "Im Anhang finden Sie das Dokument, das vor jedem Schliff oder Umschliff zu unterzeichnen ist (auf Französisch). Es erläutert das Bruchrisiko und Ihre Widerrufsfrist von 14 Tagen. Im Moment müssen Sie nichts unterschreiben: Sie senden es uns unterschrieben zurück, wenn Sie unser Angebot annehmen.",
+  "bouton": "Dokument öffnen (PDF)",
+  "garder": "Bitte senden Sie Ihren Stein nicht ein, bevor Sie das Angebot angenommen haben.",
+  "ref": "Referenz:",
+  "erreur": "Falls diese Anfrage nicht von Ihnen stammt, ignorieren Sie diese Nachricht einfach.",
+  "signature": [
+   "Mit freundlichen Grüßen",
+   "Ihr Team von Gems of Rod"
+  ]
+ },
+ "pt": {
+  "sujet": "O seu pedido de orçamento – Gems of Rod",
+  "bonjour": "Exmo.(a) Senhor(a),",
+  "recu": "Recebemos o seu pedido de orçamento, que agradecemos. Estamos a analisá-lo e responderemos por email.",
+  "photos": "Para nos ajudar, pode responder a esta mensagem com fotografias da sua pedra.",
+  "document": "Em anexo encontra o documento a assinar antes de qualquer lapidação ou relapidação (em francês). Apresenta o risco de quebra e o seu prazo de livre resolução de 14 dias. Por agora não há nada a assinar: devolve-nos o documento assinado se aceitar o nosso orçamento.",
+  "bouton": "Abrir o documento (PDF)",
+  "garder": "Pedimos que não envie a sua pedra antes de ter aceitado o orçamento.",
+  "ref": "Referência:",
+  "erreur": "Se não fez este pedido, ignore simplesmente esta mensagem.",
+  "signature": [
+   "Com os melhores cumprimentos,",
+   "A equipa Gems of Rod"
+  ]
+ },
+ "ru": {
+  "sujet": "Ваш запрос сметы – Gems of Rod",
+  "bonjour": "Здравствуйте!",
+  "recu": "Мы получили ваш запрос сметы и благодарим вас за него. Мы изучаем его и ответим вам по электронной почте.",
+  "photos": "Чтобы помочь нам, вы можете ответить на это письмо и приложить фотографии вашего камня.",
+  "document": "Во вложении – документ, который подписывается до любой огранки или переогранки (на французском языке). В нём описаны риск раскола и 14-дневный срок для отказа от договора. Сейчас ничего подписывать не нужно: вы пришлёте его подписанным, если примете нашу смету.",
+  "bouton": "Открыть документ (PDF)",
+  "garder": "Пожалуйста, не отправляйте камень до того, как примете смету.",
+  "ref": "Номер запроса:",
+  "erreur": "Если вы не отправляли этот запрос, просто не обращайте внимания на это письмо.",
+  "signature": [
+   "С уважением,",
+   "Команда Gems of Rod"
+  ]
+ },
+ "nl": {
+  "sujet": "Uw offerteaanvraag – Gems of Rod",
+  "bonjour": "Geachte heer, mevrouw,",
+  "recu": "Wij hebben uw offerteaanvraag goed ontvangen en danken u ervoor. Wij bekijken ze en antwoorden u per e-mail.",
+  "photos": "Om ons te helpen, kunt u op dit bericht antwoorden met foto’s van uw steen.",
+  "document": "In de bijlage vindt u het document dat vóór elk slijpen of herslijpen moet worden ondertekend (in het Frans). Het beschrijft het breukrisico en uw herroepingstermijn van 14 dagen. U hoeft nu niets te ondertekenen: u stuurt het ons ondertekend terug als u onze offerte aanvaardt.",
+  "bouton": "Het document openen (PDF)",
+  "garder": "Gelieve uw steen niet op te sturen voordat u de offerte hebt aanvaard.",
+  "ref": "Referentie:",
+  "erreur": "Hebt u deze aanvraag niet gedaan, negeer dit bericht dan gewoon.",
+  "signature": [
+   "Met vriendelijke groet,",
+   "Het team van Gems of Rod"
+  ]
+ },
+ "zh": {
+  "sujet": "您的报价申请 – Gems of Rod",
+  "bonjour": "尊敬的客户：",
+  "recu": "我们已收到您的报价申请，谨致谢意。我们正在处理，并将通过电子邮件回复您。",
+  "photos": "为便于我们评估，您可以直接回复本邮件并附上宝石照片。",
+  "document": "附件为任何切磨或重新切磨前需签署的文件（法文）。文件说明了破损风险以及您享有的 14 天撤销期。目前无需签署：如您接受我们的报价，再将签署后的文件寄回即可。",
+  "bouton": "打开文件 (PDF)",
+  "garder": "在接受报价之前，请勿寄出您的宝石。",
+  "ref": "编号：",
+  "erreur": "如果您没有提交此申请，请忽略本邮件。",
+  "signature": [
+   "此致敬礼",
+   "Gems of Rod 团队"
+  ]
+ }
+}

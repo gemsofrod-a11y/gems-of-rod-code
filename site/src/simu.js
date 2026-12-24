@@ -53,11 +53,10 @@ function calc() {
   }
   out(lignes, lo, hi, devis, '');
 }
-let last = '';
 function out(lignes, lo, hi, devis, msg) {
   $('sLignes').innerHTML = lignes.map(([l, v]) => `<li><span>${l}</span><b>${v}</b></li>`).join('');
   const tot = $('sTotal'), ac = $('sAcompte');
-  if (msg) { tot.textContent = '—'; ac.textContent = msg; last = ''; return; }
+  if (msg) { tot.textContent = '—'; ac.textContent = msg; $('dEst').textContent = ''; return; }
   if (devis) { tot.textContent = tr('Sur devis'); ac.textContent = tr('Les émeraudes de plus de 10 carats sont chiffrées après examen de la pierre.'); }
   else if (!lignes.length) { tot.textContent = '—'; ac.textContent = tr('Choisissez une prestation.'); }
   else {
@@ -65,10 +64,47 @@ function out(lignes, lo, hi, devis, msg) {
     tot.textContent = same ? eur(lo) : eur(lo) + tr(' à ') + eur(hi);
     ac.textContent = tr('Acompte de {p} % à la commande : {m}. Son versement vaut validation de la commande.').replace('{p}', S.acompte_pourcent).replace('{m}', same ? eur(lo * .3) : eur(lo * .3) + tr(' à ') + eur(hi * .3));
   }
-  last = lignes.map(([l, v]) => `- ${l} : ${v}`).join('\n') + `\nEstimation : ${tot.textContent}`;
-  const mail = $('sMail'); if (mail.dataset.to) mail.href = `mailto:${mail.dataset.to}?subject=${encodeURIComponent('Demande de devis — taille et sertissage')}&body=${encodeURIComponent('Bonjour,\n\nJe souhaiterais un devis pour :\n' + last + '\n\nPierre : ' + ($('sPierre').value === 'autre' ? 'autre' : $('sPierre').value) + '\n\nMerci,\n')}`;
+  $('dEst').textContent = lignes.length || devis ? tr('Estimation jointe : {t}').replace('{t}', tot.textContent) : '';
 }
 f.addEventListener('input', calc); f.addEventListener('change', calc); calc();
+
+/* demande de devis : le nom de la pierre suit le simulateur tant que le client ne l'a pas écrit lui-même */
+const d = $('xDem'), t0 = Date.now(), stone = $('dPierre');
+let own = false;
+const fill = () => { if (!own) stone.value = $('sPierre').value === 'autre' || $('sPrest').value === 'aucune' ? '' : $('sPierre').selectedOptions[0].textContent; };
+stone.addEventListener('input', () => { own = !!stone.value.trim(); });
+f.addEventListener('change', fill); fill();
+const MSG = {
+  recu_doc: tr('Merci, votre demande est bien arrivée. Un email vient de vous être envoyé avec le document à signer si vous acceptez ensuite le devis. Pensez à regarder dans les courriers indésirables.'),
+  recu: tr('Merci, votre demande est bien arrivée. Un email de confirmation vient de vous être envoyé. Pensez à regarder dans les courriers indésirables.'),
+  recu_sans_mail: tr('Merci, votre demande est bien arrivée. L\'email de confirmation n\'a pas pu partir : vérifiez votre adresse, nous vous répondrons à celle-ci.'),
+  champs: tr('Merci d\'indiquer votre nom et votre pierre.'),
+  email: tr('Merci d\'indiquer une adresse email valide.'),
+  trop: tr('Trop de tentatives, merci de réessayer plus tard.'),
+  panne: tr('Votre demande n\'a pas pu partir. Merci de réessayer dans un instant ou de nous écrire à gemsofrod@gmail.com.'),
+};
+const rep = $('dRep'), go = $('dGo');
+const say = (code, ok) => { rep.textContent = MSG[code] || MSG.panne; rep.classList.toggle('good', !!ok); };
+d.addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const v = id => $(id).value.trim(), okMail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('dEmail'));
+  const miss = [['dNom', !v('dNom')], ['dEmail', !okMail], ['dPierre', !v('dPierre')]];
+  miss.forEach(([id, on]) => $(id).setAttribute('aria-invalid', on ? 'true' : 'false'));
+  const first = miss.find(m => m[1]);
+  if (first) { say(first[0] === 'dEmail' ? 'email' : 'champs'); $(first[0]).focus(); return; }
+  go.disabled = true; rep.classList.toggle('good', false); rep.textContent = tr('Envoi en cours…');
+  let r = {};
+  try {
+    const q = await fetch('/api/demande', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({
+      nom: v('dNom'), email: v('dEmail'), telephone: v('dTel'), pierre: v('dPierre'), brut: v('dBrut'), message: v('dMsg'),
+      estimation: $('dEst').textContent ? $('sTotal').textContent : '', lang: LOC.slice(0, 2), hp: $('dHp').value, t: Date.now() - t0,
+      choix: {prest: $('sPrest').value, pierre: $('sPierre').value, cat: $('sCat').value, poids: num($('sPoids')), urgence: $('sUrg').checked,
+        photo: $('sPhoto').checked, certificat: $('sCert').checked, serti: $('sSerti').value, mm: num($('sMm'))}})});
+    r = await q.json();
+  } catch (e) {}
+  go.disabled = false; say(r.code, r.ok);
+  if (r.ok) { d.reset(); own = false; fill(); }
+});
 })();
 
 (function () {

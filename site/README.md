@@ -233,3 +233,18 @@ connecter ou « Continuer sans compte ». Une seule fois par visite (`sessionSto
 Accueil sans carte graphique (ordinateur où WebGL manque ou reste trop lent) : même déroulé, avec 300 images calculées d'avance
 (`public/img/taille/a.bin` puis `b.bin`, 3,9 Mo) par `tools/taille.cjs` puis `tools/taille.py` ; à refaire si `gem.js` ou la chronologie
 de `home.js` change (reporter la version affichée dans `LITE`).
+
+## Demande de devis (page Tarifs)
+
+Formulaire « Demandez votre devis » sous le simulateur (`tarifs()` dans `build.py`, `src/simu.js`) et
+fonction `functions/api/demande.js` : la demande part à `gemsofrod+devis@gmail.com` (même boîte, un
+filtre Gmail la range dans le libellé « Demandes de devis » ; y répondre écrit au client), puis le client reçoit un accusé de réception dans sa langue (`data/demande-emails.json`) avec
+le document à signer avant une taille (`public/documents/accord-taille-gems-of-rod.pdf`, en français,
+page 2 = formulaire de rétractation). Un sertissage seul ne reçoit pas ce document. L'email au client
+ne reprend jamais ce qui a été saisi (sinon le formulaire servirait à envoyer du spam). Limites : 5
+demandes par heure et par IP, 3 accusés par jour et par adresse, champ piège. Copie de sécurité dans KV
+(`demande:<réf>`) effacée au bout de 90 jours, comme l'annonce la page Confidentialité. Envoi par
+`sendMail` (Resend, sinon Brevo).
+
+Le document lit la clause de casse, la validité et l'acompte dans `data/` : après une modification,
+relancer `python3 tools/accord.py` et committer le PDF.

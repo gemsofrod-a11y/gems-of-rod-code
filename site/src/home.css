@@ -290,3 +290,13 @@ html.js .x-cfilt{display:flex}
 .x-cutc .x-cutp{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);color:var(--gold2);font:500 17px var(--serif)}
 @media(min-width:1800px){.x-cut{width:160px;height:160px}}
 
+
+/* demande de devis (page Tarifs) */
+.x-dem{max-width:760px;margin-top:26px}
+.x-dem .btn.wide{margin-top:20px}
+.x-dest{margin:16px 0 0;color:var(--ink);font-size:15px}
+.x-dem [aria-invalid=true]{border-color:#ff9b9b!important}
+.x-dem .msg.good{color:var(--gold2)}
+.x-dem .fields label{display:block}
+.x-dem .fields input,.x-dem .fields textarea{display:block;margin-top:6px}
+.x-dem .msg{margin:14px 0 6px}

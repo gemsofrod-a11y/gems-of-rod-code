@@ -162,10 +162,11 @@ export async function refreshOrder(env, order) {
   return order;
 }
 
-const sender = env => (to, subject, html) => fetch('https://api.resend.com/emails', {
+const sender = env => (to, subject, html, { replyTo, attachments } = {}) => fetch('https://api.resend.com/emails', {
   method: 'POST',
   headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-  body: JSON.stringify({ from: env.MAIL_FROM, to: [to], reply_to: maison.email || undefined, subject, html }),
+  body: JSON.stringify({ from: env.MAIL_FROM, to: [to], reply_to: replyTo || maison.email || undefined, subject, html,
+    attachments: attachments ? attachments.map(a => ({ filename: a.name, content: a.content })) : undefined }),
 });
 
 // Paiement reçu pour une pièce déjà vendue : remboursement à faire par la maison.
@@ -251,17 +252,19 @@ export async function checkKey(env, request) {
   return 'bad';
 }
 
-// Emails de service (comptes clients) : Resend si RESEND_API_KEY et MAIL_FROM sont réglés,
+// Emails de service (comptes clients, demandes de devis) : Resend si RESEND_API_KEY et MAIL_FROM sont réglés,
 // sinon l'envoi transactionnel de Brevo (BREVO_API_KEY, expéditeur vérifié = email de la maison).
+// Options : replyTo (adresse de réponse), attachments ([{ name, content en base64 }]).
 // Renvoie true si l'email est parti.
-export async function sendMail(env, to, subject, html) {
+export async function sendMail(env, to, subject, html, opts = {}) {
   try {
-    if (env.RESEND_API_KEY && env.MAIL_FROM) return (await sender(env)(to, subject, html)).ok;
+    if (env.RESEND_API_KEY && env.MAIL_FROM) return (await sender(env)(to, subject, html, opts)).ok;
     if (env.BREVO_API_KEY && maison.email) {
       const r = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
         headers: { 'api-key': env.BREVO_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify({ sender: { name: 'Gems of Rod', email: maison.email }, to: [{ email: to }], subject, htmlContent: html }),
+        body: JSON.stringify({ sender: { name: 'Gems of Rod', email: maison.email }, to: [{ email: to }], subject, htmlContent: html,
+          replyTo: opts.replyTo ? { email: opts.replyTo } : undefined, attachment: opts.attachments || undefined }),
       });
       return r.ok;
     }
