@@ -462,7 +462,8 @@ addEventListener('scroll',f,{{passive:true}});addEventListener('resize',f);f();
 const els=document.querySelectorAll('.x-rv');
 if('IntersectionObserver' in window){{const io=new IntersectionObserver(es=>es.forEach(x=>{{if(x.isIntersecting){{x.target.classList.add('x-shown');io.unobserve(x.target);}}}}),{{threshold:.3}});els.forEach(el=>io.observe(el));}}else els.forEach(el=>el.classList.add('x-shown'));}}
 </script>"""
-    head = '<script>document.documentElement.classList.add("js")</script>\n'
+    head = (f'<link rel="stylesheet" href="assets/home.css?v={ver("home.css")}">\n'
+            '<script>document.documentElement.classList.add("js")</script>\n')
     return page(r, "Notre histoire | Gems of Rod",
                 "L'histoire de Gems of Rod : une passion pour les pierres née pendant le confinement, un apprentissage de lapidaire en autodidacte, une maison officielle depuis mars 2024.",
                 body, "histoire.html", current="Notre histoire", head_extra=head)
@@ -625,7 +626,8 @@ const m=new Date(d.maj);document.getElementById('xMaj').textContent=isNaN(m)?tr(
 document.getElementById('xMet').classList.add('x-live');}}).catch(()=>{{}});}}
 </script>
 <script src="assets/simu.js?v={ver("simu.js")}"></script>"""
-    head = '<script>document.documentElement.classList.add("js")</script>\n'
+    head = (f'<link rel="stylesheet" href="assets/home.css?v={ver("home.css")}">\n'
+            '<script>document.documentElement.classList.add("js")</script>\n')
     return page("", "Tarif lapidaire : taille de pierre sur mesure | Gems of Rod",
                 "Tarifs de taille de pierres précieuses et fines par poids, 19 tailles expliquées, sertissage, simulateur de prix et cours de l'or et de l'argent actualisé.",
                 body, "tarifs.html", current="Tarifs", head_extra=head)
