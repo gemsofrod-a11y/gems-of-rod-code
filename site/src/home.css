@@ -300,3 +300,18 @@ html.js .x-cfilt{display:flex}
 .x-dem .fields label{display:block}
 .x-dem .fields input,.x-dem .fields textarea{display:block;margin-top:6px}
 .x-dem .msg{margin:14px 0 6px}
+
+/* page « Faire tailler une pierre » */
+.x-etapes{list-style:none;counter-reset:e;margin:26px 0 0;padding:0;display:grid;gap:0}
+.x-etapes li{counter-increment:e;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 18px;padding:20px 0;border-top:1px solid var(--line)}
+.x-etapes li::before{content:counter(e);grid-row:1/3;color:var(--gold2);font:500 30px/1 var(--serif)}
+.x-etapes b{font:500 20px/1.3 var(--serif)}
+.x-etapes p{margin:0;color:var(--mute);line-height:1.6;max-width:62ch}
+.x-qas{margin-top:20px}
+.x-qa{border-top:1px solid var(--line)}.x-qa:last-child{border-bottom:1px solid var(--line)}
+.x-qa summary{display:flex;justify-content:space-between;gap:20px;list-style:none;padding:18px 0;font:500 19px/1.35 var(--serif);cursor:pointer}
+.x-qa p{margin:0 0 20px;color:var(--mute);line-height:1.65;max-width:66ch}.x-qa a{color:var(--ink)}
+.x-dem .fields select{display:block;margin-top:6px;width:100%}
+.x-qa summary::-webkit-details-marker{display:none}
+.x-qa summary::after{content:"+";color:var(--gold);font-size:24px;line-height:1}.x-qa[open] summary::after{content:"–"}
+.x-faites{margin-top:22px}@media(min-width:900px){.x-faites{grid-template-columns:repeat(3,minmax(0,1fr))}}

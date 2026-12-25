@@ -193,7 +193,7 @@ def page(r, title, desc, body, path, current="", head_extra="", search="", home=
 <div><img class="brandf" src="{r}img/logo/logo-480.webp" alt="Gems of Rod" width="210" height="130" loading="lazy"><p>Atelier lapidaire et maison de gemmes de couleur. Pierres précieuses et fines naturelles, taillées à la main en France.</p>{social_icons()}</div>
 <div><h2>Boutique</h2><ul>{shop_links}</ul></div>
 <div><h2>Contact</h2><ul>{contact_links}</ul></div>
-<div><h2>Informations</h2><ul><li><a href="{r}livraison-retours.html">Livraison et retours</a></li><li><a href="{r}cgv.html">Conditions générales de vente</a></li><li><a href="{r}mentions-legales.html">Mentions légales</a></li><li><a href="{r}cgv.html#mediation">Médiation : CM2C</a></li><li><a href="{r}confidentialite.html">Confidentialité</a></li><li><a href="{r}compte.html">Mon compte</a></li></ul></div>
+<div><h2>Informations</h2><ul><li><a href="{r}faire-tailler-une-pierre.html">Faire tailler une pierre</a></li><li><a href="{r}livraison-retours.html">Livraison et retours</a></li><li><a href="{r}cgv.html">Conditions générales de vente</a></li><li><a href="{r}mentions-legales.html">Mentions légales</a></li><li><a href="{r}cgv.html#mediation">Médiation : CM2C</a></li><li><a href="{r}confidentialite.html">Confidentialité</a></li><li><a href="{r}compte.html">Mon compte</a></li></ul></div>
 </div>
 <div class="legal"><span>© {date.today().year} Gems of Rod, gemsofrod.com</span><span>Paiement sécurisé par SumUp</span></div></footer>
 <div class="veil" id="veil"></div>
@@ -329,7 +329,7 @@ def home():
     qas = "".join(f'<details class="k-qa"{" open" if i == 0 else ""}><summary>{q.replace(" ?", chr(160) + "?")}</summary><p class="k-p">{a}</p></details>' for i, (q, a) in enumerate((
         ("Combien coûte la taille d'une pierre ?", f'Le prix dépend de la pierre et de son poids. Il commence à {cat1} € pour un quartz de moins d\'un carat. <a href="tarifs.html">Le simulateur</a> vous donne une estimation tout de suite.'),
         ("Combien de temps faut-il compter ?", "De 2 à 4 semaines selon la charge de l'atelier. Le délai vous est confirmé à la commande."),
-        ("Puis-je vous confier ma propre pierre ?", "Oui, sans supplément. Les chutes éventuelles vous sont rendues avec la pierre taillée. Une clause de risque de casse est signée avant de commencer."),
+        ("Puis-je vous confier ma propre pierre ?", "Oui, sans supplément. Les chutes éventuelles vous sont rendues avec la pierre taillée. Une clause de risque de casse est signée avant de commencer. <a href=\"faire-tailler-une-pierre.html\">Voir comment faire tailler votre pierre</a>"),
         ("Que se passe-t-il si ma pierre casse pendant la taille ?", e(TARIFS["clause_casse"])),
         ("Faut-il verser un acompte ?", f"Un acompte de {acompte} % est demandé à la commande pour toute prestation. Son versement vaut validation et confirmation ferme de la commande. Le devis est valable {jours} jours."),
         ("Comment se passent la livraison et les retours ?", 'Les pièces de la boutique partent en Colissimo suivi et assuré, et vous avez 14 jours pour les retourner. <a href="livraison-retours.html">Voir le détail</a>'))))
@@ -569,7 +569,8 @@ def tarifs():
 
 <section class="x-tar" id="tailles">
  <div class="x-rv"><p class="x-cap">Guide</p><h2>Les tailles <em>en détail</em></h2>
- <p class="x-note">Chaque pierre brute se prête mieux à certaines formes : je choisis la taille avec vous selon la forme du brut, sa couleur et le bijou prévu. Chaque dessin montre la pierre vue de dessus, facette par facette.</p></div>
+ <p class="x-note">Chaque pierre brute se prête mieux à certaines formes : je choisis la taille avec vous selon la forme du brut, sa couleur et le bijou prévu. Chaque dessin montre la pierre vue de dessus, facette par facette.</p>
+ <p class="x-note"><a class="btn" href="faire-tailler-une-pierre.html">Faire tailler votre pierre <span class="arrow">→</span></a></p></div>
  <div class="x-cfilt" role="group" aria-label="Filtrer les tailles par famille">{tfilt}</div>
  <div class="x-cuts" id="xCuts">{tc}</div>
  <p class="x-note x-sm2">L/l : rapport longueur / largeur. Rapports et nombres de facettes sont des repères pour une taille standard : ils varient selon la pierre et le dessin choisi. « Tarif confirmé sur devis » : forme chiffrée après examen du brut.</p>
@@ -631,6 +632,111 @@ document.getElementById('xMet').classList.add('x-live');}}).catch(()=>{{}});}}
     return page("", "Tarif lapidaire : taille de pierre sur mesure | Gems of Rod",
                 "Tarifs de taille de pierres précieuses et fines par poids, 19 tailles expliquées, sertissage, simulateur de prix et cours de l'or et de l'argent actualisé.",
                 body, "tarifs.html", current="Tarifs", head_extra=head)
+
+def faire_tailler():
+    """Page « Faire tailler une pierre sur mesure » : service décrit d'après la grille (data/tarifs.json), les CGV
+    (article 9) et les fiches des pierres que Sébastien a taillées. Rien d'autre que ce qu'il a confirmé."""
+    t = TARIFS
+    sim = t["simulateur"]
+    acompte, jours = sim["acompte_pourcent"], sim["validite_jours"]
+    def taille_prix(pierre, ct):  # même règle que le simulateur (simu.js)
+        c = t["categories"][dict(map(tuple, sim["pierres"]))[pierre] - 1]
+        i = max(k for k, d in enumerate(sim["tranches"]) if ct > d)
+        return round(c["prix"][i] + (c["sup"] * (ct - sim["tranches"][i]) if i else 0))
+    ex = "".join(f'<li><div><b>{n}</b><small>{d}</small></div><span>{taille_prix(k, ct)} €</span></li>' for n, k, ct, d in (
+        ("Améthyste de 5 ct", "Améthyste", 5, "taille classique, quartz et pierres communes"),
+        ("Grenat almandin de 2 ct", "Grenat almandin", 2, "taille classique, pierre fine courante"),
+        ("Spinelle de 2 ct", "Spinelle", 2, "taille classique, pierre fine noble"),
+        ("Saphir de 1,5 ct", "Saphir", 1.5, "taille classique, pierre précieuse")))
+    steps = "".join(f'<li><b>{a}</b><p>{b}</p></li>' for a, b in (
+        ("Vous décrivez votre pierre", "Le type de pierre si vous le connaissez, son poids, ses dimensions et ce que vous aimeriez en faire. Vous pourrez répondre à l'email de confirmation avec des photos."),
+        ("Vous recevez un devis", f"Il est gratuit et valable {jours} jours. Le prix ferme est donné après examen de la pierre."),
+        ("Vous donnez votre accord", f"Vous signez la clause de risque de casse et versez un acompte de {acompte} %, qui confirme la commande. La pierre s'envoie seule, sans monture."),
+        ("Je taille la pierre", "Comptez 2 à 4 semaines selon la charge de l'atelier. Le délai est confirmé à la commande."),
+        ("Votre pierre vous revient", "Elle repart en envoi sécurisé, accompagnée des chutes éventuelles.")))
+    formes = "".join(f'<article class="x-cutc"><div class="x-cutv">{cuts.svg(c["k"])}</div><h3>{e(c["nom"])}</h3><p>{e(c["atout"])}</p></article>'
+                     for c in t["tailles"]["liste"] if c["k"] in ("ovale", "coussin", "poire", "emeraude"))
+    faites = [BY[x] for x in ("heliodore-jaune-dor-du-zimbabwe-7-045-carats", "prehnite-naturelle-vert-jaune-8-73-carats",
+                              "saphir-synthetique-rose-carre-taille-main-5-615-carats") if x in BY and BY[x]["available"]]
+    vues = f"""
+<section class="x-tar" id="exemples">
+ <p class="x-cap">À l'atelier</p><h2>Des pierres <em>que j'ai taillées</em></h2>
+ <div class="grid x-faites">{"".join(card(p, "") for p in faites)}</div>
+</section>""" if faites else ""
+    qa = "".join(f'<details class="x-qa"><summary>{q}</summary><p>{a}</p></details>' for q, a in (
+        ("Le prix dépend-il du poids de la pierre brute ?", "Non, du poids de la pierre une fois taillée. La taille retire toujours de la matière, et souvent plus de la moitié du poids de départ : une pierre brute de 10 carats ne donne donc pas une pierre taillée de 10 carats."),
+        ("Quelles pierres peut-on faire tailler ?", 'Les quartz comme l\'améthyste et la citrine, les pierres fines comme le grenat, la tourmaline, l\'aigue-marine ou le spinelle, et les pierres précieuses : saphir, rubis, émeraude. La <a href="tarifs.html#taille">grille complète</a> donne le prix de chaque catégorie.'),
+        ("Ma pierre peut-elle casser ?", e(t["clause_casse"])),
+        ("Ma pierre est montée sur un bijou, que faire ?", 'Elle doit m\'être envoyée seule, sans monture, comme le prévoit l\'article 9 des <a href="cgv.html">conditions générales de vente</a>.'),
+        ("Puis-je changer d'avis ?", 'Vous disposez de 14 jours à compter de la commande pour vous rétracter. Les conditions, notamment si le travail a déjà commencé à votre demande, figurent à l\'article 9 des <a href="cgv.html">conditions générales de vente</a>.'),
+        ("Pouvez-vous ensuite monter la pierre en bijou ?", 'Oui : le <a href="tarifs.html#sertissage">sertissage</a> et la <a href="index.html#sur-mesure">création sur mesure</a> se font aussi sur devis.')))
+    body = f"""
+<section class="x-hist">
+ <p class="x-cap">Taille lapidaire</p>
+ <h1>Faire tailler une pierre <em>sur mesure.</em></h1>
+ <p class="x-lead">Vous avez une pierre brute, ou une pierre abîmée ou mal taillée ? Je la taille à la main dans mon atelier, en France, dans la forme choisie avec vous.</p>
+ <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:26px"><a class="btn solid" href="#demande">Demander un devis <span class="arrow">→</span></a><a class="btn" href="tarifs.html#simulateur">Estimer le prix</a></div>
+</section>
+
+<section class="x-tar" id="etapes">
+ <p class="x-cap">Le déroulement</p><h2>De votre pierre brute <em>à la pierre taillée</em></h2>
+ <ol class="x-etapes">{steps}</ol>
+</section>
+
+<section class="x-tar" id="prix">
+ <p class="x-cap">Le prix</p><h2>Combien coûte <em>la taille d'une pierre ?</em></h2>
+ <p class="x-note">Le prix dépend de la pierre et de son poids une fois taillée. Il commence à {t["categories"][0]["prix"][0]} € pour un quartz d'un carat ou moins. Voici quelques estimations :</p>
+ <ul class="x-list">{ex}</ul>
+ <p class="x-note" style="margin-top:16px">Une forme libre ou une taille fantaisie coûte 40 % de plus. La retaille d'une pierre déjà taillée revient à 60 % du tarif. Estimations indicatives, TVA non applicable (art. 293 B du CGI).</p>
+ <a class="btn" href="tarifs.html#simulateur">Calculer pour ma pierre <span class="arrow">→</span></a>
+</section>
+
+<section class="x-tar" id="formes">
+ <p class="x-cap">La forme</p><h2>Quelle taille <em>pour votre pierre ?</em></h2>
+ <p class="x-note">La forme se décide avec la pierre sur la table. Un brut allongé garde plus de poids en ovale ou en poire, et l'emplacement des inclusions et de la couleur compte autant que vos envies. Quatre formes parmi les 19 présentées sur la page Tarifs :</p>
+ <div class="x-cuts">{formes}</div>
+ <a class="btn" href="tarifs.html#tailles">Voir les 19 tailles <span class="arrow">→</span></a>
+</section>
+{vues}
+<section class="x-tar" id="questions">
+ <p class="x-cap">Avant de vous décider</p><h2>Vos questions</h2>
+ <div class="x-qas">{qa}</div>
+</section>
+
+<section class="x-tar" id="demande">
+ <p class="x-cap">Votre demande</p><h2>Parlez-moi <em>de votre pierre</em></h2>
+ <p class="x-note">Le devis est gratuit et sans engagement. Gardez votre pierre avec vous pour l'instant : je vous dirai quand me l'envoyer.</p>
+ <form class="form x-dem" id="xDem" novalidate><div class="hp" aria-hidden="true"><input name="gor_verif" type="text" tabindex="-1" autocomplete="off"></div>
+  <div class="fields">
+   <label>Nom et prénom<input name="nom" autocomplete="name" maxlength="120" required></label>
+   <label>Email<input name="email" type="email" autocomplete="email" maxlength="120" required></label>
+   <label>Téléphone <small>(facultatif)</small><input name="telephone" type="tel" autocomplete="tel" maxlength="30"></label>
+   <label>Votre besoin<select name="besoin"><option value="1">Tailler une pierre brute</option><option value="4">Retailler ou réparer une pierre</option></select></label>
+   <label>Votre pierre<input name="pierre" maxlength="160" required></label>
+   <label>Poids et dimensions actuels <small>(facultatif)</small><input name="brut" maxlength="160"></label>
+   <label class="full">Le travail souhaité <small>(facultatif)</small><textarea name="message" rows="4" maxlength="2000"></textarea></label>
+  </div>
+  <button class="btn solid wide" type="submit">Envoyer ma demande</button>
+  <p class="msg" role="status"></p>
+  <p class="small">Vous recevez aussitôt un email de confirmation, avec le <a href="documents/accord-taille-gems-of-rod.pdf" target="_blank" rel="noopener">document à signer</a> si vous acceptez ensuite le devis. Vos informations servent uniquement à répondre à votre demande : voir la <a href="confidentialite.html">politique de confidentialité</a>.</p>
+ </form>
+</section>
+<script src="assets/devis.js?v={ver("devis.js")}"></script>"""
+    body = re.sub(r"(?<=\w) ([?:])(?=[ <])", "\u00a0\\1", body)  # jamais de « ? » ou « : » seul à la ligne
+    url = clean("faire-tailler-une-pierre.html")
+    ld = [{"@context": "https://schema.org", "@type": "Service", "name": "Taille de pierre sur mesure", "serviceType": "Taille lapidaire",
+           "description": "Taille à la main de pierres précieuses et fines brutes, retaille et réparation, en France.", "url": url,
+           "areaServed": "FR", "provider": {"@id": f"{SITE}/#maison", "@type": "OnlineStore", "name": "Gems of Rod", "url": f"{SITE}/"},
+           "offers": {"@type": "Offer", "priceCurrency": "EUR", "priceSpecification": {"@type": "PriceSpecification", "minPrice": t["categories"][0]["prix"][0], "priceCurrency": "EUR"}}},
+          {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+              {"@type": "ListItem", "position": 1, "name": "Accueil", "item": f"{SITE}/"},
+              {"@type": "ListItem", "position": 2, "name": "Faire tailler une pierre", "item": url}]}]
+    head = f'<link rel="stylesheet" href="assets/home.css?v={ver("home.css")}">\n' + "".join(
+        f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in ld)
+    return page("", "Faire tailler une pierre sur mesure en France | Gems of Rod",
+                f"Faites tailler ou retailler votre pierre précieuse ou fine à la main, en France : étapes, prix dès {t['categories'][0]['prix'][0]} €, délais de 2 à 4 semaines et devis gratuit.",
+                body, "faire-tailler-une-pierre.html", head_extra=head)
+
 
 def shop():
     r = ""
@@ -818,7 +924,7 @@ def main():
         shutil.rmtree(DIST)
     shutil.copytree(ROOT / "public", DIST)
     (DIST / "assets").mkdir()
-    for f in ("site.css", "site.js", "home.css", "refonte.css", "film.css", "film.js", "film-data.js", "film-worker.js", "gsap.min.js", "ScrollTrigger.min.js", "simu.js", "fx.css", "fx.js", "compte.js"):
+    for f in ("site.css", "site.js", "home.css", "refonte.css", "film.css", "film.js", "film-data.js", "film-worker.js", "gsap.min.js", "ScrollTrigger.min.js", "simu.js", "devis.js", "fx.css", "fx.js", "compte.js"):
         shutil.copy(ROOT / "src" / f, DIST / "assets" / f)
     mini = {p["slug"]: {"name": p["name"], "price": p["price"], "img": img(p)} for p in avail}
     ship = {k: z.get("prix") for k, z in MAISON.get("livraison", {}).items()}
@@ -828,6 +934,7 @@ def main():
     (DIST / "boutique.html").write_text(shop())
     (DIST / "histoire.html").write_text(histoire())
     (DIST / "tarifs.html").write_text(tarifs())
+    (DIST / "faire-tailler-une-pierre.html").write_text(faire_tailler())
     upd = date.today().strftime("%d/%m/%Y")
     extra = [("commande.html", "Votre commande | Gems of Rod", "Finaliser votre commande Gems of Rod.", pages.commande(MAISON)),
              ("compte.html", "Mon compte | Gems of Rod", "Votre compte client Gems of Rod : commandes et adresse de livraison.", pages.compte(MAISON).replace("COMPTEVER", ver("compte.js"))),
@@ -848,7 +955,7 @@ def main():
     (DIST / "produit").mkdir()
     for p in CAT:
         (DIST / "produit" / f"{p['slug']}.html").write_text(product(p))
-    rels = ["index.html", "boutique.html", "tarifs.html", "histoire.html", "livraison-retours.html", *(f"produit/{p['slug']}.html" for p in avail)]
+    rels = ["index.html", "boutique.html", "tarifs.html", "faire-tailler-une-pierre.html", "histoire.html", "livraison-retours.html", *(f"produit/{p['slug']}.html" for p in avail)]
     ims_of = {f"produit/{p['slug']}.html": [f"{SITE}/{i['file']}" for i in p.get("images", [])][:5] for p in avail}
     dates = page_dates(rels)
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
