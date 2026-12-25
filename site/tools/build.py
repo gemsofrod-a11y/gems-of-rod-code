@@ -421,7 +421,7 @@ def home():
             f'<meta property="og:image" content="{SITE}/img/maison/partage-jenny.jpg">\n'
             '<script>document.documentElement.classList.add("js")</script>\n'
             f'<script type="application/ld+json">{json.dumps(org, ensure_ascii=False)}</script>\n')
-    return page(r, "Lapidaire en France, pierres taillées main | Gems of Rod",
+    return page(r, "Lapidaire en France, pierres taillées à la main | Gems of Rod",
                 "Atelier lapidaire en France : pierres précieuses et fines naturelles, taillées à la main et documentées, pour créateurs de bijoux et collectionneurs.",
                 body, "", head_extra=head, home=True)
 
@@ -462,8 +462,7 @@ addEventListener('scroll',f,{{passive:true}});addEventListener('resize',f);f();
 const els=document.querySelectorAll('.x-rv');
 if('IntersectionObserver' in window){{const io=new IntersectionObserver(es=>es.forEach(x=>{{if(x.isIntersecting){{x.target.classList.add('x-shown');io.unobserve(x.target);}}}}),{{threshold:.3}});els.forEach(el=>io.observe(el));}}else els.forEach(el=>el.classList.add('x-shown'));}}
 </script>"""
-    head = ('<link rel="preload" as="image" href="film/f1.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high"><link rel="preload" as="image" href="film/f1-m.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">\n'
-            '<script>document.documentElement.classList.add("js")</script>\n')
+    head = '<script>document.documentElement.classList.add("js")</script>\n'
     return page(r, "Notre histoire | Gems of Rod",
                 "L'histoire de Gems of Rod : une passion pour les pierres née pendant le confinement, un apprentissage de lapidaire en autodidacte, une maison officielle depuis mars 2024.",
                 body, "histoire.html", current="Notre histoire", head_extra=head)
@@ -626,9 +625,8 @@ const m=new Date(d.maj);document.getElementById('xMaj').textContent=isNaN(m)?tr(
 document.getElementById('xMet').classList.add('x-live');}}).catch(()=>{{}});}}
 </script>
 <script src="assets/simu.js?v={ver("simu.js")}"></script>"""
-    head = ('<link rel="preload" as="image" href="film/f1.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high"><link rel="preload" as="image" href="film/f1-m.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">\n'
-            '<script>document.documentElement.classList.add("js")</script>\n')
-    return page("", "Tarifs et cours des métaux précieux | Gems of Rod",
+    head = '<script>document.documentElement.classList.add("js")</script>\n'
+    return page("", "Tarif lapidaire : taille de pierre sur mesure | Gems of Rod",
                 "Tarifs de taille de pierres précieuses et fines par poids, 19 tailles expliquées, sertissage, simulateur de prix et cours de l'or et de l'argent actualisé.",
                 body, "tarifs.html", current="Tarifs", head_extra=head)
 
@@ -792,6 +790,27 @@ def localise():
         print("Traductions manquantes (restées en français) : " + ", ".join(f"{k} {v}" for k, v in report.items())
               + " — voir python3 tools/i18n.py manquants <langue>")
 
+def page_dates(rels):
+    """Vraie date de mise à jour de chaque page pour le sitemap (data/dates.json : empreinte du
+    texte français et date). Une page dont le texte n'a pas changé garde sa date ; le fichier est
+    réécrit à chaque construction et se versionne avec le reste."""
+    import hashlib
+    f = ROOT / "data" / "dates.json"
+    old = json.loads(f.read_text()) if f.exists() else {}
+    new = {}
+    for rel in rels:
+        t = (DIST / rel).read_text()
+        t = t[t.index("<main>"):t.index("</main>")]
+        if rel.startswith("produit/"):  # sans les autres pièces proposées en bas de fiche
+            t = t.split('<div class="grid', 1)[0]
+        t = re.sub(r"Dernière mise à jour : [\d/]+", "", re.sub(r"<(script|style)\b.*?</\1>", " ", t, flags=re.S))
+        t = " ".join(re.sub(r"<[^>]+>", " ", t).split())
+        h = hashlib.sha256(t.encode()).hexdigest()[:12]
+        new[rel] = [h, old[rel][1] if rel in old and old[rel][0] == h else date.today().isoformat()]
+    f.write_text(json.dumps(new, ensure_ascii=False, indent=0) + "\n")
+    return {k: v[1] for k, v in new.items()}
+
+
 def main():
     if DIST.exists():
         shutil.rmtree(DIST)
@@ -816,7 +835,7 @@ def main():
              ("livraison-retours.html", "Livraison et retours | Gems of Rod", "Livraison Colissimo suivie et assurée, retours sous 14 jours.", pages.livraison(MAISON, upd)),
              ("confidentialite.html", "Confidentialité | Gems of Rod", "Confidentialité chez Gems of Rod : données collectées pour une commande ou la lettre d'information, prestataires, mesure d'audience sans cookie et vos droits.", pages.confidentialite(MAISON, upd))]
     for name, title, desc, body in extra:
-        (DIST / name).write_text(page("", title, desc, body, name, head_extra='<meta name="robots" content="noindex">\n' if name == "compte.html" else ""))
+        (DIST / name).write_text(page("", title, desc, body, name, head_extra='<meta name="robots" content="noindex">\n' if name in ("compte.html", "commande.html", "merci.html") else ""))
     # Page introuvable : Cloudflare Pages la sert avec le code 404 (sinon toute adresse inconnue
     # renvoie l'accueil en 200, ce que Google prend pour des pages en double).
     (DIST / "404.html").write_text(page("/", "Page introuvable | Gems of Rod", "Cette page n'existe pas ou plus.",
@@ -827,16 +846,15 @@ def main():
     (DIST / "produit").mkdir()
     for p in CAT:
         (DIST / "produit" / f"{p['slug']}.html").write_text(product(p))
-    today = date.today().isoformat()
-    urls = [(clean(x), []) for x in ("index.html", "boutique.html", "tarifs.html", "histoire.html", "livraison-retours.html")]
-    urls += [(clean(f"produit/{p['slug']}.html"), [f"{SITE}/{i['file']}" for i in p.get("images", [])][:5]) for p in avail]
-    urls = [(u, ims, rel) for (u, ims), rel in zip(urls, [*(x for x in ("index.html", "boutique.html", "tarifs.html", "histoire.html", "livraison-retours.html")), *(f"produit/{p['slug']}.html" for p in avail)])]
+    rels = ["index.html", "boutique.html", "tarifs.html", "histoire.html", "livraison-retours.html", *(f"produit/{p['slug']}.html" for p in avail)]
+    ims_of = {f"produit/{p['slug']}.html": [f"{SITE}/{i['file']}" for i in p.get("images", [])][:5] for p in avail}
+    dates = page_dates(rels)
     (DIST / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
                                       'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
-                                      + "".join(f"<url><loc>{lang_url(L, rel)}</loc><lastmod>{today}</lastmod>"
+                                      + "".join(f"<url><loc>{lang_url(L, rel)}</loc><lastmod>{dates[rel]}</lastmod>"
                                                 + "".join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{lang_url(K, rel)}"/>' for K, h in ALTS)
-                                                + "".join(f"<image:image><image:loc>{html.escape(i)}</image:loc></image:image>" for i in ims)
-                                                + "</url>\n" for u, ims, rel in urls for L in LIVE) + "</urlset>\n")
+                                                + "".join(f"<image:image><image:loc>{html.escape(i)}</image:loc></image:image>" for i in ims_of.get(rel, []))
+                                                + "</url>\n" for rel in rels for L in LIVE) + "</urlset>\n")
     # Flux produits pour Google Merchant Center (fiches gratuites de l'onglet Shopping) :
     # https://gemsofrod.com/google-produits.xml, refait à chaque mise en ligne, pièces disponibles seulement.
     x = html.escape
@@ -923,6 +941,9 @@ def main():
         "  Cross-Origin-Opener-Policy: same-origin\n"
         "/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n"
         "/documents/*\n  X-Robots-Tag: noindex\n"
+        # adresses techniques de Cloudflare : hors de Google, seule gemsofrod.com compte
+        "https://:project.pages.dev/*\n  X-Robots-Tag: noindex\n"
+        "https://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n"
         "/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n"
         "/img/*\n  Cache-Control: public, max-age=604800, stale-while-revalidate=86400\n")
     localise()
