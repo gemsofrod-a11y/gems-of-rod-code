@@ -478,7 +478,6 @@
 "Le site n'utilise aucun cookie publicitaire ni outil de mesure d'audience. Votre panier est simplement gardé dans votre navigateur (stockage local), ce qui ne nécessite pas de consentement. Les polices de caractères sont servies depuis le site lui-même, sans appel à un service tiers.": "本网站不使用任何广告 Cookie 或访问量统计工具。您的购物车仅保存在浏览器中（本地存储），无需征得同意。字体由网站自身提供，不依赖第三方服务。",
 "Le site ne dépose aucun cookie publicitaire ni de mesure d'audience. Un seul cookie peut être créé : le cookie de connexion « gor_s », uniquement si vous vous connectez à votre compte client. Strictement nécessaire à ce service que vous demandez, il ne sert qu'à vous garder connecté (30 jours au plus, effacé à la déconnexion) et n'exige donc pas de consentement. Votre panier est simplement gardé dans votre navigateur (stockage local), ce qui ne nécessite pas de consentement. Les polices de caractères sont servies depuis le site lui-même, sans appel à un service tiers.": "本网站不使用广告或访问统计类 Cookie。只可能创建一个 Cookie：登录 Cookie「gor_s」，且仅在您登录客户账户时创建。它是您所请求服务的必要 Cookie，仅用于保持您的登录状态（最长 30 天，退出登录时删除），因此无需征得同意。您的购物袋只是保存在您的浏览器中（本地存储），无需征得同意。字体由本网站自身提供，不调用任何第三方服务。",
 "Le site ne dépose aucun cookie, ni publicitaire ni de mesure d'audience. Votre panier est simplement gardé dans votre navigateur (stockage local), ce qui ne nécessite pas de consentement. Les polices de caractères sont servies depuis le site lui-même, sans appel à un service tiers.": "本网站不使用任何 Cookie，既无广告 Cookie，也无访问统计 Cookie。您的购物篮仅保存在您的浏览器中（本地存储），无需征得同意。字体由网站自身提供，不调用任何第三方服务。",
-"Le spinelle bleu est souvent associé à la sagesse et à la communication. D'une élégance intemporelle, cette pierre sera une belle pièce centrale pour un bijou.": "蓝色尖晶石常被视为智慧与沟通的象征。这颗宝石优雅隽永，是镶嵌首饰主石的绝佳之选。",
 "Les bijoux créés sur mesure et les pierres vendues par Gems of Rod et taillées à la demande ne peuvent pas être retournés, sauf défaut de conformité. La taille ou la retaille d'une pierre que vous nous confiez suit l'article 9 des <a href=\"cgv.html\">conditions générales de vente</a>.": "定制珠宝以及由 Gems of Rod 出售并应要求切磨的宝石不可退货，不符合约定的情况除外。您交付给我们的宝石，其切磨或重新切磨适用<a href=\"cgv.html\">一般销售条款</a>第 9 条。",
 "Les chutes et refus éventuels sont retournés avec la pierre taillée.": "可能产生的边角料会与切磨好的宝石一并返还。",
 "Les commandes sont livrées en France métropolitaine par Colissimo, en envoi suivi et assuré. Frais de livraison : 9,00 €. La commande est expédiée sous 1 à 2 jours ouvrés après réception du paiement. L'acheminement prend ensuite 1 à 3 jours ouvrés. Le numéro de suivi est communiqué au client lors de l'expédition.": "订单由 Colissimo 配送至法国本土，可追踪并保价。运费：9.00 €。订单在收到付款后 1 至 2 个工作日内发出，运输需 1 至 3 个工作日。发货时会告知客户追踪单号。",
@@ -724,7 +723,6 @@
 "Rubis": "红宝石",
 "Récapitulatif": "摘要",
 "Réparation et repolissage": "修复与重新抛光",
-"Réputés pour leur pureté et leur beauté depuis des siècles, en est un parfait exemple.\"": "数百年来以纯净与美丽著称，它是完美的例证。\"",
 "Révèle les effets de lumière et la douceur d'une couleur.": "展现光学效应与色彩的柔和。",
 "S'inscrire": "订阅",
 "SIRET : 987 683 497 00018<br>Adresse : 45 rue du Docteur Schweitzer, 33340 Lesparre-Médoc, France<br> Email : <a href=\"mailto:gemsofrod@gmail.com\">gemsofrod@gmail.com</a><br>Téléphone : 06 13 48 20 95<br> TVA : TVA non applicable, art. 293 B du CGI": "SIRET：987 683 497 00018<br>地址：45 rue du Docteur Schweitzer, 33340 Lesparre-Médoc, 法国<br> 电子邮箱：<a href=\"mailto:gemsofrod@gmail.com\">gemsofrod@gmail.com</a><br>电话：06 13 48 20 95<br> 增值税：不适用增值税，法国《税法通则》第 293 B 条",
@@ -1067,7 +1065,6 @@
 "Œil de tigre": "虎眼石",
 "→ nous écrire": "→ 写信给我们",
 "≤ 1 ct": "≤ 1 ct",
-"✨ Ce spinelle bleu, d'une rareté exceptionnelle, est un véritable trésor de la nature. Il révèle toute la beauté de sa couleur océanique.": "✨ 这颗蓝色尖晶石极为稀有，是大自然真正的瑰宝。它展现出海洋般色彩的全部美丽。",
 "Chaque pierre a traversé des millions d'années avant d'arriver jusqu'à vous.": "每一颗宝石都穿越了数百万年，才来到您面前。",
 "Couronne": "冠部",
 "Facette": "刻面",
@@ -1253,5 +1250,7 @@
 "taille classique, pierre fine noble": "经典切工，高档半宝石",
 "taille classique, pierre précieuse": "经典切工，珍贵宝石",
 "taille classique, quartz et pierres communes": "经典切工，石英与常见宝石",
-"À l'atelier": "在工坊"
+"À l'atelier": "在工坊",
+"« Une goutte d'océan taillée en ovale. »": "“一滴海洋，琢成椭圆。”",
+"Ce spinelle bleu de 0,895 carat séduit par sa couleur profonde. Le spinelle bleu est souvent associé à la sagesse et à la communication. D'une élégance intemporelle, cette pierre sera une belle pièce centrale pour un bijou.": "这颗0.895克拉的蓝色尖晶石以深邃的色泽动人。蓝色尖晶石常被视为智慧与沟通的象征。这颗宝石优雅隽永，是镶嵌首饰主石的绝佳之选。"
 }

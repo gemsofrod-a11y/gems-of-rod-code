@@ -478,7 +478,6 @@
 "Le site n'utilise aucun cookie publicitaire ni outil de mesure d'audience. Votre panier est simplement gardé dans votre navigateur (stockage local), ce qui ne nécessite pas de consentement. Les polices de caractères sont servies depuis le site lui-même, sans appel à un service tiers.": "El sitio no utiliza ninguna cookie publicitaria ni herramienta de medición de audiencia. Su cesta simplemente se guarda en su navegador (almacenamiento local), lo que no requiere consentimiento. Las fuentes tipográficas se sirven desde el propio sitio, sin llamar a ningún servicio de terceros.",
 "Le site ne dépose aucun cookie publicitaire ni de mesure d'audience. Un seul cookie peut être créé : le cookie de connexion « gor_s », uniquement si vous vous connectez à votre compte client. Strictement nécessaire à ce service que vous demandez, il ne sert qu'à vous garder connecté (30 jours au plus, effacé à la déconnexion) et n'exige donc pas de consentement. Votre panier est simplement gardé dans votre navigateur (stockage local), ce qui ne nécessite pas de consentement. Les polices de caractères sont servies depuis le site lui-même, sans appel à un service tiers.": "El sitio no instala cookies publicitarias ni de medición de audiencia. Solo puede crearse una cookie: la cookie de conexión «gor_s», únicamente si inicia sesión en su cuenta de cliente. Estrictamente necesaria para el servicio que usted solicita, solo sirve para mantener su sesión abierta (30 días como máximo, borrada al cerrar sesión) y, por tanto, no requiere consentimiento. Su cesta se guarda simplemente en su navegador (almacenamiento local), lo que no requiere consentimiento. Las fuentes tipográficas se sirven desde el propio sitio, sin recurrir a ningún servicio de terceros.",
 "Le site ne dépose aucun cookie, ni publicitaire ni de mesure d'audience. Votre panier est simplement gardé dans votre navigateur (stockage local), ce qui ne nécessite pas de consentement. Les polices de caractères sont servies depuis le site lui-même, sans appel à un service tiers.": "El sitio no instala ninguna cookie, ni publicitaria ni de medición de audiencia. Su cesta simplemente se guarda en su navegador (almacenamiento local), lo que no requiere consentimiento. Las fuentes tipográficas se sirven desde el propio sitio, sin llamar a ningún servicio externo.",
-"Le spinelle bleu est souvent associé à la sagesse et à la communication. D'une élégance intemporelle, cette pierre sera une belle pièce centrale pour un bijou.": "La espinela azul se asocia a menudo con la sabiduría y la comunicación. De una elegancia intemporal, esta piedra será una bonita pieza central para una joya.",
 "Les bijoux créés sur mesure et les pierres vendues par Gems of Rod et taillées à la demande ne peuvent pas être retournés, sauf défaut de conformité. La taille ou la retaille d'une pierre que vous nous confiez suit l'article 9 des <a href=\"cgv.html\">conditions générales de vente</a>.": "Las joyas creadas a medida y las piedras vendidas por Gems of Rod y talladas por encargo no pueden devolverse, salvo falta de conformidad. La talla o retalla de una piedra que nos confíe se rige por el artículo 9 de las <a href=\"cgv.html\">condiciones generales de venta</a>.",
 "Les chutes et refus éventuels sont retournés avec la pierre taillée.": "Los recortes y los posibles descartes se devuelven con la piedra tallada.",
 "Les commandes sont livrées en France métropolitaine par Colissimo, en envoi suivi et assuré. Frais de livraison : 9,00 €. La commande est expédiée sous 1 à 2 jours ouvrés après réception du paiement. L'acheminement prend ensuite 1 à 3 jours ouvrés. Le numéro de suivi est communiqué au client lors de l'expédition.": "Los pedidos se entregan en Francia metropolitana por Colissimo, en envío con seguimiento y seguro. Gastos de envío: 9,00 €. El pedido se envía en 1 a 2 días laborables tras la recepción del pago. El transporte tarda después de 1 a 3 días laborables. El número de seguimiento se comunica al cliente en el momento del envío.",
@@ -724,7 +723,6 @@
 "Rubis": "Rubí",
 "Récapitulatif": "Resumen",
 "Réparation et repolissage": "Reparación y repulido",
-"Réputés pour leur pureté et leur beauté depuis des siècles, en est un parfait exemple.\"": "Reputados por su pureza y su belleza desde hace siglos, es un ejemplo perfecto.\"",
 "Révèle les effets de lumière et la douceur d'une couleur.": "Revela los efectos de luz y la suavidad de un color.",
 "S'inscrire": "Suscribirse",
 "SIRET : 987 683 497 00018<br>Adresse : 45 rue du Docteur Schweitzer, 33340 Lesparre-Médoc, France<br> Email : <a href=\"mailto:gemsofrod@gmail.com\">gemsofrod@gmail.com</a><br>Téléphone : 06 13 48 20 95<br> TVA : TVA non applicable, art. 293 B du CGI": "SIRET: 987 683 497 00018<br>Dirección: 45 rue du Docteur Schweitzer, 33340 Lesparre-Médoc, Francia<br> Email: <a href=\"mailto:gemsofrod@gmail.com\">gemsofrod@gmail.com</a><br>Teléfono: +33 6 13 48 20 95<br> IVA: IVA no aplicable, art. 293 B del CGI francés",
@@ -1067,7 +1065,6 @@
 "Œil de tigre": "Ojo de tigre",
 "→ nous écrire": "→ escríbanos",
 "≤ 1 ct": "≤ 1 ct",
-"✨ Ce spinelle bleu, d'une rareté exceptionnelle, est un véritable trésor de la nature. Il révèle toute la beauté de sa couleur océanique.": "✨ Esta espinela azul, de una rareza excepcional, es un verdadero tesoro de la naturaleza. Revela toda la belleza de su color oceánico.",
 "Chaque pierre a traversé des millions d'années avant d'arriver jusqu'à vous.": "Cada piedra ha atravesado millones de años antes de llegar hasta usted.",
 "Couronne": "Corona",
 "Facette": "Faceta",
@@ -1253,5 +1250,7 @@
 "taille classique, pierre fine noble": "talla clásica, piedra fina noble",
 "taille classique, pierre précieuse": "talla clásica, piedra preciosa",
 "taille classique, quartz et pierres communes": "talla clásica, cuarzo y piedras comunes",
-"À l'atelier": "En el taller"
+"À l'atelier": "En el taller",
+"« Une goutte d'océan taillée en ovale. »": "«Una gota de océano tallada en óvalo.»",
+"Ce spinelle bleu de 0,895 carat séduit par sa couleur profonde. Le spinelle bleu est souvent associé à la sagesse et à la communication. D'une élégance intemporelle, cette pierre sera une belle pièce centrale pour un bijou.": "Esta espinela azul de 0,895 quilates seduce por la profundidad de su color. La espinela azul se asocia a menudo con la sabiduría y la comunicación. De una elegancia intemporal, esta piedra será una bonita pieza central para una joya."
 }

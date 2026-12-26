@@ -478,7 +478,6 @@
 "Le site n'utilise aucun cookie publicitaire ni outil de mesure d'audience. Votre panier est simplement gardé dans votre navigateur (stockage local), ce qui ne nécessite pas de consentement. Les polices de caractères sont servies depuis le site lui-même, sans appel à un service tiers.": "The site uses no advertising cookies and no audience measurement tool. Your cart is simply kept in your browser (local storage), which does not require consent. Fonts are served from the site itself, without calling any third-party service.",
 "Le site ne dépose aucun cookie publicitaire ni de mesure d'audience. Un seul cookie peut être créé : le cookie de connexion « gor_s », uniquement si vous vous connectez à votre compte client. Strictement nécessaire à ce service que vous demandez, il ne sert qu'à vous garder connecté (30 jours au plus, effacé à la déconnexion) et n'exige donc pas de consentement. Votre panier est simplement gardé dans votre navigateur (stockage local), ce qui ne nécessite pas de consentement. Les polices de caractères sont servies depuis le site lui-même, sans appel à un service tiers.": "The site sets no advertising or audience-measurement cookies. Only one cookie can be created: the “gor_s” login cookie, and only if you sign in to your customer account. Strictly necessary for this service you request, it is used only to keep you signed in (30 days at most, erased when you sign out) and therefore does not require consent. Your basket is simply kept in your browser (local storage), which does not require consent. Fonts are served from the site itself, without calling any third-party service.",
 "Le site ne dépose aucun cookie, ni publicitaire ni de mesure d'audience. Votre panier est simplement gardé dans votre navigateur (stockage local), ce qui ne nécessite pas de consentement. Les polices de caractères sont servies depuis le site lui-même, sans appel à un service tiers.": "The site sets no cookies, neither advertising nor audience measurement. Your basket is simply kept in your browser (local storage), which requires no consent. Fonts are served from the site itself, with no call to a third-party service.",
-"Le spinelle bleu est souvent associé à la sagesse et à la communication. D'une élégance intemporelle, cette pierre sera une belle pièce centrale pour un bijou.": "Blue spinel is often associated with wisdom and communication. Timelessly elegant, this stone will make a beautiful centrepiece for a piece of jewellery.",
 "Les bijoux créés sur mesure et les pierres vendues par Gems of Rod et taillées à la demande ne peuvent pas être retournés, sauf défaut de conformité. La taille ou la retaille d'une pierre que vous nous confiez suit l'article 9 des <a href=\"cgv.html\">conditions générales de vente</a>.": "Bespoke jewellery and stones sold by Gems of Rod and cut to order cannot be returned, except in the event of a lack of conformity. The cutting or recutting of a stone you entrust to us is governed by article 9 of the <a href=\"cgv.html\">terms and conditions of sale</a>.",
 "Les chutes et refus éventuels sont retournés avec la pierre taillée.": "Any offcuts and rejected pieces are returned with the cut stone.",
 "Les commandes sont livrées en France métropolitaine par Colissimo, en envoi suivi et assuré. Frais de livraison : 9,00 €. La commande est expédiée sous 1 à 2 jours ouvrés après réception du paiement. L'acheminement prend ensuite 1 à 3 jours ouvrés. Le numéro de suivi est communiqué au client lors de l'expédition.": "Orders are delivered in metropolitan France by Colissimo, tracked and insured. Delivery costs: €9.00. The order is shipped within 1 to 2 working days of receipt of payment. Transit then takes 1 to 3 working days. The tracking number is sent to the customer on shipping.",
@@ -724,7 +723,6 @@
 "Rubis": "Ruby",
 "Récapitulatif": "Summary",
 "Réparation et repolissage": "Repair and repolishing",
-"Réputés pour leur pureté et leur beauté depuis des siècles, en est un parfait exemple.\"": "Renowned for their purity and beauty for centuries, is a perfect example.\"",
 "Révèle les effets de lumière et la douceur d'une couleur.": "Reveals light effects and the softness of a colour.",
 "S'inscrire": "Subscribe",
 "SIRET : 987 683 497 00018<br>Adresse : 45 rue du Docteur Schweitzer, 33340 Lesparre-Médoc, France<br> Email : <a href=\"mailto:gemsofrod@gmail.com\">gemsofrod@gmail.com</a><br>Téléphone : 06 13 48 20 95<br> TVA : TVA non applicable, art. 293 B du CGI": "SIRET: 987 683 497 00018<br>Address: 45 rue du Docteur Schweitzer, 33340 Lesparre-Médoc, France<br> Email: <a href=\"mailto:gemsofrod@gmail.com\">gemsofrod@gmail.com</a><br>Phone: +33 6 13 48 20 95<br> VAT: VAT not applicable, art. 293 B of the French Tax Code",
@@ -1067,7 +1065,6 @@
 "Œil de tigre": "Tiger's eye",
 "→ nous écrire": "→ write to us",
 "≤ 1 ct": "≤ 1 ct",
-"✨ Ce spinelle bleu, d'une rareté exceptionnelle, est un véritable trésor de la nature. Il révèle toute la beauté de sa couleur océanique.": "✨ This blue spinel, of exceptional rarity, is a true treasure of nature. It reveals all the beauty of its oceanic colour.",
 "Chaque pierre a traversé des millions d'années avant d'arriver jusqu'à vous.": "Every stone has travelled through millions of years to reach you.",
 "Couronne": "Crown",
 "Facette": "Facet",
@@ -1253,5 +1250,7 @@
 "taille classique, pierre fine noble": "classic cutting, noble fine stone",
 "taille classique, pierre précieuse": "classic cutting, precious stone",
 "taille classique, quartz et pierres communes": "classic cutting, quartz and common stones",
-"À l'atelier": "In the workshop"
+"À l'atelier": "In the workshop",
+"« Une goutte d'océan taillée en ovale. »": "\"A drop of ocean, cut into an oval.\"",
+"Ce spinelle bleu de 0,895 carat séduit par sa couleur profonde. Le spinelle bleu est souvent associé à la sagesse et à la communication. D'une élégance intemporelle, cette pierre sera une belle pièce centrale pour un bijou.": "This 0.895 carat blue spinel captivates with its deep colour. Blue spinel is often associated with wisdom and communication. Timelessly elegant, this stone will make a beautiful centrepiece for a piece of jewellery."
 }

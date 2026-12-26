@@ -478,7 +478,6 @@
 "Le site n'utilise aucun cookie publicitaire ni outil de mesure d'audience. Votre panier est simplement gardé dans votre navigateur (stockage local), ce qui ne nécessite pas de consentement. Les polices de caractères sont servies depuis le site lui-même, sans appel à un service tiers.": "O site não utiliza qualquer cookie publicitário nem ferramenta de medição de audiência. O seu carrinho é simplesmente guardado no seu navegador (armazenamento local), o que não exige consentimento. Os tipos de letra são servidos pelo próprio site, sem recurso a serviços de terceiros.",
 "Le site ne dépose aucun cookie publicitaire ni de mesure d'audience. Un seul cookie peut être créé : le cookie de connexion « gor_s », uniquement si vous vous connectez à votre compte client. Strictement nécessaire à ce service que vous demandez, il ne sert qu'à vous garder connecté (30 jours au plus, effacé à la déconnexion) et n'exige donc pas de consentement. Votre panier est simplement gardé dans votre navigateur (stockage local), ce qui ne nécessite pas de consentement. Les polices de caractères sont servies depuis le site lui-même, sans appel à un service tiers.": "O site não instala cookies publicitários nem de medição de audiência. Só pode ser criado um cookie: o cookie de sessão «gor_s», apenas se iniciar sessão na sua conta de cliente. Estritamente necessário ao serviço que pede, serve apenas para manter a sua sessão iniciada (30 dias no máximo, apagado ao terminar a sessão) e por isso não requer consentimento. O seu carrinho é simplesmente guardado no seu navegador (armazenamento local), o que não requer consentimento. Os tipos de letra são servidos pelo próprio site, sem recorrer a serviços de terceiros.",
 "Le site ne dépose aucun cookie, ni publicitaire ni de mesure d'audience. Votre panier est simplement gardé dans votre navigateur (stockage local), ce qui ne nécessite pas de consentement. Les polices de caractères sont servies depuis le site lui-même, sans appel à un service tiers.": "O site não utiliza cookies, nem publicitários nem de medição de audiência. O seu carrinho é simplesmente guardado no seu navegador (armazenamento local), o que não requer consentimento. Os tipos de letra são servidos pelo próprio site, sem recorrer a um serviço de terceiros.",
-"Le spinelle bleu est souvent associé à la sagesse et à la communication. D'une élégance intemporelle, cette pierre sera une belle pièce centrale pour un bijou.": "O espinélio azul é muitas vezes associado à sabedoria e à comunicação. De uma elegância intemporal, esta pedra será uma bela peça central para uma joia.",
 "Les bijoux créés sur mesure et les pierres vendues par Gems of Rod et taillées à la demande ne peuvent pas être retournés, sauf défaut de conformité. La taille ou la retaille d'une pierre que vous nous confiez suit l'article 9 des <a href=\"cgv.html\">conditions générales de vente</a>.": "As joias criadas por medida e as pedras vendidas pela Gems of Rod e lapidadas a pedido não podem ser devolvidas, salvo falta de conformidade. A lapidação ou relapidação de uma pedra que nos confie rege-se pelo artigo 9 das <a href=\"cgv.html\">condições gerais de venda</a>.",
 "Les chutes et refus éventuels sont retournés avec la pierre taillée.": "Os eventuais desperdícios são devolvidos com a pedra lapidada.",
 "Les commandes sont livrées en France métropolitaine par Colissimo, en envoi suivi et assuré. Frais de livraison : 9,00 €. La commande est expédiée sous 1 à 2 jours ouvrés après réception du paiement. L'acheminement prend ensuite 1 à 3 jours ouvrés. Le numéro de suivi est communiqué au client lors de l'expédition.": "As encomendas são entregues em França continental pela Colissimo, em envio com seguimento e seguro. Portes de envio: 9,00 €. A encomenda é expedida 1 a 2 dias úteis após a receção do pagamento. O transporte demora depois 1 a 3 dias úteis. O número de seguimento é comunicado ao cliente no momento da expedição.",
@@ -724,7 +723,6 @@
 "Rubis": "Rubi",
 "Récapitulatif": "Resumo",
 "Réparation et repolissage": "Reparação e repolimento",
-"Réputés pour leur pureté et leur beauté depuis des siècles, en est un parfait exemple.\"": "Famosos pela sua pureza e beleza há séculos, é um exemplo perfeito.\"",
 "Révèle les effets de lumière et la douceur d'une couleur.": "Revela os efeitos de luz e a suavidade de uma cor.",
 "S'inscrire": "Subscrever",
 "SIRET : 987 683 497 00018<br>Adresse : 45 rue du Docteur Schweitzer, 33340 Lesparre-Médoc, France<br> Email : <a href=\"mailto:gemsofrod@gmail.com\">gemsofrod@gmail.com</a><br>Téléphone : 06 13 48 20 95<br> TVA : TVA non applicable, art. 293 B du CGI": "SIRET: 987 683 497 00018<br>Morada: 45 rue du Docteur Schweitzer, 33340 Lesparre-Médoc, França<br> Email: <a href=\"mailto:gemsofrod@gmail.com\">gemsofrod@gmail.com</a><br>Telefone: 06 13 48 20 95<br> IVA: IVA não aplicável, art. 293 B do CGI francês",
@@ -1067,7 +1065,6 @@
 "Œil de tigre": "Olho de tigre",
 "→ nous écrire": "→ escreva-nos",
 "≤ 1 ct": "≤ 1 ct",
-"✨ Ce spinelle bleu, d'une rareté exceptionnelle, est un véritable trésor de la nature. Il révèle toute la beauté de sa couleur océanique.": "✨ Este espinélio azul, de uma raridade excecional, é um verdadeiro tesouro da natureza. Revela toda a beleza da sua cor oceânica.",
 "Chaque pierre a traversé des millions d'années avant d'arriver jusqu'à vous.": "Cada pedra atravessou milhões de anos antes de chegar até si.",
 "Couronne": "Coroa",
 "Facette": "Faceta",
@@ -1253,5 +1250,7 @@
 "taille classique, pierre fine noble": "corte clássico, pedra fina nobre",
 "taille classique, pierre précieuse": "corte clássico, pedra preciosa",
 "taille classique, quartz et pierres communes": "corte clássico, quartzos e pedras comuns",
-"À l'atelier": "No ateliê"
+"À l'atelier": "No ateliê",
+"« Une goutte d'océan taillée en ovale. »": "«Uma gota de oceano lapidada em oval.»",
+"Ce spinelle bleu de 0,895 carat séduit par sa couleur profonde. Le spinelle bleu est souvent associé à la sagesse et à la communication. D'une élégance intemporelle, cette pierre sera une belle pièce centrale pour un bijou.": "Este espinélio azul de 0,895 quilates seduz pela sua cor profunda. O espinélio azul é muitas vezes associado à sabedoria e à comunicação. De uma elegância intemporal, esta pedra será uma bela peça central para uma joia."
 }
