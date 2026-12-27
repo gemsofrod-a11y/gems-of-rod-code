@@ -83,6 +83,14 @@ class WorldPlacesTest {
             stone.gemId?.let { assertTrue("fiche ${stone.label}", it in ids) }
             stone.family?.let { assertTrue("famille ${stone.label}", GemFamilies.gemsFor(it).isNotEmpty()) }
         }
+        // même nom que la fiche ouverte, sauf quand la pierre citée est plus large qu'elle (saphir → saphir bleu)
+        val wider = setOf("apatite", "corail", "jade", "saphir")
+        for (stone in PlaceStones.all) if (stone.gemId != null && stone.label !in wider) {
+            val gem = GemsRepository.gems.first { it.id == stone.gemId }
+            for (language in languages) {
+                assertEquals("${stone.label} $language", GemLocalization.localize(gem, language).nom.lowercase(), stone.name(language).lowercase())
+            }
+        }
         val used = WorldPlaces.all.flatMap { it.stones }.toSet()
         assertEquals("pierres jamais citées", emptyList<String>(), PlaceStones.all.filter { it !in used }.map { it.label })
     }
