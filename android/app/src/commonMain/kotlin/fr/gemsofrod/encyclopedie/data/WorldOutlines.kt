@@ -82,7 +82,11 @@ object OriginPlaces {
         "Sardaigne" to "sardinia", "Slovaquie" to "slovakia", "Sri Lanka" to "sri_lanka", "Suisse" to "switzerland",
         "Suède" to "sweden", "Tadjikistan" to "tajikistan", "Tanzanie" to "tanzania", "Thaïlande" to "thailand",
         "Turquie" to "turkey", "Ukraine" to "ukraine", "Uruguay" to "uruguay", "Zambie" to "zambia",
-        "Zimbabwe" to "zimbabwe", "Égypte" to "egypt", "États-Unis" to "usa", "Éthiopie" to "ethiopia"
+        "Zimbabwe" to "zimbabwe", "Égypte" to "egypt", "États-Unis" to "usa", "Éthiopie" to "ethiopia",
+        // pays de la carte des lieux, sans gemme au catalogue
+        "Angola" to "angola", "Belgique" to "belgium", "Hong Kong" to "hong_kong", "Israël" to "israel",
+        "Laos" to "laos", "Lesotho" to "lesotho", "Pologne" to "poland", "Sierra Leone" to "sierra_leone",
+        "Viêt Nam" to "vietnam", "Émirats arabes unis" to "united_arab_emirates"
     ).mapValues { OriginPlace(it.value) }
 
     private val regions = mapOf(

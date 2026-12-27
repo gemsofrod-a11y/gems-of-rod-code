@@ -22,6 +22,7 @@ import fr.gemsofrod.encyclopedie.data.GemColorCategory
 import fr.gemsofrod.encyclopedie.data.GemLocalization
 import fr.gemsofrod.encyclopedie.data.GemsRepository
 import fr.gemsofrod.encyclopedie.data.GlobeGame
+import fr.gemsofrod.encyclopedie.data.PlaceKind
 import fr.gemsofrod.encyclopedie.data.ThemeMode
 import fr.gemsofrod.encyclopedie.data.ThemeRepository
 import fr.gemsofrod.encyclopedie.ui.components.wholeWordStyle
@@ -46,6 +47,7 @@ import fr.gemsofrod.encyclopedie.ui.screens.PaysListScreen
 import fr.gemsofrod.encyclopedie.ui.screens.QuizScreen
 import fr.gemsofrod.encyclopedie.ui.screens.StockFormScreen
 import fr.gemsofrod.encyclopedie.ui.screens.ThemeScreen
+import fr.gemsofrod.encyclopedie.ui.screens.WorldPlacesScreen
 import fr.gemsofrod.encyclopedie.ui.theme.GemsEncyclopedieTheme
 import java.io.File
 import kotlin.random.Random
@@ -102,7 +104,7 @@ class MotionScreenshotTest {
 
     @Test
     fun gemMenu() = both("06_menu_gemmologie") {
-        GemmologieMenuScreen({}, {}, {}, {}, {}, {}, {}, {})
+        GemmologieMenuScreen({}, {}, {}, {}, {}, {}, {}, {}, {})
     }
 
     @Test
@@ -160,6 +162,16 @@ class MotionScreenshotTest {
     }
 
     @Test
+    fun places() {
+        both("50_lieux") { WorldPlacesScreen({}, {}) }
+        both("51_lieux_mine") { WorldPlacesScreen({}, {}, initialPlaceId = "M/Tanzanie/Mererani") }
+        both("52_lieux_laboratoires") {
+            WorldPlacesScreen({}, {}, initialKind = PlaceKind.LABORATORY, initialPlaceId = "L/Émirats arabes unis/GIA Dubaï")
+        }
+        both("53_lieux_taille") { WorldPlacesScreen({}, {}, initialKind = PlaceKind.CUTTING, initialPlaceId = "T/Inde/Jaipur") }
+    }
+
+    @Test
     fun novelties() {
         both("27_naissance") { BirthStoneScreen({}, {}, initialMonth = 11, initialDay = 8) }
         both("27_naissance_perle") { BirthStoneScreen({}, {}, initialMonth = 6, initialDay = 12) }
@@ -192,6 +204,7 @@ class MotionScreenshotTest {
         }
         both("18_grands_textes_bienfaits") { LithotherapieLabelListScreen(LithotherapieSchemes.BIENFAIT, {}, {}) }
         both("18_grands_textes_pays") { PaysListScreen({}, {}) }
+        both("18_grands_textes_lieux") { WorldPlacesScreen({}, {}, initialPlaceId = "L/France/LFG, Laboratoire Français de Gemmologie") }
         both("18_grands_textes_scorpion") { LithotherapieGemsScreen(LithotherapieSchemes.ZODIAC, "Scorpion", {}, {}) }
         both("18_grands_textes_naissance") { BirthStoneScreen({}, {}, initialMonth = 11, initialDay = 8) }
         both("18_grands_textes_jeu") { GlobeGameScreen(onBackClick = {}, newGame = { GlobeGame.create(Random(3)) }) }

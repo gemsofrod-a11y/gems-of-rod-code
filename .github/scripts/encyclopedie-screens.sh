@@ -2,7 +2,7 @@
 # Fait tourner l'encyclopédie dans l'émulateur : captures de chaque étape et
 # vidéos des animations 3D. Les écrans où une pierre tourne sans fin ne sont
 # jamais « au repos » : uiautomator n'y lit rien, on y touche des positions.
-# Usage : encyclopedie-screens.sh <apk> <dossier> [tout|atelier|couleurs|diamant|calme|articles]
+# Usage : encyclopedie-screens.sh <apk> <dossier> [tout|atelier|couleurs|diamant|calme|articles|lieux]
 set -u
 APK=$1; OUT=$2; PARCOURS=${3:-tout}; PKG=fr.gemsofrod.encyclopedie
 # un simulateur qui ne répond plus ne doit pas bloquer jusqu'à la fin du temps imparti
@@ -131,6 +131,22 @@ launch; sleep 6; touch_at 360 340; sleep 4; touch_at 587 141; sleep 1; adb shell
 rec_start v9_ecrin 5; touch_at 503 141; rec_stop; shot 20_ecrin
 fi
 
+# carte des lieux : globe tourné et grossi, repère touché, recherche au clavier, lien vers Google Maps
+if [ "$PARCOURS" = lieux ]; then
+  cherche() { for i in 1 2 3 4 5 6 7 8 9; do tap_text "$1" && return; adb shell input swipe 360 1267 360 867 500; sleep 1; done; }
+  vivante() { adb shell pidof $PKG >/dev/null || { echo "ATTENTION : app fermée après $1"; exit 1; }; }
+  launch; sleep 12; cherche "Gemmologie"; sleep 5; shot 60_menu; cherche "Carte des lieux"; sleep 5; shot 61_lieux
+  rec_start v30_lieux 14
+  adb shell input swipe 500 480 200 480 900; sleep 1; adb shell input swipe 200 480 450 520 900; sleep 1; touch_at 360 480; sleep 3
+  rec_stop; shot 62_repere; vivante "le globe"
+  adb shell input swipe 620 366 120 366 400; sleep 1; tap_text "Laboratoires"; sleep 3; shot 63_laboratoires
+  cherche "GIA Dub"; sleep 3; shot 64_dubai
+  tap_text "Lieu, pays"; sleep 2; adb shell input text "emeraude"; sleep 3; shot 65_recherche_vide
+  adb shell input keyevent BACK; sleep 1; adb shell input swipe 120 366 620 366 400; sleep 1; tap_text "Tous"; sleep 3; shot 66_emeraudes; vivante "la recherche"
+  cherche "Muzo"; sleep 3; shot 67_muzo
+  tap_text "Copier"; sleep 2; tap_text "Google Maps"; sleep 8; shot 68_google_maps; vivante "Google Maps"
+fi
+
 # articles : chaque animation joue, se glisse au doigt, se met en pause et change d'étape
 if [ "$PARCOURS" = articles ]; then
   cherche() { for i in 1 2 3 4 5 6 7 8 9; do tap_text "$1" && return; adb shell input swipe 360 1267 360 867 500; sleep 1; done; }
@@ -148,7 +164,7 @@ if [ "$PARCOURS" = articles ]; then
   for i in 1 2 3; do adb shell input swipe 360 1300 360 700 600; sleep 5; shot 48_lapidaire_$i; done; vivante "le lapidaire"
 fi
 
-if [ "$PARCOURS" != articles ]; then
+if [ "$PARCOURS" != articles ] && [ "$PARCOURS" != lieux ]; then
 if [ "$PARCOURS" = tout ] || [ "$PARCOURS" = atelier ]; then
 # Lapidaire → machine à facetter, puis angles, ASET et brut (WebGL dans l'émulateur)
 launch; sleep 6

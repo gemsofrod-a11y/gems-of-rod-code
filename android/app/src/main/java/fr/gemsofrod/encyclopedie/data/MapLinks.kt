@@ -4,9 +4,9 @@ import java.net.URLEncoder
 
 /**
  * Construit un lien de recherche Google Maps pour un nom de lieu (mine,
- * région, pays). On ne stocke volontairement pas de coordonnées GPS
- * approximatives pour éviter d'afficher une localisation erronée : Google
- * Maps résout lui-même le lieu recherché.
+ * région, pays), une adresse ou des coordonnées « latitude, longitude ». Les
+ * origines des fiches n'ont pas de coordonnées : Google Maps résout lui-même le
+ * nom. Celles de la carte des lieux viennent de [WorldPlaces].
  */
 fun googleMapsSearchUrl(placeName: String): String {
     val encoded = URLEncoder.encode(placeName, "UTF-8")
