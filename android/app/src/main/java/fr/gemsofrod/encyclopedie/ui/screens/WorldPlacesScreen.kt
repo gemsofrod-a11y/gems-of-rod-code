@@ -101,9 +101,8 @@ fun WorldPlacesScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var kind by rememberSaveable { mutableStateOf(initialKind) }
     var chosenId by rememberSaveable { mutableStateOf(initialPlaceId) }
-    val shown = remember(query, kind, language) {
-        WorldPlaces.all.filter { (kind == null || it.kind == kind) && it.matches(query, language) }
-    }
+    val found = remember(query, language) { WorldPlaces.all.filter { it.matches(query, language) } }
+    val shown = remember(found, kind) { if (kind == null) found else found.filter { it.kind == kind } }
     // un lieu que le filtre ou la recherche écarte n'est plus choisi à l'écran, mais revient avec eux
     val chosen = shown.firstOrNull { it.id == chosenId }
     val groups = remember(shown, locale) {
@@ -141,7 +140,7 @@ fun WorldPlacesScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             CatalogSearchField(query, { query = it }, stringResource(R.string.places_search))
-            KindChips(kind, onChoose = { kind = it })
+            KindChips(found, kind, onChoose = { kind = it })
             // le clavier ouvert laisse la place aux résultats
             if (!WindowInsets.isImeVisible) {
                 PlacesGlobe(
@@ -188,10 +187,10 @@ fun WorldPlacesScreen(
     }
 }
 
-/** Filtre par genre de lieu ; il sert aussi de légende aux repères du globe. */
+/** Filtre par genre de lieu, avec le nombre de lieux trouvés ; il sert aussi de légende aux repères du globe. */
 @Composable
-private fun KindChips(chosen: PlaceKind?, onChoose: (PlaceKind?) -> Unit) {
-    val counts = remember { WorldPlaces.all.groupingBy { it.kind }.eachCount() }
+private fun KindChips(found: List<WorldPlace>, chosen: PlaceKind?, onChoose: (PlaceKind?) -> Unit) {
+    val counts = remember(found) { found.groupingBy { it.kind }.eachCount() }
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -201,7 +200,7 @@ private fun KindChips(chosen: PlaceKind?, onChoose: (PlaceKind?) -> Unit) {
             FilterChip(
                 selected = kind == chosen,
                 onClick = { onChoose(kind) },
-                label = { Text("${stringResource(kind.pluralLabel())} · ${kind?.let { counts[it] } ?: WorldPlaces.all.size}") },
+                label = { Text("${stringResource(kind.pluralLabel())} · ${if (kind == null) found.size else counts[kind] ?: 0}") },
                 leadingIcon = kind?.let { { PlaceMark(it, 12.dp) } }
             )
         }

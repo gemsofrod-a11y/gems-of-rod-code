@@ -139,11 +139,11 @@ if [ "$PARCOURS" = lieux ]; then
   rec_start v30_lieux 14
   adb shell input swipe 500 480 200 480 900; sleep 1; adb shell input swipe 200 480 450 520 900; sleep 1; touch_at 360 480; sleep 3
   rec_stop; shot 62_repere; vivante "le globe"
-  tap_text "Laboratoires"; sleep 3; shot 63_laboratoires
-  tap_text "GIA Dub" || true; sleep 3; shot 64_dubai
+  adb shell input swipe 620 366 120 366 400; sleep 1; tap_text "Laboratoires"; sleep 3; shot 63_laboratoires
+  cherche "GIA Dub"; sleep 3; shot 64_dubai
   tap_text "Lieu, pays"; sleep 2; adb shell input text "emeraude"; sleep 3; shot 65_recherche_vide
-  adb shell input keyevent BACK; sleep 1; tap_text "Tous"; sleep 3; shot 66_emeraudes; vivante "la recherche"
-  tap_text "Muzo" || cherche "Muzo"; sleep 3; shot 67_muzo
+  adb shell input keyevent BACK; sleep 1; adb shell input swipe 120 366 620 366 400; sleep 1; tap_text "Tous"; sleep 3; shot 66_emeraudes; vivante "la recherche"
+  cherche "Muzo"; sleep 3; shot 67_muzo
   tap_text "Copier"; sleep 2; tap_text "Google Maps"; sleep 8; shot 68_google_maps; vivante "Google Maps"
 fi
 
