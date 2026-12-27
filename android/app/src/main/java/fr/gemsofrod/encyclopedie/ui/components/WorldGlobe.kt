@@ -59,6 +59,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.acos
+import kotlin.math.asin
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.hypot
@@ -470,6 +473,11 @@ fun GuessGlobe(
     }
 }
 
+/** En dessous, une recherche a assez trié les lieux pour que le globe aille les montrer. */
+private const val FEW_PLACES = 60
+
+private fun FloatArray.sumOfSquares() = fold(0f) { sum, v -> sum + v * v }
+
 /** Couleur du repère de chaque genre de lieu, la même sur le globe et dans la liste. */
 val PlaceKind.tint: Color
     get() = when (this) {
@@ -494,8 +502,21 @@ fun PlacesGlobe(places: List<WorldPlace>, chosen: WorldPlace?, onPlaceClick: (Wo
     val gold = remember(places) { places.mapNotNull { OriginPlaces.of(it.country)?.key }.toSet() }
     val home = remember(chosen) { setOfNotNull(chosen?.let { OriginPlaces.of(it.country)?.key }) }
 
-    LaunchedEffect(chosen) {
-        if (chosen != null) globe.flyTo(chosen.point, max(globe.zoom, 3f), motion)
+    LaunchedEffect(chosen, places) {
+        if (chosen != null) {
+            globe.flyTo(chosen.point, max(globe.zoom, 3f), motion)
+        } else if (places.size in 1..FEW_PLACES) {
+            // peu de résultats : le globe les cadre, ou montre la face qui en a le plus s'ils sont dispersés
+            val centre = pins.map { it.second }.reduce { a, b -> FloatArray(3) { a[it] + b[it] } }
+            val length = sqrt(centre.sumOfSquares())
+            if (length < 1e-3f) return@LaunchedEffect
+            val nearest = pins.minOf { (_, v) -> (0..2).sumOf { (v[it] * centre[it] / length).toDouble() } }.coerceIn(-1.0, 1.0)
+            val spread = (acos(nearest) * 180 / PI).toFloat()
+            val view = GeoPoint(
+                (atan2(centre[1], centre[0]) * 180 / PI).toFloat(), (asin((centre[2] / length).coerceIn(-1f, 1f)) * 180 / PI).toFloat()
+            )
+            globe.flyTo(view, (45f / max(spread, 1f)).coerceIn(1f, 3f), motion)
+        }
     }
 
     Canvas(

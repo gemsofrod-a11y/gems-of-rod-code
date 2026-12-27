@@ -185,7 +185,7 @@
     <string name="places_mines">Mines</string>
     <string name="places_cutting">Centres de taille</string>
     <string name="places_laboratories">Laboratoires</string>
-    <string name="places_hint">Tournez le globe au doigt, grossissez à deux doigts, touchez un repère. Beaucoup de mines sont privées, fermées ou situées dans des zones dangereuses : n\'y allez jamais sans autorisation.</string>
+    <string name="places_hint">Tournez le globe d\'un doigt, zoomez à deux, touchez un repère. Beaucoup de mines sont privées, fermées ou situées dans des zones dangereuses : n\'y allez jamais sans autorisation.</string>
     <string name="places_note_mine">Coordonnées de la mine, ou de la localité s\'il s\'agit d\'une zone.</string>
     <string name="places_note_cutting">Ce point marque la ville, pas un atelier précis.</string>
     <string name="places_note_laboratory">Vérifiez les conditions d\'accueil avant de vous déplacer.</string>

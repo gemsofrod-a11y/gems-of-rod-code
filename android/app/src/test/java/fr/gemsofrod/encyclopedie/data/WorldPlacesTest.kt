@@ -24,7 +24,9 @@ class WorldPlacesTest {
     private fun distance(point: GeoPoint, shape: CountryShape): Double = shape.rings.minOf { ring ->
         val lonLat = (ring.indices step 3).map { i ->
             val lat = kotlin.math.asin(ring[i + 2].toDouble().coerceIn(-1.0, 1.0)) * 180 / PI
-            (kotlin.math.atan2(ring[i + 1].toDouble(), ring[i].toDouble()) * 180 / PI) to lat
+            // longitude comptée depuis le point : le contour de la Russie passe la ligne de changement de date
+            val east = kotlin.math.atan2(ring[i + 1].toDouble(), ring[i].toDouble()) * 180 / PI - point.lon
+            (if (east > 180) east - 360 else if (east < -180) east + 360 else east) to lat
         }
         val scale = cos(point.lat * PI / 180)
         var odd = false
@@ -32,11 +34,11 @@ class WorldPlacesTest {
         var j = lonLat.last()
         for (i in lonLat) {
             if ((i.second > point.lat) != (j.second > point.lat) &&
-                point.lon < (j.first - i.first) * (point.lat - i.second) / (j.second - i.second) + i.first
+                0 < (j.first - i.first) * (point.lat - i.second) / (j.second - i.second) + i.first
             ) odd = !odd
-            val ax = (j.first - point.lon) * scale
+            val ax = j.first * scale
             val ay = j.second - point.lat
-            val dx = (i.first - point.lon) * scale - ax
+            val dx = i.first * scale - ax
             val dy = i.second - point.lat - ay
             val length = dx * dx + dy * dy
             val t = if (length == 0.0) 0.0 else (-(ax * dx + ay * dy) / length).coerceIn(0.0, 1.0)

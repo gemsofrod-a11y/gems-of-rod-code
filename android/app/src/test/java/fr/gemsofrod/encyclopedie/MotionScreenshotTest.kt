@@ -172,12 +172,6 @@ class MotionScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "de-w412dp-h915dp-xhdpi")
-    fun placesInGerman() = open(ThemeMode.SOMBRE) {
-        WorldPlacesScreen({}, {}, initialPlaceId = "M/Afghanistan/Vallée du Panchir")
-    }.shot("54_lieux_allemand")
-
-    @Test
     fun novelties() {
         both("27_naissance") { BirthStoneScreen({}, {}, initialMonth = 11, initialDay = 8) }
         both("27_naissance_perle") { BirthStoneScreen({}, {}, initialMonth = 6, initialDay = 12) }

@@ -2,6 +2,8 @@ package fr.gemsofrod.encyclopedie.ui.screens
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -47,6 +50,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -73,15 +77,18 @@ import fr.gemsofrod.encyclopedie.ui.components.premiumCardBorder
 import fr.gemsofrod.encyclopedie.ui.openWebLink
 import java.text.Collator
 
-/** Ligne de la liste : un pays, ou l'un de ses lieux. */
-private class PlaceLine(val key: String, val country: String, val place: WorldPlace?)
+/** Pays de la liste : son libellé français (clé), son nom dans la langue de l'app et ses lieux. */
+private class PlaceGroup(val label: String, val name: String, val places: List<WorldPlace>)
+
+/** Hauteur du nom de pays, qui reste collé en haut de la liste pendant qu'on parcourt ses lieux. */
+private val HEADER_HEIGHT = 58.dp
 
 /**
  * Carte des lieux : mines, centres de taille et laboratoires du monde, sur un
  * globe et dans une liste par pays. Choisir un lieu, d'un côté ou de l'autre,
  * montre ses pierres et son adresse ou ses coordonnées, à ouvrir dans Google Maps.
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun WorldPlacesScreen(
     onStoneClick: (PlaceStone) -> Unit,
@@ -99,26 +106,33 @@ fun WorldPlacesScreen(
     }
     // un lieu que le filtre ou la recherche écarte n'est plus choisi à l'écran, mais revient avec eux
     val chosen = shown.firstOrNull { it.id == chosenId }
-    val lines = remember(shown, locale) {
+    val groups = remember(shown, locale) {
         val collator = Collator.getInstance(locale)
         shown.groupBy { it.country }
-            .map { (country, places) -> LabelLocalization.localize(country, language) to places }
-            .sortedWith(compareBy(collator) { it.first })
-            .flatMap { (country, places) ->
-                listOf(PlaceLine("pays/$country", country, null)) + places
-                    .sortedWith(compareBy<WorldPlace> { it.kind.ordinal }.then(compareBy(collator) { it.name(language) }))
-                    .map { PlaceLine(it.id, country, it) }
+            .map { (label, places) ->
+                val byKindThenName = compareBy<WorldPlace> { it.kind.ordinal }.then(compareBy(collator) { it.name(language) })
+                PlaceGroup(label, LabelLocalization.localize(label, language), places.sortedWith(byKindThenName))
             }
+            .sortedWith(compareBy(collator) { it.name })
     }
-    val list = rememberLazyListState()
+    // rang de chaque lieu dans la liste, après le conseil et les noms de pays qui le précèdent
+    val ranks = remember(groups) {
+        var next = 1
+        buildMap { for (group in groups) { next++; for (place in group.places) put(place.id, next++) } }
+    }
+    val header = with(LocalDensity.current) { HEADER_HEIGHT.roundToPx() }
+    val list = rememberLazyListState(initialPlaceId?.let { ranks[it] } ?: 0, if (initialPlaceId != null) -header else 0)
     // le lieu touché sur le globe est amené en vue ; celui touché dans la liste y est déjà
-    var bringIntoView by remember { mutableStateOf(initialPlaceId) }
-    LaunchedEffect(bringIntoView, lines) {
-        val index = lines.indexOfFirst { it.key == bringIntoView }
-        if (index >= 0) {
-            list.animateScrollToItem(index + 1)
-            bringIntoView = null
-        }
+    var bringIntoView by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(bringIntoView) {
+        bringIntoView?.let { ranks[it] }?.let { list.animateScrollToItem(it, -header) }
+        bringIntoView = null
+    }
+    // un nouveau tri se lit depuis le début ; un retour en arrière retrouve sa place
+    var sorted by remember { mutableStateOf(query to kind) }
+    LaunchedEffect(query, kind) {
+        if (sorted != query to kind) list.scrollToItem(0)
+        sorted = query to kind
     }
 
     Scaffold(
@@ -153,16 +167,14 @@ fun WorldPlacesScreen(
             ) {
                 item(key = "conseil") {
                     Text(
-                        text = if (lines.isEmpty()) stringResource(R.string.catalog_search_no_results, query) else stringResource(R.string.places_hint),
+                        text = if (groups.isEmpty()) stringResource(R.string.catalog_search_no_results, query) else stringResource(R.string.places_hint),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                items(lines, key = { it.key }) { line ->
-                    val place = line.place
-                    if (place == null) {
-                        CountryHeader(line.country, shown.first { LabelLocalization.localize(it.country, language) == line.country }.country)
-                    } else {
+                for (group in groups) {
+                    stickyHeader(key = group.label) { CountryHeader(group) }
+                    items(group.places, key = { it.id }) { place ->
                         PlaceCard(
                             place = place,
                             open = place === chosen,
@@ -209,15 +221,19 @@ private fun PlaceMark(kind: PlaceKind, size: Dp) {
 }
 
 @Composable
-private fun CountryHeader(name: String, label: String) {
+private fun CountryHeader(group: PlaceGroup) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.fillMaxWidth().padding(top = 12.dp).semantics(mergeDescendants = true) { heading() }
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background)
+            .heightIn(min = HEADER_HEIGHT - 8.dp)
+            .semantics(mergeDescendants = true) { heading() }
     ) {
-        CountryMedallion(label = label, size = 34.dp)
+        CountryMedallion(label = group.label, size = 34.dp)
         WholeWordText(
-            text = name,
+            text = group.name,
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f)
@@ -226,7 +242,6 @@ private fun CountryHeader(name: String, label: String) {
 }
 
 /** Un lieu : son nom et ses pierres ; ouvert, il donne en plus de quoi s'y repérer. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlaceCard(place: WorldPlace, open: Boolean, onClick: () -> Unit, onStoneClick: (PlaceStone) -> Unit) {
     val language = LocalConfiguration.current.locales[0].language

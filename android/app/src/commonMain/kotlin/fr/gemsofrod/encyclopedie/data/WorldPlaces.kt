@@ -133,7 +133,7 @@ object PlaceStones {
         gem("grenat pyrope", "grenat-pyrope", "pyrope garnet", "granate piropo", "granato piropo", "Pyrop-Granat", "granada piropo", "Гранат пироп", "Pyroopgranaat", "镁铝榴石"),
         gem("grenat tsavorite", "tsavorite", "Tsavorite", "Tsavorita", "Tsavorite", "Tsavorit", "Tsavorite", "цаворит", "Tsavoriet", "沙弗莱石"),
         gem("hiddenite", "hiddenite", "hiddenite", "hiddenita", "hiddenite", "Hiddenit", "Hiddenita", "Хидденит", "hiddeniet", "翠绿锂辉石"),
-        gem("jade", "jade-jadeite", "jade", "jade", "giada", "Jade", "jade", "нефрит и жадеит", "jade", "玉"),
+        gem("jade", "jade-jadeite", "jade", "jade", "giada", "Jade", "jade", "жад", "jade", "玉"),
         gem("jade jadéite", "jade-jadeite", "Jade (jadeite)", "Jade (jadeíta)", "Giada (giadeite)", "Jade (Jadeit)", "Jade (jadeíte)", "Жад (жадеит)", "Jade (jadeïet)", "翡翠（硬玉）"),
         gem("jade néphrite", "jade-nephrite", "nephrite jade", "jade nefrita", "giada nefrite", "Nephrit-Jade", "Jade nefrita", "Нефритовый жад", "Nefrietjade", "软玉"),
         gem("jais", "jais", "jet", "azabache", "giaietto", "Gagat", "azeviche", "гагат", "git", "煤玉"),
