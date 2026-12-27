@@ -248,6 +248,20 @@ object LabelLocalization {
         "États-Unis" to mapOf("en" to "United States", "es" to "Estados Unidos", "it" to "Stati Uniti", "de" to "Vereinigte Staaten", "pt" to "Estados Unidos", "zh" to "美国", "ru" to "США", "nl" to "Verenigde Staten"),
         "Éthiopie" to mapOf("en" to "Ethiopia", "es" to "Etiopía", "it" to "Etiopia", "de" to "Äthiopien", "pt" to "Etiópia", "zh" to "埃塞俄比亚", "ru" to "Эфиопия", "nl" to "Ethiopië"),
 
+        // ---------- Pays des lieux de la carte (WorldPlaces), sans gemme au catalogue ----------
+        "Angola" to mapOf("en" to "Angola", "es" to "Angola", "it" to "Angola", "de" to "Angola", "pt" to "Angola", "zh" to "安哥拉", "ru" to "Ангола", "nl" to "Angola"),
+        "Belgique" to mapOf("en" to "Belgium", "es" to "Bélgica", "it" to "Belgio", "de" to "Belgien", "pt" to "Bélgica", "zh" to "比利时", "ru" to "Бельгия", "nl" to "België"),
+        "Émirats arabes unis" to mapOf("en" to "United Arab Emirates", "es" to "Emiratos Árabes Unidos", "it" to "Emirati Arabi Uniti", "de" to "Vereinigte Arabische Emirate", "pt" to "Emirados Árabes Unidos", "zh" to "阿联酋", "ru" to "ОАЭ", "nl" to "Verenigde Arabische Emiraten"),
+        "Hong Kong" to mapOf("en" to "Hong Kong", "es" to "Hong Kong", "it" to "Hong Kong", "de" to "Hongkong", "pt" to "Hong Kong", "zh" to "香港", "ru" to "Гонконг", "nl" to "Hongkong"),
+        "Israël" to mapOf("en" to "Israel", "es" to "Israel", "it" to "Israele", "de" to "Israel", "pt" to "Israel", "zh" to "以色列", "ru" to "Израиль", "nl" to "Israël"),
+        "Laos" to mapOf("en" to "Laos", "es" to "Laos", "it" to "Laos", "de" to "Laos", "pt" to "Laos", "zh" to "老挝", "ru" to "Лаос", "nl" to "Laos"),
+        "Lesotho" to mapOf("en" to "Lesotho", "es" to "Lesoto", "it" to "Lesotho", "de" to "Lesotho", "pt" to "Lesoto", "zh" to "莱索托", "ru" to "Лесото", "nl" to "Lesotho"),
+        "Pologne" to mapOf("en" to "Poland", "es" to "Polonia", "it" to "Polonia", "de" to "Polen", "pt" to "Polónia", "zh" to "波兰", "ru" to "Польша", "nl" to "Polen"),
+        "Sierra Leone" to mapOf("en" to "Sierra Leone", "es" to "Sierra Leona", "it" to "Sierra Leone", "de" to "Sierra Leone", "pt" to "Serra Leoa", "zh" to "塞拉利昂", "ru" to "Сьерра-Леоне", "nl" to "Sierra Leone"),
+        "Slovaquie" to mapOf("en" to "Slovakia", "es" to "Eslovaquia", "it" to "Slovacchia", "de" to "Slowakei", "pt" to "Eslováquia", "zh" to "斯洛伐克", "ru" to "Словакия", "nl" to "Slowakije"),
+        "Ukraine" to mapOf("en" to "Ukraine", "es" to "Ucrania", "it" to "Ucraina", "de" to "Ukraine", "pt" to "Ucrânia", "zh" to "乌克兰", "ru" to "Украина", "nl" to "Oekraïne"),
+        "Viêt Nam" to mapOf("en" to "Vietnam", "es" to "Vietnam", "it" to "Vietnam", "de" to "Vietnam", "pt" to "Vietname", "zh" to "越南", "ru" to "Вьетнам", "nl" to "Vietnam"),
+
         // ---------- Analyse de pierre : transparence ----------
         "Transparente" to mapOf("en" to "Transparent", "es" to "Transparente", "it" to "Trasparente", "de" to "Transparent", "pt" to "Transparente", "zh" to "透明", "ru" to "Прозрачный", "nl" to "Transparant"),
         "Transparente à translucide" to mapOf("en" to "Transparent to translucent", "es" to "Transparente a translúcida", "it" to "Da trasparente a traslucido", "de" to "Transparent bis durchscheinend", "pt" to "Transparente a translúcida", "zh" to "透明至半透明", "ru" to "От прозрачного до полупрозрачного", "nl" to "Transparant tot doorschijnend"),

@@ -105,6 +105,7 @@ import fr.gemsofrod.encyclopedie.ui.screens.SupplierFormScreen
 import fr.gemsofrod.encyclopedie.ui.screens.SupplierListScreen
 import fr.gemsofrod.encyclopedie.ui.screens.ThemeScreen
 import fr.gemsofrod.encyclopedie.ui.screens.TreatmentsScreen
+import fr.gemsofrod.encyclopedie.ui.screens.WorldPlacesScreen
 import java.net.URLDecoder
 import java.net.URLEncoder
 import kotlinx.coroutines.flow.filter
@@ -174,6 +175,7 @@ private object Routes {
     const val DIAMOND_GRADING = "diamond_grading"
     const val CRYSTAL_SYSTEMS = "crystal_systems"
     const val ROCHES_MERES = "roches_meres"
+    const val WORLD_PLACES = "world_places"
     const val LEGENDARY_RIDDLE = "legendary_riddle"
     const val LEGENDARY_MAP = "legendary_map"
     const val TREATMENTS = "treatments"
@@ -631,6 +633,7 @@ fun GemsNavGraph(navController: NavHostController = rememberNavController()) {
                 onGlobeGameClick = { navController.navigate(Routes.GLOBE_GAME) },
                 onRochesMeresClick = { navController.navigate(Routes.ROCHES_MERES) },
                 onCristauxClick = { navController.navigate(Routes.CRYSTAL_SYSTEMS) },
+                onLieuxClick = { navController.navigate(Routes.WORLD_PLACES) },
                 onGemClick = { gem -> navController.navigate(Routes.gemDetail(gem.id)) },
                 onBackClick = { navController.popBackStack() }
             )
@@ -649,6 +652,19 @@ fun GemsNavGraph(navController: NavHostController = rememberNavController()) {
         }
         composable(Routes.CRYSTAL_SYSTEMS) {
             CrystalSystemsScreen(onBackClick = { navController.popBackStack() })
+        }
+        composable(Routes.WORLD_PLACES) {
+            WorldPlacesScreen(
+                onStoneClick = { stone ->
+                    val gemId = stone.gemId
+                    val family = stone.family
+                    when {
+                        gemId != null -> navController.navigate(Routes.gemDetail(gemId))
+                        family != null -> navController.navigate(Routes.familleDetail(family))
+                    }
+                },
+                onBackClick = { navController.popBackStack() }
+            )
         }
         composable(Routes.ROCHES_MERES) {
             RochesMeresScreen(onBackClick = { navController.popBackStack() })

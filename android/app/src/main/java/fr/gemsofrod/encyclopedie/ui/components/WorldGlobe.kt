@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
@@ -48,7 +49,9 @@ import fr.gemsofrod.encyclopedie.data.GeoPoint
 import fr.gemsofrod.encyclopedie.data.MiningSite
 import fr.gemsofrod.encyclopedie.data.OriginPlace
 import fr.gemsofrod.encyclopedie.data.OriginPlaces
+import fr.gemsofrod.encyclopedie.data.PlaceKind
 import fr.gemsofrod.encyclopedie.data.WorldOutlines
+import fr.gemsofrod.encyclopedie.data.WorldPlace
 import fr.gemsofrod.encyclopedie.ui.CaptureMode
 import fr.gemsofrod.encyclopedie.ui.motion.LocalMotion3D
 import fr.gemsofrod.encyclopedie.ui.theme.GorGold
@@ -116,8 +119,9 @@ private class Projection(view: GeoPoint, val centre: Offset, val radius: Float) 
         path.close()
     }
 
-    fun point(p: GeoPoint): Offset? {
-        val v = p.vector()
+    fun point(p: GeoPoint): Offset? = point(p.vector())
+
+    fun point(v: FloatArray): Offset? {
         return if (depth(v, 0) <= 0f) null else Offset(centre.x + x(v, 0) * radius, centre.y - y(v, 0) * radius)
     }
 
@@ -391,6 +395,38 @@ private fun DrawScope.drawSite(at: Offset, chosen: Boolean, alpha: Float) {
     drawCircle(Color.White, r, at, alpha, Stroke(1.2.dp.toPx()))
 }
 
+/** Ce que montre un globe qu'on tient en main : point de face et grossissement. */
+private class HeldGlobe(start: GeoPoint) {
+    var view by mutableStateOf(start)
+    var zoom by mutableFloatStateOf(1f)
+
+    fun projection(size: Size) =
+        Projection(view, Offset(size.width / 2f, size.height / 2f), size.minDimension * 0.46f * zoom)
+
+    suspend fun flyTo(to: GeoPoint, toZoom: Float, motion: Boolean) {
+        val from = view
+        val fromZoom = zoom
+        fun place(t: Float) {
+            view = from.towards(to, t)
+            zoom = fromZoom + (toZoom - fromZoom) * t
+        }
+        if (motion) Animatable(0f).animateTo(1f, tween(900)) { place(value) } else place(1f)
+    }
+}
+
+/** Le globe tourne dans tous les sens sous un doigt et grossit sous deux. */
+private fun Modifier.turnAndZoom(globe: HeldGlobe, maxZoom: Float) = pointerInput(globe) {
+    detectTransformGestures { _, pan, pinch, _ ->
+        globe.zoom = (globe.zoom * pinch).coerceIn(1f, maxZoom)
+        // le point sous le doigt suit le doigt
+        val degrees = 180f / PI.toFloat() / (min(size.width, size.height) * 0.46f * globe.zoom)
+        var lon = globe.view.lon - pan.x * degrees
+        if (lon > 180f) lon -= 360f
+        if (lon < -180f) lon += 360f
+        globe.view = GeoPoint(lon, (globe.view.lat + pan.y * degrees).coerceIn(-80f, 80f))
+    }
+}
+
 /**
  * Globe du jeu : on le tourne dans tous les sens, on zoome à deux doigts, et
  * toucher un pays répond. [candidates] en or (l'indice), [right] en or vif,
@@ -409,52 +445,101 @@ fun GuessGlobe(
     val motion = LocalMotion3D.current
     val answer by rememberUpdatedState(onCountryClick)
     val paths = remember { GlobePaths() }
-    var view by remember { mutableStateOf(GeoPoint(20f, RESTING_LATITUDE)) }
-    var zoom by remember { mutableFloatStateOf(1f) }
+    val globe = remember { HeldGlobe(GeoPoint(20f, RESTING_LATITUDE)) }
 
     LaunchedEffect(target, shapes) {
         if (shapes.isEmpty()) return@LaunchedEffect
-        val shape = target?.let { shapes[it] }
-        val from = view
-        val fromZoom = zoom
         // entre deux questions, le globe reprend du recul sans changer de face
-        val to = shape?.centre ?: from
-        val toZoom = shape?.let { (13f / it.radius).coerceIn(1f, 2.2f) } ?: 1f
-        val fly = Animatable(0f)
-        if (!motion) fly.snapTo(1f)
-        fun place(t: Float) {
-            view = from.towards(to, t)
-            zoom = fromZoom + (toZoom - fromZoom) * t
-        }
-        place(fly.value)
-        if (motion) fly.animateTo(1f, tween(900)) { place(value) }
+        val shape = target?.let { shapes[it] }
+        globe.flyTo(shape?.centre ?: globe.view, shape?.let { (13f / it.radius).coerceIn(1f, 2.2f) } ?: 1f, motion)
     }
-    fun projection(size: Size) =
-        Projection(view, Offset(size.width / 2f, size.height / 2f), size.minDimension * 0.46f * zoom)
 
     Canvas(
         modifier
             .clipToBounds()
-            .pointerInput(Unit) {
-                detectTransformGestures { _, pan, pinch, _ ->
-                    zoom = (zoom * pinch).coerceIn(1f, 5f)
-                    // le point sous le doigt suit le doigt
-                    val degrees = 180f / PI.toFloat() / (min(size.width, size.height) * 0.46f * zoom)
-                    var lon = view.lon - pan.x * degrees
-                    if (lon > 180f) lon -= 360f
-                    if (lon < -180f) lon += 360f
-                    view = GeoPoint(lon, (view.lat + pan.y * degrees).coerceIn(-80f, 80f))
-                }
-            }
+            .turnAndZoom(globe, 5f)
             .pointerInput(shapes) {
                 detectTapGestures { at ->
-                    projection(size.toSize()).countryAt(at, shapes.values, 14.dp.toPx())?.let { answer(it.key) }
+                    globe.projection(size.toSize()).countryAt(at, shapes.values, 14.dp.toPx())?.let { answer(it.key) }
                 }
             }
     ) {
         if (size.minDimension <= 0f) return@Canvas
         drawSky()
-        drawGlobe(projection(size), shapes, candidates - right, right, emptyList(), paths, wrong)
+        drawGlobe(globe.projection(size), shapes, candidates - right, right, emptyList(), paths, wrong)
+    }
+}
+
+/** Couleur du repère de chaque genre de lieu, la même sur le globe et dans la liste. */
+val PlaceKind.tint: Color
+    get() = when (this) {
+        PlaceKind.MINE -> Color(0xFFD9415F)
+        PlaceKind.CUTTING -> Color(0xFFF2C14E)
+        PlaceKind.LABORATORY -> Color(0xFF5BB8F0)
+    }
+
+/**
+ * Globe des lieux : mines, centres de taille et laboratoires. Il se tourne au
+ * doigt et grossit à deux doigts ; toucher un repère choisit le lieu, et le
+ * globe vole jusqu'au lieu [chosen], ici ou dans la liste.
+ */
+@Composable
+fun PlacesGlobe(places: List<WorldPlace>, chosen: WorldPlace?, onPlaceClick: (WorldPlace) -> Unit, modifier: Modifier = Modifier) {
+    val shapes by rememberWorld()
+    val motion = LocalMotion3D.current
+    val open by rememberUpdatedState(onPlaceClick)
+    val paths = remember { GlobePaths() }
+    val globe = remember { HeldGlobe(GeoPoint(40f, 18f)) }
+    val pins = remember(places) { places.map { it to it.point.vector() } }
+    val gold = remember(places) { places.mapNotNull { OriginPlaces.of(it.country)?.key }.toSet() }
+    val home = remember(chosen) { setOfNotNull(chosen?.let { OriginPlaces.of(it.country)?.key }) }
+
+    LaunchedEffect(chosen) {
+        if (chosen != null) globe.flyTo(chosen.point, max(globe.zoom, 3f), motion)
+    }
+
+    Canvas(
+        modifier
+            .clipToBounds()
+            .turnAndZoom(globe, 9f)
+            .pointerInput(pins) {
+                detectTapGestures { at ->
+                    val projection = globe.projection(size.toSize())
+                    pins.mapNotNull { (place, vector) -> projection.point(vector)?.let { place to (it - at).getDistance() } }
+                        .minByOrNull { it.second }
+                        ?.takeIf { it.second < 24.dp.toPx() }
+                        ?.let { open(it.first) }
+                }
+            }
+    ) {
+        if (size.minDimension <= 0f) return@Canvas
+        drawSky()
+        val projection = globe.projection(size)
+        drawGlobe(projection, shapes, gold, home, emptyList(), paths)
+        // vus de loin les repères sont fins ; ils grossissent un peu quand on s'approche
+        val r = (2.1f + 0.35f * min(globe.zoom, 6f)).dp.toPx()
+        for ((place, vector) in pins) if (place !== chosen) projection.point(vector)?.let { drawPlaceMark(place.kind, it, r) }
+        if (chosen != null) projection.point(chosen.point)?.let {
+            drawCircle(Color.White.copy(alpha = 0.35f), r * 3f, it)
+            drawPlaceMark(chosen.kind, it, r * 1.8f)
+        }
+    }
+}
+
+/** Repère d'un lieu : rond pour une mine, losange pour la taille, carré pour un laboratoire (la forme double la couleur). */
+fun DrawScope.drawPlaceMark(kind: PlaceKind, at: Offset, r: Float) {
+    val rim = Color(0xFF14231D)
+    when (kind) {
+        PlaceKind.MINE -> {
+            drawCircle(rim, r * 1.3f, at)
+            drawCircle(kind.tint, r, at)
+        }
+        else -> rotate(if (kind == PlaceKind.CUTTING) 45f else 0f, at) {
+            val outer = r * 1.2f
+            val inner = r * 0.92f
+            drawRect(rim, at - Offset(outer, outer), Size(outer * 2, outer * 2))
+            drawRect(kind.tint, at - Offset(inner, inner), Size(inner * 2, inner * 2))
+        }
     }
 }
 
