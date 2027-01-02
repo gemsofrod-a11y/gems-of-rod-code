@@ -92,6 +92,7 @@ def main() -> None:
             except Exception as exc:  # noqa: BLE001
                 print(f"  [!] {gem_id} « {query} » : {exc}", file=sys.stderr)
                 continue
+            print(f"  « {query} » : {len(pages)} page(s), {sum(1 for p in pages if p.get('imageinfo'))} avec fiche, {sum(1 for p in pages if usable(p, keywords))} utilisable(s)")
             room = PER_GEM // 2 if n == 0 else PER_GEM
             for page in pages:
                 if len(kept) >= room:

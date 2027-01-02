@@ -884,9 +884,21 @@ def api_get(params: dict) -> dict:
     params = {**params, "format": "json"}
     url = f"{API_URL}?{urllib.parse.urlencode(params)}"
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    time.sleep(REQUEST_DELAY_SECONDS)
-    with _urlopen_with_retry(req) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    # Wikimedia signale souvent un refus (recherche saturée, trop de requêtes)
+    # par une réponse 200 contenant « error » : la prendre pour « rien trouvé »
+    # laissait des dizaines de pierres sans photo.
+    for attempt in range(MAX_RETRIES):
+        time.sleep(REQUEST_DELAY_SECONDS)
+        with _urlopen_with_retry(req) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        error = data.get("error")
+        if not error:
+            if data.get("warnings"):
+                print(f"  [i] avertissement : {json.dumps(data['warnings'])[:300]}", file=sys.stderr)
+            return data
+        print(f"  [i] Wikimedia refuse ({error.get('code')}) : {str(error.get('info'))[:200]}", file=sys.stderr)
+        time.sleep(10 * (attempt + 1))
+    raise RuntimeError(f"Wikimedia refuse : {error.get('code')}")
 
 
 def strip_html(raw: str) -> str:
