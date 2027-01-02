@@ -40,6 +40,10 @@ CATEGORIES = {
     "herderite": ["Herderite", "Hydroxylherderite"],
     "liddicoatite": ["Liddicoatite", "Fluor-liddicoatite"],
     "shungite": ["Shungite"],
+    "diamant": ["Rough diamonds", "Diamond crystals", "Uncut diamonds"],
+    "opale-commune": ["Common opal", "Opal"],
+    "topaze-blanche": ["Colourless topaz", "Topaz"],
+    "phenakite": ["Phenakite"],
 }
 DRAWING_WORDS = ("structure", "-3d-", "diagram", "map of", "spectrum", "unit cell")
 
@@ -71,7 +75,12 @@ def category(name: str) -> list:
     subs = [m["title"] for m in fetch.api_get(listing).get("query", {}).get("categorymembers", [])]
     cut = [t for t in subs if any(w in t.lower() for w in CUT_WORDS)]
     others = [t for t in subs if t not in cut]
-    pages = []
+    # une grande catégorie est rendue par ordre alphabétique : on lit d'abord les
+    # fichiers qui portent son nom (« Natrolite… » après des dizaines de « Blueschist… »)
+    pages = read_pages({
+        "generator": "categorymembers", "gcmtitle": f"Category:{name}", "gcmtype": "file", "gcmlimit": 50,
+        "gcmsort": "sortkey", "gcmstartsortkeyprefix": name.split()[0],
+    })
     for title in [*cut[:3], f"Category:{name}", *others[:3]]:
         pages += read_pages({"generator": "categorymembers", "gcmtitle": title, "gcmtype": "file", "gcmlimit": 50})
     return pages

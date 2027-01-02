@@ -65,14 +65,15 @@
   "FACETTEE": "File:Jaspe orbiculaire Madagascar 1597B.jpg"
  },
  "larvikite": {
-  "FACETTEE": "File:Blue Pearl Granite (larvikite) (Larvik Batholith, 292-298 Ma, Early Permian; near Larvik, Norway) 2.jpg"
+  "FACETTEE": "File:Blue Pearl Granite (larvikite) (Larvik Batholith, 292-298 Ma, Early Permian; near Larvik, Norway) 2.jpg",
+  "BRUTE": "File:Larvikite.jpg"
  },
  "liddicoatite": {
   "BRUTE": "File:Liddicoatite-222384.jpg",
   "FACETTEE": "File:Liddicoatite-121908.jpg"
  },
  "magnesite": {
-  "BRUTE": "File:30075 Magnesit 1.jpg"
+  "BRUTE": "File:Magnesite (Windous Magnesite Deposit, Tertiary; Westvaco Chlorine Products mine, southwest of Ely, Nevada, USA) 11.jpg"
  },
  "moissanite": {
   "BRUTE": "File:SY Green Moissanite 3.4mm.jpg",
@@ -104,6 +105,9 @@
  },
  "prasiolite": {
   "FACETTEE": "File:Cut prasiolite.JPG"
+ },
+ "sardonyx": {
+  "FACETTEE": "File:Sardonyx Top View.JPG"
  },
  "septaria": {
   "BRUTE": "File:Septarian concretion (Huron Shale Member, Ohio Shale, Upper Devonian; Columbus, Ohio, USA).jpg",
