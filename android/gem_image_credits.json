@@ -37,29 +37,29 @@
   ],
   "agate-de-feu": [
     {
-      "artist": "Different Seasons Jewelry",
-      "license": "by 2.0",
+      "artist": "Maricopa Mining LLC",
+      "license": "CC BY-SA 3.0",
       "resource_name": "gem_agate_de_feu_brute",
-      "source_url": "https://www.flickr.com/photos/58902192@N00/14519581325",
-      "title": "Fire Agate Gem",
+      "source_url": "https://commons.wikimedia.org/wiki/File:High_Grade_Slaughter_Mountain_Arizona_Fire_Agate_Rough.jpg",
+      "title": "File:High Grade Slaughter Mountain Arizona Fire Agate Rough.jpg",
       "type": "BRUTE"
+    },
+    {
+      "artist": "Brocken Inaglory",
+      "license": "CC BY-SA 3.0",
+      "resource_name": "gem_agate_de_feu_facette",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Fire_agate.jpg",
+      "title": "File:Fire agate.jpg",
+      "type": "FACETTEE"
     }
   ],
   "agate-mousse": [
     {
-      "artist": "Zanastardust",
-      "license": "by 2.0",
-      "resource_name": "gem_agate_mousse_brute",
-      "source_url": "https://www.flickr.com/photos/49503201503@N01/3497259165",
-      "title": "moss agate",
-      "type": "BRUTE"
-    },
-    {
-      "artist": "Indo Magic",
-      "license": "by 2.0",
+      "artist": "W.carter",
+      "license": "CC BY-SA 4.0",
       "resource_name": "gem_agate_mousse_facette",
-      "source_url": "https://www.flickr.com/photos/87894456@N02/29033790083",
-      "title": "Deep Dark Green Moss Agate Crystal embodied by a Fairy-like Spirit boosting Productivity and Spontaneity",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Four_moss_agate_cabochons.jpg",
+      "title": "File:Four moss agate cabochons.jpg",
       "type": "FACETTEE"
     }
   ],
@@ -109,7 +109,16 @@
       "type": "BRUTE"
     }
   ],
-  "amblygonite": [],
+  "amblygonite": [
+    {
+      "artist": "Eurico Zimbres.  Zimbres",
+      "license": "CC BY-SA 3.0",
+      "resource_name": "gem_amblygonite_facette",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Amblygonite_cut.jpg",
+      "title": "File:Amblygonite cut.jpg",
+      "type": "FACETTEE"
+    }
+  ],
   "ambre": [
     {
       "artist": "Coraline Minéraux",
@@ -420,8 +429,34 @@
       "type": "BRUTE"
     }
   ],
-  "bresilianite": [],
-  "bronzite": [],
+  "bresilianite": [
+    {
+      "artist": "Robert M. Lavinsky",
+      "license": "CC BY-SA 3.0",
+      "resource_name": "gem_bresilianite_brute",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Brazilianite-49929.jpg",
+      "title": "File:Brazilianite-49929.jpg",
+      "type": "BRUTE"
+    }
+  ],
+  "bronzite": [
+    {
+      "artist": "Shannon Heinle",
+      "license": "CC0",
+      "resource_name": "gem_bronzite_brute",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Bronzite_(orthopyroxene)_(GeoDIL_number_-_406).jpg",
+      "title": "File:Bronzite (orthopyroxene) (GeoDIL number - 406).jpg",
+      "type": "BRUTE"
+    },
+    {
+      "artist": "Ra'ike (see also: de:Benutzer:Ra'ike)",
+      "license": "CC BY-SA 3.0",
+      "resource_name": "gem_bronzite_facette",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Bronzite_-_Variety_of_Enstatite.jpg",
+      "title": "File:Bronzite - Variety of Enstatite.jpg",
+      "type": "FACETTEE"
+    }
+  ],
   "bytownite": [
     {
       "artist": "Dave Dyet http://www.shutterstone.com  http://www.dyet.com",
@@ -450,7 +485,24 @@
       "type": "BRUTE"
     }
   ],
-  "calcedoine-chromifere": [],
+  "calcedoine-chromifere": [
+    {
+      "artist": "Adam Kelliher / Rubble Rock and Gem",
+      "license": "CC BY-SA 4.0",
+      "resource_name": "gem_calcedoine_chromifere_brute",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Mtorolite_(chrome_chalcedony)_rough,_Mtoroshanga,_Zimbabwe.jpg",
+      "title": "File:Mtorolite (chrome chalcedony) rough, Mtoroshanga, Zimbabwe.jpg",
+      "type": "BRUTE"
+    },
+    {
+      "artist": "Hyperdeath",
+      "license": "CC BY-SA 3.0",
+      "resource_name": "gem_calcedoine_chromifere_facette",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Mtorolite_zimbabwe_trimmed.jpg",
+      "title": "File:Mtorolite zimbabwe trimmed.jpg",
+      "type": "FACETTEE"
+    }
+  ],
   "calcite": [
     {
       "artist": "Marco Hazard from Hong Kong, Hong Kong",
@@ -461,7 +513,16 @@
       "type": "BRUTE"
     }
   ],
-  "cassiterite": [],
+  "cassiterite": [
+    {
+      "artist": "CarlesMillan",
+      "license": "CC BY-SA 4.0",
+      "resource_name": "gem_cassiterite_brute",
+      "source_url": "https://commons.wikimedia.org/wiki/File:4451M-cassiterite1.jpg",
+      "title": "File:4451M-cassiterite1.jpg",
+      "type": "BRUTE"
+    }
+  ],
   "cavansite": [
     {
       "artist": "Ivar Leidus",
@@ -851,7 +912,16 @@
       "type": "BRUTE"
     }
   ],
-  "cuprite": [],
+  "cuprite": [
+    {
+      "artist": "CarlesMillan",
+      "license": "CC BY-SA 4.0",
+      "resource_name": "gem_cuprite_brute",
+      "source_url": "https://commons.wikimedia.org/wiki/File:4101M-cuprite1.jpg",
+      "title": "File:4101M-cuprite1.jpg",
+      "type": "BRUTE"
+    }
+  ],
   "cyanite": [
     {
       "artist": "James St. John",
@@ -880,7 +950,16 @@
       "type": "BRUTE"
     }
   ],
-  "datolite": [],
+  "datolite": [
+    {
+      "artist": "Robert M. Lavinsky",
+      "license": "CC BY-SA 3.0",
+      "resource_name": "gem_datolite_brute",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Datolite-1116-02c.jpg",
+      "title": "File:Datolite-1116-02c.jpg",
+      "type": "BRUTE"
+    }
+  ],
   "demantoide": [
     {
       "artist": "Dr Anatoly",
@@ -963,14 +1042,6 @@
       "source_url": "https://commons.wikimedia.org/wiki/File:Tourmaline_-_schorl_x_dravite_Pikarec_Czech_Republic.jpg",
       "title": "File:Tourmaline - schorl x dravite Pikarec Czech Republic.jpg",
       "type": "BRUTE"
-    },
-    {
-      "artist": "Parent Géry",
-      "license": "CC BY-SA 3.0",
-      "resource_name": "gem_dravite_facette",
-      "source_url": "https://commons.wikimedia.org/wiki/File:Tourmaline_var._dravite_(Brésil).JPG",
-      "title": "File:Tourmaline var. dravite (Brésil).JPG",
-      "type": "FACETTEE"
     }
   ],
   "dumortierite": [
@@ -993,14 +1064,6 @@
   ],
   "ecaille-de-tortue": [],
   "ekanite": [
-    {
-      "artist": "Geni",
-      "license": "CC BY-SA 4.0",
-      "resource_name": "gem_ekanite_brute",
-      "source_url": "https://commons.wikimedia.org/wiki/File:Cut_crystal_of_Ekanite.JPG",
-      "title": "File:Cut crystal of Ekanite.JPG",
-      "type": "BRUTE"
-    },
     {
       "artist": "Geni",
       "license": "CC BY-SA 4.0",
@@ -1457,8 +1520,26 @@
       "type": "FACETTEE"
     }
   ],
-  "grenat-mali": [],
-  "grenat-melanite": [],
+  "grenat-mali": [
+    {
+      "artist": "Robert M. Lavinsky",
+      "license": "CC BY-SA 3.0",
+      "resource_name": "gem_grenat_mali_brute",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Grossular-136098.jpg",
+      "title": "File:Grossular-136098.jpg",
+      "type": "BRUTE"
+    }
+  ],
+  "grenat-melanite": [
+    {
+      "artist": "Adam Kelliher / Rubble Rock and Gem",
+      "license": "CC BY-SA 4.0",
+      "resource_name": "gem_grenat_melanite_brute",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Melanite_garnet_crystals,_Mali.jpg",
+      "title": "File:Melanite garnet crystals, Mali.jpg",
+      "type": "BRUTE"
+    }
+  ],
   "grenat-pyrope": [
     {
       "artist": "TomR (Thomas Ruedas)",
@@ -1776,12 +1857,20 @@
   ],
   "jaspe-ocean": [
     {
-      "artist": "Olymposnikolaos",
-      "license": "CC BY-SA 4.0",
+      "artist": "Vassil",
+      "license": "Public domain",
       "resource_name": "gem_jaspe_ocean_facette",
-      "source_url": "https://commons.wikimedia.org/wiki/File:Orbicular_Arda_Jasper_from_Bulgaria.jpg",
-      "title": "File:Orbicular Arda Jasper from Bulgaria.jpg",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Jaspe_orbiculaire_Madagascar_1597B.jpg",
+      "title": "File:Jaspe orbiculaire Madagascar 1597B.jpg",
       "type": "FACETTEE"
+    },
+    {
+      "artist": "Lionel Allorge",
+      "license": "CC BY-SA 3.0",
+      "resource_name": "gem_jaspe_ocean_brute",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Jaspe_Orbiculaire_de_Madagascar_1.jpg",
+      "title": "File:Jaspe Orbiculaire de Madagascar 1.jpg",
+      "type": "BRUTE"
     }
   ],
   "jeremejevite": [
@@ -1869,7 +1958,16 @@
       "type": "BRUTE"
     }
   ],
-  "larvikite": [],
+  "larvikite": [
+    {
+      "artist": "James St. John",
+      "license": "CC BY 2.0",
+      "resource_name": "gem_larvikite_facette",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Blue_Pearl_Granite_(larvikite)_(Larvik_Batholith,_292-298_Ma,_Early_Permian;_near_Larvik,_Norway)_2.jpg",
+      "title": "File:Blue Pearl Granite (larvikite) (Larvik Batholith, 292-298 Ma, Early Permian; near Larvik, Norway) 2.jpg",
+      "type": "FACETTEE"
+    }
+  ],
   "lazulite": [
     {
       "artist": "HolDu",
@@ -1900,7 +1998,17 @@
       "type": "BRUTE"
     }
   ],
-  "magnesite": [],
+  "liddicoatite": [],
+  "magnesite": [
+    {
+      "artist": "J. Patrick Fischer",
+      "license": "CC BY-SA 4.0",
+      "resource_name": "gem_magnesite_brute",
+      "source_url": "https://commons.wikimedia.org/wiki/File:30075_Magnesit_1.jpg",
+      "title": "File:30075 Magnesit 1.jpg",
+      "type": "BRUTE"
+    }
+  ],
   "magnetite": [
     {
       "artist": "Dlloyd at English Wikipedia",
@@ -2272,7 +2380,24 @@
       "type": "BRUTE"
     }
   ],
-  "moissanite": [],
+  "moissanite": [
+    {
+      "artist": "Taubmendy",
+      "license": "CC BY-SA 3.0",
+      "resource_name": "gem_moissanite_brute",
+      "source_url": "https://commons.wikimedia.org/wiki/File:SY_Green_Moissanite_3.4mm.jpg",
+      "title": "File:SY Green Moissanite 3.4mm.jpg",
+      "type": "BRUTE"
+    },
+    {
+      "artist": "Alon-De-Lon",
+      "license": "CC0",
+      "resource_name": "gem_moissanite_facette",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Synthetic_SiC.jpg",
+      "title": "File:Synthetic SiC.jpg",
+      "type": "FACETTEE"
+    }
+  ],
   "moldavite": [
     {
       "artist": "AdamStejskal",
@@ -2339,11 +2464,11 @@
   ],
   "nacre": [
     {
-      "artist": "Mauro Cateb",
-      "license": "CC BY-SA 3.0",
+      "artist": "James St. John",
+      "license": "CC BY 2.0",
       "resource_name": "gem_nacre_facette",
-      "source_url": "https://commons.wikimedia.org/wiki/File:Nacre_sticks.JPG",
-      "title": "File:Nacre sticks.JPG",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Nacreous_aragonite_(\"mother-of-pearl\")_11.jpg",
+      "title": "File:Nacreous aragonite (\"mother-of-pearl\") 11.jpg",
       "type": "FACETTEE"
     }
   ],
@@ -2359,7 +2484,24 @@
       "type": "BRUTE"
     }
   ],
-  "oeil-de-chat": [],
+  "oeil-de-chat": [
+    {
+      "artist": "Robert M. Lavinsky",
+      "license": "CC BY-SA 3.0",
+      "resource_name": "gem_oeil_de_chat_brute",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Chrysoberyl-39113.jpg",
+      "title": "File:Chrysoberyl-39113.jpg",
+      "type": "BRUTE"
+    },
+    {
+      "artist": "Zimbres",
+      "license": "CC BY-SA 3.0",
+      "resource_name": "gem_oeil_de_chat_facette",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Chrysoberyl-cut.jpg",
+      "title": "File:Chrysoberyl-cut.jpg",
+      "type": "FACETTEE"
+    }
+  ],
   "oeil-de-faucon": [
     {
       "artist": "Eurico Zimbres   Zimbres",
@@ -2720,7 +2862,16 @@
       "type": "FACETTEE"
     }
   ],
-  "prasiolite": [],
+  "prasiolite": [
+    {
+      "artist": "Michelle Jo",
+      "license": "CC BY 3.0",
+      "resource_name": "gem_prasiolite_facette",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Cut_prasiolite.JPG",
+      "title": "File:Cut prasiolite.JPG",
+      "type": "FACETTEE"
+    }
+  ],
   "prehnite": [
     {
       "artist": "Robert M. Lavinsky",
@@ -3179,7 +3330,24 @@
       "type": "BRUTE"
     }
   ],
-  "septaria": [],
+  "septaria": [
+    {
+      "artist": "James St. John",
+      "license": "CC BY 2.0",
+      "resource_name": "gem_septaria_brute",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Septarian_concretion_(Huron_Shale_Member,_Ohio_Shale,_Upper_Devonian;_Columbus,_Ohio,_USA).jpg",
+      "title": "File:Septarian concretion (Huron Shale Member, Ohio Shale, Upper Devonian; Columbus, Ohio, USA).jpg",
+      "type": "BRUTE"
+    },
+    {
+      "artist": "Marie-Lan Taÿ Pamart",
+      "license": "CC BY 4.0",
+      "resource_name": "gem_septaria_facette",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Septarian_concretion_Euskadi_Caillois_Donation_MNHN.jpg",
+      "title": "File:Septarian concretion Euskadi Caillois Donation MNHN.jpg",
+      "type": "FACETTEE"
+    }
+  ],
   "seraphinite": [
     {
       "artist": "Ra'ike  (see also: de:Benutzer:Ra'ike)",
@@ -3230,12 +3398,12 @@
   ],
   "shungite": [
     {
-      "artist": "Михаил Семёнов",
-      "license": "CC BY-SA 4.0",
-      "resource_name": "gem_shungite_facette",
-      "source_url": "https://commons.wikimedia.org/wiki/File:Шунгит.jpg",
-      "title": "File:Шунгит.jpg",
-      "type": "FACETTEE"
+      "artist": "James St. John",
+      "license": "CC BY 2.0",
+      "resource_name": "gem_shungite_brute",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Shungite_(Zaonezhskaya_Formation,_middle_Paleoproterozoic,_1.98-2.09_Ga;_Shun'ga_River_area,_northwestern_Russia)_13.jpg",
+      "title": "File:Shungite (Zaonezhskaya Formation, middle Paleoproterozoic, 1.98-2.09 Ga; Shun'ga River area, northwestern Russia) 13.jpg",
+      "type": "BRUTE"
     }
   ],
   "sillimanite": [
@@ -3404,7 +3572,16 @@
       "type": "BRUTE"
     }
   ],
-  "tektite": [],
+  "tektite": [
+    {
+      "artist": "James St. John",
+      "license": "CC BY 2.0",
+      "resource_name": "gem_tektite_brute",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Bediasite_(35_Ma,_Late_Eocene;_southeastern_Texas)_5.jpg",
+      "title": "File:Bediasite (35 Ma, Late Eocene; southeastern Texas) 5.jpg",
+      "type": "BRUTE"
+    }
+  ],
   "thulite": [
     {
       "artist": "Dave Dyet http://www.shutterstone.com  http://www.dyet.com",
@@ -3625,9 +3802,26 @@
       "source_url": "https://commons.wikimedia.org/wiki/File:Spodumene.jpg",
       "title": "File:Spodumene.jpg",
       "type": "FACETTEE"
+    },
+    {
+      "artist": "Robert M. Lavinsky",
+      "license": "CC BY-SA 3.0",
+      "resource_name": "gem_triphane_brute",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Spodumene-t5g11a.jpg",
+      "title": "File:Spodumene-t5g11a.jpg",
+      "type": "BRUTE"
     }
   ],
-  "triplite": [],
+  "triplite": [
+    {
+      "artist": "Mark Joseph Wylie",
+      "license": "Public domain",
+      "resource_name": "gem_triplite_brute",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Hydroxylapatite,_Triplite-212964.jpg",
+      "title": "File:Hydroxylapatite, Triplite-212964.jpg",
+      "type": "BRUTE"
+    }
+  ],
   "tsavorite": [
     {
       "artist": "Robert M. Lavinsky",
@@ -3638,7 +3832,24 @@
       "type": "BRUTE"
     }
   ],
-  "tugtupite": [],
+  "tugtupite": [
+    {
+      "artist": "Géry PARENT",
+      "license": "CC BY-SA 3.0",
+      "resource_name": "gem_tugtupite_brute",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Tugtupite_1.jpeg",
+      "title": "File:Tugtupite 1.jpeg",
+      "type": "BRUTE"
+    },
+    {
+      "artist": "Hannes Grobe",
+      "license": "CC BY 4.0",
+      "resource_name": "gem_tugtupite_facette",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Tugtupit-greenland5_hg.jpg",
+      "title": "File:Tugtupit-greenland5 hg.jpg",
+      "type": "FACETTEE"
+    }
+  ],
   "turquoise": [
     {
       "artist": "Lê Phạm Gia Hy",
@@ -3666,6 +3877,16 @@
       "resource_name": "gem_uvarovite_brute",
       "source_url": "https://commons.wikimedia.org/wiki/File:Uvarovite-uvarclose.jpg",
       "title": "File:Uvarovite-uvarclose.jpg",
+      "type": "BRUTE"
+    }
+  ],
+  "vanadinite": [
+    {
+      "artist": "Masha Milshina",
+      "license": "CC BY 4.0",
+      "resource_name": "gem_vanadinite_brute",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Arizona_Vanadinite.jpg",
+      "title": "File:Arizona Vanadinite.jpg",
       "type": "BRUTE"
     }
   ],
@@ -3729,7 +3950,16 @@
   ],
   "willemite": [],
   "wulfenite": [],
-  "zincite": [],
+  "zincite": [
+    {
+      "artist": "Ra'ike (see also: de:Benutzer:Ra'ike)",
+      "license": "CC BY-SA 3.0",
+      "resource_name": "gem_zincite_brute",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Franklinit_mit_Zinkit_-_Franklin,_New_Jersey,_USA.jpg",
+      "title": "File:Franklinit mit Zinkit - Franklin, New Jersey, USA.jpg",
+      "type": "BRUTE"
+    }
+  ],
   "zircon-blanc": [
     {
       "artist": "Shannon Heinle",
