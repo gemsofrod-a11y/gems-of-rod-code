@@ -6,6 +6,10 @@
  "agate-mousse": {
   "FACETTEE": "File:Four moss agate cabochons.jpg"
  },
+ "alexandrite": {
+  "BRUTE": "File:Alexandrite.jpg",
+  "FACETTEE": "File:Alexandrite 26.75cts.jpg"
+ },
  "amblygonite": {
   "BRUTE": "File:Amblygonite-Montebrasite-rw17b.jpg",
   "FACETTEE": "File:Amblygonite cut.jpg"
@@ -45,6 +49,10 @@
  "datolite": {
   "BRUTE": "File:Datolite Roncari quarry.jpg"
  },
+ "diamant": {
+  "BRUTE": "File:Diamond-arg03b.jpg",
+  "FACETTEE": "File:Round Brilliant Cut Diamond.jpg"
+ },
  "dravite": {
   "BRUTE": "File:Dravite-40663.jpg"
  },
@@ -56,6 +64,9 @@
  },
  "grenat-melanite": {
   "BRUTE": "File:Melanite garnet crystals, Mali.jpg"
+ },
+ "hematite": {
+  "BRUTE": "File:Hematite (Cavradi Gorge, Switzerland) 5.jpg"
  },
  "herderite": {
   "BRUTE": "File:Herderite-mrz102a.jpg"
@@ -86,9 +97,16 @@
  "nacre": {
   "FACETTEE": "File:Nacreous aragonite (\"mother-of-pearl\") 11.jpg"
  },
+ "natrolite": {
+  "BRUTE": "File:Natrolite crystal cluster, Tirrhist, Imilchil area, Morocco.jpg"
+ },
  "oeil-de-chat": {
   "BRUTE": "File:Chrysoberyl-39113.jpg",
   "FACETTEE": "File:Chrysoberyl-cut.jpg"
+ },
+ "opale-commune": {
+  "BRUTE": "File:Opal szklary 2.JPG",
+  "FACETTEE": "Fire opal (Mexico) 6"
  },
  "pezzottaite": {
   "BRUTE": "File:Pezzottaite-57344.jpg"
@@ -122,6 +140,9 @@
  },
  "tektite": {
   "BRUTE": "File:Bediasite (35 Ma, Late Eocene; southeastern Texas) 5.jpg"
+ },
+ "topaze-blanche": {
+  "BRUTE": "File:Topaz - Cleveland Museum of Natural History (33634328234).jpg"
  },
  "triphane": {
   "BRUTE": "File:Spodumene-t5g11a.jpg",
