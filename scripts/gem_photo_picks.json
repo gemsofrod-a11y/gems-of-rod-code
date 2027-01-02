@@ -1,1 +1,145 @@
-{}
+{
+ "agate-de-feu": {
+  "BRUTE": "File:High Grade Slaughter Mountain Arizona Fire Agate Rough.jpg",
+  "FACETTEE": "File:Fire agate.jpg"
+ },
+ "agate-mousse": {
+  "FACETTEE": "File:Four moss agate cabochons.jpg"
+ },
+ "amblygonite": {
+  "BRUTE": "File:Amblygonite-Montebrasite-rw17b.jpg",
+  "FACETTEE": "File:Amblygonite cut.jpg"
+ },
+ "anatase": {
+  "BRUTE": "File:Anatase-238983.jpg",
+  "FACETTEE": "File:Anatase cut.jpg"
+ },
+ "anglesite": {
+  "BRUTE": "File:Anglésite-touizit Monocristal.jpg",
+  "FACETTEE": "File:Anglesite cut.jpg"
+ },
+ "beryllonite": {
+  "BRUTE": "File:Beryllonite-236481.jpg"
+ },
+ "bresilianite": {
+  "BRUTE": "File:Brazilianite-49929.jpg"
+ },
+ "bronzite": {
+  "BRUTE": "File:Bronzite (orthopyroxene) (GeoDIL number - 406).jpg",
+  "FACETTEE": "File:Bronzite - Variety of Enstatite.jpg"
+ },
+ "calcedoine-chromifere": {
+  "BRUTE": "File:Mtorolite (chrome chalcedony) rough, Mtoroshanga, Zimbabwe.jpg",
+  "FACETTEE": "File:Mtorolite zimbabwe trimmed.jpg"
+ },
+ "cassiterite": {
+  "BRUTE": "File:4451M-cassiterite1.jpg"
+ },
+ "clinohumite": {
+  "BRUTE": "File:Clinohumite-d06-48b.jpg",
+  "FACETTEE": "File:Clinohumite.jpg"
+ },
+ "cuprite": {
+  "BRUTE": "File:4101M-cuprite1.jpg"
+ },
+ "datolite": {
+  "BRUTE": "File:Datolite-1116-02c.jpg"
+ },
+ "dravite": {
+  "BRUTE": "File:Dravite-40663.jpg"
+ },
+ "ekanite": {
+  "FACETTEE": "File:Ekanitef13.JPG"
+ },
+ "grenat-mali": {
+  "BRUTE": "File:Grossular-136098.jpg"
+ },
+ "grenat-melanite": {
+  "BRUTE": "File:Melanite garnet crystals, Mali.jpg"
+ },
+ "herderite": {
+  "BRUTE": "File:Herderite-mrz102a.jpg"
+ },
+ "jaspe-ocean": {
+  "BRUTE": "File:Jaspe Orbiculaire de Madagascar 1.jpg",
+  "FACETTEE": "File:Jaspe orbiculaire Madagascar 1597B.jpg"
+ },
+ "larvikite": {
+  "FACETTEE": "File:Blue Pearl Granite (larvikite) (Larvik Batholith, 292-298 Ma, Early Permian; near Larvik, Norway) 2.jpg"
+ },
+ "liddicoatite": {
+  "BRUTE": "File:Liddicoatite-222384.jpg",
+  "FACETTEE": "File:Liddicoatite-121908.jpg"
+ },
+ "magnesite": {
+  "BRUTE": "File:30075 Magnesit 1.jpg"
+ },
+ "moissanite": {
+  "BRUTE": "File:SY Green Moissanite 3.4mm.jpg",
+  "FACETTEE": "File:Synthetic SiC.jpg"
+ },
+ "musgravite": {
+  "BRUTE": "File:Magnesiotaaffeite-6N’3S.jpg",
+  "FACETTEE": "File:Musgravit-G-EmpireTheWorldOfGems.jpg"
+ },
+ "nacre": {
+  "FACETTEE": "File:Nacreous aragonite (\"mother-of-pearl\") 11.jpg"
+ },
+ "oeil-de-chat": {
+  "BRUTE": "File:Chrysoberyl-39113.jpg",
+  "FACETTEE": "File:Chrysoberyl-cut.jpg"
+ },
+ "pezzottaite": {
+  "BRUTE": "File:Pezzottaite-57344.jpg"
+ },
+ "phosphophyllite": {
+  "BRUTE": "File:Phosphophyllite-21357.jpg"
+ },
+ "pollucite": {
+  "BRUTE": "File:Pollucite-193819.jpg"
+ },
+ "poudretteite": {
+  "BRUTE": "File:Poudretteite-382457.jpg",
+  "FACETTEE": "File:Cutted Poudretteite from the National Museum of Natural History.jpg"
+ },
+ "prasiolite": {
+  "FACETTEE": "File:Cut prasiolite.JPG"
+ },
+ "septaria": {
+  "BRUTE": "File:Septarian concretion (Huron Shale Member, Ohio Shale, Upper Devonian; Columbus, Ohio, USA).jpg",
+  "FACETTEE": "File:Septarian concretion Euskadi Caillois Donation MNHN.jpg"
+ },
+ "serendibite": {
+  "BRUTE": "File:Serendibite-382463.jpg",
+  "FACETTEE": "File:Serendibite-G-EmpireTheWorldOfGems.jpg"
+ },
+ "shungite": {
+  "BRUTE": "File:Shungite (Zaonezhskaya Formation, middle Paleoproterozoic, 1.98-2.09 Ga; Shun'ga River area, northwestern Russia) 13.jpg"
+ },
+ "tektite": {
+  "BRUTE": "File:Bediasite (35 Ma, Late Eocene; southeastern Texas) 5.jpg"
+ },
+ "triphane": {
+  "BRUTE": "File:Spodumene-t5g11a.jpg",
+  "FACETTEE": "File:Spodumene.jpg"
+ },
+ "triplite": {
+  "BRUTE": "File:Hydroxylapatite, Triplite-212964.jpg"
+ },
+ "tugtupite": {
+  "BRUTE": "File:Tugtupite 1.jpeg",
+  "FACETTEE": "File:Tugtupit-greenland5 hg.jpg"
+ },
+ "vanadinite": {
+  "BRUTE": "File:Arizona Vanadinite.jpg"
+ },
+ "willemite": {
+  "BRUTE": "File:Willemite-136261.jpg"
+ },
+ "wulfenite": {
+  "BRUTE": "File:Calcite-Wulfenite-LTH37C.JPG"
+ },
+ "zincite": {
+  "BRUTE": "File:Franklinit mit Zinkit - Franklin, New Jersey, USA.jpg"
+ }
+}

@@ -1268,7 +1268,7 @@ def main() -> None:
             existing = gem_credits.get(image_type)
             picked = picks.get(gem_id, {}).get(image_type)
 
-            if existing and picked in (None, existing["title"]):
+            if existing and (picked == existing["title"] or gem_id not in picks):
                 existing_dest = DRAWABLE_DIR / f"{existing['resource_name']}.jpg"
                 if existing_dest.exists():
                     status[image_type] = f"♻️ [{existing['title']}]({existing['source_url']})"
@@ -1289,6 +1289,9 @@ def main() -> None:
                     continue
             elif gem_id in picks:
                 # pierre déjà regardée à l'œil : rien d'acceptable pour ce créneau
+                if existing:
+                    gem_credits.pop(image_type)
+                    (DRAWABLE_DIR / f"{existing['resource_name']}.jpg").unlink(missing_ok=True)
                 status[image_type] = "—"
                 continue
             elif (gem_id, image_type) in GIVE_UP_SLOTS:

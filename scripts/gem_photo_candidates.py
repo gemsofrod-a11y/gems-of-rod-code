@@ -117,6 +117,8 @@ def main() -> None:
             items = [x for x in (usable(p, words) for p in pages) if x]
             # les pierres taillées, plus rares, passent devant
             items.sort(key=lambda x: not any(w in f"{x['title']} {x['description']}".lower() for w in CUT_WORDS[:4]))
+            # et celles dont le titre commence par la pierre, avant les associations de minéraux
+            items.sort(key=lambda x: not x["title"][5:].lower().startswith(tuple(keywords)))
             print(f"  {len(pages)} page(s), {len(items)} utilisable(s)")
             for item in items:
                 if len(kept) < PER_GEM:
