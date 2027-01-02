@@ -15,7 +15,6 @@ object LapidaireDiagrams {
     private val credits: Map<String, LapidaireDiagramCredit> = mapOf(
         "brillant_rond_proportions" to LapidaireDiagramCredit("lapidaire_brillant_rond_proportions", "Gems of Rod", "Illustration originale — tous droits réservés", "https://gems-of-rod.fr"),
         "machine_facettage_moderne" to LapidaireDiagramCredit("lapidaire_machine_facettage_moderne", "Doug Coldwell", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Faceting_machine.JPG"),
-        "moulin_taille_historique" to LapidaireDiagramCredit("lapidaire_moulin_taille_historique", "Auteur non renseigné", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:Diamondworks;_interior_view,_a_wheel_used_by_diamond_cutters_Wellcome_V0023689.jpg"),
         "trajet_lumiere_pavillon" to LapidaireDiagramCredit("lapidaire_trajet_lumiere_pavillon", "Gems of Rod", "Illustration originale — tous droits réservés", "https://gems-of-rod.fr"),
     )
 
