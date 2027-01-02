@@ -32,7 +32,7 @@ from typing import Optional
 
 API_URL = "https://commons.wikimedia.org/w/api.php"
 OPENVERSE_API_URL = "https://api.openverse.org/v1/images/"
-USER_AGENT = "GemsOfRodEncyclopedieBot/1.0 (contact: gemsofrod@gmail.com)"
+USER_AGENT = "GemEncyclopediaImageFetcher/1.0 (python-urllib)"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DRAWABLE_DIR = REPO_ROOT / "android/app/src/androidMain/res/drawable-nodpi"
@@ -332,6 +332,32 @@ GEMS = [
     ("coquillage-benitier-geant", ['Tridacna gigas shell', 'Giant clam shell'], ['tridacna gigas', 'giant clam'], (BRUTE,)),
     ("coquillage-moule-perliere-eau-douce", ['Margaritifera margaritifera shell', 'Freshwater pearl mussel shell'], ['margaritifera margaritifera', 'freshwater pearl mussel'], (BRUTE,)),
     ("coquillage-nautile", ['Nautilus pompilius shell', 'Nautilus shell cross section'], ['nautilus pompilius', 'nautilus shell'], (BRUTE, FACETTEE)),
+    # Lot 1 des pierres manquantes (v10.14)
+    ("heliotrope", ['Bloodstone heliotrope', 'Heliotrope chalcedony', 'Bloodstone chalcedony'], ['heliotrope', 'bloodstone'], (BRUTE, FACETTEE)),
+    ("agate-mousse", ['Moss agate', 'Dendritic agate'], ['moss agate', 'dendritic agate'], (BRUTE, FACETTEE)),
+    ("agate-de-feu", ['Fire agate'], ['fire agate'], (BRUTE, FACETTEE)),
+    ("sardonyx", ['Sardonyx'], ['sardonyx'], (BRUTE, FACETTEE)),
+    ("prasiolite", ['Prasiolite', 'Green quartz prasiolite'], ['prasiolite'], (BRUTE, FACETTEE)),
+    ("jaspe-ocean", ['Ocean jasper', 'Orbicular jasper Madagascar', 'Orbicular jasper'], ['ocean jasper', 'orbicular jasper'], (BRUTE, FACETTEE)),
+    ("calcedoine-chromifere", ['Chrome chalcedony', 'Mtorolite'], ['chrome chalcedony', 'mtorolite'], (BRUTE, FACETTEE)),
+    ("larvikite", ['Larvikite'], ['larvikite'], (BRUTE, FACETTEE)),
+    ("shungite", ['Shungite'], ['shungite'], (BRUTE, FACETTEE)),
+    ("nuummite", ['Nuummite'], ['nuummite'], (BRUTE, FACETTEE)),
+    ("magnesite", ['Magnesite'], ['magnesite'], (BRUTE, FACETTEE)),
+    ("septaria", ['Septarian nodule', 'Septarian concretion', 'Septaria'], ['septaria'], (BRUTE, FACETTEE)),
+    ("bronzite", ['Bronzite'], ['bronzite'], (BRUTE, FACETTEE)),
+    ("nacre", ['Mother of pearl', 'Nacre shell'], ['nacre', 'mother of pearl', 'mother-of-pearl'], (BRUTE, FACETTEE)),
+    ("colombianite", ['Colombianite', 'Cali glass', 'Piedra rayo'], ['colombianite', 'cali glass'], (BRUTE, FACETTEE)),
+    ("tektite", ['Indochinite tektite', 'Tektite', 'Australite'], ['tektite', 'indochinite', 'australite'], (BRUTE, FACETTEE)),
+    ("oeil-de-chat", ["Cat's eye chrysoberyl", 'Cymophane'], ['chrysoberyl', 'cymophane'], (BRUTE, FACETTEE)),
+    ("grenat-mali", ['Mali garnet', 'Grossular andradite Mali', 'Grandite garnet Mali'], ['mali'], (BRUTE, FACETTEE)),
+    ("grenat-melanite", ['Melanite', 'Melanite garnet'], ['melanite'], (BRUTE, FACETTEE)),
+    ("triphane", ['Triphane spodumene', 'Yellow spodumene', 'Spodumene crystal'], ['triphane', 'spodumene'], (BRUTE, FACETTEE)),
+    ("bresilianite", ['Brazilianite'], ['brazilianite'], (BRUTE, FACETTEE)),
+    ("clinohumite", ['Clinohumite'], ['clinohumite'], (BRUTE, FACETTEE)),
+    ("dravite", ['Dravite', 'Dravite tourmaline'], ['dravite'], (BRUTE, FACETTEE)),
+    ("moissanite", ['Moissanite'], ['moissanite'], (BRUTE, FACETTEE)),
+    ("saphir-du-carmel", ['Carmeltazite', 'Carmel sapphire'], ['carmeltazite', 'carmel sapphire'], (BRUTE, FACETTEE)),
 ]
 
 # Photos dédiées aux inclusions typiques (macro/loupe), distinctes des photos
