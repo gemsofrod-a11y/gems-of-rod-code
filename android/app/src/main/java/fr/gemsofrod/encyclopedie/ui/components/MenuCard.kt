@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 
 /** Entrée de menu : pastille avec l'icône, titre, explication et flèche. */
 @Composable
-fun MenuCard(title: String, subtitle: String, icon: ImageVector, onClick: () -> Unit) {
+fun MenuCard(title: String, subtitle: String, icon: ImageVector, newsKey: String? = null, onClick: () -> Unit) {
     GemCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -36,6 +36,7 @@ fun MenuCard(title: String, subtitle: String, icon: ImageVector, onClick: () -> 
                 Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
             }
             Column(modifier = Modifier.weight(1f)) {
+                NewBadge(newsKey, Modifier.padding(bottom = 4.dp))
                 WholeWordText(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,

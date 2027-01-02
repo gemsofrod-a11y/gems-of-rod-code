@@ -13,6 +13,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import fr.gemsofrod.encyclopedie.data.BirthCardImage
 import fr.gemsofrod.encyclopedie.data.BirthCardTexts
@@ -22,6 +24,7 @@ import fr.gemsofrod.encyclopedie.data.GemColorCategory
 import fr.gemsofrod.encyclopedie.data.GemLocalization
 import fr.gemsofrod.encyclopedie.data.GemsRepository
 import fr.gemsofrod.encyclopedie.data.GlobeGame
+import fr.gemsofrod.encyclopedie.data.NewsRepository
 import fr.gemsofrod.encyclopedie.data.PlaceKind
 import fr.gemsofrod.encyclopedie.data.ThemeMode
 import fr.gemsofrod.encyclopedie.data.ThemeRepository
@@ -52,6 +55,7 @@ import fr.gemsofrod.encyclopedie.ui.theme.GemsEncyclopedieTheme
 import java.io.File
 import kotlin.random.Random
 import org.junit.After
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -98,6 +102,47 @@ class MotionScreenshotTest {
 
     @Test
     fun home() = both("01_accueil") { GemsNavGraph() }
+
+    /** L'étiquette « NOUVEAU » reste jusqu'à l'ouverture, puis ne revient plus. */
+    @Test
+    fun newBadgesLeaveOnceOpened() {
+        launchForCapture()
+        NewsRepository.resetAsUpdated()
+        try {
+            both("51_nouveau_menu") { GemmologieMenuScreen({}, {}, {}, {}, {}, {}, {}, {}, {}) }
+            both("52_nouveau_couleurs") { ColorListScreen(onCategoryClick = {}, onBackClick = {}) }
+            both("53_nouveau_liste") {
+                GemsListScreen(title = "Orange", gems = GemsRepository.byColor(GemColorCategory.ORANGE), onGemClick = {}, onBackClick = {})
+            }
+            lateinit var nav: NavHostController
+            val screen = open(ThemeMode.SOMBRE) {
+                nav = rememberNavController()
+                GemsNavGraph(nav)
+            }
+            screen.shot("54_nouveau_accueil_avant")
+            listOf(
+                "birth_stone" to "birth_stone",
+                "categories" to "categories",
+                "world_places" to "world_places",
+                "gems/ORANGE" to NewsRepository.color(GemColorCategory.ORANGE),
+                "gem/zincite?color=ORANGE" to NewsRepository.gem("zincite"),
+                "lithotherapie_detail/colombianite" to NewsRepository.gem("colombianite")
+            ).forEach { (route, key) ->
+                assertTrue("$key devrait être signalé", NewsRepository.isNew(key))
+                nav.navigate(route)
+                settle(800)
+                assertFalse("$key encore signalé après ouverture", NewsRepository.isNew(key))
+                nav.popBackStack("home", false)
+                settle(800)
+            }
+            screen.view.layoutToScreen()
+            settle()
+            screen.shot("55_nouveau_accueil_apres")
+            assertTrue("une pierre jamais ouverte reste signalée", NewsRepository.isNew(NewsRepository.gem("vanadinite")))
+        } finally {
+            NewsRepository.newGems.values.flatten().forEach { NewsRepository.markSeen(NewsRepository.gem(it)) }
+        }
+    }
 
     @Test
     fun colors() = both("05_couleurs") { ColorListScreen(onCategoryClick = {}, onBackClick = {}) }

@@ -108,8 +108,8 @@ fun FossilesMenuScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onBackground
                     )
-                    MenuCard(stringResource(R.string.fossiles_classification_title), stringResource(R.string.fossiles_classification_subtitle), Icons.Filled.AccountTree, onClassificationClick)
-                    MenuCard(stringResource(R.string.fossile_comparer_title), stringResource(R.string.fossile_comparer_subtitle), Icons.AutoMirrored.Filled.CompareArrows, onComparerClick)
+                    MenuCard(stringResource(R.string.fossiles_classification_title), stringResource(R.string.fossiles_classification_subtitle), Icons.Filled.AccountTree, onClick = onClassificationClick)
+                    MenuCard(stringResource(R.string.fossile_comparer_title), stringResource(R.string.fossile_comparer_subtitle), Icons.AutoMirrored.Filled.CompareArrows, onClick = onComparerClick)
                 }
 
                 FossileFamille.entries.forEach { famille ->

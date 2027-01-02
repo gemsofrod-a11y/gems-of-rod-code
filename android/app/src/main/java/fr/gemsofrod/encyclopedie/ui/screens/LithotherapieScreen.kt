@@ -55,6 +55,7 @@ import fr.gemsofrod.encyclopedie.data.Gem
 import fr.gemsofrod.encyclopedie.data.GemImageType
 import fr.gemsofrod.encyclopedie.data.GemImages
 import fr.gemsofrod.encyclopedie.data.GemsRepository
+import fr.gemsofrod.encyclopedie.data.NewsRepository
 import fr.gemsofrod.encyclopedie.data.LithoGuide
 import fr.gemsofrod.encyclopedie.data.LithotherapieInfo
 import fr.gemsofrod.encyclopedie.data.ZodiacSigns
@@ -66,6 +67,7 @@ import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.MenuCard
 import fr.gemsofrod.encyclopedie.ui.components.MedallionCarousel
+import fr.gemsofrod.encyclopedie.ui.components.NewBadge
 import fr.gemsofrod.encyclopedie.ui.components.RotatingGem
 import fr.gemsofrod.encyclopedie.ui.components.SectionMedallion
 import fr.gemsofrod.encyclopedie.ui.components.SectionPagerScreen
@@ -383,6 +385,7 @@ private fun LithotherapieRow(gem: Gem, onClick: () -> Unit) {
                 RotatingGem(category = gem.couleur, modifier = Modifier.size(48.dp))
             }
             Column(modifier = Modifier.weight(1f)) {
+                NewBadge(NewsRepository.gem(gem.id), Modifier.padding(bottom = 4.dp))
                 WholeWordText(
                     text = localizedGem.nom,
                     style = MaterialTheme.typography.titleMedium,

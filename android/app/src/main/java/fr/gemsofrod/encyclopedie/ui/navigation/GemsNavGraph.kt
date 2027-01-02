@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
@@ -19,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -31,6 +33,7 @@ import fr.gemsofrod.encyclopedie.data.AchievementsRepository
 import fr.gemsofrod.encyclopedie.data.GemColorCategory
 import fr.gemsofrod.encyclopedie.data.GemFamilies
 import fr.gemsofrod.encyclopedie.data.GemsRepository
+import fr.gemsofrod.encyclopedie.data.NewsRepository
 import fr.gemsofrod.encyclopedie.ui.labelRes
 import fr.gemsofrod.encyclopedie.ui.localizedBadgeTitle
 import fr.gemsofrod.encyclopedie.ui.localizedLabel
@@ -253,10 +256,29 @@ private fun AchievementUnlockNotifier(snackbarHostState: SnackbarHostState) {
     }
 }
 
+/** Retire l'étiquette « NOUVEAU » d'un écran dès qu'on y entre ; les fiches de pierres s'en chargent elles-mêmes. */
+@Composable
+private fun NewsSeenTracker(navController: NavHostController) {
+    DisposableEffect(navController) {
+        val listener = NavController.OnDestinationChangedListener { _, destination, arguments ->
+            when (val route = destination.route) {
+                null -> Unit
+                Routes.GEMS_LIST -> NewsRepository.markSeen(Routes.gemsList(arguments?.getString("colorName").orEmpty()))
+                Routes.LITHOTHERAPIE_DETAIL ->
+                    NewsRepository.markSeen(NewsRepository.gem(arguments?.getString("gemId").orEmpty()))
+                else -> NewsRepository.markSeen(route)
+            }
+        }
+        navController.addOnDestinationChangedListener(listener)
+        onDispose { navController.removeOnDestinationChangedListener(listener) }
+    }
+}
+
 @Composable
 fun GemsNavGraph(navController: NavHostController = rememberNavController()) {
     val snackbarHostState = remember { SnackbarHostState() }
     AchievementUnlockNotifier(snackbarHostState)
+    NewsSeenTracker(navController)
 
     Box(modifier = Modifier.fillMaxSize()) {
     NavHost(
