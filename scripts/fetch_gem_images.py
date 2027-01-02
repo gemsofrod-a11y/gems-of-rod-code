@@ -848,7 +848,9 @@ MAX_RETRIES = 4
 
 # Au-delà de cette pause demandée par un site (limite de requêtes atteinte),
 # on ne l'interroge plus jusqu'à la fin du run au lieu d'attendre des heures.
-MAX_RETRY_DELAY_SECONDS = 90
+MAX_RETRY_DELAY_SECONDS = 900
+# Wikimedia limite surtout le téléchargement des images : on les espace.
+DOWNLOAD_DELAY_SECONDS = 6.0
 _paused_hosts: set = set()
 
 
@@ -1140,7 +1142,7 @@ def _looks_like_raster_image(data: bytes) -> bool:
 
 def download_image(url: str, dest: Path) -> None:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    time.sleep(REQUEST_DELAY_SECONDS)
+    time.sleep(DOWNLOAD_DELAY_SECONDS)
     with _urlopen_with_retry(req) as resp:
         data = resp.read()
     if not _looks_like_raster_image(data):
