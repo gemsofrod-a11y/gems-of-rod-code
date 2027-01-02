@@ -21,6 +21,7 @@ pas dans le bac à sable de développement qui bloque les hôtes d'images.
 
 import html
 import json
+import os
 import re
 import sys
 import time
@@ -842,25 +843,37 @@ REQUEST_DELAY_SECONDS = 0.6
 MAX_RETRIES = 4
 
 
-def _sleep_for_retry(attempt: int, error: urllib.error.HTTPError) -> None:
+# Au-delà de cette pause demandée par un site (limite de requêtes atteinte),
+# on ne l'interroge plus jusqu'à la fin du run au lieu d'attendre des heures.
+MAX_RETRY_DELAY_SECONDS = 90
+_paused_hosts: set = set()
+
+
+def _retry_delay(attempt: int, error: urllib.error.HTTPError) -> float:
     retry_after = error.headers.get("Retry-After") if error.headers else None
     try:
-        delay = float(retry_after) if retry_after else 2.0 * (attempt + 1)
+        return float(retry_after) if retry_after else 5.0 * (attempt + 1)
     except ValueError:
-        delay = 2.0 * (attempt + 1)
-    print(f"  [i] HTTP 429, nouvelle tentative dans {delay:.0f}s...", file=sys.stderr)
-    time.sleep(delay)
+        return 5.0 * (attempt + 1)
 
 
 def _urlopen_with_retry(req: urllib.request.Request):
+    host = urllib.parse.urlparse(req.full_url).netloc
+    if host in _paused_hosts:
+        raise RuntimeError(f"{host} : limite de requêtes atteinte, site laissé au repos")
     for attempt in range(MAX_RETRIES):
         try:
             return urllib.request.urlopen(req, timeout=30)
         except urllib.error.HTTPError as exc:
-            if exc.code == 429 and attempt < MAX_RETRIES - 1:
-                _sleep_for_retry(attempt, exc)
-                continue
-            raise
+            if exc.code != 429:
+                raise
+            delay = _retry_delay(attempt, exc)
+            if delay > MAX_RETRY_DELAY_SECONDS or attempt == MAX_RETRIES - 1:
+                _paused_hosts.add(host)
+                print(f"  [i] {host} demande {delay:.0f}s de pause : plus interrogé", file=sys.stderr)
+                raise
+            print(f"  [i] HTTP 429, nouvelle tentative dans {delay:.0f}s...", file=sys.stderr)
+            time.sleep(delay)
     raise RuntimeError("unreachable")
 
 
@@ -1181,7 +1194,12 @@ def main() -> None:
     KOTLIN_OUT.parent.mkdir(parents=True, exist_ok=True)
 
     credits = load_credits()
-    total_slots = sum(len(types) for _, _, _, types in GEMS)
+    # GEM_IDS : « toutes », une liste séparée par des virgules, ou vide pour
+    # les seules pierres jamais cherchées (absentes du fichier de crédits).
+    wanted = {g.strip() for g in os.environ.get("GEM_IDS", "").split(",") if g.strip()}
+    gems = [g for g in GEMS if wanted == {"toutes"} or g[0] in (wanted or {g[0]} - credits.keys())]
+    inclusion_gems = [g for g in INCLUSION_GEMS if wanted == {"toutes"} or g[0] in wanted]
+    total_slots = sum(len(types) for _, _, _, types in gems)
     print(f"{total_slots} photo(s) à couvrir au total (brute + facettée pour la plupart des gemmes).")
 
     report_lines = [
@@ -1194,7 +1212,7 @@ def main() -> None:
         "|---|---|---|",
     ]
 
-    for gem_id, terms, keywords, types in GEMS:
+    for gem_id, terms, keywords, types in gems:
         gem_credits = {c["type"]: c for c in credits.get(gem_id, [])}
         status = {}
 
@@ -1262,7 +1280,10 @@ def main() -> None:
             }
             status[image_type] = f"✅ [{result['title']}]({result['source_url']})"
 
-        credits[gem_id] = list(gem_credits.values())
+        # Une recherche coupée par la limite d'un site n'est pas une réponse :
+        # la pierre reste « jamais cherchée » et sera reprise au run suivant.
+        if gem_credits or urllib.parse.urlparse(API_URL).netloc not in _paused_hosts:
+            credits[gem_id] = list(gem_credits.values())
         report_lines.append(
             f"| {gem_id} | {status.get(BRUTE, '—')} | {status.get(FACETTEE, '—')} |"
         )
@@ -1280,7 +1301,7 @@ def main() -> None:
     ]
     inclusion_found = 0
 
-    for gem_id, terms, keywords in INCLUSION_GEMS:
+    for gem_id, terms, keywords in inclusion_gems:
         gem_credits = {c["type"]: c for c in credits.get(gem_id, [])}
         existing = gem_credits.get(INCLUSION)
         status_line = None
@@ -1349,7 +1370,7 @@ def main() -> None:
     report_lines.append(f"**{found} / {total_slots}** photos récupérées au total.")
     report_lines.extend(inclusion_report_lines)
     report_lines.append("")
-    report_lines.append(f"**{inclusion_found} / {len(INCLUSION_GEMS)}** photos d'inclusions récupérées.")
+    report_lines.append(f"**{inclusion_found} / {len(inclusion_gems)}** photos d'inclusions récupérées.")
     REPORT_OUT.write_text("\n".join(report_lines) + "\n", encoding="utf-8")
 
     print(f"\n{found}/{total_slots} photos récupérées.")

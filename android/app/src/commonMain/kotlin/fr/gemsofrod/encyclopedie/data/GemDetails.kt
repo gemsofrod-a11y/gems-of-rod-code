@@ -69,6 +69,11 @@ object GemDetailsRepository {
         putAll(GemDetailsLot45.data)
         putAll(GemDetailsLot46.data)
         putAll(GemDetailsLot47.data)
+        putAll(GemDetailsLot48.data)
+        putAll(GemDetailsLot49.data)
+        putAll(GemDetailsLot50.data)
+        putAll(GemDetailsLot51.data)
+        putAll(GemDetailsLot52.data)
     }
 
     /** Rubriques dans la langue demandée, en français à défaut, ou null. */

@@ -1780,6 +1780,195 @@ object GemTranslationsEn {
             descriptionLongue = "Carmel Sapphire is a dark blue to brown corundum veined with black material, collected near Mount Carmel in Israel. The company Shefa Yamim made it known. In 2018 a new mineral, carmeltazite, was described in it, in grains too small to be cut alone: the gem is the corundum.",
             particularites = "Its natural origin is disputed. One team attributes it to Cretaceous volcanoes; other researchers, in 2023, see it as waste from industrial fused alumina. The debate is not closed. It is not “harder than diamond”, as has been written: it has the hardness of sapphire.",
             lithotherapie = "Carmel Sapphire is believed to support intuition and serenity; lacking a tradition of its own, it is credited with the virtues of sapphires."
+        ),
+        "musgravite" to GemTranslation(
+            nom = "Musgravite",
+            descriptionCourte = "One of the rarest gems in the world, twin sister of taaffeite.",
+            descriptionLongue = "Musgravite is an oxide of beryllium, magnesium and aluminium. It was discovered in 1967 in the Musgrave Ranges of Australia, hence its name. The first cut stones were recognised only in 1993. Its colour ranges from violet grey to mauve, blue-grey or grey-green.",
+            particularites = "It is so like taaffeite that a simple examination is not enough: a laboratory and Raman analysis are needed. Never buy without a report. Its hardness allows it to be worn in a ring.",
+            inclusions = "Small accessory crystals and fine veil-like liquid inclusions; some stones are very clean.",
+            lithotherapie = "Too recent a gem to have a tradition; today's authors credit it with clarity of mind and serenity."
+        ),
+        "pezzottaite" to GemTranslation(
+            nom = "Pezzottaite",
+            descriptionCourte = "Beryl's raspberry-pink, caesium-rich cousin, found in 2002.",
+            descriptionLongue = "Pezzottaite belongs to the beryl group, but lithium and caesium make it a species of its own. A first deposit was discovered in November 2002 in Madagascar; it is named after the Italian mineralogist Federico Pezzotta. Its colour ranges from pink to purplish raspberry pink.",
+            particularites = "At first it was sold as “red beryl” or “dark morganite”. Its higher density sets it apart. Many stones show a cat's-eye; clean stones over one carat are rare.",
+            inclusions = "Long parallel growth tubes and liquid veils, very common; they sometimes create a cat's-eye.",
+            lithotherapie = "A 21st-century gem with no tradition; it is associated with tenderness, joy and trust in love."
+        ),
+        "poudretteite" to GemTranslation(
+            nom = "Poudretteite",
+            descriptionCourte = "A delicate pink of extreme rarity, described in Quebec in 1987.",
+            descriptionLongue = "Poudretteite was first known from seven small crystals found at Mont Saint-Hilaire, Quebec. It bears the name of the Poudrette family, who ran the quarry. In 2000 a 3-carat cut stone appeared in Mogok, Myanmar: the first gem of this species.",
+            particularites = "Its colour ranges from colourless to purplish pink. Light and fairly soft, it is meant for the display case rather than a ring. A laboratory report is essential.",
+            inclusions = "Often very clean; sometimes a few tubes, small crystals or fine partly healed fractures.",
+            lithotherapie = "An almost unobtainable gem with no tradition; it is credited with gentleness, soothing and tenderness."
+        ),
+        "serendibite" to GemTranslation(
+            nom = "Serendibite",
+            descriptionCourte = "A blue-green gem named after ancient Sri Lanka, described in 1903.",
+            descriptionLongue = "Serendibite was found in 1902 in Sri Lanka, which the Arabs called Serendib. For almost a century hardly any cuttable stone was known. The finest, from Sri Lanka, are blue-green to violetish blue; those from Mogok are often so dark that they seem black.",
+            particularites = "Depending on the angle it appears pale yellow, blue-green or violetish blue. It is confused with sapphirine or dark sapphire; only a laboratory can decide. Very few reach the trade.",
+            inclusions = "Fine, typical parallel twin lamellae, with partly healed fluid veils.",
+            lithotherapie = "A collector's gem with no established tradition; it is credited with intuition, clarity and curiosity of mind."
+        ),
+        "tugtupite" to GemTranslation(
+            nom = "Tugtupite",
+            descriptionCourte = "Greenland's “reindeer stone”, which blushes in the light.",
+            descriptionLongue = "Tugtupite is a pink to crimson mineral found in Greenland, where it was recognised around 1960. Its name comes from a place called Tugtup, from the Greenlandic word “tuttu”, reindeer. It is mostly cut as cabochons and carved.",
+            particularites = "It changes colour: pale in the dark, it turns pinker in sunlight or under an ultraviolet lamp. Under that lamp it glows orange-red. Keep it away from acids and knocks.",
+            lithotherapie = "A modern Greenland legend says that lovers' warmth makes it blush; it is associated with passion and vitality."
+        ),
+        "ekanite" to GemTranslation(
+            nom = "Ekanite",
+            descriptionCourte = "A naturally radioactive green gem born in the gravels of Ceylon.",
+            descriptionLongue = "Ekanite was found in 1953 in Sri Lanka by F. L. D. Ekanayake, whose name it bears. It is a calcium thorium silicate, olive green to brownish green. Some cabochon-cut stones show a four-rayed star, two of its rays being weaker.",
+            particularites = "It contains thorium and a little uranium: it is radioactive. It is not worn; it is kept in a closed box, away from bedrooms, and hands are washed after touching it.",
+            inclusions = "Fine needles oriented in two directions, sometimes forming a four-rayed star, and small gas bubbles.",
+            lithotherapie = "Its radioactivity rules it out of any crystal healing use; it remains a symbol of hidden strength and patience."
+        ),
+        "johnkoivulaite" to GemTranslation(
+            nom = "Johnkoivulaite",
+            descriptionCourte = "A species described in 2019 from a single 1.16-carat crystal.",
+            descriptionLongue = "Johnkoivulaite was recognised by the GIA laboratory in a small stone from the Mogok region of Myanmar. Related to beryl, it contains caesium and magnesium. Its name honours John Koivula, a gemmologist renowned for his photographs of inclusions.",
+            particularites = "When it was described only one crystal was known: it is not found in the trade. It looks almost colourless one way and dark bluish violet the other.",
+            lithotherapie = "A gem of science with no tradition at all; it evokes curiosity, intuition and clear sight."
+        ),
+        "cassiterite" to GemTranslation(
+            nom = "Cassiterite",
+            descriptionCourte = "The ore of tin, which once cut throws more fire than diamond.",
+            descriptionLongue = "Cassiterite has been the main ore of tin since the Bronze Age. Its name comes from the Greek “kassiteros”, tin. Its crystals are black or dark brown, but a few transparent ones range from honey yellow to reddish brown. They give spectacular collector's gems.",
+            particularites = "Its dispersion, 0.071, exceeds that of diamond (0.044). It is also very heavy: a stone looks small for its weight. Despite fair hardness it is brittle; it is kept for pendants.",
+            inclusions = "Clearly visible brown and colourless colour bands, liquid veils and knee-shaped twins.",
+            lithotherapie = "Cornish miners credited it with luck at work; it evokes grounding and perseverance."
+        ),
+        "cuprite" to GemTranslation(
+            nom = "Cuprite",
+            descriptionCourte = "A deep ruby red with an almost metallic lustre.",
+            descriptionLongue = "Cuprite is a copper oxide, from the Latin “cuprum”. It is a common ore, but crystals clean enough to be cut are very rare. Most come from a single find made at Onganja, Namibia, in the 1970s.",
+            particularites = "Its refractive index, close to 2.85, exceeds that of diamond. But it is soft and its surface dulls in light: it is kept in the dark, in collections. It is not made to be worn.",
+            inclusions = "Native copper as wires or flakes, fine fractures and small green malachite inclusions.",
+            lithotherapie = "Tied to copper and to Venus, it is associated with vitality, courage and the strength of the earth."
+        ),
+        "wulfenite" to GemTranslation(
+            nom = "Wulfenite",
+            descriptionCourte = "Thin, vivid orange tablets, gleaming like boiled sweets.",
+            descriptionLongue = "Wulfenite is a lead molybdate, named in 1845 after the Jesuit Franz Xaver von Wulfen, who had studied it in Carinthia. Its flat yellow, orange or red crystals are among the finest in mineralogy.",
+            particularites = "Very soft and fragile, it contains lead: it is a display stone. A few are cut for the challenge. Their bright lustre recalls that of diamond.",
+            inclusions = "Liquid inclusions, growth zones parallel to the faces and small fractures, almost always present.",
+            lithotherapie = "No ancient use; today's authors see joy, creativity and enthusiasm in it."
+        ),
+        "willemite" to GemTranslation(
+            nom = "Willemite",
+            descriptionCourte = "The zinc silicate that lights up green under an ultraviolet lamp.",
+            descriptionLongue = "Willemite was described around 1830 at Moresnet, Belgium, and dedicated to King William I of the Netherlands. In daylight it is pale green, yellow, orangey brown or colourless. Under ultraviolet, many stones glow an intense green.",
+            particularites = "It is the star of the Franklin mines in New Jersey, where fluorescent galleries can be visited. Too soft for a ring, it suits a protected pendant.",
+            inclusions = "Liquid veils, small crystals of red zincite or black franklinite, and common fractures.",
+            lithotherapie = "No ancient tradition; it is associated with optimism, clarity and new energy."
+        ),
+        "anatase" to GemTranslation(
+            nom = "Anatase",
+            descriptionCourte = "A small midnight-blue bipyramid, the rare twin of rutile.",
+            descriptionLongue = "Anatase has the same composition as rutile and brookite: titanium dioxide. Only the arrangement of the atoms changes. Its Greek name, “extension”, refers to its elongated crystals. It is indigo blue, honey brown or almost black.",
+            particularites = "Cut stones rarely exceed a carat. Their brilliance rivals that of diamond, but perfect cleavage makes them delicate. The white powder in paints and sunscreens is a synthetic form of the same oxide.",
+            inclusions = "Marked blue and brown colour zones, fine rutile needles and fractures along the cleavage.",
+            lithotherapie = "Little mentioned by tradition; it is credited with clear-sightedness, concentration and perspective."
+        ),
+        "amblygonite" to GemTranslation(
+            nom = "Amblygonite",
+            descriptionCourte = "A luminous straw yellow, rich in lithium.",
+            descriptionLongue = "Amblygonite is a lithium aluminium phosphate described in Saxony in 1817. Its Greek name means “blunt angle” and describes its cleavage planes. It was long an ore of lithium. Almost all cut stones are in fact montebrasite, its hydroxyl-rich sister.",
+            particularites = "Its colour ranges from colourless to lemon yellow, sometimes pale green. Perfect cleavage and medium hardness call for a protected setting. It is confused with citrine or brazilianite.",
+            inclusions = "Veils of tiny liquid bubbles, a sometimes milky look and fine cleavage marks.",
+            lithotherapie = "A recent stone in crystal healing, associated with calm, inner peace and self-confidence."
+        ),
+        "herderite" to GemTranslation(
+            nom = "Herderite",
+            descriptionCourte = "A rare phosphate, pale yellow to blue-green, prized by collectors.",
+            descriptionLongue = "Herderite was described in 1828 in Saxony and dedicated to Baron von Herder, a director of mines. What is sold under this name is almost always hydroxylherderite, in which hydroxyl replaces fluorine. It is colourless, yellow, green, bluish or violet.",
+            particularites = "Some brown or violet stones are naturally coloured, others have been irradiated. True fluorine herderite is very rare. Its hardness of 5 limits it to pendants and display cases.",
+            inclusions = "Liquid veils, fine fractures and small albite or mica crystals from the pegmatite.",
+            lithotherapie = "Much sought after in modern crystal healing, it is reputed for awakening, intuition and meditation."
+        ),
+        "pollucite" to GemTranslation(
+            nom = "Pollucite",
+            descriptionCourte = "The colourless gem of caesium, named after Pollux.",
+            descriptionLongue = "Pollucite was discovered on the island of Elba in 1846. It was named Pollux, and another stone found with it received the name of his twin, Castor. It is the main ore of caesium, a metal used in atomic clocks.",
+            particularites = "Almost always colourless, sometimes tinged pink or yellow, it looks like glass or quartz. A simple test gives it away: it shows no double refraction. It is brittle.",
+            inclusions = "Small white clusters like balls or flakes, very typical, and fine needles.",
+            lithotherapie = "No ancient tradition; through its name it evokes brotherhood, mutual help and clarity."
+        ),
+        "datolite" to GemTranslation(
+            nom = "Datolite",
+            descriptionCourte = "A pale green full of reflections, or nodules coloured like porcelain.",
+            descriptionLongue = "Datolite was described in 1806 at Arendal, Norway. Its name comes from the Greek “to divide”, as its masses crumble into grains. The transparent, pale yellowish green crystals are faceted; the opaque nodules of Michigan are polished into pink, red or yellow cabochons.",
+            particularites = "Its very strong double refraction doubles the back edges, visible with a loupe. It is soft and brittle: keep it for pendants and earrings.",
+            inclusions = "Clear doubling of the back facets, liquid veils; in the nodules, fine flakes of native copper.",
+            lithotherapie = "A discreet stone in crystal healing, associated with memory, patience and clear ideas."
+        ),
+        "beryllonite" to GemTranslation(
+            nom = "Beryllonite",
+            descriptionCourte = "A limpid, discreet gem born in Maine.",
+            descriptionLongue = "Beryllonite was described in 1888 from crystals found at McKean Mountain, Stoneham, Maine. Its name recalls that it contains beryllium. It is colourless, white or barely yellow, and highly transparent.",
+            particularites = "Its rather low index gives it little fire: its interest lies in its rarity. Perfect cleavage makes it hard to cut and to wear. It can look like quartz, topaz or phenakite.",
+            inclusions = "Many parallel hollow tubes and veils of liquid bubbles; they sometimes give a cat's-eye reflection.",
+            lithotherapie = "Almost absent from tradition, it is associated with purity, lightness and a calm mind."
+        ),
+        "anglesite" to GemTranslation(
+            nom = "Anglesite",
+            descriptionCourte = "A limpid lead sulphate, as lively as diamond.",
+            descriptionLongue = "Anglesite takes its name from the island of Anglesey in Wales, where crystals from the Parys Mountain mine were described. It is colourless, honey yellow or lemon yellow, sometimes bluish. Well cut, it throws fire comparable to that of diamond.",
+            particularites = "Very heavy, very soft and sensitive to heat, it is not worn. It contains lead. Only a few specialist cutters work it, for collectors.",
+            inclusions = "Liquid veils, grey remains of galena and cleavage fractures; some Tsumeb stones are very clean.",
+            lithotherapie = "No ancient tradition; a few authors associate it with soothing, perspective and clarity of mind."
+        ),
+        "triplite" to GemTranslation(
+            nom = "Triplite",
+            descriptionCourte = "A warm pinkish orange, long known only as brown rock.",
+            descriptionLongue = "Triplite is a phosphate of manganese and iron. The mineral was described in 1813 from samples found at Chanteloube, in Limousin, France. It is almost always brown and opaque; around 2008 Pakistan yielded small transparent stones, orange to salmon pink.",
+            particularites = "These stones resemble spessartine or rhodochrosite. Fragile and fractured, they are worn as pendants or kept in a case. Clean stones over five carats are exceptional.",
+            inclusions = "Internal fractures and liquid veils, almost always present, and small brown manganese oxide spots.",
+            lithotherapie = "A recent gem with no tradition; it is associated with human warmth, boldness and creative drive."
+        ),
+        "natrolite" to GemTranslation(
+            nom = "Natrolite",
+            descriptionCourte = "Sprays of white needles, and sometimes a perfectly clear prism.",
+            descriptionLongue = "Natrolite belongs to the zeolites, minerals whose open structure holds water. Described in 1803, it owes its name to sodium, “natron”. It most often forms fans of fine needles; prisms large enough to cut are uncommon.",
+            particularites = "Very light, it looks large for its weight. Its lustre is soft, close to glass. Soft and easily cleaved, it is meant for collections; veined masses are polished as cabochons.",
+            inclusions = "Tubes and channels running along the crystal, veils of liquid bubbles and small fractures.",
+            lithotherapie = "Very recent in crystal healing, it is reputed for spiritual elevation, meditation and serenity."
+        ),
+        "zincite" to GemTranslation(
+            nom = "Zincite",
+            descriptionCourte = "A fiery orange: natural, it is extremely rare; born in a furnace, it is common.",
+            descriptionLongue = "Zincite is zinc oxide. In nature it mainly forms orange-red grains in the Franklin mine, New Jersey. The large transparent crystals sold everywhere come from Poland: they formed by accident in the flues of zinc furnaces.",
+            particularites = "Always ask about origin: “Polish” stones, orange, yellow or green, are man-made crystals, and honesty requires saying so. A cut natural zincite is a museum piece.",
+            inclusions = "In furnace crystals, fine needles and bubbles; in the natural stone, grains of willemite and franklinite.",
+            lithotherapie = "Known to crystal healing only recently; it is reputed for energy, courage and creativity."
+        ),
+        "phosphophyllite" to GemTranslation(
+            nom = "Phosphophyllite",
+            descriptionCourte = "The blue-green of a lagoon, in one of the most fragile stones there are.",
+            descriptionLongue = "Phosphophyllite is a hydrated zinc phosphate described in 1920 in Bavaria. Its finest crystals come from a pocket in Cerro Rico, Potosí, Bolivia, found in the 1950s. Its delicate colour is unique. A Japanese manga made it famous.",
+            particularites = "Soft, brittle and very easily cleaved, it is hardly ever cut: collectors prefer to keep crystals intact. A cut gem over five carats is an event.",
+            inclusions = "Step-like cleavage fractures, liquid veils and small sulphide grains from the matrix.",
+            lithotherapie = "Almost unknown to tradition, it is associated with gentleness, sincerity and soothing."
+        ),
+        "liddicoatite" to GemTranslation(
+            nom = "Liddicoatite",
+            descriptionCourte = "The tourmaline that hides a multicoloured triangle under its dark skin.",
+            descriptionLongue = "Liddicoatite is a tourmaline rich in calcium and lithium. Recognised in 1977, it honours Richard T. Liddicoat, who long headed the GIA. From outside the crystal looks almost black; sliced, it reveals pink, green, brown and blue triangles and stars.",
+            particularites = "It is mostly sold as polished slices, each one unique, to admire against the light. By eye nothing separates it from elbaite: only chemical analysis can decide. It can be worn in a protected ring.",
+            inclusions = "Very sharp triangular colour zones, fine parallel tubes and liquid veils.",
+            lithotherapie = "Like other tourmalines, it is reputed to harmonise emotions and bring opposing energies together."
+        ),
+        "vanadinite" to GemTranslation(
+            nom = "Vanadinite",
+            descriptionCourte = "Small fire-red hexagons sitting on Moroccan desert rock.",
+            descriptionLongue = "Vanadinite is a lead vanadate of the same family as apatite. It was in this Mexican ore that Andrés Manuel del Río discovered, in 1801, the element later called vanadium. Its hexagonal barrel-shaped crystals are red, orange or brown.",
+            particularites = "It is bought as crystal groups on matrix, hardly ever cut. It is soft, heavy and contains lead. Strong light slowly darkens its colour: keep it in the shade.",
+            lithotherapie = "No ancient tradition; it is associated with concentration, order and working energy."
         )
     )
 }

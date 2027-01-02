@@ -1780,6 +1780,195 @@ object GemTranslationsZh {
             descriptionLongue = "迦密蓝宝石是一种深蓝至褐色、夹有黑色物质的刚玉，采自以色列迦密山附近，由Shefa Yamim公司推广而闻名。2018年，人们在其中描述了一种新矿物——卡梅尔钛锆矿（carmeltazite），其颗粒太小，无法单独切磨：真正的宝石是刚玉。",
             particularites = "其天然成因存在争议。一个团队认为它来自白垩纪火山；另一些研究者在2023年提出它是工业电熔氧化铝的废料。争论尚未结束。它并不像有些文章所说“比钻石更硬”：其硬度与蓝宝石相同。",
             lithotherapie = "据说迦密蓝宝石能支持直觉与宁静；由于没有自身的传统，人们将蓝宝石的寓意赋予它。"
+        ),
+        "musgravite" to GemTranslation(
+            nom = "镁铍铝石（穆斯格雷夫石）",
+            descriptionCourte = "世界上最稀有的宝石之一，与塔菲石宛如孪生。",
+            descriptionLongue = "穆斯格雷夫石是铍、镁、铝的氧化物，1967年发现于澳大利亚穆斯格雷夫山脉，因而得名。首批刻面宝石直到1993年才被识别。颜色从紫灰到淡紫、蓝灰或灰绿。",
+            particularites = "它与塔菲石极为相似，简单检测不足以区分：必须由实验室进行拉曼分析。切勿在没有报告时购买。其硬度足以镶作戒指。",
+            inclusions = "细小的伴生晶体和薄纱状液体包裹体；部分宝石非常洁净。",
+            lithotherapie = "这种宝石太新，没有传统；当代作者认为它带来清晰的思路与宁静。"
+        ),
+        "pezzottaite" to GemTranslation(
+            nom = "草莓红绿柱石（铯绿柱石）",
+            descriptionCourte = "绿柱石家族的覆盆子粉色成员，富含铯，2002年发现。",
+            descriptionLongue = "草莓红绿柱石属于绿柱石族，但锂和铯使它成为独立矿物种。首个矿床于2002年11月在马达加斯加发现；其外文名纪念意大利矿物学家费德里科·佩佐塔。颜色从粉红到带紫的覆盆子粉。",
+            particularites = "起初它被当作“红色绿柱石”或“深色摩根石”出售。较高的密度可将其区分。许多宝石呈现猫眼效应；一克拉以上的洁净者稀少。",
+            inclusions = "长而平行的生长管和液体薄纱十分常见；有时形成猫眼。",
+            lithotherapie = "21世纪的宝石，没有传统；人们将它与温柔、喜悦和对爱的信任相联系。"
+        ),
+        "poudretteite" to GemTranslation(
+            nom = "硼钠钾石（普德雷特石）",
+            descriptionCourte = "极其稀有的柔粉色宝石，1987年在魁北克被描述。",
+            descriptionLongue = "普德雷特石最初仅见于魁北克圣伊莱尔山的七颗小晶体，以经营该采石场的普德雷特家族命名。2000年，缅甸抹谷出现一颗3克拉刻面宝石：这是该矿物种的首颗宝石。",
+            particularites = "颜色从无色到紫粉色。它质轻且较软，宜陈列而非镶作戒指。实验室报告必不可少。",
+            inclusions = "通常非常洁净；有时可见少量管状物、小晶体或部分愈合的细裂隙。",
+            lithotherapie = "几乎无法寻得、也没有传统的宝石；人们认为它带来温柔、安抚与柔情。"
+        ),
+        "serendibite" to GemTranslation(
+            nom = "蓝绿硼钙铝石（塞伦迪布石）",
+            descriptionCourte = "以斯里兰卡古名命名的蓝绿色宝石，1903年被描述。",
+            descriptionLongue = "塞伦迪布石于1902年在斯里兰卡发现，阿拉伯人曾称此地为Serendib。近一个世纪里几乎没有可切磨的宝石。最美的产自斯里兰卡，呈蓝绿至紫蓝；抹谷所产往往深得近乎黑色。",
+            particularites = "随角度不同，它呈淡黄、蓝绿或紫蓝。它易与假蓝宝石或深色蓝宝石混淆，只有实验室能下结论。市场上极为少见。",
+            inclusions = "典型的平行双晶薄片，以及部分愈合的流体薄纱。",
+            lithotherapie = "收藏家宝石，没有既定传统；人们认为它带来直觉、清晰与好奇心。"
+        ),
+        "tugtupite" to GemTranslation(
+            nom = "紫脆石（图格图普石）",
+            descriptionCourte = "格陵兰的“驯鹿石”，见光会泛红。",
+            descriptionLongue = "图格图普石是产自格陵兰的粉红至深红色矿物，约1960年被识别。其名来自地名Tugtup，源于格陵兰语“tuttu”（驯鹿）。它多切磨成弧面或用于雕刻。",
+            particularites = "它会变色：在黑暗中较淡，在阳光或紫外灯下变得更粉。在紫外灯下发出橙红色荧光。请远离酸类并避免撞击。",
+            lithotherapie = "格陵兰的现代传说称恋人的体温会让它泛红；人们将它与热情和活力相联系。"
+        ),
+        "ekanite" to GemTranslation(
+            nom = "硅钙钍石（埃卡石）",
+            descriptionCourte = "天然带放射性的绿色宝石，产自锡兰砾石。",
+            descriptionLongue = "埃卡石于1953年由F. L. D. 埃卡纳亚克在斯里兰卡发现，并以其命名。它是钙钍硅酸盐，橄榄绿至褐绿色。部分弧面宝石呈现四射星光，其中两道较弱。",
+            particularites = "它含钍和少量铀，具有放射性。不可佩戴；应存放于密闭盒中、远离卧室，触摸后须洗手。",
+            inclusions = "沿两个方向排列的细针，有时形成四射星光，并有微小气泡。",
+            lithotherapie = "其放射性使它不适合任何水晶疗愈用途；它仍象征隐藏的力量与耐心。"
+        ),
+        "johnkoivulaite" to GemTranslation(
+            nom = "约翰科伊武拉石",
+            descriptionCourte = "2019年依据唯一一颗1.16克拉晶体描述的矿物种。",
+            descriptionLongue = "约翰科伊武拉石由GIA实验室在一颗来自缅甸抹谷地区的小宝石中识别。它是绿柱石的近亲，含铯和镁。其名致敬以包裹体摄影闻名的宝石学家约翰·科伊武拉。",
+            particularites = "描述之时仅知一颗晶体：市场上无从购得。它在一个方向近乎无色，在另一方向呈深蓝紫色。",
+            lithotherapie = "属于科学的宝石，没有任何传统；它令人想到好奇、直觉与清明的目光。"
+        ),
+        "cassiterite" to GemTranslation(
+            nom = "锡石",
+            descriptionCourte = "锡的矿石，切磨后的火彩胜过钻石。",
+            descriptionLongue = "自青铜时代起，锡石便是主要的锡矿石。其外文名源自希腊语“kassiteros”（锡）。晶体多为黑色或深褐色，但少数透明者从蜜黄到红褐色，可切磨成惊艳的收藏宝石。",
+            particularites = "其色散为0.071，高于钻石（0.044）。它也很重：宝石看上去比其重量显小。硬度尚可但性脆，宜作吊坠。",
+            inclusions = "明显的褐色与无色色带、液体薄纱和膝状双晶。",
+            lithotherapie = "康沃尔矿工认为它带来工作上的好运；它象征扎根与坚持。"
+        ),
+        "cuprite" to GemTranslation(
+            nom = "赤铜矿",
+            descriptionCourte = "深邃的红宝石色，光泽近乎金属。",
+            descriptionLongue = "赤铜矿是铜的氧化物，外文名源自拉丁语“cuprum”。它是常见矿石，但足够纯净可供切磨的晶体非常稀有。大多出自纳米比亚翁甘贾在20世纪70年代的一次发现。",
+            particularites = "其折射率约2.85，超过钻石。但它较软，表面遇光会变暗：应避光收藏。它不适合佩戴。",
+            inclusions = "丝状或片状自然铜、细小裂隙以及绿色孔雀石小包裹体。",
+            lithotherapie = "它与铜和金星相连，象征活力、勇气与大地之力。"
+        ),
+        "wulfenite" to GemTranslation(
+            nom = "钼铅矿（彩钼铅矿）",
+            descriptionCourte = "鲜橙色薄片状晶体，亮如糖果。",
+            descriptionLongue = "钼铅矿是铅的钼酸盐，1845年为纪念曾在克恩滕研究它的耶稣会士弗朗茨·克萨韦尔·冯·武尔芬而命名。其黄、橙或红色的扁平晶体堪称矿物学中最美者之一。",
+            particularites = "它极软而脆，并含铅：属于陈列用宝石。少数被切磨只为挑战技艺。其明亮光泽令人想起钻石。",
+            inclusions = "液体包裹体、平行于晶面的生长带以及几乎总存在的小裂隙。",
+            lithotherapie = "没有古代用途；当代作者认为它带来喜悦、创造力与热情。"
+        ),
+        "willemite" to GemTranslation(
+            nom = "硅锌矿",
+            descriptionCourte = "在紫外灯下发出绿光的锌硅酸盐。",
+            descriptionLongue = "硅锌矿约于1830年在比利时莫雷斯内被描述，并献给荷兰国王威廉一世。日光下呈淡绿、黄、橙褐或无色。在紫外线下，许多宝石发出强烈的绿光。",
+            particularites = "它是新泽西州富兰克林矿山的明星，那里可参观荧光坑道。它太软，不宜镶戒指，适合有保护的吊坠。",
+            inclusions = "液体薄纱、红色红锌矿或黑色锌铁尖晶石小晶体，以及常见裂隙。",
+            lithotherapie = "没有古老传统；人们将它与乐观、清晰和新的能量相联系。"
+        ),
+        "anatase" to GemTranslation(
+            nom = "锐钛矿",
+            descriptionCourte = "小巧的夜蓝色双锥，金红石的罕见孪生者。",
+            descriptionLongue = "锐钛矿与金红石、板钛矿成分相同：二氧化钛，仅原子排列不同。其希腊语名称意为“延伸”，指其拉长的晶体。颜色为靛蓝、蜜褐或近黑。",
+            particularites = "刻面宝石很少超过一克拉。其光彩堪比钻石，但完全解理使它十分娇弱。涂料和防晒霜中的白色粉末正是同一氧化物的合成形式。",
+            inclusions = "明显的蓝色与褐色色带、细小的金红石针以及沿解理的裂隙。",
+            lithotherapie = "传统中鲜有提及；人们认为它带来洞察、专注与开阔视野。"
+        ),
+        "amblygonite" to GemTranslation(
+            nom = "锂磷铝石",
+            descriptionCourte = "明亮的稻草黄色，富含锂。",
+            descriptionLongue = "锂磷铝石是锂铝磷酸盐，1817年在萨克森被描述。其希腊语名称意为“钝角”，指其解理面。它曾长期作为锂矿石。几乎所有刻面宝石其实是其富羟基的姊妹矿物——羟磷锂铝石。",
+            particularites = "颜色从无色到柠檬黄，有时淡绿。完全解理和中等硬度要求有保护的镶嵌。它易与黄水晶或巴西石混淆。",
+            inclusions = "细小液体气泡组成的薄纱，有时外观乳白，并有细微解理痕。",
+            lithotherapie = "水晶疗愈中较新的宝石，与平静、内心安宁和自信相联系。"
+        ),
+        "herderite" to GemTranslation(
+            nom = "磷铍钙石",
+            descriptionCourte = "稀有磷酸盐，淡黄至蓝绿，深受收藏家喜爱。",
+            descriptionLongue = "磷铍钙石于1828年在萨克森被描述，献给矿务总监冯·赫尔德男爵。市场上以此名出售的几乎都是羟磷铍钙石，其中羟基取代了氟。它呈无色、黄、绿、淡蓝或紫色。",
+            particularites = "部分褐色或紫色宝石为天然颜色，另一些经过辐照。真正的含氟磷铍钙石非常稀有。硬度仅5，只宜作吊坠或陈列。",
+            inclusions = "液体薄纱、细裂隙以及来自伟晶岩的钠长石或云母小晶体。",
+            lithotherapie = "在现代水晶疗愈中极受追捧，被认为有助于觉醒、直觉与冥想。"
+        ),
+        "pollucite" to GemTranslation(
+            nom = "铯沸石（铯榴石）",
+            descriptionCourte = "铯的无色宝石，以双子神波吕克斯命名。",
+            descriptionLongue = "铯沸石1846年发现于厄尔巴岛，被命名为Pollux，同时发现的另一种石头则得名于其孪生兄弟卡斯托耳。它是铯的主要矿石，铯用于原子钟。",
+            particularites = "它几乎总是无色，有时略带粉或黄，外观似玻璃或石英。简单检测即可辨别：它没有双折射。性脆。",
+            inclusions = "非常典型的白色小球状或絮状集合体，以及细针。",
+            lithotherapie = "没有古老传统；其名令人想到手足之情、互助与清明。"
+        ),
+        "datolite" to GemTranslation(
+            nom = "硅硼钙石",
+            descriptionCourte = "充满反光的淡绿色，或如瓷器般多彩的结核。",
+            descriptionLongue = "硅硼钙石1806年在挪威阿伦达尔被描述。其名源自希腊语“分开”，因其块体易碎成颗粒。透明的淡黄绿色晶体可切磨刻面；密歇根的不透明结核则抛光成粉、红或黄色弧面宝石。",
+            particularites = "其极强的双折射使背面棱线出现重影，用放大镜可见。它软而脆：宜作吊坠和耳饰。",
+            inclusions = "背面刻面明显重影、液体薄纱；结核中有细小的自然铜片。",
+            lithotherapie = "水晶疗愈中低调的宝石，与记忆、耐心和清晰思路相联系。"
+        ),
+        "beryllonite" to GemTranslation(
+            nom = "磷钠铍石",
+            descriptionCourte = "清澈低调的宝石，诞生于缅因州。",
+            descriptionLongue = "磷钠铍石1888年依据缅因州斯托纳姆麦基恩山的晶体被描述。其名提示它含有铍。它无色、白色或略带黄色，透明度极佳。",
+            particularites = "折射率较低，火彩不多：其魅力在于稀有。完全解理使它难以切磨和佩戴。外观可似石英、托帕石或硅铍石。",
+            inclusions = "大量平行空管和液体气泡薄纱；有时产生猫眼反光。",
+            lithotherapie = "传统中几乎未见，人们将它与纯净、轻盈和心神宁静相联系。"
+        ),
+        "anglesite" to GemTranslation(
+            nom = "铅矾",
+            descriptionCourte = "清澈的硫酸铅，灵动如钻石。",
+            descriptionLongue = "铅矾得名于威尔士的安格尔西岛，帕里斯山矿的晶体在那里被描述。它无色、蜜黄或柠檬黄，有时带蓝。切工良好时，火彩可与钻石相比。",
+            particularites = "它很重、很软且怕热，不宜佩戴。它含铅。只有少数专业切割师为收藏家加工它。",
+            inclusions = "液体薄纱、灰色方铅矿残留和解理裂隙；部分楚梅布宝石非常纯净。",
+            lithotherapie = "没有古老传统；少数作者将它与安抚、从容和清晰思绪相联系。"
+        ),
+        "triplite" to GemTranslation(
+            nom = "氟磷锰石",
+            descriptionCourte = "温暖的粉橙色，长期以来只以褐色岩石为人所知。",
+            descriptionLongue = "氟磷锰石是锰和铁的磷酸盐。该矿物1813年依据法国利穆赞尚特卢布的标本被描述。它几乎总是褐色不透明；约2008年，巴基斯坦产出了橙色至鲑粉色的小颗透明宝石。",
+            particularites = "这些宝石似锰铝榴石或菱锰矿。易碎且多裂，可作吊坠或收于盒中。五克拉以上的洁净宝石极为罕见。",
+            inclusions = "几乎总有内部裂隙和液体薄纱，以及氧化锰的褐色小斑。",
+            lithotherapie = "新近的宝石，没有传统；人们将它与人情温暖、胆识和创造冲劲相联系。"
+        ),
+        "natrolite" to GemTranslation(
+            nom = "钠沸石",
+            descriptionCourte = "白色针状晶簇，偶见完全清澈的柱状晶体。",
+            descriptionLongue = "钠沸石属于沸石族，这类矿物开放的结构能容纳水分。它于1803年被描述，名称源自钠（natron）。它多呈细针组成的扇形；大到可切磨的柱状晶体并不常见。",
+            particularites = "它很轻，看上去比其重量显大。光泽柔和，近似玻璃。软而易解理，适合收藏；带脉纹的块体可抛光成弧面。",
+            inclusions = "沿晶体长轴延伸的管道、液体气泡薄纱和小裂隙。",
+            lithotherapie = "在水晶疗愈中非常新，被认为有助于精神提升、冥想与宁静。"
+        ),
+        "zincite" to GemTranslation(
+            nom = "红锌矿",
+            descriptionCourte = "炽热的橙色：天然者极稀有，炉中生成者常见。",
+            descriptionLongue = "红锌矿是氧化锌。在自然界，它主要以橙红色颗粒产于新泽西州富兰克林矿。到处出售的大颗透明晶体来自波兰：它们是在锌炉烟道中偶然形成的。",
+            particularites = "务必询问来源：“波兰”宝石无论橙、黄或绿，都是人工晶体，诚信要求如实说明。切磨的天然红锌矿是博物馆藏品。",
+            inclusions = "炉生晶体中有细针和气泡；天然者中有硅锌矿和锌铁尖晶石颗粒。",
+            lithotherapie = "水晶疗愈近来才认识它；人们认为它带来能量、勇气与创造力。"
+        ),
+        "phosphophyllite" to GemTranslation(
+            nom = "磷叶石",
+            descriptionCourte = "泻湖般的蓝绿色，出现在最脆弱的宝石之一中。",
+            descriptionLongue = "磷叶石是含水磷酸锌，1920年在巴伐利亚被描述。最美的晶体出自玻利维亚波托西里科山的一个晶洞，发现于20世纪50年代。其柔美的色彩独一无二。一部日本漫画使它闻名。",
+            particularites = "软、脆且极易解理，几乎从不切磨：收藏家宁愿保留完整晶体。五克拉以上的刻面宝石堪称盛事。",
+            inclusions = "阶梯状解理裂隙、液体薄纱以及来自脉石的硫化物小颗粒。",
+            lithotherapie = "传统中几乎未知，人们将它与温柔、真诚和安抚相联系。"
+        ),
+        "liddicoatite" to GemTranslation(
+            nom = "钙锂电气石",
+            descriptionCourte = "深色外皮下藏着多彩三角形的电气石。",
+            descriptionLongue = "钙锂电气石富含钙和锂。1977年获承认，以长期领导GIA的理查德·T·利迪科特命名。晶体外表近乎黑色；切片后则显现粉、绿、褐、蓝的三角形和星形图案。",
+            particularites = "它多以抛光薄片出售，每片独一无二，宜透光欣赏。肉眼无法将其与锂电气石区分：只有化学分析能下结论。可镶于有保护的戒指。",
+            inclusions = "非常清晰的三角形色带、细小平行管和液体薄纱。",
+            lithotherapie = "与其他电气石一样，人们认为它能调和情绪、汇聚相对的能量。"
+        ),
+        "vanadinite" to GemTranslation(
+            nom = "钒铅矿",
+            descriptionCourte = "摩洛哥沙漠岩石上的火红小六边形。",
+            descriptionLongue = "钒铅矿是铅的钒酸盐，与磷灰石同族。1801年，安德烈斯·曼努埃尔·德尔里奥正是在这种墨西哥矿石中发现了后来称为钒的元素。其六方桶状晶体呈红、橙或褐色。",
+            particularites = "人们通常购买带基岩的晶簇，几乎从不切磨。它软而重，并含铅。强光会使颜色慢慢变暗：请置于阴处。",
+            lithotherapie = "没有古老传统；人们将它与专注、秩序和工作活力相联系。"
         )
     )
 }

@@ -1780,6 +1780,195 @@ object GemTranslationsPt {
             descriptionLongue = "A Safira do Carmelo é um coríndon azul-escuro a castanho, atravessado por matéria negra, recolhido perto do monte Carmelo, em Israel. Foi a empresa Shefa Yamim que a deu a conhecer. Em 2018 descreveu-se nela um mineral novo, a carmeltazite, em grãos demasiado pequenos para se lapidarem sozinhos: a gema é o coríndon.",
             particularites = "A sua origem natural é contestada. Uma equipa atribui-a a vulcões do Cretácico; outros investigadores, em 2023, veem nela um resíduo de alumina fundida industrial. O debate não está encerrado. Não é «mais dura do que o diamante», como se escreveu: tem a dureza da safira.",
             lithotherapie = "A Safira do Carmelo é reputada por apoiar a intuição e a serenidade; à falta de tradição própria, atribuem-se-lhe as virtudes das safiras."
+        ),
+        "musgravite" to GemTranslation(
+            nom = "Musgravite",
+            descriptionCourte = "Uma das gemas mais raras do mundo, irmã gémea da taaffeíta.",
+            descriptionLongue = "A musgravite é um óxido de berílio, magnésio e alumínio. Foi descoberta em 1967 nos montes Musgrave, na Austrália, daí o nome. As primeiras pedras lapidadas só foram reconhecidas em 1993. A cor vai do cinzento-violáceo ao malva, ao azul-acinzentado ou ao verde-acinzentado.",
+            particularites = "Assemelha-se tanto à taaffeíta que um simples exame não basta: são precisos um laboratório e uma análise Raman. Nunca compre sem relatório. A sua dureza permite usá-la em anel.",
+            inclusions = "Pequenos cristais acessórios e finas inclusões líquidas em véu; algumas pedras são muito puras.",
+            lithotherapie = "Gema demasiado recente para ter tradição; os autores atuais atribuem-lhe clareza de espírito e serenidade."
+        ),
+        "pezzottaite" to GemTranslation(
+            nom = "Pezzottaíte",
+            descriptionCourte = "A prima rosa-framboesa do berilo, rica em césio, encontrada em 2002.",
+            descriptionLongue = "A pezzottaíte pertence ao grupo do berilo, mas o lítio e o césio fazem dela uma espécie à parte. Um primeiro jazigo foi descoberto em novembro de 2002 em Madagáscar; tem o nome do mineralogista italiano Federico Pezzotta. A cor vai do rosa ao rosa-framboesa violáceo.",
+            particularites = "No início foi vendida como «berilo vermelho» ou «morganite escura». A densidade mais alta distingue-a. Muitas pedras mostram um olho-de-gato; as limpas com mais de um quilate são raras.",
+            inclusions = "Longos tubos de crescimento paralelos e véus de líquido, muito frequentes; criam por vezes um olho-de-gato.",
+            lithotherapie = "Gema do século XXI, sem tradição; associa-se à ternura, à alegria e à confiança no amor."
+        ),
+        "poudretteite" to GemTranslation(
+            nom = "Poudretteíte",
+            descriptionCourte = "Um rosa delicado de raridade extrema, descrito no Quebeque em 1987.",
+            descriptionLongue = "A poudretteíte foi primeiro conhecida por sete pequenos cristais encontrados no monte Saint-Hilaire, no Quebeque. Tem o nome da família Poudrette, que explorava a pedreira. Em 2000 apareceu em Mogok, na Birmânia, uma pedra lapidada de 3 quilates: a primeira gema desta espécie.",
+            particularites = "A cor vai do incolor ao rosa-violáceo. Leve e bastante macia, destina-se à vitrina mais do que ao anel. Um relatório de laboratório é indispensável.",
+            inclusions = "Muitas vezes muito límpida; por vezes alguns tubos, pequenos cristais ou finas fraturas em parte fechadas.",
+            lithotherapie = "Gema quase impossível de encontrar e sem tradição; atribuem-se-lhe doçura, apaziguamento e ternura."
+        ),
+        "serendibite" to GemTranslation(
+            nom = "Serendibite",
+            descriptionCourte = "Uma gema azul-verde com o nome do antigo Sri Lanka, descrita em 1903.",
+            descriptionLongue = "A serendibite foi encontrada em 1902 no Sri Lanka, a que os Árabes chamavam Serendib. Durante quase um século não se conheceu quase nenhuma pedra lapidável. As mais belas, do Sri Lanka, vão do azul-verde ao azul-violáceo; as de Mogok são muitas vezes tão escuras que parecem negras.",
+            particularites = "Conforme o ângulo, parece amarelo-pálida, azul-verde ou azul-violácea. Confunde-se com a safirina ou com uma safira escura; só um laboratório pode concluir. O comércio vê muito poucas.",
+            inclusions = "Finas lamelas de macla, paralelas e típicas, com véus de fluidos em parte fechados.",
+            lithotherapie = "Gema de colecionador sem tradição estabelecida; atribuem-se-lhe intuição, clareza e curiosidade."
+        ),
+        "tugtupite" to GemTranslation(
+            nom = "Tugtupite",
+            descriptionCourte = "A «pedra da rena» da Gronelândia, que cora com a luz.",
+            descriptionLongue = "A tugtupite é um mineral rosa a vermelho-carmesim encontrado na Gronelândia, onde foi reconhecido por volta de 1960. O nome vem de um lugar chamado Tugtup, da palavra gronelandesa «tuttu», rena. Lapida-se sobretudo em cabochões e esculpe-se.",
+            particularites = "Muda de cor: pálida no escuro, torna-se mais rosa ao sol ou sob uma lâmpada ultravioleta. Sob essa lâmpada brilha em vermelho-alaranjado. Proteja-a dos ácidos e dos choques.",
+            lithotherapie = "Uma lenda moderna da Gronelândia diz que o calor dos apaixonados a faz corar; associa-se à paixão e à vitalidade."
+        ),
+        "ekanite" to GemTranslation(
+            nom = "Ekanite",
+            descriptionCourte = "Uma gema verde naturalmente radioativa, nascida nos cascalhos do Ceilão.",
+            descriptionLongue = "A ekanite foi encontrada em 1953 no Sri Lanka por F. L. D. Ekanayake, cujo nome tem. É um silicato de cálcio e tório, verde-azeitona a verde-acastanhado. Algumas pedras lapidadas em cabochão mostram uma estrela de quatro pontas, duas delas mais fracas.",
+            particularites = "Contém tório e um pouco de urânio: é radioativa. Não se usa; guarda-se numa caixa fechada, longe dos quartos, e lavam-se as mãos depois de lhe tocar.",
+            inclusions = "Finas agulhas orientadas em duas direções, que formam por vezes uma estrela de quatro pontas, e pequenas bolhas de gás.",
+            lithotherapie = "A radioatividade exclui-a de qualquer uso em litoterapia; continua a ser um símbolo de força escondida e de paciência."
+        ),
+        "johnkoivulaite" to GemTranslation(
+            nom = "Johnkoivulaíte",
+            descriptionCourte = "Uma espécie descrita em 2019 a partir de um só cristal de 1,16 quilates.",
+            descriptionLongue = "A johnkoivulaíte foi reconhecida pelo laboratório do GIA numa pequena pedra da região de Mogok, na Birmânia. Parente do berilo, contém césio e magnésio. O nome homenageia John Koivula, gemólogo afamado pelas suas fotografias de inclusões.",
+            particularites = "Quando foi descrita, só se conhecia um cristal: não se encontra no comércio. Parece quase incolor num sentido e violeta-azulado escuro no outro.",
+            lithotherapie = "Gema de ciência, sem nenhuma tradição; evoca a curiosidade, a intuição e a clareza do olhar."
+        ),
+        "cassiterite" to GemTranslation(
+            nom = "Cassiterite",
+            descriptionCourte = "O minério de estanho que, lapidado, lança mais fogo do que o diamante.",
+            descriptionLongue = "A cassiterite é o principal minério de estanho desde a Idade do Bronze. O nome vem do grego «kassiteros», estanho. Os cristais são negros ou castanho-escuros, mas alguns, transparentes, vão do amarelo-mel ao castanho-avermelhado. Dão gemas de coleção espetaculares.",
+            particularites = "A sua dispersão, 0,071, ultrapassa a do diamante (0,044). É também muito pesada: uma pedra parece pequena para o seu peso. Apesar de uma dureza razoável, é quebradiça; reserva-se para pendentes.",
+            inclusions = "Bandas de cor castanhas e incolores bem visíveis, véus líquidos e maclas em joelho.",
+            lithotherapie = "Os mineiros da Cornualha atribuíam-lhe sorte no trabalho; evoca o enraizamento e a perseverança."
+        ),
+        "cuprite" to GemTranslation(
+            nom = "Cuprite",
+            descriptionCourte = "Um vermelho-rubi profundo de brilho quase metálico.",
+            descriptionLongue = "A cuprite é um óxido de cobre, do latim «cuprum». É um minério corrente, mas os cristais suficientemente puros para serem lapidados são muito raros. A maioria vem de um único achado, feito em Onganja, na Namíbia, nos anos 1970.",
+            particularites = "O seu índice de refração, próximo de 2,85, ultrapassa o do diamante. Mas é macia e a superfície embacia com a luz: guarda-se às escuras, em coleção. Não foi feita para ser usada.",
+            inclusions = "Cobre nativo em fios ou palhetas, finas fraturas e pequenas inclusões de malaquite verde.",
+            lithotherapie = "Ligada ao cobre e a Vénus, associa-se à vitalidade, à coragem e à força da terra."
+        ),
+        "wulfenite" to GemTranslation(
+            nom = "Wulfenite",
+            descriptionCourte = "Finas tabuletas laranja-vivo, brilhantes como rebuçados.",
+            descriptionLongue = "A wulfenite é um molibdato de chumbo, batizado em 1845 em honra do jesuíta Franz Xaver von Wulfen, que a tinha estudado na Caríntia. Os seus cristais achatados, amarelos, laranja ou vermelhos, contam-se entre os mais belos da mineralogia.",
+            particularites = "Muito macia e frágil, contém chumbo: é uma pedra de vitrina. Lapidam-se algumas pelo desafio. O seu brilho vivo lembra o do diamante.",
+            inclusions = "Inclusões líquidas, zonas de crescimento paralelas às faces e pequenas fraturas, quase sempre presentes.",
+            lithotherapie = "Sem uso antigo; os autores atuais veem nela alegria, criatividade e entusiasmo."
+        ),
+        "willemite" to GemTranslation(
+            nom = "Willemite",
+            descriptionCourte = "O silicato de zinco que se ilumina de verde sob a lâmpada ultravioleta.",
+            descriptionLongue = "A willemite foi descrita por volta de 1830 em Moresnet, na Bélgica, e dedicada ao rei Guilherme I dos Países Baixos. À luz do dia é verde-pálida, amarela, castanho-alaranjada ou incolor. Sob ultravioleta, muitas pedras brilham num verde intenso.",
+            particularites = "É a estrela das minas de Franklin, em Nova Jérsia, onde se visitam galerias fluorescentes. Demasiado macia para um anel, convém a um pendente protegido.",
+            inclusions = "Véus líquidos, pequenos cristais de zincite vermelha ou de franklinite negra, e fraturas frequentes.",
+            lithotherapie = "Sem tradição antiga; associam-se-lhe otimismo, clareza e energia nova."
+        ),
+        "anatase" to GemTranslation(
+            nom = "Anatase",
+            descriptionCourte = "Uma pequena bipirâmide azul-noite, a gémea rara do rutilo.",
+            descriptionLongue = "A anatase tem a mesma composição do rutilo e da brookite: dióxido de titânio. Só muda a disposição dos átomos. O nome grego, «extensão», evoca os seus cristais alongados. É azul-índigo, castanho-mel ou quase negra.",
+            particularites = "As pedras lapidadas raramente ultrapassam um quilate. O brilho rivaliza com o do diamante, mas a clivagem perfeita torna-as delicadas. O pó branco das tintas e protetores solares é uma forma sintética do mesmo óxido.",
+            inclusions = "Zonas de cor azuis e castanhas marcadas, finas agulhas de rutilo e fraturas ao longo da clivagem.",
+            lithotherapie = "Pouco citada pela tradição; atribuem-se-lhe clarividência, concentração e visão ampla."
+        ),
+        "amblygonite" to GemTranslation(
+            nom = "Ambligonite",
+            descriptionCourte = "Um amarelo-palha luminoso, rico em lítio.",
+            descriptionLongue = "A ambligonite é um fosfato de lítio e alumínio descrito na Saxónia em 1817. O nome grego significa «ângulo obtuso» e descreve os seus planos de clivagem. Foi durante muito tempo um minério de lítio. Quase todas as pedras lapidadas são na realidade montebrasite, a sua irmã rica em hidroxilo.",
+            particularites = "A cor vai do incolor ao amarelo-limão, por vezes verde-pálido. A clivagem perfeita e a dureza média pedem um engaste protegido. Confunde-se com o citrino ou a brasilianite.",
+            inclusions = "Véus de pequenas bolhas líquidas, aspeto por vezes leitoso e finas marcas de clivagem.",
+            lithotherapie = "Pedra recente em litoterapia, associada à calma, à paz interior e à autoconfiança."
+        ),
+        "herderite" to GemTranslation(
+            nom = "Herderite",
+            descriptionCourte = "Um fosfato raro, do amarelo-pálido ao azul-verde, apreciado pelos colecionadores.",
+            descriptionLongue = "A herderite foi descrita em 1828 na Saxónia e dedicada ao barão von Herder, diretor das minas. O que se vende com este nome é quase sempre hidroxilherderite, em que o hidroxilo substitui o flúor. É incolor, amarela, verde, azulada ou violeta.",
+            particularites = "Algumas pedras castanhas ou violetas têm cor natural, outras foram irradiadas. A verdadeira herderite fluorada é muito rara. A dureza de 5 reserva-a para pendentes e vitrinas.",
+            inclusions = "Véus líquidos, finas fraturas e pequenos cristais de albite ou mica vindos do pegmatito.",
+            lithotherapie = "Muito procurada na litoterapia moderna, é reputada pelo despertar, pela intuição e pela meditação."
+        ),
+        "pollucite" to GemTranslation(
+            nom = "Polucite",
+            descriptionCourte = "A gema incolor do césio, batizada a partir de Pólux.",
+            descriptionLongue = "A polucite foi descoberta na ilha de Elba em 1846. Chamaram-lhe Pollux, e outra pedra encontrada com ela recebeu o nome do gémeo, Castor. É o principal minério de césio, metal usado nos relógios atómicos.",
+            particularites = "Quase sempre incolor, por vezes tingida de rosa ou amarelo, parece-se com o vidro ou o quartzo. Um simples teste denuncia-a: não mostra dupla refração. É quebradiça.",
+            inclusions = "Pequenos aglomerados brancos parecidos com bolas ou flocos, muito típicos, e finas agulhas.",
+            lithotherapie = "Sem tradição antiga; pelo nome evoca a fraternidade, a entreajuda e a clareza."
+        ),
+        "datolite" to GemTranslation(
+            nom = "Datolite",
+            descriptionCourte = "Um verde-pálido cheio de reflexos, ou nódulos coloridos como porcelana.",
+            descriptionLongue = "A datolite foi descrita em 1806 em Arendal, na Noruega. O nome vem do grego «dividir», pois as suas massas esfarelam-se em grãos. Os cristais transparentes, verde-amarelado pálido, lapidam-se em facetas; os nódulos opacos do Michigan polem-se em cabochões rosa, vermelhos ou amarelos.",
+            particularites = "A dupla refração muito forte desdobra as arestas do fundo, visíveis à lupa. É macia e quebradiça: reserve-a para pendentes e brincos.",
+            inclusions = "Desdobramento nítido das facetas traseiras, véus líquidos; nos nódulos, finas palhetas de cobre nativo.",
+            lithotherapie = "Pedra discreta em litoterapia, associada à memória, à paciência e à clareza das ideias."
+        ),
+        "beryllonite" to GemTranslation(
+            nom = "Berilonite",
+            descriptionCourte = "Uma gema límpida e discreta, nascida no Maine.",
+            descriptionLongue = "A berilonite foi descrita em 1888 a partir de cristais do monte McKean, em Stoneham, no Maine. O nome lembra que contém berílio. É incolor, branca ou apenas amarelada, e de grande transparência.",
+            particularites = "O índice bastante baixo dá-lhe pouco fogo: o interesse está na raridade. A clivagem perfeita torna-a difícil de lapidar e de usar. Pode parecer-se com o quartzo, o topázio ou a fenacite.",
+            inclusions = "Numerosos tubos ocos paralelos e véus de bolhas líquidas; dão por vezes um reflexo de olho-de-gato.",
+            lithotherapie = "Quase ausente da tradição, associa-se à pureza, à leveza e à calma mental."
+        ),
+        "anglesite" to GemTranslation(
+            nom = "Anglesite",
+            descriptionCourte = "Um sulfato de chumbo límpido, tão vivo como o diamante.",
+            descriptionLongue = "A anglesite deve o nome à ilha de Anglesey, no País de Gales, onde se descreveram os cristais da mina de Parys Mountain. É incolor, amarelo-mel ou amarelo-limão, por vezes azulada. Bem lapidada, lança um fogo comparável ao do diamante.",
+            particularites = "Muito pesada, muito macia e sensível ao calor, não se usa. Contém chumbo. Só alguns lapidários especializados a trabalham, para colecionadores.",
+            inclusions = "Véus líquidos, restos cinzentos de galena e fraturas de clivagem; algumas pedras de Tsumeb são muito puras.",
+            lithotherapie = "Sem tradição antiga; alguns autores associam-lhe apaziguamento, distância e clareza de espírito."
+        ),
+        "triplite" to GemTranslation(
+            nom = "Triplite",
+            descriptionCourte = "Um laranja-rosado quente, durante muito tempo conhecido só como rocha castanha.",
+            descriptionLongue = "A triplite é um fosfato de manganês e ferro. O mineral foi descrito em 1813 a partir de amostras de Chanteloube, no Limousin, em França. É quase sempre castanha e opaca; por volta de 2008, o Paquistão deu pequenas pedras transparentes, de laranja a rosa-salmão.",
+            particularites = "Estas pedras parecem-se com a espessartina ou a rodocrosite. Frágeis e fraturadas, usam-se em pendente ou guardam-se em estojo. As limpas com mais de cinco quilates são excecionais.",
+            inclusions = "Fraturas internas e véus líquidos, quase sempre presentes, e pequenas manchas castanhas de óxido de manganês.",
+            lithotherapie = "Gema recente, sem tradição; associam-se-lhe calor humano, audácia e impulso criativo."
+        ),
+        "natrolite" to GemTranslation(
+            nom = "Natrolite",
+            descriptionCourte = "Feixes de agulhas brancas e, por vezes, um prisma perfeitamente claro.",
+            descriptionLongue = "A natrolite pertence aos zeólitos, minerais cuja estrutura aberta retém água. Descrita em 1803, deve o nome ao sódio, «natrão». Forma quase sempre leques de finas agulhas; os prismas suficientemente grandes para lapidar são pouco comuns.",
+            particularites = "Muito leve, parece grande para o seu peso. O brilho é suave, próximo do vidro. Macia e fácil de clivar, destina-se à coleção; as massas com veios polem-se em cabochões.",
+            inclusions = "Tubos e canais alongados no sentido do cristal, véus de bolhas líquidas e pequenas fraturas.",
+            lithotherapie = "Muito recente em litoterapia, é reputada pela elevação espiritual, pela meditação e pela serenidade."
+        ),
+        "zincite" to GemTranslation(
+            nom = "Zincite",
+            descriptionCourte = "Um laranja ardente: natural, é raríssima; nascida num forno, é corrente.",
+            descriptionLongue = "A zincite é óxido de zinco. Na natureza forma sobretudo grãos vermelho-alaranjados na mina de Franklin, em Nova Jérsia. Os grandes cristais transparentes vendidos por toda a parte vêm da Polónia: formaram-se por acidente nas chaminés de fornos de zinco.",
+            particularites = "Pergunte sempre a origem: as pedras «da Polónia», laranja, amarelas ou verdes, são cristais artificiais, e a honestidade manda dizê-lo. Uma zincite natural lapidada é uma peça de museu.",
+            inclusions = "Nos cristais de forno, finas agulhas e bolhas; na natural, grãos de willemite e de franklinite.",
+            lithotherapie = "Conhecida da litoterapia há pouco; é reputada pela energia, pela coragem e pela criatividade."
+        ),
+        "phosphophyllite" to GemTranslation(
+            nom = "Fosfofilite",
+            descriptionCourte = "O azul-verde de uma lagoa, numa das pedras mais frágeis que existem.",
+            descriptionLongue = "A fosfofilite é um fosfato hidratado de zinco descrito em 1920 na Baviera. Os seus cristais mais belos vêm de uma bolsa do Cerro Rico, em Potosí, na Bolívia, encontrada nos anos 1950. A cor delicada é única. Um manga japonês tornou-a célebre.",
+            particularites = "Macia, quebradiça e muito fácil de clivar, quase nunca é lapidada: os colecionadores preferem guardar os cristais intactos. Uma gema lapidada com mais de cinco quilates é um acontecimento.",
+            inclusions = "Fraturas de clivagem em escada, véus de líquido e pequenos grãos de sulfuretos da ganga.",
+            lithotherapie = "Quase desconhecida da tradição, associa-se à doçura, à sinceridade e ao apaziguamento."
+        ),
+        "liddicoatite" to GemTranslation(
+            nom = "Liddicoatite",
+            descriptionCourte = "A turmalina que esconde um triângulo multicolor sob a pele escura.",
+            descriptionLongue = "A liddicoatite é uma turmalina rica em cálcio e lítio. Reconhecida em 1977, homenageia Richard T. Liddicoat, que dirigiu durante muito tempo o GIA. Por fora, o cristal parece quase negro; cortado, revela triângulos e estrelas rosa, verdes, castanhos e azuis.",
+            particularites = "Vende-se sobretudo em fatias polidas, cada uma única, para admirar à transparência. A olho nu nada a distingue da elbaíte: só uma análise química decide. Pode usar-se num anel protegido.",
+            inclusions = "Zonas de cor triangulares muito nítidas, finos tubos paralelos e véus de líquido.",
+            lithotherapie = "Como as outras turmalinas, é reputada por harmonizar as emoções e reunir energias opostas."
+        ),
+        "vanadinite" to GemTranslation(
+            nom = "Vanadinite",
+            descriptionCourte = "Pequenos hexágonos vermelho-fogo pousados na rocha do deserto marroquino.",
+            descriptionLongue = "A vanadinite é um vanadato de chumbo, da mesma família da apatite. Foi neste minério mexicano que Andrés Manuel del Río descobriu, em 1801, o elemento mais tarde chamado vanádio. Os seus cristais em barrilete hexagonal são vermelhos, laranja ou castanhos.",
+            particularites = "Compra-se em grupos de cristais sobre matriz, quase nunca lapidada. É macia, pesada e contém chumbo. A luz forte escurece lentamente a cor: guarde-a à sombra.",
+            lithotherapie = "Sem tradição antiga; associam-se-lhe a concentração, a ordem e a energia de trabalho."
         )
     )
 }
