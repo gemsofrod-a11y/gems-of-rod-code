@@ -1,0 +1,27 @@
+01-02 13:35:13.564   520  1704 I ActivityManager: Process com.google.android.gms (pid 1486) has died: fg  BFGS
+01-02 13:35:13.593   520   536 I ActivityManager: Process com.google.android.gms.persistent (pid 1434) has died: fg  BFGS
+01-02 13:35:14.533   520  2287 I ActivityManager: Process com.google.android.gms.ui (pid 4341) has died: fg  SVC 
+01-02 13:35:51.476   520  1873 I ActivityManager: Process com.android.emergency (pid 4312) has died: cch+99 CEM 
+01-02 13:35:51.670   520  2343 I ActivityManager: Process com.google.android.gms.ui (pid 6095) has died: cch+45 CEM 
+01-02 13:35:51.702   520   825 I ActivityManager: Process com.android.traceur (pid 3327) has died: cch+95 CEM 
+01-02 13:35:59.013   134   134 I lowmemorykiller: lmkd data connection established
+01-02 13:35:59.045   134   134 I lowmemorykiller: Using psi monitors for memory pressure detection
+01-02 13:35:59.045   134   134 I lowmemorykiller: Properties reinitilized
+01-02 13:35:59.045  7210  7210 I lowmemorykiller: lmkd updated properties successfully
+01-02 13:35:59.045   134   134 I lowmemorykiller: lmkd data connection dropped
+01-02 13:35:59.045   134   134 I lowmemorykiller: closing lmkd data connection
+01-02 13:39:24.028   134   134 I lowmemorykiller: lmkd data connection established
+01-02 13:39:24.061   134   134 I lowmemorykiller: Using psi monitors for memory pressure detection
+01-02 13:39:24.061   134   134 I lowmemorykiller: Properties reinitilized
+01-02 13:39:24.061  8891  8891 I lowmemorykiller: lmkd updated properties successfully
+01-02 13:39:24.061   134   134 I lowmemorykiller: lmkd data connection dropped
+01-02 13:39:24.061   134   134 I lowmemorykiller: closing lmkd data connection
+01-02 13:34:13.986   520  1920 I am_kill : [0,4799,fr.gemsofrod.encyclopedie,0,stop fr.gemsofrod.encyclopedie due to from pid 5003]
+01-02 13:34:30.187   520  1920 I am_kill : [0,5062,fr.gemsofrod.encyclopedie,0,stop fr.gemsofrod.encyclopedie due to from pid 5317]
+01-02 13:35:32.553   520  1681 I am_kill : [0,5334,fr.gemsofrod.encyclopedie,0,stop fr.gemsofrod.encyclopedie due to from pid 6560]
+01-02 13:35:53.212   520  1917 I am_kill : [0,6573,fr.gemsofrod.encyclopedie,0,stop fr.gemsofrod.encyclopedie due to from pid 7004]
+01-02 13:38:13.396   520  1920 I am_kill : [0,7018,fr.gemsofrod.encyclopedie,0,stop fr.gemsofrod.encyclopedie due to from pid 8263]
+01-02 13:38:40.936   520  2367 I am_kill : [0,8273,fr.gemsofrod.encyclopedie,0,stop fr.gemsofrod.encyclopedie due to from pid 8475]
+01-02 13:39:01.082   520   917 I am_kill : [0,8486,fr.gemsofrod.encyclopedie,0,stop fr.gemsofrod.encyclopedie due to from pid 8649]
+01-02 13:40:34.517   520  2360 I am_kill : [0,8660,fr.gemsofrod.encyclopedie,0,stop fr.gemsofrod.encyclopedie due to from pid 9087]
+01-02 13:42:55.021   520  2241 I am_kill : [0,9098,fr.gemsofrod.encyclopedie,0,stop fr.gemsofrod.encyclopedie due to from pid 9810]
