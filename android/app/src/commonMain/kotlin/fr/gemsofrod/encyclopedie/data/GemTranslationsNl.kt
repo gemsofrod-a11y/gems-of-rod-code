@@ -6,8 +6,8 @@ object GemTranslationsNl {
         "grenat-pyrope" to GemTranslation(
             nom = "Pyroopgranaat",
             descriptionCourte = "De klassieke bloedrode granaat, zonder rhodoliet-verdunning.",
-            descriptionLongue = "Pyroop is de meest intens rode granaat van de pyralspietgroep; zijn kleur is te danken aan magnesium en vaak een vleugje chroom. Het is van oudsher de granaat van Bohemen, in de 17e-19e eeuw in grote hoeveelheden geslepen tot kleine steentjes die in pavézetting werden gevat.",
-            particularites = "In tegenstelling tot rhodoliet bevat zuivere pyroop geen ijzer in significante hoeveelheden.",
+            descriptionLongue = "Pyroop is de meest intens rode granaat van de pyralspietgroep; zijn kleur is te danken aan een beetje ijzer en vaak chroom; zuivere pyroop zonder deze elementen zou kleurloos zijn. Het is van oudsher de granaat van Bohemen, in de 17e-19e eeuw in grote hoeveelheden geslepen tot kleine steentjes die in pavézetting werden gevat.",
+            particularites = "Hij bevat minder ijzer dan almandien; de paarsere rhodoliet is een natuurlijk mengsel van beide.",
             inclusions = "Kristallen van bijkomende mineralen (vaak apatiet), interne breuken en incidentele spanningsvelden; over het algemeen een vrij zuivere steen.",
             lithotherapie = "Een steen van vitaliteit en moed; pyroopgranaat zou de fysieke energie stimuleren en de motivatie doen herleven in tijden van vermoeidheid of ontmoediging."
         ),

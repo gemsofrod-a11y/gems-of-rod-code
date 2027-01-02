@@ -6,8 +6,8 @@ object GemTranslationsIt {
         "grenat-pyrope" to GemTranslation(
             nom = "Granato piropo",
             descriptionCourte = "Il classico granato rosso sangue, senza la diluizione della rodolite.",
-            descriptionLongue = "Il piropo è il granato rosso più intenso del gruppo piralspite, il cui colore deriva dal magnesio e spesso da una piccola quantità di cromo. È storicamente il granato di Boemia, tagliato in massa nei secoli XVII-XIX in piccole pietre montate a pavé.",
-            particularites = "A differenza della rodolite, il piropo puro non contiene ferro in proporzione significativa.",
+            descriptionLongue = "Il piropo è il granato rosso più intenso del gruppo piralspite, il cui colore deriva da un po' di ferro e spesso di cromo; il piropo puro, senza questi elementi, sarebbe incolore. È storicamente il granato di Boemia, tagliato in massa nei secoli XVII-XIX in piccole pietre montate a pavé.",
+            particularites = "Contiene meno ferro dell'almandino; la rodolite, più porpora, è una miscela naturale dei due.",
             inclusions = "Cristalli minerali accessori (spesso apatite), fratture interne e aloni di tensione occasionali; pietra generalmente piuttosto pulita.",
             lithotherapie = "Pietra di vitalità e coraggio, il granato piropo è ritenuto in grado di stimolare l'energia fisica e ravvivare la motivazione nei momenti di stanchezza o scoraggiamento."
         ),

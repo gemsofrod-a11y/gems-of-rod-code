@@ -6,8 +6,8 @@ object GemTranslationsEn {
         "grenat-pyrope" to GemTranslation(
             nom = "Pyrope garnet",
             descriptionCourte = "The classic blood-red garnet, without rhodolite dilution.",
-            descriptionLongue = "Pyrope is the most intensely red garnet of the pyralspite group, its color coming from magnesium and often a touch of chromium. It is historically the garnet of Bohemia, cut en masse in the 17th-19th centuries into small stones set in pavé.",
-            particularites = "Unlike rhodolite, pure pyrope does not contain iron in significant proportion.",
+            descriptionLongue = "Pyrope is the most intensely red garnet of the pyralspite group, its color coming from a little iron and often chromium; pure pyrope, without these elements, would be colorless. It is historically the garnet of Bohemia, cut en masse in the 17th-19th centuries into small stones set in pavé.",
+            particularites = "It contains less iron than almandine; rhodolite, more purple, is a natural blend of the two.",
             inclusions = "Accessory mineral crystals (often apatite), internal fractures and occasional tension halos; generally quite clean stone.",
             lithotherapie = "A stone of vitality and courage, pyrope garnet is said to stimulate physical energy and revive motivation in times of fatigue or discouragement."
         ),

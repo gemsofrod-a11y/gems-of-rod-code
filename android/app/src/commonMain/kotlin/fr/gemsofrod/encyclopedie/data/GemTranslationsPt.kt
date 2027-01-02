@@ -6,8 +6,8 @@ object GemTranslationsPt {
         "grenat-pyrope" to GemTranslation(
             nom = "Granada piropo",
             descriptionCourte = "A clássica granada vermelho-sangue, sem a diluição da rodolita.",
-            descriptionLongue = "O piropo é a granada mais intensamente vermelha do grupo piralspite, cor que resulta do magnésio e, com frequência, de um pouco de crómio. É historicamente a granada da Boémia, talhada em massa nos séculos XVII a XIX em pequenas pedras engastadas em pavé.",
-            particularites = "Ao contrário da rodolita, o piropo puro não contém ferro em proporção significativa.",
+            descriptionLongue = "O piropo é a granada mais intensamente vermelha do grupo piralspite, cor que resulta de um pouco de ferro e, com frequência, de crómio; o piropo puro, sem estes elementos, seria incolor. É historicamente a granada da Boémia, talhada em massa nos séculos XVII a XIX em pequenas pedras engastadas em pavé.",
+            particularites = "Contém menos ferro do que a almandina; a rodolita, mais púrpura, é uma mistura natural das duas.",
             inclusions = "Cristais minerais acessórios (frequentemente apatite), fraturas internas e halos de tensão ocasionais; pedra geralmente bastante limpa.",
             lithotherapie = "Pedra de vitalidade e coragem, a granada piropo é reputada por estimular a energia física e reavivar a motivação em momentos de fadiga ou desânimo."
         ),

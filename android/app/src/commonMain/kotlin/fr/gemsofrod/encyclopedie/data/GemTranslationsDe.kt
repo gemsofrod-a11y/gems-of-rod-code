@@ -6,8 +6,8 @@ object GemTranslationsDe {
         "grenat-pyrope" to GemTranslation(
             nom = "Pyrop-Granat",
             descriptionCourte = "Der klassische blutrote Granat, ohne die Verdünnung des Rhodolith.",
-            descriptionLongue = "Pyrop ist der intensivste rote Granat der Pyralspit-Gruppe, dessen Farbe von Magnesium und oft etwas Chrom herrührt. Historisch ist er der böhmische Granat, der im 17. bis 19. Jahrhundert massenhaft zu kleinen, pflastersteinartig gefassten Steinen geschliffen wurde.",
-            particularites = "Im Gegensatz zum Rhodolith enthält reiner Pyrop kein Eisen in nennenswertem Anteil.",
+            descriptionLongue = "Pyrop ist der intensivste rote Granat der Pyralspit-Gruppe, dessen Farbe von etwas Eisen und oft Chrom herrührt; reiner Pyrop ohne diese Elemente wäre farblos. Historisch ist er der böhmische Granat, der im 17. bis 19. Jahrhundert massenhaft zu kleinen, pflastersteinartig gefassten Steinen geschliffen wurde.",
+            particularites = "Er enthält weniger Eisen als Almandin; der purpurnere Rhodolith ist eine natürliche Mischung aus beiden.",
             inclusions = "Akzessorische Mineraleinschlüsse (oft Apatit), innere Risse und gelegentliche Spannungshöfe; im Allgemeinen recht reiner Stein.",
             lithotherapie = "Als Stein der Vitalität und des Muts gilt der Pyrop-Granat als Kraftspender, der die körperliche Energie anregt und die Motivation in Momenten der Erschöpfung oder Entmutigung neu entfacht."
         ),
