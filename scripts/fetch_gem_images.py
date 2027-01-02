@@ -839,7 +839,8 @@ ALLOWED_LICENSE_RE = re.compile(
 )
 DISALLOWED_LICENSE_TOKENS = ("nc", "nd")
 
-REQUEST_DELAY_SECONDS = 0.6
+REQUEST_DELAY_SECONDS = 1.0
+MAX_RUN_SECONDS = 50 * 60
 MAX_RETRIES = 4
 
 
@@ -903,31 +904,32 @@ def license_is_free(license_short: str) -> bool:
     return bool(ALLOWED_LICENSE_RE.match(normalized))
 
 
+_image_infos: dict = {}
+
+
 def search_candidates(query: str, limit: int = 15) -> list:
+    """Titres trouvés, avec leurs fiches (licence, auteur, taille) lues dans la
+    même requête : une seule par recherche, au lieu d'une par image."""
     data = api_get({
         "action": "query",
-        "list": "search",
-        "srsearch": query,
-        "srnamespace": 6,
-        "srlimit": limit,
+        "generator": "search",
+        "gsrsearch": query,
+        "gsrnamespace": 6,
+        "gsrlimit": limit,
+        "prop": "imageinfo",
+        "iiprop": "url|extmetadata|size",
+        "iiextmetadatafilter": "LicenseShortName|ImageDescription|Artist",
+        "iiurlwidth": 1024,
     })
-    return [item["title"] for item in data.get("query", {}).get("search", [])]
+    pages = sorted(data.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 0))
+    for page in pages:
+        infos = page.get("imageinfo")
+        _image_infos[page["title"]] = infos[0] if infos else None
+    return [page["title"] for page in pages]
 
 
 def image_info(title: str) -> Optional[dict]:
-    data = api_get({
-        "action": "query",
-        "titles": title,
-        "prop": "imageinfo",
-        "iiprop": "url|extmetadata|size",
-        "iiurlwidth": 1024,
-    })
-    pages = data.get("query", {}).get("pages", {})
-    for page in pages.values():
-        infos = page.get("imageinfo")
-        if infos:
-            return infos[0]
-    return None
+    return _image_infos.get(title)
 
 
 def build_queries(term: str, image_type: str) -> list:
@@ -1212,7 +1214,11 @@ def main() -> None:
         "|---|---|---|",
     ]
 
+    started = time.monotonic()
     for gem_id, terms, keywords, types in gems:
+        if time.monotonic() - started > MAX_RUN_SECONDS:
+            print(f"Temps imparti écoulé : reprise à {gem_id} au prochain run.")
+            break
         gem_credits = {c["type"]: c for c in credits.get(gem_id, [])}
         status = {}
 
@@ -1284,6 +1290,8 @@ def main() -> None:
         # la pierre reste « jamais cherchée » et sera reprise au run suivant.
         if gem_credits or urllib.parse.urlparse(API_URL).netloc not in _paused_hosts:
             credits[gem_id] = list(gem_credits.values())
+            save_credits(credits)
+            write_kotlin(credits)
         report_lines.append(
             f"| {gem_id} | {status.get(BRUTE, '—')} | {status.get(FACETTEE, '—')} |"
         )
