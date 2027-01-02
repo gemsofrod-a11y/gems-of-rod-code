@@ -1594,5 +1594,191 @@ object GemTranslationsDe {
             particularites = "Vollkommene Spaltbarkeit in eine Richtung (schichtige, glimmerartige Struktur) macht ihn brüchig und erfordert einen Cabochon- statt Facettenschliff.",
             lithotherapie = "Astrophyllit wird nachgesagt, Introspektion und geistige Klarheit zu fördern, im Einklang mit seinem an Sterne erinnernden Muster."
         ),
+        "heliotrope" to GemTranslation(
+            nom = "Heliotrop",
+            descriptionCourte = "Ein dunkelgrüner, rot gesprenkelter Chalcedon, der „Blutjaspis“.",
+            descriptionLongue = "Heliotrop ist ein undurchsichtiger dunkelgrüner Chalcedon mit roten Flecken aus Eisenoxid. Der griechische Name bedeutet „Sonnenwender“. Er wird oft Blutjaspis genannt, ist aber ein Chalcedon und kein Jaspis. Seit der Antike wird er zu Siegeln und Siegelringen graviert.",
+            particularites = "Die roten Flecken bestehen aus Hämatit, der grüne Grund stammt von Chlorit und anderen Silikaten. Je gleichmäßiger das Grün und je klarer die roten Punkte, desto gesuchter der Stein.",
+            lithotherapie = "Heliotrop soll Mut und Vitalität stärken; die Überlieferung schreibt ihm in Zeiten der Müdigkeit eine erdende, schützende Rolle zu."
+        ),
+        "agate-mousse" to GemTranslation(
+            nom = "Moosachat",
+            descriptionCourte = "Ein durchscheinender Chalcedon, in dem Moose und Farne zu wachsen scheinen.",
+            descriptionLongue = "Moosachat ist ein milchiger bis durchscheinender Chalcedon mit grünen Fäden, die an Moos erinnern. Sind die Zeichnungen schwarz oder braun und wie Farne verzweigt, spricht man von Dendritenachat. Trotz des Anscheins ist keine Pflanze eingeschlossen: Es sind Minerale.",
+            particularites = "Die grünen Fäden sind vor allem Chlorit, die schwarzen oder braunen Verzweigungen Mangan- und Eisenoxide. Ohne konzentrische Bänder ist er streng genommen kein Achat, doch der Name hat sich eingebürgert.",
+            inclusions = "Grüne Chloritfäden und schwarze oder braune Dendriten aus Mangan- und Eisenoxiden in durchscheinendem Chalcedon.",
+            lithotherapie = "Moosachat soll Ruhe und Stabilität bringen; als „Stein der Gärtner“ steht er für geduldiges Wachstum und Harmonie mit der Natur."
+        ),
+        "agate-de-feu" to GemTranslation(
+            nom = "Feuerachat",
+            descriptionCourte = "Ein brauner Chalcedon, aus dem es wie Glut aufleuchtet.",
+            descriptionLongue = "Feuerachat ist ein brauner Chalcedon, dessen gewölbte Schichten rot, orange, golden, grün und seltener violett aufblitzen. Diese Farben sind kein Pigment: Sie entstehen durch Lichtinterferenz zwischen dünnen Schichten aus Kieselsäure und Eisenoxid.",
+            particularites = "Der Schleifer facettiert Feuerachat nicht: Er folgt den gewölbten Schichten eine nach der anderen, oft in freier Form, um das Feuer zu zeigen, ohne es durchzuschleifen. Einmal zu viel poliert, und die Farbe ist verloren.",
+            lithotherapie = "Feuerachat soll Lebensenergie und Motivation neu entfachen und zugleich erdend und schützend wirken."
+        ),
+        "sardonyx" to GemTranslation(
+            nom = "Sardonyx",
+            descriptionCourte = "Ein Achat mit geraden rotbraunen und weißen Bändern, König der Kameen.",
+            descriptionLongue = "Sardonyx ist ein Achat, dessen parallele Bänder das Rotbraun des Sarders und das Weiß oder Schwarz des Onyx abwechseln. Dieser Kontrast machte ihn zum idealen Kameenstein: Das Motiv wird in die helle Schicht geschnitten, der Grund bleibt dunkel. Die Römer fertigten daraus ihre Siegel.",
+            particularites = "Heißes Wachs haftet nicht an poliertem Sardonyx, daher sein Erfolg bei Siegeln. Viele Steine im Handel sind gefärbte Achate: ein alter Brauch, der beim Verkauf angegeben werden muss.",
+            lithotherapie = "Sardonyx soll Disziplin und Stabilität stärken; er wird auch mit Harmonie in Ehe und Freundschaft verbunden."
+        ),
+        "prasiolite" to GemTranslation(
+            nom = "Prasiolith",
+            descriptionCourte = "Ein zartgrüner Quarz, fast immer durch Erhitzen von Amethyst gewonnen.",
+            descriptionLongue = "Prasiolith ist ein durchsichtiger Quarz in blassem Lauchgrün; der Name kommt vom griechischen „prason“, Lauch. In der Natur ist er sehr selten. Fast alle verkauften Steine sind Amethyste bestimmter Vorkommen, die auf etwa 400 bis 500 °C erhitzt wurden, oder bestrahlte Quarze.",
+            particularites = "Der Handelsname „grüner Amethyst“ ist zu vermeiden: Amethyst ist per Definition violett. Die Farbe kann nach langer Sonneneinstrahlung verblassen. Die Behandlung muss beim Verkauf angegeben werden.",
+            inclusions = "Meist ein reiner Stein; manchmal feine Flüssigkeitseinschlüsse und vom Amethyst geerbte Farbzonen.",
+            lithotherapie = "Prasiolith soll Herz und Verstand verbinden; man verbindet ihn mit Beruhigung, Ausgeglichenheit und Selbstannahme."
+        ),
+        "jaspe-ocean" to GemTranslation(
+            nom = "Ozeanjaspis",
+            descriptionCourte = "Ein Jaspis mit bunten Augen, in Madagaskar am Wasser entstanden.",
+            descriptionLongue = "Ozeanjaspis ist ein Kieselgestein, dessen konzentrische Kügelchen grüne, weiße, rosa oder gelbe Augen, Wellen und Blüten zeichnen. Er stammt aus Madagaskar. Die erste Ader trat am Ufer zutage und konnte nur bei Ebbe abgebaut werden, daher der Name.",
+            particularites = "Jeder Stein ist einmalig. Der Name ist eine Handelsbezeichnung: Es handelt sich um sphärolithischen Chalcedon aus verkieseltem Rhyolith, manchmal mit kleinen Quarzdrusen. Die schönsten Stücke stammen aus den ersten Abbaujahren.",
+            lithotherapie = "Ozeanjaspis soll zu Freude und Gelassenheit einladen; man schreibt ihm eine beruhigende Wirkung bei Stress zu."
+        ),
+        "calcedoine-chromifere" to GemTranslation(
+            nom = "Chromchalcedon",
+            descriptionCourte = "Ein smaragdgrüner, durch Chrom gefärbter Chalcedon, Doppelgänger des Chrysoprases.",
+            descriptionLongue = "Chromchalcedon oder Mtorolith verdankt sein tiefes Grün geringen Mengen Chrom. Er ähnelt dem Chrysopras, der durch Nickel gefärbt ist. Die Römer gravierten ihn; nach dem 2. Jahrhundert vergessen, wurde er in den 1950er-Jahren in Simbabwe bei Mutorashanga wiederentdeckt.",
+            particularites = "Unter dem Chelsea-Filter erscheint er rot, während Chrysopras grün bleibt. Kleine schwarze Chromitkörner sind häufig. Diese beiden Hinweise genügen oft, um ihn zu erkennen.",
+            lithotherapie = "Chromchalcedon soll die Gelassenheit des Herzens und die Stabilität der Gefühle fördern; er gilt als Stein der Erneuerung."
+        ),
+        "larvikite" to GemTranslation(
+            nom = "Larvikit",
+            descriptionCourte = "Norwegens Stein mit silberblauem Schimmer, Star der Fassaden und Cabochons.",
+            descriptionLongue = "Larvikit ist ein dunkles magmatisches Gestein, das fast ganz aus großen Feldspäten besteht, die blau und silbern aufblitzen. Er ist nach Larvik in Norwegen benannt, dessen Wahrzeichen er ist. Man sieht ihn weltweit an Fassaden und Theken.",
+            particularites = "Im Handel heißt er oft „Blue-Pearl-Granit“ oder „schwarzer Labradorit“: Beide Namen sind falsch. Er ist ein Monzonit, und sein Schimmer stammt von einem Mischfeldspat, nicht von Labradorit.",
+            lithotherapie = "Larvikit soll Erdung und Schutz fördern; man verbindet ihn auch mit klarer Intuition."
+        ),
+        "shungite" to GemTranslation(
+            nom = "Schungit",
+            descriptionCourte = "Ein schwarzes, kohlenstoffreiches Gestein, zwei Milliarden Jahre alt.",
+            descriptionLongue = "Schungit ist ein schwarzes Gestein aus Karelien in Russland, für sein Alter von rund zwei Milliarden Jahren außergewöhnlich kohlenstoffreich. Die meisten polierten Objekte enthalten etwa ein Drittel Kohlenstoff; die silbrige, spröde „edle“ Qualität über 90 %. Benannt ist er nach dem Dorf Schunga.",
+            particularites = "Oft heißt es, er halte Handystrahlung ab oder reinige Trinkwasser: Für den Alltag gibt es dafür keinen seriösen Beleg. Wir raten davon ab, ihn in Trinkwasser zu legen, da das Gestein Metalle abgeben kann.",
+            lithotherapie = "Schungit gilt als Stein der Erdung und des Schutzes; die karelische Überlieferung verbindet ihn mit Quellen und Stabilität."
+        ),
+        "nuummite" to GemTranslation(
+            nom = "Nuummit",
+            descriptionCourte = "Ein schwarzes Gestein aus Grönland mit gold- und bronzefarbenen Blitzen.",
+            descriptionLongue = "Nuummit ist ein schwarzes Gestein, durchzogen von feinen Lamellen, die golden, kupfern, grün oder blau aufleuchten. Vor rund 2,8 Milliarden Jahren entstanden, zählt er zu den ältesten Schmuckmaterialien. Sein Name ehrt Nuuk, die Hauptstadt Grönlands.",
+            particularites = "Er vereint zwei Amphibole, Anthophyllit und Gedrit, deren sehr feine Schichten das Irisieren erzeugen. Steine ohne Herkunftsangabe sind manchmal andere Amphibolgesteine oder Astrophyllit: Fragen Sie nach der Herkunft.",
+            lithotherapie = "Nuummit gilt als Stein des Schutzes und der Intuition; man schreibt ihm tiefe Erdung und Selbstvertrauen zu."
+        ),
+        "magnesite" to GemTranslation(
+            nom = "Magnesit",
+            descriptionCourte = "Ein weiches weißes Karbonat, oft gefärbt, um Türkis zu imitieren.",
+            descriptionLongue = "Magnesit ist ein Magnesiumkarbonat, meist mattweiß und geädert, ähnlich wie Porzellan. Seine Porosität macht ihn leicht färbbar: Viele billige „Türkise“ sind gefärbter Magnesit. Durchsichtige Kristalle sind sehr selten, kommen vor allem aus Brasilien und werden für Sammler facettiert.",
+            particularites = "Ein mit Aceton getränktes Wattestäbchen kann bei einem verdächtigen Stück eine Färbung verraten. Seine beiden Brechungsindizes liegen weit auseinander: Ein facettierter Stein zeigt die hinteren Kanten doppelt.",
+            lithotherapie = "Magnesit soll Ruhe und Entspannung bringen; man verbindet ihn mit Meditation und friedlichem Schlaf."
+        ),
+        "septaria" to GemTranslation(
+            nom = "Septarie",
+            descriptionCourte = "Eine gelb gekammerte Gesteinskugel, der „Drachenstein“.",
+            descriptionLongue = "Septarie ist eine Knolle aus tonigem Gestein, deren Inneres riss und sich dann mit gelbem Calcit und braunem Aragonit füllte. Gesägt und poliert zeigt sie ein Netz aus Scheidewänden, das an Schuppen oder einen Panzer erinnert. Der Name kommt vom lateinischen „saeptum“, Scheidewand.",
+            particularites = "Jede Knolle ist anders und wird ganz, als Ei, Kugel oder Platte verkauft. Der gelbe Calcit leuchtet oft unter der UV-Lampe. Kein Stein für Ringe: Er verkratzt leicht und verträgt keine Säuren.",
+            lithotherapie = "Septarie soll Erdung und Geduld fördern; man verbindet sie auch mit der Kommunikation in Gruppen und mit Stabilität."
+        ),
+        "bronzite" to GemTranslation(
+            nom = "Bronzit",
+            descriptionCourte = "Ein brauner Pyroxen mit dem Schimmer polierter Bronze.",
+            descriptionLongue = "Bronzit ist ein eisenreicher Enstatit, braun bis grünbraun, dessen polierte Oberfläche fast metallisch bronzefarben schimmert. Der Effekt stammt von feinen, ausgerichteten Lamellen im Kristall. Er wird zu Cabochons, Perlen und Trommelsteinen verarbeitet.",
+            particularites = "Bronzit ist kein Artname mehr: Mineralogen rechnen ihn zum Enstatit. Manche Cabochons zeigen ein Katzenauge. Die zwei Spaltebenen verlangen eine schützende Fassung.",
+            lithotherapie = "Bronzit soll Selbstvertrauen und Gelassenheit stärken; er gilt als Stein der Höflichkeit und der Erdung."
+        ),
+        "nacre" to GemTranslation(
+            nom = "Perlmutt",
+            descriptionCourte = "Die schillernde Innenschicht der Muscheln, vom Weichtier selbst gewebt.",
+            descriptionLongue = "Perlmutt kleidet das Innere mancher Muscheln und Schnecken aus, etwa der Perlaustern und Seeohren. Es ist derselbe Stoff wie bei Perlen. Der rosa, grüne und silberne Glanz entsteht durch gestapelte winzige Plättchen, die das Licht zerlegen.",
+            particularites = "Man verarbeitet es zu Platten, Zifferblättern, Knöpfen, Einlagen und Cabochons. Sehr kräftige Farben sind oft gefärbt. Das Perlmutt des neuseeländischen Seeohrs Paua ist von Natur aus blau und grün.",
+            lithotherapie = "Perlmutt gilt als sanft und schützend; man verbindet es mit Beruhigung, Weiblichkeit und Harmonie im Heim."
+        ),
+        "colombianite" to GemTranslation(
+            nom = "Kolumbianit",
+            descriptionCourte = "Ein vulkanisches Glas aus Cali, lange für einen Himmelsstein gehalten.",
+            descriptionLongue = "Kolumbianit kommt als schwarzer Kiesel mit narbiger Oberfläche nahe Cali in Kolumbien vor. Vor einer Lampe wird er durchscheinend, rauchgrau bis violettstichig. Lange wurde er als Tektit verkauft, also als Folge eines Meteoriteneinschlags. 2021 veröffentlichte Analysen zeigen, dass es sich um Obsidian handelt, ein vulkanisches Glas.",
+            particularites = "Der Beweis liegt im Wasser: Er enthält rund 0,5 %, weit mehr als echte Tektite, und seine Zusammensetzung ist die einer örtlichen Lava. Er behält seinen Reiz, sollte aber nicht mehr als Impaktstein oder „Meteorit“ verkauft werden.",
+            inclusions = "Runde Blasen und feine Fließbänder, im Durchlicht vor einer starken Lampe sichtbar.",
+            lithotherapie = "Kolumbianit gilt als Stein des Schutzes und der Intuition; als „Piedra Rayo“, Blitzstein, wird er mit Meditation verbunden."
+        ),
+        "tektite" to GemTranslation(
+            nom = "Tektit",
+            descriptionCourte = "Ein Tropfen Gestein, geschmolzen beim Einschlag eines Meteoriten.",
+            descriptionLongue = "Tektite sind Naturgläser, entstanden beim Einschlag eines riesigen Meteoriten: Irdisches Gestein schmolz, schoss in die Atmosphäre und fiel als Tropfen, Scheiben und Knöpfe zurück. Die meisten sind schwarz und matt. Der grüne Moldavit gehört zur selben Familie und hat einen eigenen Eintrag.",
+            particularites = "Es ist kein Meteoritenstück, sondern geschmolzenes irdisches Gestein. Tektite enthalten fast kein Wasser, unter 0,02 %, was sie von Obsidianen unterscheidet. Es gibt Nachahmungen aus gepresstem Glas.",
+            inclusions = "Runde Gasblasen, wirbelnde Schmelzlinien und Fäden geschmolzener Kieselsäure (Lechatelierit).",
+            lithotherapie = "Tektit soll die Intuition erweitern und die Meditation unterstützen; man verbindet ihn mit Wandel und innerem Gleichgewicht."
+        ),
+        "oeil-de-chat" to GemTranslation(
+            nom = "Katzenauge (Cymophan)",
+            descriptionCourte = "Ein Chrysoberyll mit einer Lichtlinie wie die Pupille einer Katze.",
+            descriptionLongue = "Katzenauge ist ein als Cabochon geschliffener Chrysoberyll, über den eine sehr scharfe Lichtlinie gleitet. Juweliere behalten ihm allein den Namen „Katzenauge“ ohne Zusatz vor; bei anderen Edelsteinen nennt man den Stein, etwa Turmalin-Katzenauge. Am gesuchtesten sind honigfarbene Steine.",
+            particularites = "Unter einer seitlichen Lampe wirkt eine Hälfte honigfarben, die andere milchig: der „Milch-und-Honig“-Effekt. Der Wert hängt von der Feinheit der Linie, ihrer Zentrierung und der Farbe ab.",
+            inclusions = "Sehr feine Nadeln und parallele Hohlröhrchen, zu Tausenden gedrängt, die das Licht als einzige Linie zurückwerfen.",
+            lithotherapie = "Katzenauge soll über seinen Träger wachen; man schreibt ihm Schutz, Urteilsvermögen und Selbstvertrauen zu."
+        ),
+        "grenat-mali" to GemTranslation(
+            nom = "Mali-Granat",
+            descriptionCourte = "Ein goldgrüner Granat voller Feuer, seit 1994 auf dem Markt.",
+            descriptionLongue = "Mali-Granat ist eine natürliche Mischung zweier Granate, Grossular und Andradit. Seine Farben reichen von Gelbgrün bis Braun, selten bis zu lebhaftem Grün. Der Andradit verleiht ihm viel Feuer, also farbige Blitze. Er kam im Frühjahr 1994 auf den Markt.",
+            particularites = "Seine unter der Lupe sichtbaren Wachstumsschichten helfen, ihn zu erkennen. Der Name verweist auf das Herkunftsland Mali, nicht auf eine Mineralart. Eine übliche Behandlung ist nicht bekannt.",
+            inclusions = "Sehr typische kantige Wachstumszonierung, manchmal mit Flüssigkeitsschleiern und braunen und grünen Farbbändern.",
+            lithotherapie = "Mali-Granat soll Vitalität und Vertrauen anregen; man verbindet ihn mit Lebensfreude und Fülle."
+        ),
+        "grenat-melanite" to GemTranslation(
+            nom = "Melanit-Granat",
+            descriptionCourte = "Der schwarze, titanreiche Granat, glänzend wie ein Spiegel.",
+            descriptionLongue = "Melanit ist ein schwarzer Andradit, gefärbt durch Titan und Eisen. Der Name kommt vom griechischen „melas“, schwarz. Seine Kristalle mit sehr glänzenden Naturflächen werden manchmal unverändert gefasst. Facettiert bietet er ein tiefes Schwarz, im Trauerschmuck des 19. Jahrhunderts geschätzt.",
+            particularites = "Selbst an den Kanten undurchsichtig, zeigt er weder Feuer noch Transparenz: Sein Glanz kommt nur von der Oberfläche. Man verwechselt ihn mit Onyx oder schwarzem Spinell; seine höhere Dichte verrät ihn.",
+            lithotherapie = "Melanit gilt als Stein der Erdung und des Schutzes; man schreibt ihm auch Mut und Vertrauen in schweren Zeiten zu."
+        ),
+        "triphane" to GemTranslation(
+            nom = "Triphan",
+            descriptionCourte = "Der gelbe Spodumen, leuchtender großer Bruder des Kunzits.",
+            descriptionLongue = "Triphan ist die blassgelbe bis goldene, manchmal farblose Varietät des Spodumens. Der rosa Kunzit und der grüne Hiddenit sind seine Geschwister. Der um 1800 gegebene Name bedeutet im Griechischen „dreifache Erscheinung“. Seine großen klaren Kristalle liefern Steine von mehreren zehn Karat.",
+            particularites = "Manche kräftigen Gelbtöne entstehen durch Bestrahlung und können im Licht verblassen: Fragen Sie lieber nach. Zwei vollkommene Spaltrichtungen machen ihn heikel beim Schleifen und stoßempfindlich.",
+            inclusions = "Meist ein reiner Stein; manchmal feine Wachstumsröhren und innere Spaltspuren.",
+            lithotherapie = "Triphan soll geistige Klarheit und Freude bringen; man verbindet ihn mit Vertrauen und Erneuerung nach Müdigkeit."
+        ),
+        "bresilianite" to GemTranslation(
+            nom = "Brasilianit",
+            descriptionCourte = "Ein seltenes gelbgrünes Phosphat, 1944 in Brasilien entdeckt.",
+            descriptionLongue = "Brasilianit ist ein gelbgrünes bis zitronengelbes Phosphat, eines der wenigen, die facettiert werden. 1944 in Conselheiro Pena in Minas Gerais entdeckt, hielt man ihn zunächst für Chrysoberyll. Er trägt den Namen des Landes, das ihn offenbarte.",
+            particularites = "Reine Steine über 15 Karat sind außergewöhnlich. Weich und hitzeempfindlich, bleibt er Anhängern, Ohrringen und Sammlungen vorbehalten. Lötbrenner und Ultraschall sind zu vermeiden.",
+            inclusions = "Federartige Flüssigkeitsschleier und häufige Spaltrisse; große makellose Steine sind selten.",
+            lithotherapie = "Brasilianit soll Kreativität und Vertrauen anregen; man verbindet ihn auch mit dem Setzen eigener Grenzen."
+        ),
+        "clinohumite" to GemTranslation(
+            nom = "Klinohumit",
+            descriptionCourte = "Ein flammend oranger Edelstein aus dem Pamir, einer der seltensten.",
+            descriptionLongue = "Klinohumit in Edelsteinqualität leuchtet gelborange bis braunorange. Das Mineral ist seit 1876 vom Vesuv bekannt, doch die ersten schönen schleifbaren Steine erschienen erst in den 1980er-Jahren in Tadschikistan. Oft findet man ihn bei rosa Spinellen.",
+            particularites = "Die meisten geschliffenen Steine wiegen unter einem Karat. Man kann ihn mit Hessonit oder Mandaringranat verwechseln; seine unter der Lupe sichtbare Doppelbrechung klärt die Frage.",
+            inclusions = "Flüssigkeitsschleier, feine trichitenartige Einschlüsse und wellige Wachstumszonen.",
+            lithotherapie = "Klinohumit soll Kreativität und Freude nähren; man verbindet ihn mit warmer Energie und Vertrauen."
+        ),
+        "dravite" to GemTranslation(
+            nom = "Dravit",
+            descriptionCourte = "Der braune Turmalin in Honig-, Cognac- und Schokoladentönen.",
+            descriptionLongue = "Dravit ist der magnesiumreiche Turmalin. Er reicht von Gelbbraun bis Dunkelbraun, manchmal mit orangen oder grünen Tönen. Sein 1883 vergebener Name kommt vom Fluss Drau im Grenzgebiet von Österreich und Slowenien. Helle Töne werden facettiert, dunkle poliert.",
+            particularites = "In Längsrichtung betrachtet wirkt er viel dunkler als von der Seite: Der Schleifer berücksichtigt das. Erhitzen kann manche Steine aufhellen. Der Name bezeichnet eine Mineralart, nicht nur eine Farbe.",
+            inclusions = "Feine, flüssigkeitsgefüllte haarartige Hohlräume (Trichiten) und Wachstumsröhren parallel zur Kristallachse.",
+            lithotherapie = "Dravit gilt als sanft und beruhigend; man schreibt ihm Erdung, Vertrauen und Harmonie in der Familie zu."
+        ),
+        "moissanite" to GemTranslation(
+            nom = "Moissanit",
+            descriptionCourte = "Ein Kristall aus einem Meteoriten, heute im Labor hergestellt.",
+            descriptionLongue = "Moissanit ist ein Siliziumkarbid mit stärkerer Dispersion als Diamant: Er wirft mehr farbige Blitze. Henri Moissan entdeckte ihn 1893 im Meteoriten von Canyon Diablo in Arizona. Natürlicher Moissanit ist mikroskopisch klein: Alle Schmucksteine werden im Labor hergestellt.",
+            particularites = "Unter der Lupe erscheinen die hinteren Kanten bei schrägem Blick doppelt; beim Diamanten nie. Einfache Wärmetester halten ihn oft für Diamant. Ein seriöser Verkäufer schreibt immer „synthetischer Moissanit“.",
+            inclusions = "Feine parallele Nadeln oder Röhrchen, unter der Lupe sichtbar, und durch Doppelbrechung verdoppelte Kanten.",
+            lithotherapie = "Moissanit soll den Geist erhellen; man verbindet ihn mit Klarheit, Vertrauen und Intuition."
+        ),
+        "saphir-du-carmel" to GemTranslation(
+            nom = "Karmel-Saphir",
+            descriptionCourte = "Ein dunkelblauer Korund mit Carmeltazit, dessen Herkunft umstritten ist.",
+            descriptionLongue = "Karmel-Saphir ist ein dunkelblauer bis brauner, von schwarzem Material durchzogener Korund, gesammelt nahe dem Berg Karmel in Israel. Die Firma Shefa Yamim machte ihn bekannt. 2018 beschrieb man darin ein neues Mineral, Carmeltazit, in Körnern, die zu klein zum Schleifen sind: Der Edelstein ist der Korund.",
+            particularites = "Sein natürlicher Ursprung ist umstritten. Ein Team führt ihn auf Vulkane der Kreidezeit zurück; andere Forscher sehen 2023 darin Abfall aus industriell geschmolzener Tonerde. Die Debatte ist offen. Er ist nicht „härter als Diamant“, wie geschrieben wurde: Er hat die Härte des Saphirs.",
+            lithotherapie = "Karmel-Saphir soll Intuition und Gelassenheit stützen; mangels eigener Überlieferung schreibt man ihm die Tugenden der Saphire zu."
+        )
     )
 }

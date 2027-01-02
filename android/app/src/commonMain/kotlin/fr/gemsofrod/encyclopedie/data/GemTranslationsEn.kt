@@ -1594,5 +1594,191 @@ object GemTranslationsEn {
             particularites = "Perfect cleavage in one direction (a layered, mica-like structure) makes it brittle and requires cabochon cutting rather than faceting.",
             lithotherapie = "Astrophyllite is said to encourage introspection and mental clarity, echoing its star-like pattern."
         ),
+        "heliotrope" to GemTranslation(
+            nom = "Bloodstone",
+            descriptionCourte = "A dark green chalcedony speckled with red, also called heliotrope.",
+            descriptionLongue = "Bloodstone is an opaque dark green chalcedony scattered with red iron oxide spots. Its other name, heliotrope, comes from the Greek for “sun turner”. It is sometimes called blood jasper, yet it is a chalcedony and not a jasper. It has been carved into seals and signet rings since antiquity.",
+            particularites = "The red spots are hematite; the green ground comes from chlorite and other silicates. The more even the green and the crisper the red dots, the more sought-after the stone.",
+            lithotherapie = "Bloodstone is believed to support courage and vitality; tradition credits it with a grounding, protective role in times of fatigue."
+        ),
+        "agate-mousse" to GemTranslation(
+            nom = "Moss agate",
+            descriptionCourte = "A translucent chalcedony in which mosses and ferns seem to grow.",
+            descriptionLongue = "Moss agate is a milky to translucent chalcedony crossed by green filaments that recall moss. When the patterns are black or brown and branch like ferns, it is called dendritic agate. Despite appearances no plant is trapped inside: these are minerals.",
+            particularites = "The green filaments are mostly chlorite; the black or brown branches are manganese and iron oxides. Having no concentric bands it is not an agate in the strict sense, but the name is established by use.",
+            inclusions = "Green chlorite filaments and black or brown dendrites of manganese and iron oxides, held in translucent chalcedony.",
+            lithotherapie = "Moss agate is believed to bring calm and stability; nicknamed the “gardener's stone”, it symbolises patient growth and harmony with nature."
+        ),
+        "agate-de-feu" to GemTranslation(
+            nom = "Fire agate",
+            descriptionCourte = "A brown chalcedony that flashes like glowing embers.",
+            descriptionLongue = "Fire agate is a brown chalcedony whose domed layers flash red, orange, gold, green and, more rarely, violet. These colours are not a pigment: they arise from light interference between thin layers of silica and iron oxide.",
+            particularites = "The cutter does not facet fire agate: each curved layer is followed one by one, often into a freeform shape, to reveal the fire without grinding through it. One polish too many and the colour is gone.",
+            lithotherapie = "Fire agate is believed to revive vital energy and motivation while keeping a grounding, protective effect."
+        ),
+        "sardonyx" to GemTranslation(
+            nom = "Sardonyx",
+            descriptionCourte = "An agate with straight reddish-brown and white bands, the queen of cameos.",
+            descriptionLongue = "Sardonyx is an agate whose parallel bands alternate the reddish brown of sard with the white or black of onyx. This contrast made it the ideal cameo stone: the subject is carved in the pale layer while the ground stays dark. The Romans used it for their seals.",
+            particularites = "Hot wax does not stick to polished sardonyx, hence its success for seals. Many stones on the market are dyed agates: an ancient practice that must be disclosed at sale.",
+            lithotherapie = "Sardonyx is believed to strengthen discipline and stability; it is also linked with harmony in marriage and friendship."
+        ),
+        "prasiolite" to GemTranslation(
+            nom = "Prasiolite",
+            descriptionCourte = "A soft green quartz, almost always obtained by heating amethyst.",
+            descriptionLongue = "Prasiolite is a transparent quartz of a pale leek green; its name comes from the Greek “prason”, leek. In nature it is very rare. Almost all stones sold are amethysts from certain deposits heated to around 400–500 °C, or irradiated quartz.",
+            particularites = "The trade name “green amethyst” should be avoided: amethyst is violet by definition. Prasiolite's colour may fade after long exposure to sunlight. The treatment must be disclosed at sale.",
+            inclusions = "Generally a clean stone; sometimes fine fluid inclusions and colour zones inherited from the amethyst.",
+            lithotherapie = "Prasiolite is believed to link heart and mind; it is associated with soothing, balance and self-acceptance."
+        ),
+        "jaspe-ocean" to GemTranslation(
+            nom = "Ocean jasper",
+            descriptionCourte = "A jasper with multicoloured eyes, born in Madagascar at the water's edge.",
+            descriptionLongue = "Ocean jasper is a siliceous rock whose concentric spherules draw eyes, waves and flowers in green, white, pink or yellow. It comes from Madagascar. Its first vein cropped out on the shore and could be worked only at low tide, hence its name.",
+            particularites = "Every stone is unique. The name is a trade one: it is a spherulitic chalcedony formed from silicified rhyolite, sometimes pierced by small quartz druses. The finest pieces date from the first years of mining.",
+            lithotherapie = "Ocean jasper is believed to invite joy and serenity; it is credited with a soothing effect against stress."
+        ),
+        "calcedoine-chromifere" to GemTranslation(
+            nom = "Chrome chalcedony",
+            descriptionCourte = "An emerald-green chalcedony coloured by chromium, a double of chrysoprase.",
+            descriptionLongue = "Chrome chalcedony, or mtorolite, owes its deep green to small amounts of chromium. It resembles chrysoprase, which is coloured by nickel. The Romans engraved it; forgotten after the 2nd century, it was rediscovered in the 1950s in Zimbabwe near Mutorashanga.",
+            particularites = "Under the Chelsea filter it looks red, whereas chrysoprase stays green. Small black grains of chromite are common. These two clues are often enough to identify it.",
+            lithotherapie = "Chrome chalcedony is believed to foster serenity of the heart and stability of feelings; it is seen as a stone of renewal."
+        ),
+        "larvikite" to GemTranslation(
+            nom = "Larvikite",
+            descriptionCourte = "Norway's stone with silvery-blue flashes, a star of façades and cabochons.",
+            descriptionLongue = "Larvikite is a dark igneous rock made almost entirely of large feldspars that flash blue and silver. It is named after Larvik in Norway, whose emblematic rock it is. It can be seen on façades and counters all over the world.",
+            particularites = "The trade often calls it “Blue Pearl granite” or “black labradorite”: both names are wrong. It is a monzonite, and its flashes come from a mixed feldspar, not from labradorite.",
+            lithotherapie = "Larvikite is believed to encourage grounding and protection; it is also associated with clear intuition."
+        ),
+        "shungite" to GemTranslation(
+            nom = "Shungite",
+            descriptionCourte = "A black, carbon-rich rock two billion years old.",
+            descriptionLongue = "Shungite is a black rock from Karelia in Russia, exceptionally rich in carbon for its age: about two billion years. Most polished objects contain roughly one third carbon; the “noble” grade, silvery and brittle, exceeds 90%. It is named after the village of Shunga.",
+            particularites = "It is often said to block phone radiation or purify drinking water: no serious evidence confirms this in everyday use. We advise against putting it in water you drink, as the rock can release metals.",
+            lithotherapie = "Shungite is believed to be a stone of grounding and protection; Karelian tradition associates it with springs and stability."
+        ),
+        "nuummite" to GemTranslation(
+            nom = "Nuummite",
+            descriptionCourte = "A black rock from Greenland with flashes of gold and bronze.",
+            descriptionLongue = "Nuummite is a black rock crossed by fine blades that light up in gold, copper, green or blue. Formed about 2.8 billion years ago, it is among the oldest materials used in jewellery. Its name honours Nuuk, the capital of Greenland.",
+            particularites = "It combines two amphiboles, anthophyllite and gedrite, whose very fine layers create the iridescence. Stones sold without an origin are sometimes other amphibole rocks or astrophyllite: ask where they come from.",
+            lithotherapie = "Nuummite is believed to be a stone of protection and intuition; it is credited with deep grounding and self-confidence."
+        ),
+        "magnesite" to GemTranslation(
+            nom = "Magnesite",
+            descriptionCourte = "A soft white carbonate, often dyed to imitate turquoise.",
+            descriptionLongue = "Magnesite is a magnesium carbonate, usually matt white and veined, looking much like porcelain. Its porosity makes it easy to dye: many low-priced “turquoises” are coloured magnesite. Transparent crystals are very rare, come mainly from Brazil and are faceted for collectors.",
+            particularites = "A cotton bud dipped in acetone may reveal dye on a suspicious piece. Its two refractive indices are very far apart: a faceted stone shows its back edges doubled.",
+            lithotherapie = "Magnesite is believed to bring calm and relaxation; it is associated with meditation and peaceful sleep."
+        ),
+        "septaria" to GemTranslation(
+            nom = "Septarian",
+            descriptionCourte = "A ball of rock partitioned in yellow, the “dragon stone”.",
+            descriptionLongue = "Septarian is a nodule of clay-rich rock whose interior cracked and then filled with yellow calcite and brown aragonite. Sawn and polished, it reveals a network of partitions suggesting scales or a shell. Its name comes from the Latin “saeptum”, partition.",
+            particularites = "Every nodule is different and is sold whole, as an egg, sphere or slab. The yellow calcite often glows under an ultraviolet lamp. It is not a ring stone: it scratches easily and fears acids.",
+            lithotherapie = "Septarian is believed to encourage grounding and patience; it is also associated with communication in groups and stability."
+        ),
+        "bronzite" to GemTranslation(
+            nom = "Bronzite",
+            descriptionCourte = "A brown pyroxene with the gleam of polished bronze.",
+            descriptionLongue = "Bronzite is an iron-rich enstatite, brown to greenish brown, whose polished surface gives an almost metallic bronze sheen. The effect comes from fine oriented lamellae inside the crystal. It is worked as cabochons, beads and pebbles.",
+            particularites = "Bronzite is no longer a species name: mineralogists place it under enstatite. Some cabochons show a cat's eye. Its two cleavage planes call for a protective setting.",
+            lithotherapie = "Bronzite is believed to strengthen self-confidence and serenity; it is called a stone of courtesy and grounding."
+        ),
+        "nacre" to GemTranslation(
+            nom = "Mother-of-pearl",
+            descriptionCourte = "The iridescent lining of shells, woven by the mollusc itself.",
+            descriptionLongue = "Mother-of-pearl, or nacre, lines the inside of certain shells such as pearl oysters and abalones. It is the same material as pearls. Its pink, green and silver gleams arise from stacked microscopic tablets that split the light.",
+            particularites = "It is cut into slabs, watch dials, buttons, inlays and cabochons. Very bright colours are often dyed. The shell of New Zealand abalone, paua, is naturally blue and green.",
+            lithotherapie = "Mother-of-pearl is believed to be gentle and protective; it is associated with soothing, femininity and harmony in the home."
+        ),
+        "colombianite" to GemTranslation(
+            nom = "Colombianite",
+            descriptionCourte = "A volcanic glass from Cali, long taken for a stone fallen from the sky.",
+            descriptionLongue = "Colombianite occurs as black pebbles with a pitted surface, found near Cali in Colombia. Held before a lamp it turns translucent, smoky grey to purplish. It was long sold as a tektite, born of a meteorite impact. Analyses published in 2021 show that it is an obsidian, a volcanic glass.",
+            particularites = "The proof lies in water: it contains about 0.5%, far more than true tektites, and its composition is that of a local lava. It keeps all its charm but should no longer be sold as an impact stone or “meteorite”.",
+            inclusions = "Rounded bubbles and fine flow bands, visible by transmitted light in front of a strong lamp.",
+            lithotherapie = "Colombianite is believed to be a stone of protection and intuition; called “Piedra Rayo”, lightning stone, it is linked with meditation."
+        ),
+        "tektite" to GemTranslation(
+            nom = "Tektite",
+            descriptionCourte = "A drop of rock melted by a meteorite impact.",
+            descriptionLongue = "Tektites are natural glasses born of a giant meteorite impact: terrestrial rock melted, shot into the atmosphere and fell back as drops, discs and buttons. Most are black and matt. Green moldavite belongs to the same family and has its own entry.",
+            particularites = "It is not a piece of meteorite but melted terrestrial rock. Tektites hold almost no water, less than 0.02%, which sets them apart from obsidians. Moulded glass imitations exist.",
+            inclusions = "Rounded gas bubbles, swirling flow lines and filaments of melted silica (lechatelierite).",
+            lithotherapie = "Tektite is believed to widen intuition and support meditation; it is associated with change and inner balance."
+        ),
+        "oeil-de-chat" to GemTranslation(
+            nom = "Cat's-eye (cymophane)",
+            descriptionCourte = "A chrysoberyl crossed by a line of light, like a cat's pupil.",
+            descriptionLongue = "Cat's-eye is a chrysoberyl cut as a cabochon across which a very sharp line of light glides. Jewellers reserve the name “cat's-eye” alone for it; for other gems the stone is named, for example cat's-eye tourmaline. The most sought-after are honey-coloured.",
+            particularites = "Under a lamp placed to one side, one half looks honey and the other milky: this is the “milk and honey” effect. Value depends on how fine the line is, how well centred, and on colour.",
+            inclusions = "Very fine needles and hollow parallel tubes, packed in their thousands, which return light as a single line.",
+            lithotherapie = "Cat's-eye is believed to watch over its wearer; it is credited with protection, discernment and self-confidence."
+        ),
+        "grenat-mali" to GemTranslation(
+            nom = "Mali garnet",
+            descriptionCourte = "A golden-green garnet full of fire that reached the market in 1994.",
+            descriptionLongue = "Mali garnet is a natural mixture of two garnets, grossular and andradite. Its colours run from yellow-green to brown, rarely to vivid green. Andradite gives it plenty of fire, that is, coloured flashes. It reached the market in spring 1994.",
+            particularites = "Its growth layers, visible under a loupe, help to identify it. The name refers to its region of origin, Mali, and not to a mineral species. No common treatment is known.",
+            inclusions = "Very characteristic angular growth zoning, sometimes with fluid veils and bands of brown and green colour.",
+            lithotherapie = "Mali garnet is believed to stimulate vitality and confidence; it is associated with joy of living and abundance."
+        ),
+        "grenat-melanite" to GemTranslation(
+            nom = "Melanite garnet",
+            descriptionCourte = "The black, titanium-rich garnet, bright as a mirror.",
+            descriptionLongue = "Melanite is a black andradite coloured by titanium and iron. Its name comes from the Greek “melas”, black. Its crystals, with very bright natural faces, are sometimes set as they are. Faceted, it offers a deep black prized in 19th-century mourning jewellery.",
+            particularites = "Opaque even at the edges, it shows neither fire nor transparency: its brilliance comes only from the surface. It is confused with onyx or black spinel; its higher density gives it away.",
+            lithotherapie = "Melanite is believed to be a stone of grounding and protection; it is also credited with courage and confidence in hardship."
+        ),
+        "triphane" to GemTranslation(
+            nom = "Triphane",
+            descriptionCourte = "Yellow spodumene, kunzite's luminous big brother.",
+            descriptionLongue = "Triphane is the pale yellow to golden, sometimes colourless variety of spodumene. Pink kunzite and green hiddenite are its siblings. The name, given around 1800, means “three appearances” in Greek. Its large clear crystals yield stones of several tens of carats.",
+            particularites = "Some bright yellows are produced by irradiation and may fade in light: it is best to ask. Its two perfect cleavages make it delicate to cut and sensitive to knocks.",
+            inclusions = "Generally a clean stone; sometimes fine growth tubes and internal cleavage traces.",
+            lithotherapie = "Triphane is believed to bring clarity of mind and joy; it is associated with confidence and renewal after fatigue."
+        ),
+        "bresilianite" to GemTranslation(
+            nom = "Brazilianite",
+            descriptionCourte = "A rare yellow-green phosphate discovered in Brazil in 1944.",
+            descriptionLongue = "Brazilianite is a yellow-green to lemon-yellow phosphate, one of the few that is faceted. Discovered in 1944 at Conselheiro Pena, Minas Gerais, it was first taken for chrysoberyl. It bears the name of the country that revealed it.",
+            particularites = "Clean stones over 15 carats are exceptional. Soft and heat-sensitive, it is kept for pendants, earrings and collections. Jeweller's torch and ultrasonic cleaning must be avoided.",
+            inclusions = "Feather-like fluid veils and frequent cleavage cracks; large flawless stones are rare.",
+            lithotherapie = "Brazilianite is believed to stimulate creativity and confidence; it is also associated with asserting one's boundaries."
+        ),
+        "clinohumite" to GemTranslation(
+            nom = "Clinohumite",
+            descriptionCourte = "A flame-orange gem among the rarest, from the Pamirs.",
+            descriptionLongue = "Gem-quality clinohumite is a bright yellowish orange to brownish orange. The mineral has been known since 1876 from Vesuvius, but the first fine stones for faceting appeared only in the 1980s, in Tajikistan. It is often found near pink spinels.",
+            particularites = "Most cut stones weigh less than one carat. It can be confused with hessonite or mandarin garnet; its double refraction, visible under a loupe, settles the matter.",
+            inclusions = "Fluid veils, fine trichite-like inclusions and wavy growth zones.",
+            lithotherapie = "Clinohumite is believed to nourish creativity and joy; it is associated with warm energy and confidence."
+        ),
+        "dravite" to GemTranslation(
+            nom = "Dravite",
+            descriptionCourte = "Brown tourmaline in tones of honey, cognac and chocolate.",
+            descriptionLongue = "Dravite is the magnesium-rich tourmaline. It ranges from yellowish brown to dark brown, sometimes with orange or green tones. Its name, given in 1883, comes from the river Drava, on the borders of Austria and Slovenia. Pale tints are faceted, dark ones polished.",
+            particularites = "Viewed along its length it looks much darker than from the side: the cutter takes this into account. Heating can lighten some stones. The name refers to a mineral species, not just a colour.",
+            inclusions = "Fine liquid-filled hair-like cavities (trichites) and growth tubes parallel to the crystal axis.",
+            lithotherapie = "Dravite is believed to be gentle and reassuring; it is credited with grounding, confidence and harmony in the family."
+        ),
+        "moissanite" to GemTranslation(
+            nom = "Moissanite",
+            descriptionCourte = "A crystal born in a meteorite, now made in the laboratory.",
+            descriptionLongue = "Moissanite is a silicon carbide more dispersive than diamond: it throws more coloured flashes. Henri Moissan discovered it in 1893 in the Canyon Diablo meteorite, Arizona. Natural moissanite is microscopic: all jewellery stones are made in a laboratory.",
+            particularites = "Under a loupe, looking at an angle, the back edges appear doubled; those of a diamond never do. Simple thermal testers often take it for diamond. A serious seller always states “synthetic moissanite”.",
+            inclusions = "Fine parallel needles or tubes visible under a loupe, and edges doubled by double refraction.",
+            lithotherapie = "Moissanite is believed to enlighten the mind; it is associated with clarity, confidence and intuition."
+        ),
+        "saphir-du-carmel" to GemTranslation(
+            nom = "Carmel Sapphire",
+            descriptionCourte = "A dark blue corundum with carmeltazite, its origin hotly debated.",
+            descriptionLongue = "Carmel Sapphire is a dark blue to brown corundum veined with black material, collected near Mount Carmel in Israel. The company Shefa Yamim made it known. In 2018 a new mineral, carmeltazite, was described in it, in grains too small to be cut alone: the gem is the corundum.",
+            particularites = "Its natural origin is disputed. One team attributes it to Cretaceous volcanoes; other researchers, in 2023, see it as waste from industrial fused alumina. The debate is not closed. It is not “harder than diamond”, as has been written: it has the hardness of sapphire.",
+            lithotherapie = "Carmel Sapphire is believed to support intuition and serenity; lacking a tradition of its own, it is credited with the virtues of sapphires."
+        )
     )
 }
