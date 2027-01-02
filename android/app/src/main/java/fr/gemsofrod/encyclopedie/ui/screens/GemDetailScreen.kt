@@ -56,6 +56,7 @@ import fr.gemsofrod.encyclopedie.data.GemDiagnostics
 import fr.gemsofrod.encyclopedie.data.GemImageType
 import fr.gemsofrod.encyclopedie.data.GemImages
 import fr.gemsofrod.encyclopedie.data.GemsRepository
+import fr.gemsofrod.encyclopedie.data.NewsRepository
 import fr.gemsofrod.encyclopedie.data.googleMapsSearchUrl
 import fr.gemsofrod.encyclopedie.data.priceRangePerCarat
 import fr.gemsofrod.encyclopedie.data.toDecimalOrNull
@@ -100,7 +101,10 @@ fun GemDetailScreen(
 
     val currentGemId = gemIds.getOrNull(pagerState.currentPage) ?: gemId
     val gem = GemsRepository.byId(currentGemId)?.localized()
-    LaunchedEffect(currentGemId) { AchievementsRepository.recordGemViewed(currentGemId) }
+    LaunchedEffect(currentGemId) {
+        AchievementsRepository.recordGemViewed(currentGemId)
+        NewsRepository.markSeen(NewsRepository.gem(currentGemId))
+    }
     val context = LocalContext.current
     val shareChooserTitle = stringResource(R.string.share_chooser_title)
     val shareSubject = gem?.let { stringResource(R.string.share_subject, it.nom) }

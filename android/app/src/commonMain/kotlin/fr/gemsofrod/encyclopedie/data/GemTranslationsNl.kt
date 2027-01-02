@@ -6,8 +6,8 @@ object GemTranslationsNl {
         "grenat-pyrope" to GemTranslation(
             nom = "Pyroopgranaat",
             descriptionCourte = "De klassieke bloedrode granaat, zonder rhodoliet-verdunning.",
-            descriptionLongue = "Pyroop is de meest intens rode granaat van de pyralspietgroep; zijn kleur is te danken aan magnesium en vaak een vleugje chroom. Het is van oudsher de granaat van Bohemen, in de 17e-19e eeuw in grote hoeveelheden geslepen tot kleine steentjes die in pavézetting werden gevat.",
-            particularites = "In tegenstelling tot rhodoliet bevat zuivere pyroop geen ijzer in significante hoeveelheden.",
+            descriptionLongue = "Pyroop is de meest intens rode granaat van de pyralspietgroep; zijn kleur is te danken aan een beetje ijzer en vaak chroom; zuivere pyroop zonder deze elementen zou kleurloos zijn. Het is van oudsher de granaat van Bohemen, in de 17e-19e eeuw in grote hoeveelheden geslepen tot kleine steentjes die in pavézetting werden gevat.",
+            particularites = "Hij bevat minder ijzer dan almandien; de paarsere rhodoliet is een natuurlijk mengsel van beide.",
             inclusions = "Kristallen van bijkomende mineralen (vaak apatiet), interne breuken en incidentele spanningsvelden; over het algemeen een vrij zuivere steen.",
             lithotherapie = "Een steen van vitaliteit en moed; pyroopgranaat zou de fysieke energie stimuleren en de motivatie doen herleven in tijden van vermoeidheid of ontmoediging."
         ),
@@ -1447,6 +1447,7 @@ object GemTranslationsNl {
             descriptionCourte = "De doorschijnende, parelmoerachtige variëteit van gips, zo zacht dat ze met de vingernagel te krassen is.",
             descriptionLongue = "Seleniet dankt zijn naam aan Selene, de Griekse maangodin, vanwege zijn melkachtige, parelmoerachtige glans. Het is de doorzichtige tot doorschijnende variëteit van gips, met bladvormige of vezelige kristallen — het referentiemineraal voor hardheid 2 op de schaal van Mohs, zacht genoeg om met de vingernagel te krassen. De Naica-mijn in Mexico onthulde zijn spectaculairste vorm: de \"grot van de reuzenkristallen\", waar selenietbalken van meer dan 10 meter zich honderdduizenden jaren lang vormden in een met heet water verzadigde ondergrondse kamer.",
             particularites = "Hardheid 2 (referentiemineraal van de Mohs-schaal); licht oplosbaar in water, nooit meer dan droog afvegen.",
+            inclusions = "Vloeistofholtes, soms met een bewegende bel, en fijne klei- of zanddeeltjes die tijdens de groei zijn ingesloten.",
             lithotherapie = "Veelvuldig gebruikt in kristalgenezing om andere stenen te zuiveren en op te laden; seleniet zou de geest kalmeren en mentale helderheid bevorderen."
         ),
         "rhodizite" to GemTranslation(
@@ -1594,5 +1595,380 @@ object GemTranslationsNl {
             particularites = "Volmaakte splijting in één richting (een gelaagde, mica-achtige structuur) maakt het broos en vereist cabochonslijpen in plaats van facetteren.",
             lithotherapie = "Astrofylliet zou introspectie en mentale helderheid bevorderen, in resonantie met zijn stervormige patroon."
         ),
+        "heliotrope" to GemTranslation(
+            nom = "Heliotroop",
+            descriptionCourte = "Een donkergroene calcedoon met rode spikkels, de ‘bloedsteen’.",
+            descriptionLongue = "Heliotroop is een ondoorzichtige donkergroene calcedoon met rode vlekken van ijzeroxide. De Griekse naam betekent ‘zonnewender’. Hij wordt vaak bloedjaspis genoemd, maar het is een calcedoon en geen jaspis. Sinds de oudheid wordt hij gegraveerd als zegel en zegelring.",
+            particularites = "De rode vlekken zijn hematiet; de groene ondergrond komt van chloriet en andere silicaten. Hoe egaler het groen en hoe scherper de rode stippen, hoe gezochter de steen.",
+            lithotherapie = "Heliotroop zou moed en vitaliteit ondersteunen; de traditie schrijft hem een aardende, beschermende rol toe in periodes van vermoeidheid."
+        ),
+        "agate-mousse" to GemTranslation(
+            nom = "Mosagaat",
+            descriptionCourte = "Een doorschijnende calcedoon waarin mos en varens lijken te groeien.",
+            descriptionLongue = "Mosagaat is een melkachtige tot doorschijnende calcedoon met groene draden die aan mos doen denken. Zijn de tekeningen zwart of bruin en vertakt als varens, dan spreekt men van dendrietagaat. Ondanks de schijn zit er geen plant in: het zijn mineralen.",
+            particularites = "De groene draden zijn vooral chloriet; de zwarte of bruine vertakkingen mangaan- en ijzeroxiden. Zonder concentrische banden is het strikt genomen geen agaat, maar de naam is ingeburgerd.",
+            inclusions = "Groene chlorietdraden en zwarte of bruine dendrieten van mangaan- en ijzeroxiden in doorschijnende calcedoon.",
+            lithotherapie = "Mosagaat zou rust en stabiliteit brengen; als ‘steen van de tuinier’ staat hij voor geduldige groei en harmonie met de natuur."
+        ),
+        "agate-de-feu" to GemTranslation(
+            nom = "Vuuragaat",
+            descriptionCourte = "Een bruine calcedoon die oplicht als gloeiende kolen.",
+            descriptionLongue = "Vuuragaat is een bruine calcedoon waarvan de gewelfde lagen rood, oranje, goud, groen en zeldzamer violet oplichten. Die kleuren zijn geen pigment: ze ontstaan door lichtinterferentie tussen dunne lagen kiezelzuur en ijzeroxide.",
+            particularites = "De slijper facetteert vuuragaat niet: hij volgt de gebogen lagen één voor één, vaak in vrije vorm, om het vuur te tonen zonder erdoorheen te slijpen. Eén keer te veel polijsten en de kleur is weg.",
+            lithotherapie = "Vuuragaat zou levensenergie en motivatie aanwakkeren en tegelijk aardend en beschermend werken."
+        ),
+        "sardonyx" to GemTranslation(
+            nom = "Sardonyx",
+            descriptionCourte = "Een agaat met rechte roodbruine en witte banden, koning van de cameeën.",
+            descriptionLongue = "Sardonyx is een agaat waarvan de evenwijdige banden het roodbruin van sardius afwisselen met het wit of zwart van onyx. Dat contrast maakte hem de ideale cameesteen: het onderwerp wordt in de lichte laag gesneden en de ondergrond blijft donker. De Romeinen maakten er hun zegels van.",
+            particularites = "Hete was hecht niet aan gepolijste sardonyx, vandaar zijn succes voor zegels. Veel stenen in de handel zijn geverfde agaten: een oud gebruik dat bij verkoop vermeld moet worden.",
+            lithotherapie = "Sardonyx zou discipline en stabiliteit versterken; hij wordt ook verbonden met harmonie in huwelijk en vriendschap."
+        ),
+        "prasiolite" to GemTranslation(
+            nom = "Prasioliet",
+            descriptionCourte = "Een zachtgroene kwarts, bijna altijd verkregen door amethist te verhitten.",
+            descriptionLongue = "Prasioliet is een doorzichtige kwarts in bleek preigroen; de naam komt van het Griekse ‘prason’, prei. In de natuur is hij zeer zeldzaam. Bijna alle verkochte stenen zijn amethisten uit bepaalde vindplaatsen die tot ongeveer 400–500 °C zijn verhit, of bestraalde kwarts.",
+            particularites = "De handelsnaam ‘groene amethist’ is te vermijden: amethist is per definitie paars. De kleur kan na lange blootstelling aan de zon verbleken. De behandeling moet bij verkoop vermeld worden.",
+            inclusions = "Doorgaans een zuivere steen; soms fijne vloeistofinsluitsels en kleurzones die van de amethist stammen.",
+            lithotherapie = "Prasioliet zou hart en geest verbinden; men verbindt hem met kalmering, evenwicht en zelfaanvaarding."
+        ),
+        "jaspe-ocean" to GemTranslation(
+            nom = "Oceaanjaspis",
+            descriptionCourte = "Een jaspis met veelkleurige ogen, in Madagaskar aan de waterkant ontstaan.",
+            descriptionLongue = "Oceaanjaspis is een kiezelgesteente waarvan de concentrische bolletjes groene, witte, roze of gele ogen, golven en bloemen tekenen. Hij komt uit Madagaskar. De eerste ader lag aan de kust en kon alleen bij eb worden ontgonnen, vandaar de naam.",
+            particularites = "Elke steen is uniek. De naam is een handelsnaam: het gaat om sferulitische calcedoon uit verkiezeld ryoliet, soms met kleine kwartsholtes. De mooiste stukken dateren uit de eerste jaren van de winning.",
+            lithotherapie = "Oceaanjaspis zou uitnodigen tot vreugde en sereniteit; men schrijft hem een kalmerende werking bij stress toe."
+        ),
+        "calcedoine-chromifere" to GemTranslation(
+            nom = "Chroomcalcedoon",
+            descriptionCourte = "Een smaragdgroene, door chroom gekleurde calcedoon, dubbelganger van chrysopraas.",
+            descriptionLongue = "Chroomcalcedoon, of mtoroliet, dankt zijn diepe groen aan kleine hoeveelheden chroom. Hij lijkt op chrysopraas, dat door nikkel is gekleurd. De Romeinen graveerden hem; na de 2e eeuw vergeten, werd hij in de jaren 1950 in Zimbabwe bij Mutorashanga herontdekt.",
+            particularites = "Onder het Chelseafilter lijkt hij rood, terwijl chrysopraas groen blijft. Kleine zwarte chromietkorrels komen vaak voor. Die twee aanwijzingen zijn vaak genoeg om hem te herkennen.",
+            lithotherapie = "Chroomcalcedoon zou de sereniteit van het hart en de stabiliteit van gevoelens bevorderen; men ziet er een steen van vernieuwing in."
+        ),
+        "larvikite" to GemTranslation(
+            nom = "Larvikiet",
+            descriptionCourte = "Noorwegens steen met zilverblauwe glans, ster van gevels en cabochons.",
+            descriptionLongue = "Larvikiet is een donker stollingsgesteente dat bijna geheel uit grote veldspaten bestaat die blauw en zilver oplichten. Het is genoemd naar Larvik in Noorwegen, waar het het symbool van is. Men ziet het wereldwijd op gevels en toonbanken.",
+            particularites = "In de handel heet het vaak ‘Blue Pearl-graniet’ of ‘zwarte labradoriet’: beide namen kloppen niet. Het is een monzoniet en de glans komt van een gemengde veldspaat, niet van labradoriet.",
+            lithotherapie = "Larvikiet zou aarding en bescherming bevorderen; men verbindt het ook met een heldere intuïtie."
+        ),
+        "shungite" to GemTranslation(
+            nom = "Shungiet",
+            descriptionCourte = "Een zwart, koolstofrijk gesteente van twee miljard jaar oud.",
+            descriptionLongue = "Shungiet is een zwart gesteente uit Karelië in Rusland, uitzonderlijk koolstofrijk voor zijn leeftijd van ongeveer twee miljard jaar. De meeste gepolijste voorwerpen bevatten ongeveer een derde koolstof; de zilverachtige, brosse ‘edele’ kwaliteit meer dan 90%. Het is genoemd naar het dorp Sjoenga.",
+            particularites = "Vaak leest men dat het telefoonstraling tegenhoudt of drinkwater zuivert: daarvoor bestaat bij dagelijks gebruik geen serieus bewijs. Wij raden af het in drinkwater te leggen, want het gesteente kan metalen afgeven.",
+            lithotherapie = "Shungiet zou een steen van aarding en bescherming zijn; de Karelische traditie verbindt het met bronnen en stabiliteit."
+        ),
+        "nuummite" to GemTranslation(
+            nom = "Nuummiet",
+            descriptionCourte = "Een zwart gesteente uit Groenland met gouden en bronzen flitsen.",
+            descriptionLongue = "Nuummiet is een zwart gesteente met fijne lamellen die oplichten in goud, koper, groen of blauw. Ongeveer 2,8 miljard jaar geleden gevormd, behoort het tot de oudste materialen in de juwelierskunst. De naam eert Nuuk, de hoofdstad van Groenland.",
+            particularites = "Het verenigt twee amfibolen, anthofylliet en gedriet, waarvan de zeer fijne lagen de iriserende kleuren geven. Stenen zonder herkomst zijn soms andere amfiboolgesteenten of astrofylliet: vraag naar de herkomst.",
+            lithotherapie = "Nuummiet zou een steen van bescherming en intuïtie zijn; men schrijft het diepe aarding en zelfvertrouwen toe."
+        ),
+        "magnesite" to GemTranslation(
+            nom = "Magnesiet",
+            descriptionCourte = "Een zacht wit carbonaat, vaak geverfd om turkoois na te bootsen.",
+            descriptionLongue = "Magnesiet is een magnesiumcarbonaat, meestal matwit en geaderd, met een uiterlijk dat aan porselein doet denken. Door zijn poreusheid is het makkelijk te verven: veel goedkope ‘turkoois’ is gekleurd magnesiet. Doorzichtige kristallen zijn zeer zeldzaam, komen vooral uit Brazilië en worden voor verzamelaars gefacetteerd.",
+            particularites = "Een wattenstaafje met aceton kan bij een verdacht stuk verf aan het licht brengen. De twee brekingsindices liggen ver uiteen: een geslepen steen toont zijn achterste ribben dubbel.",
+            lithotherapie = "Magnesiet zou rust en ontspanning brengen; men verbindt het met meditatie en een vredige slaap."
+        ),
+        "septaria" to GemTranslation(
+            nom = "Septarie",
+            descriptionCourte = "Een bol gesteente met gele tussenschotten, de ‘drakensteen’.",
+            descriptionLongue = "Septarie is een knol van kleiig gesteente waarvan het binnenste scheurde en zich daarna vulde met gele calciet en bruine aragoniet. Gezaagd en gepolijst toont hij een netwerk van schotten dat aan schubben of een schild doet denken. De naam komt van het Latijnse ‘saeptum’, tussenschot.",
+            particularites = "Elke knol is anders en wordt heel, als ei, bol of plaat verkocht. De gele calciet licht vaak op onder een uv-lamp. Geen steen voor ringen: hij krast makkelijk en verdraagt geen zuren.",
+            lithotherapie = "Septarie zou aarding en geduld bevorderen; men verbindt hem ook met communicatie in groep en stabiliteit."
+        ),
+        "bronzite" to GemTranslation(
+            nom = "Bronziet",
+            descriptionCourte = "Een bruine pyroxeen met de gloed van gepolijst brons.",
+            descriptionLongue = "Bronziet is een ijzerrijke enstatiet, bruin tot groenbruin, waarvan het gepolijste oppervlak een bijna metalen bronsglans geeft. Het effect komt van fijne, gerichte lamellen in het kristal. Hij wordt verwerkt tot cabochons, kralen en trommelstenen.",
+            particularites = "Bronziet is geen soortnaam meer: mineralogen rekenen hem tot enstatiet. Sommige cabochons tonen een kattenoog. De twee splijtvlakken vragen om een beschermende zetting.",
+            lithotherapie = "Bronziet zou zelfvertrouwen en sereniteit versterken; hij heet de steen van hoffelijkheid en aarding."
+        ),
+        "nacre" to GemTranslation(
+            nom = "Parelmoer",
+            descriptionCourte = "De iriserende binnenkant van schelpen, door het weekdier zelf geweven.",
+            descriptionLongue = "Parelmoer bekleedt de binnenkant van sommige schelpen, zoals pareloesters en zeeoren. Het is dezelfde stof als die van parels. De roze, groene en zilveren glans ontstaat door gestapelde piepkleine plaatjes die het licht ontleden.",
+            particularites = "Men snijdt het tot platen, wijzerplaten, knopen, inlegwerk en cabochons. Zeer felle kleuren zijn vaak geverfd. Parelmoer van het Nieuw-Zeelandse zeeoor, paua, is van nature blauw en groen.",
+            lithotherapie = "Parelmoer zou zacht en beschermend zijn; men verbindt het met kalmering, vrouwelijkheid en harmonie in huis."
+        ),
+        "colombianite" to GemTranslation(
+            nom = "Colombianiet",
+            descriptionCourte = "Een vulkanisch glas uit Cali, lang voor een steen uit de hemel gehouden.",
+            descriptionLongue = "Colombianiet komt voor als zwarte kiezels met een pokdalig oppervlak, gevonden bij Cali in Colombia. Voor een lamp wordt hij doorschijnend, rookgrijs tot paarsachtig. Lang werd hij verkocht als tektiet, ontstaan bij een meteorietinslag. In 2021 gepubliceerde analyses tonen dat het obsidiaan is, een vulkanisch glas.",
+            particularites = "Het bewijs zit in het water: hij bevat ongeveer 0,5%, veel meer dan echte tektieten, en zijn samenstelling is die van een plaatselijke lava. Hij behoudt al zijn charme, maar zou niet langer als inslagsteen of ‘meteoriet’ verkocht mogen worden.",
+            inclusions = "Ronde belletjes en fijne vloeibanden, zichtbaar in doorvallend licht voor een sterke lamp.",
+            lithotherapie = "Colombianiet zou een steen van bescherming en intuïtie zijn; als ‘Piedra Rayo’, bliksemsteen, wordt hij met meditatie verbonden."
+        ),
+        "tektite" to GemTranslation(
+            nom = "Tektiet",
+            descriptionCourte = "Een druppel gesteente, gesmolten door een meteorietinslag.",
+            descriptionLongue = "Tektieten zijn natuurlijke glazen, ontstaan bij de inslag van een reusachtige meteoriet: aards gesteente smolt, spoot de atmosfeer in en viel terug als druppels, schijven en knopen. De meeste zijn zwart en mat. Groene moldaviet hoort bij dezelfde familie en heeft een eigen fiche.",
+            particularites = "Het is geen stuk meteoriet, maar gesmolten aards gesteente. Tektieten bevatten bijna geen water, minder dan 0,02%, wat ze onderscheidt van obsidiaan. Er bestaan imitaties van geperst glas.",
+            inclusions = "Ronde gasbelletjes, wervelende smeltlijnen en draden gesmolten kiezelzuur (lechatelieriet).",
+            lithotherapie = "Tektiet zou de intuïtie verruimen en meditatie ondersteunen; men verbindt hem met verandering en innerlijk evenwicht."
+        ),
+        "oeil-de-chat" to GemTranslation(
+            nom = "Kattenoog (cymofaan)",
+            descriptionCourte = "Een chrysoberil met een lichtlijn als de pupil van een kat.",
+            descriptionLongue = "Kattenoog is een chrysoberil, als cabochon geslepen, waarover een zeer scherpe lichtlijn glijdt. Juweliers gebruiken alleen voor hem de naam ‘kattenoog’ zonder meer; bij andere edelstenen noemt men de steen erbij, bijvoorbeeld kattenoogtoermalijn. Het meest gezocht zijn honingkleurige.",
+            particularites = "Onder een lamp opzij lijkt de ene helft honingkleurig en de andere melkachtig: het ‘melk-en-honing’-effect. De waarde hangt af van hoe fijn en hoe goed gecentreerd de lijn is, en van de kleur.",
+            inclusions = "Zeer fijne naalden en evenwijdige holle buisjes, met duizenden opeengepakt, die het licht als één lijn weerkaatsen.",
+            lithotherapie = "Kattenoog zou over zijn drager waken; men schrijft hem bescherming, onderscheidingsvermogen en zelfvertrouwen toe."
+        ),
+        "grenat-mali" to GemTranslation(
+            nom = "Maligranaat",
+            descriptionCourte = "Een goudgroene granaat vol vuur, in 1994 op de markt verschenen.",
+            descriptionLongue = "Maligranaat is een natuurlijk mengsel van twee granaten, grossulaar en andradiet. De kleuren gaan van geelgroen tot bruin, zelden tot levendig groen. Andradiet geeft hem veel vuur, dat wil zeggen gekleurde flitsen. Hij kwam in het voorjaar van 1994 op de markt.",
+            particularites = "Zijn groeilagen, zichtbaar onder de loep, helpen hem te herkennen. De naam verwijst naar het land van herkomst, Mali, en niet naar een mineraalsoort. Er is geen gangbare behandeling bekend.",
+            inclusions = "Zeer kenmerkende hoekige groeizonering, soms met vloeistofsluiers en banden van bruine en groene kleur.",
+            lithotherapie = "Maligranaat zou vitaliteit en vertrouwen stimuleren; men verbindt hem met levensvreugde en overvloed."
+        ),
+        "grenat-melanite" to GemTranslation(
+            nom = "Melanietgranaat",
+            descriptionCourte = "De zwarte, titaanrijke granaat, glanzend als een spiegel.",
+            descriptionLongue = "Melaniet is een zwarte andradiet, gekleurd door titanium en ijzer. De naam komt van het Griekse ‘melas’, zwart. Zijn kristallen met zeer glanzende natuurlijke vlakken worden soms zo gezet. Gefacetteerd biedt hij een diep zwart dat in 19e-eeuwse rouwsieraden geliefd was.",
+            particularites = "Zelfs aan de randen ondoorzichtig, toont hij vuur noch transparantie: zijn glans komt alleen van het oppervlak. Men verwart hem met onyx of zwarte spinel; zijn hogere dichtheid verraadt hem.",
+            lithotherapie = "Melaniet zou een steen van aarding en bescherming zijn; men schrijft hem ook moed en vertrouwen in moeilijke tijden toe."
+        ),
+        "triphane" to GemTranslation(
+            nom = "Trifaan",
+            descriptionCourte = "De gele spodumeen, lichtende grote broer van kunziet.",
+            descriptionLongue = "Trifaan is de bleekgele tot goudkleurige, soms kleurloze variëteit van spodumeen. Roze kunziet en groene hiddeniet zijn zijn verwanten. De naam, gegeven rond 1800, betekent in het Grieks ‘drievoudige verschijning’. De grote heldere kristallen leveren stenen van tientallen karaats.",
+            particularites = "Sommige felgele tinten ontstaan door bestraling en kunnen in het licht verbleken: vraag het liever na. Twee volmaakte splijtingen maken hem lastig te slijpen en gevoelig voor stoten.",
+            inclusions = "Doorgaans een zuivere steen; soms fijne groeibuisjes en sporen van splijting vanbinnen.",
+            lithotherapie = "Trifaan zou helderheid van geest en vreugde brengen; men verbindt hem met vertrouwen en vernieuwing na vermoeidheid."
+        ),
+        "bresilianite" to GemTranslation(
+            nom = "Brazilianiet",
+            descriptionCourte = "Een zeldzaam geelgroen fosfaat, in 1944 in Brazilië ontdekt.",
+            descriptionLongue = "Brazilianiet is een geelgroen tot citroengeel fosfaat, een van de weinige die worden gefacetteerd. Ontdekt in 1944 in Conselheiro Pena, Minas Gerais, werd hij eerst voor chrysoberil gehouden. Hij draagt de naam van het land dat hem onthulde.",
+            particularites = "Zuivere stenen boven 15 karaat zijn uitzonderlijk. Zacht en hittegevoelig, blijft hij voorbehouden aan hangers, oorbellen en verzamelingen. Brander en ultrasoon reinigen zijn te vermijden.",
+            inclusions = "Veervormige vloeistofsluiers en veel splijtscheurtjes; grote vlekkeloze stenen zijn zeldzaam.",
+            lithotherapie = "Brazilianiet zou creativiteit en vertrouwen stimuleren; men verbindt hem ook met het aangeven van eigen grenzen."
+        ),
+        "clinohumite" to GemTranslation(
+            nom = "Clinohumiet",
+            descriptionCourte = "Een vlammend oranje edelsteen uit de Pamir, een van de zeldzaamste.",
+            descriptionLongue = "Clinohumiet van edelsteenkwaliteit is helder geeloranje tot bruinoranje. Het mineraal is sinds 1876 bekend van de Vesuvius, maar de eerste mooie slijpbare stenen verschenen pas in de jaren 1980, in Tadzjikistan. Men vindt hem vaak bij roze spinellen.",
+            particularites = "De meeste geslepen stenen wegen minder dan een karaat. Hij is te verwarren met hessoniet of mandarijngranaat; zijn dubbelbreking, zichtbaar onder de loep, geeft uitsluitsel.",
+            inclusions = "Vloeistofsluiers, fijne trichietachtige insluitsels en golvende groeizones.",
+            lithotherapie = "Clinohumiet zou creativiteit en vreugde voeden; men verbindt hem met warme energie en vertrouwen."
+        ),
+        "dravite" to GemTranslation(
+            nom = "Draviet",
+            descriptionCourte = "De bruine toermalijn in tinten van honing, cognac en chocolade.",
+            descriptionLongue = "Draviet is de magnesiumrijke toermalijn. Hij gaat van geelbruin tot donkerbruin, soms met oranje of groene tonen. De naam, gegeven in 1883, komt van de rivier de Drau (Drava), in het grensgebied van Oostenrijk en Slovenië. Lichte tinten worden gefacetteerd, donkere gepolijst.",
+            particularites = "In de lengte bekeken lijkt hij veel donkerder dan van opzij: de slijper houdt daar rekening mee. Verhitten kan sommige stenen lichter maken. De naam duidt een mineraalsoort aan, niet alleen een kleur.",
+            inclusions = "Fijne haarvormige holtes vol vloeistof (trichieten) en groeibuisjes evenwijdig aan de kristalas.",
+            lithotherapie = "Draviet zou zacht en geruststellend zijn; men schrijft hem aarding, vertrouwen en harmonie in het gezin toe."
+        ),
+        "moissanite" to GemTranslation(
+            nom = "Moissaniet",
+            descriptionCourte = "Een kristal uit een meteoriet, vandaag in het laboratorium gemaakt.",
+            descriptionLongue = "Moissaniet is een siliciumcarbide met meer dispersie dan diamant: hij geeft meer gekleurde flitsen. Henri Moissan ontdekte hem in 1893 in de meteoriet van Canyon Diablo, Arizona. Natuurlijke moissaniet is microscopisch: alle juweliersstenen komen uit een laboratorium.",
+            particularites = "Onder de loep, schuin bekeken, ziet men de achterste ribben dubbel; bij diamant nooit. Eenvoudige warmtetesters houden hem vaak voor diamant. Een serieuze verkoper vermeldt altijd ‘synthetische moissaniet’.",
+            inclusions = "Fijne evenwijdige naalden of buisjes, zichtbaar onder de loep, en ribben verdubbeld door de dubbelbreking.",
+            lithotherapie = "Moissaniet zou de geest verlichten; men verbindt hem met helderheid, vertrouwen en intuïtie."
+        ),
+        "saphir-du-carmel" to GemTranslation(
+            nom = "Karmelsaffier",
+            descriptionCourte = "Een donkerblauw korund met carmeltaziet, waarvan de herkomst omstreden is.",
+            descriptionLongue = "Karmelsaffier is een donkerblauw tot bruin korund, doortrokken van zwart materiaal, verzameld bij de berg Karmel in Israël. Het bedrijf Shefa Yamim maakte hem bekend. In 2018 werd er een nieuw mineraal in beschreven, carmeltaziet, in korrels te klein om apart te slijpen: de edelsteen is het korund.",
+            particularites = "Zijn natuurlijke oorsprong wordt betwist. Eén team schrijft hem toe aan vulkanen uit het Krijt; andere onderzoekers zien er in 2023 afval van industrieel gesmolten aluinaarde in. Het debat is niet gesloten. Hij is niet ‘harder dan diamant’, zoals geschreven werd: hij heeft de hardheid van saffier.",
+            lithotherapie = "Karmelsaffier zou intuïtie en sereniteit ondersteunen; bij gebrek aan een eigen traditie schrijft men hem de deugden van saffieren toe."
+        ),
+        "musgravite" to GemTranslation(
+            nom = "Musgraviet",
+            descriptionCourte = "Een van de zeldzaamste edelstenen ter wereld, tweelingzus van taaffeiet.",
+            descriptionLongue = "Musgraviet is een oxide van beryllium, magnesium en aluminium. Hij werd in 1967 ontdekt in de Musgrave Ranges in Australië, vandaar zijn naam. De eerste geslepen stenen werden pas in 1993 herkend. De kleur gaat van violetgrijs tot mauve, blauwgrijs of grijsgroen.",
+            particularites = "Hij lijkt zo sterk op taaffeiet dat eenvoudig onderzoek niet volstaat: er zijn een laboratorium en een Raman-analyse nodig. Koop nooit zonder rapport. Zijn hardheid laat dragen in een ring toe.",
+            inclusions = "Kleine bijkomende kristallen en fijne sluiers van vloeistofinsluitsels; sommige stenen zijn zeer zuiver.",
+            lithotherapie = "Te recent om een traditie te hebben; hedendaagse auteurs schrijven hem helderheid van geest en sereniteit toe."
+        ),
+        "pezzottaite" to GemTranslation(
+            nom = "Pezzottaiet",
+            descriptionCourte = "De frambozenroze, cesiumrijke neef van beril, gevonden in 2002.",
+            descriptionLongue = "Pezzottaiet hoort bij de berilgroep, maar lithium en cesium maken hem tot een eigen soort. Een eerste vindplaats werd in november 2002 in Madagaskar ontdekt; hij draagt de naam van de Italiaanse mineraloog Federico Pezzotta. De kleur gaat van roze tot paarsig frambozenroze.",
+            particularites = "Aanvankelijk werd hij verkocht als ‘rode beril’ of ‘donkere morganiet’. Zijn hogere dichtheid onderscheidt hem. Veel stenen tonen een kattenoog; zuivere stenen boven een karaat zijn zeldzaam.",
+            inclusions = "Lange evenwijdige groeibuisjes en vloeistofsluiers, zeer gewoon; ze geven soms een kattenoog.",
+            lithotherapie = "Een edelsteen van de 21e eeuw zonder traditie; men verbindt hem met tederheid, vreugde en vertrouwen in de liefde."
+        ),
+        "poudretteite" to GemTranslation(
+            nom = "Poudretteiet",
+            descriptionCourte = "Een teer roze van extreme zeldzaamheid, in 1987 in Québec beschreven.",
+            descriptionLongue = "Poudretteiet was eerst alleen bekend van zeven kleine kristallen van de Mont Saint-Hilaire in Québec. Hij draagt de naam van de familie Poudrette, die de groeve uitbaatte. In 2000 dook in Mogok, Myanmar, een geslepen steen van 3 karaat op: de eerste edelsteen van deze soort.",
+            particularites = "De kleur gaat van kleurloos tot paarsroze. Licht en vrij zacht, is hij eerder voor de vitrine dan voor een ring. Een laboratoriumrapport is onmisbaar.",
+            inclusions = "Vaak zeer zuiver; soms enkele buisjes, kleine kristallen of fijne, deels geheelde breukjes.",
+            lithotherapie = "Een bijna onvindbare edelsteen zonder traditie; men schrijft hem zachtheid, rust en tederheid toe."
+        ),
+        "serendibite" to GemTranslation(
+            nom = "Serendibiet",
+            descriptionCourte = "Een blauwgroene edelsteen met de oude naam van Sri Lanka, in 1903 beschreven.",
+            descriptionLongue = "Serendibiet werd in 1902 gevonden in Sri Lanka, dat de Arabieren Serendib noemden. Bijna een eeuw lang kende men nauwelijks een slijpbare steen. De mooiste, uit Sri Lanka, zijn blauwgroen tot violetblauw; die uit Mogok zijn vaak zo donker dat ze zwart lijken.",
+            particularites = "Afhankelijk van de hoek lijkt hij lichtgeel, blauwgroen of violetblauw. Men verwart hem met saffirien of donkere saffier; alleen een laboratorium kan beslissen. De handel ziet er zeer weinig.",
+            inclusions = "Fijne, typische evenwijdige tweelinglamellen, met deels geheelde vloeistofsluiers.",
+            lithotherapie = "Een verzamelaarssteen zonder vaste traditie; men schrijft hem intuïtie, helderheid en nieuwsgierigheid toe."
+        ),
+        "tugtupite" to GemTranslation(
+            nom = "Tugtupiet",
+            descriptionCourte = "De ‘rendiersteen’ van Groenland, die bloost in het licht.",
+            descriptionLongue = "Tugtupiet is een roze tot karmijnrood mineraal uit Groenland, waar het rond 1960 werd herkend. De naam komt van een plek genaamd Tugtup, van het Groenlandse woord ‘tuttu’, rendier. Hij wordt vooral als cabochon geslepen en gesneden.",
+            particularites = "Hij verandert van kleur: bleek in het donker, wordt hij rozer in de zon of onder een ultravioletlamp. Onder die lamp gloeit hij oranjerood. Houd hem weg van zuren en stoten.",
+            lithotherapie = "Een moderne Groenlandse legende zegt dat de warmte van verliefden hem doet blozen; men verbindt hem met passie en vitaliteit."
+        ),
+        "ekanite" to GemTranslation(
+            nom = "Ekaniet",
+            descriptionCourte = "Een van nature radioactieve groene edelsteen uit het grind van Ceylon.",
+            descriptionLongue = "Ekaniet werd in 1953 in Sri Lanka gevonden door F. L. D. Ekanayake, wiens naam hij draagt. Het is een calcium-thoriumsilicaat, olijfgroen tot bruingroen. Sommige cabochons tonen een vierstralige ster, waarvan twee stralen zwakker zijn.",
+            particularites = "Hij bevat thorium en wat uranium: hij is radioactief. Men draagt hem niet; men bewaart hem in een gesloten doos, weg van slaapkamers, en wast de handen na aanraking.",
+            inclusions = "Fijne naalden in twee richtingen, die soms een vierstralige ster vormen, en kleine gasbelletjes.",
+            lithotherapie = "Zijn radioactiviteit sluit elk gebruik in de edelsteentherapie uit; hij blijft een symbool van verborgen kracht en geduld."
+        ),
+        "johnkoivulaite" to GemTranslation(
+            nom = "Johnkoivulaiet",
+            descriptionCourte = "Een soort die in 2019 werd beschreven aan de hand van één kristal van 1,16 karaat.",
+            descriptionLongue = "Johnkoivulaiet werd door het GIA-laboratorium herkend in een kleine steen uit de streek van Mogok in Myanmar. Verwant aan beril, bevat hij cesium en magnesium. De naam eert John Koivula, een gemmoloog die beroemd is om zijn foto's van insluitsels.",
+            particularites = "Bij de beschrijving was er maar één kristal bekend: in de handel is hij niet te vinden. In de ene richting lijkt hij bijna kleurloos, in de andere donker blauwviolet.",
+            lithotherapie = "Een edelsteen van de wetenschap zonder enige traditie; hij staat voor nieuwsgierigheid, intuïtie en een heldere blik."
+        ),
+        "cassiterite" to GemTranslation(
+            nom = "Cassiteriet",
+            descriptionCourte = "Het tinerts dat geslepen meer vuur geeft dan diamant.",
+            descriptionLongue = "Cassiteriet is sinds de bronstijd het belangrijkste tinerts. De naam komt van het Griekse ‘kassiteros’, tin. De kristallen zijn zwart of donkerbruin, maar enkele doorzichtige gaan van honinggeel tot roodbruin. Ze geven spectaculaire verzamelstenen.",
+            particularites = "Zijn dispersie, 0,071, overtreft die van diamant (0,044). Hij is ook erg zwaar: een steen lijkt klein voor zijn gewicht. Ondanks een redelijke hardheid is hij bros; men houdt hem voor hangers.",
+            inclusions = "Goed zichtbare bruine en kleurloze kleurbanden, vloeistofsluiers en knievormige tweelingen.",
+            lithotherapie = "Mijnwerkers in Cornwall schreven hem geluk bij het werk toe; hij staat voor aarding en volharding."
+        ),
+        "cuprite" to GemTranslation(
+            nom = "Cupriet",
+            descriptionCourte = "Een diep robijnrood met een bijna metalen glans.",
+            descriptionLongue = "Cupriet is een koperoxide, van het Latijnse ‘cuprum’. Het is een gewoon erts, maar kristallen die zuiver genoeg zijn om te slijpen zijn zeer zeldzaam. De meeste komen van één vondst in Onganja, Namibië, in de jaren zeventig.",
+            particularites = "Zijn brekingsindex, rond 2,85, overtreft die van diamant. Maar hij is zacht en zijn oppervlak wordt dof in het licht: men bewaart hem in het donker, in verzamelingen. Hij is niet gemaakt om te dragen.",
+            inclusions = "Gedegen koper als draadjes of schilfers, fijne breukjes en kleine groene malachietinsluitsels.",
+            lithotherapie = "Verbonden met koper en met Venus, staat hij voor vitaliteit, moed en de kracht van de aarde."
+        ),
+        "wulfenite" to GemTranslation(
+            nom = "Wulfeniet",
+            descriptionCourte = "Dunne, feloranje plaatjes, glanzend als snoepgoed.",
+            descriptionLongue = "Wulfeniet is een loodmolybdaat, in 1845 genoemd naar de jezuïet Franz Xaver von Wulfen, die hem in Karinthië had bestudeerd. Zijn platte gele, oranje of rode kristallen behoren tot de mooiste van de mineralogie.",
+            particularites = "Zeer zacht en breekbaar, bevat hij lood: het is een vitrinesteen. Enkele worden voor de uitdaging geslepen. Hun levendige glans doet aan diamant denken.",
+            inclusions = "Vloeistofinsluitsels, groeizones evenwijdig aan de vlakken en kleine breukjes, bijna altijd aanwezig.",
+            lithotherapie = "Geen oud gebruik; hedendaagse auteurs zien er vreugde, creativiteit en enthousiasme in."
+        ),
+        "willemite" to GemTranslation(
+            nom = "Willemiet",
+            descriptionCourte = "Het zinksilicaat dat groen oplicht onder de ultravioletlamp.",
+            descriptionLongue = "Willemiet werd rond 1830 in Moresnet, België, beschreven en opgedragen aan koning Willem I der Nederlanden. In daglicht is hij lichtgroen, geel, oranjebruin of kleurloos. Onder ultraviolet gloeien veel stenen intens groen.",
+            particularites = "Hij is de ster van de mijnen van Franklin in New Jersey, waar men fluorescerende gangen kan bezoeken. Te zacht voor een ring, past hij in een beschermde hanger.",
+            inclusions = "Vloeistofsluiers, kleine kristallen van rode zinkiet of zwarte frankliniet, en vaak breukjes.",
+            lithotherapie = "Geen oude traditie; men verbindt hem met optimisme, helderheid en nieuwe energie."
+        ),
+        "anatase" to GemTranslation(
+            nom = "Anataas",
+            descriptionCourte = "Een kleine nachtblauwe bipiramide, de zeldzame tweeling van rutiel.",
+            descriptionLongue = "Anataas heeft dezelfde samenstelling als rutiel en brookiet: titaandioxide. Alleen de schikking van de atomen verschilt. De Griekse naam, ‘uitrekking’, verwijst naar de langgerekte kristallen. Hij is indigoblauw, honingbruin of bijna zwart.",
+            particularites = "Geslepen stenen overschrijden zelden een karaat. Hun schittering wedijvert met die van diamant, maar de volmaakte splijting maakt ze kwetsbaar. Het witte poeder in verf en zonnecrème is een synthetische vorm van hetzelfde oxide.",
+            inclusions = "Duidelijke blauwe en bruine kleurzones, fijne rutielnaalden en breukjes langs de splijting.",
+            lithotherapie = "Weinig genoemd in de traditie; men schrijft hem helderziendheid, concentratie en overzicht toe."
+        ),
+        "amblygonite" to GemTranslation(
+            nom = "Amblygoniet",
+            descriptionCourte = "Een lichtend strogeel, rijk aan lithium.",
+            descriptionLongue = "Amblygoniet is een lithium-aluminiumfosfaat, in 1817 in Saksen beschreven. De Griekse naam betekent ‘stompe hoek’ en beschrijft zijn splijtvlakken. Hij was lang een lithiumerts. Bijna alle geslepen stenen zijn in feite montebrasiet, zijn hydroxylrijke zus.",
+            particularites = "De kleur gaat van kleurloos tot citroengeel, soms lichtgroen. Volmaakte splijting en matige hardheid vragen een beschermde zetting. Men verwart hem met citrien of brazilianiet.",
+            inclusions = "Sluiers van kleine vloeistofbelletjes, soms een melkachtig uiterlijk en fijne splijtsporen.",
+            lithotherapie = "Een recente steen in de edelsteentherapie, verbonden met kalmte, innerlijke vrede en zelfvertrouwen."
+        ),
+        "herderite" to GemTranslation(
+            nom = "Herderiet",
+            descriptionCourte = "Een zeldzaam fosfaat, lichtgeel tot blauwgroen, geliefd bij verzamelaars.",
+            descriptionLongue = "Herderiet werd in 1828 in Saksen beschreven en opgedragen aan baron von Herder, hoofd van de mijnen. Wat onder deze naam wordt verkocht, is bijna altijd hydroxylherderiet, waarin hydroxyl het fluor vervangt. Hij is kleurloos, geel, groen, blauwachtig of violet.",
+            particularites = "Sommige bruine of violette stenen zijn van nature gekleurd, andere zijn bestraald. Echte fluorherderiet is zeer zeldzaam. Zijn hardheid van 5 beperkt hem tot hangers en vitrines.",
+            inclusions = "Vloeistofsluiers, fijne breukjes en kleine albiet- of micakristallen uit de pegmatiet.",
+            lithotherapie = "Zeer gezocht in de moderne edelsteentherapie, staat hij bekend om ontwaken, intuïtie en meditatie."
+        ),
+        "pollucite" to GemTranslation(
+            nom = "Polluciet",
+            descriptionCourte = "De kleurloze edelsteen van cesium, genoemd naar Pollux.",
+            descriptionLongue = "Polluciet werd in 1846 op het eiland Elba ontdekt. Hij kreeg de naam Pollux, en een andere steen die erbij werd gevonden de naam van zijn tweelingbroer Castor. Het is het belangrijkste erts van cesium, een metaal voor atoomklokken.",
+            particularites = "Bijna altijd kleurloos, soms roze of geel getint, lijkt hij op glas of kwarts. Een eenvoudige test verraadt hem: hij toont geen dubbelbreking. Hij is bros.",
+            inclusions = "Kleine witte groepjes als bolletjes of vlokken, zeer typisch, en fijne naalden.",
+            lithotherapie = "Geen oude traditie; door zijn naam staat hij voor broederschap, onderlinge hulp en helderheid."
+        ),
+        "datolite" to GemTranslation(
+            nom = "Datoliet",
+            descriptionCourte = "Een lichtgroen vol weerspiegelingen, of knollen gekleurd als porselein.",
+            descriptionLongue = "Datoliet werd in 1806 in Arendal, Noorwegen, beschreven. De naam komt van het Griekse ‘verdelen’, omdat zijn massa's tot korrels verbrokkelen. De doorzichtige, licht geelgroene kristallen worden gefacetteerd; de ondoorzichtige knollen uit Michigan worden tot roze, rode of gele cabochons gepolijst.",
+            particularites = "Zijn zeer sterke dubbelbreking verdubbelt de achterste ribben, zichtbaar met een loep. Hij is zacht en bros: houd hem voor hangers en oorbellen.",
+            inclusions = "Duidelijke verdubbeling van de achterste facetten, vloeistofsluiers; in de knollen fijne schilfers gedegen koper.",
+            lithotherapie = "Een bescheiden steen in de edelsteentherapie, verbonden met geheugen, geduld en heldere gedachten."
+        ),
+        "beryllonite" to GemTranslation(
+            nom = "Berylloniet",
+            descriptionCourte = "Een heldere, bescheiden edelsteen uit Maine.",
+            descriptionLongue = "Berylloniet werd in 1888 beschreven aan de hand van kristallen van McKean Mountain in Stoneham, Maine. De naam herinnert eraan dat hij beryllium bevat. Hij is kleurloos, wit of nauwelijks geel, en zeer doorzichtig.",
+            particularites = "Zijn vrij lage index geeft hem weinig vuur: zijn belang ligt in zijn zeldzaamheid. De volmaakte splijting maakt hem moeilijk te slijpen en te dragen. Hij kan op kwarts, topaas of fenakiet lijken.",
+            inclusions = "Veel evenwijdige holle buisjes en sluiers van vloeistofbelletjes; soms geven ze een kattenoogreflex.",
+            lithotherapie = "Bijna afwezig in de traditie, wordt hij verbonden met zuiverheid, lichtheid en mentale rust."
+        ),
+        "anglesite" to GemTranslation(
+            nom = "Anglesiet",
+            descriptionCourte = "Een helder loodsulfaat, even levendig als diamant.",
+            descriptionLongue = "Anglesiet dankt zijn naam aan het eiland Anglesey in Wales, waar men de kristallen van de mijn Parys Mountain beschreef. Hij is kleurloos, honing- of citroengeel, soms blauwachtig. Goed geslepen geeft hij een vuur dat met dat van diamant te vergelijken is.",
+            particularites = "Zeer zwaar, zeer zacht en gevoelig voor warmte, wordt hij niet gedragen. Hij bevat lood. Slechts enkele gespecialiseerde slijpers bewerken hem, voor verzamelaars.",
+            inclusions = "Vloeistofsluiers, grijze resten galeniet en splijtbreukjes; sommige stenen uit Tsumeb zijn zeer zuiver.",
+            lithotherapie = "Geen oude traditie; enkele auteurs verbinden hem met rust, afstand en helderheid van geest."
+        ),
+        "triplite" to GemTranslation(
+            nom = "Tripliet",
+            descriptionCourte = "Een warm rozeoranje, lang alleen bekend als bruin gesteente.",
+            descriptionLongue = "Tripliet is een fosfaat van mangaan en ijzer. Het mineraal werd in 1813 beschreven aan de hand van monsters uit Chanteloube in de Limousin, Frankrijk. Het is bijna altijd bruin en ondoorzichtig; rond 2008 leverde Pakistan kleine doorzichtige stenen, oranje tot zalmroze.",
+            particularites = "Deze stenen lijken op spessartien of rodochrosiet. Breekbaar en vol breukjes, draagt men ze als hanger of bewaart men ze in een etui. Zuivere stenen boven vijf karaat zijn uitzonderlijk.",
+            inclusions = "Inwendige breukjes en vloeistofsluiers, bijna altijd aanwezig, en kleine bruine vlekjes mangaanoxide.",
+            lithotherapie = "Een recente edelsteen zonder traditie; men verbindt hem met menselijke warmte, durf en scheppingsdrang."
+        ),
+        "natrolite" to GemTranslation(
+            nom = "Natroliet",
+            descriptionCourte = "Bundels witte naalden, en soms een volkomen helder prisma.",
+            descriptionLongue = "Natroliet hoort bij de zeolieten, mineralen waarvan de open structuur water vasthoudt. In 1803 beschreven, dankt hij zijn naam aan natrium, ‘natron’. Meestal vormt hij waaiers van fijne naalden; prisma's die groot genoeg zijn om te slijpen zijn ongewoon.",
+            particularites = "Zeer licht, lijkt hij groot voor zijn gewicht. Zijn glans is zacht, glasachtig. Zacht en gemakkelijk splijtbaar, is hij voor de verzameling bedoeld; geaderde massa's worden als cabochon gepolijst.",
+            inclusions = "Buisjes en kanalen in de lengterichting van het kristal, sluiers van vloeistofbelletjes en kleine breukjes.",
+            lithotherapie = "Zeer recent in de edelsteentherapie, staat hij bekend om spirituele verheffing, meditatie en sereniteit."
+        ),
+        "zincite" to GemTranslation(
+            nom = "Zinkiet",
+            descriptionCourte = "Een vurig oranje: natuurlijk uiterst zeldzaam, in een oven ontstaan gewoon.",
+            descriptionLongue = "Zinkiet is zinkoxide. In de natuur vormt hij vooral oranjerode korrels in de mijn van Franklin, New Jersey. De grote doorzichtige kristallen die overal te koop zijn, komen uit Polen: ze ontstonden bij toeval in de schoorstenen van zinkovens.",
+            particularites = "Vraag altijd naar de herkomst: ‘Poolse’ stenen, oranje, geel of groen, zijn kunstmatige kristallen, en eerlijkheid gebiedt dat te zeggen. Een geslepen natuurlijke zinkiet is een museumstuk.",
+            inclusions = "In ovenkristallen fijne naalden en belletjes; in de natuurlijke steen korrels willemiet en frankliniet.",
+            lithotherapie = "Pas sinds kort bekend in de edelsteentherapie; hij staat bekend om energie, moed en creativiteit."
+        ),
+        "phosphophyllite" to GemTranslation(
+            nom = "Fosfofylliet",
+            descriptionCourte = "Het blauwgroen van een lagune, in een van de breekbaarste stenen die er zijn.",
+            descriptionLongue = "Fosfofylliet is een waterhoudend zinkfosfaat, in 1920 in Beieren beschreven. De mooiste kristallen komen uit een holte in de Cerro Rico in Potosí, Bolivia, gevonden in de jaren vijftig. Zijn tere kleur is uniek. Een Japanse manga maakte hem beroemd.",
+            particularites = "Zacht, bros en zeer gemakkelijk splijtbaar, wordt hij bijna nooit geslepen: verzamelaars houden de kristallen liever intact. Een geslepen steen boven vijf karaat is een gebeurtenis.",
+            inclusions = "Trapvormige splijtbreukjes, vloeistofsluiers en kleine sulfidekorrels uit het ganggesteente.",
+            lithotherapie = "Bijna onbekend in de traditie, wordt hij verbonden met zachtheid, oprechtheid en rust."
+        ),
+        "liddicoatite" to GemTranslation(
+            nom = "Liddicoatiet",
+            descriptionCourte = "De toermalijn die onder zijn donkere huid een veelkleurige driehoek verbergt.",
+            descriptionLongue = "Liddicoatiet is een toermalijn die rijk is aan calcium en lithium. In 1977 erkend, eert hij Richard T. Liddicoat, die lang het GIA leidde. Van buiten lijkt het kristal bijna zwart; in plakken gesneden toont het roze, groene, bruine en blauwe driehoeken en sterren.",
+            particularites = "Hij wordt vooral verkocht als gepolijste plak, elk uniek, om tegen het licht te bewonderen. Met het oog is hij niet van elbaiet te onderscheiden: alleen een chemische analyse beslist. Hij kan in een beschermde ring worden gedragen.",
+            inclusions = "Zeer scherpe driehoekige kleurzones, fijne evenwijdige buisjes en vloeistofsluiers.",
+            lithotherapie = "Zoals andere toermalijnen staat hij bekend om het harmoniseren van emoties en het verenigen van tegengestelde energieën."
+        ),
+        "vanadinite" to GemTranslation(
+            nom = "Vanadiniet",
+            descriptionCourte = "Kleine vuurrode zeshoeken op gesteente uit de Marokkaanse woestijn.",
+            descriptionLongue = "Vanadiniet is een loodvanadaat uit dezelfde familie als apatiet. In dit Mexicaanse erts ontdekte Andrés Manuel del Río in 1801 het element dat later vanadium werd genoemd. Zijn zeshoekige, tonvormige kristallen zijn rood, oranje of bruin.",
+            particularites = "Men koopt hem als kristalgroep op matrix, bijna nooit geslepen. Hij is zacht, zwaar en bevat lood. Fel licht maakt zijn kleur langzaam donkerder: bewaar hem in de schaduw.",
+            lithotherapie = "Geen oude traditie; men verbindt hem met concentratie, orde en werklust."
+        )
     )
 }

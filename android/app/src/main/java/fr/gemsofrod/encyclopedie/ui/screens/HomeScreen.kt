@@ -56,7 +56,6 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -65,6 +64,7 @@ import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.GemsRepository
 import fr.gemsofrod.encyclopedie.data.LanguageRepository
 import fr.gemsofrod.encyclopedie.ui.components.GemCard
+import fr.gemsofrod.encyclopedie.ui.components.NewBadge
 import fr.gemsofrod.encyclopedie.ui.components.RotatingGem
 import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.components.premiumCardBorder
@@ -74,7 +74,6 @@ import fr.gemsofrod.encyclopedie.ui.motion.rememberDeviceTilt
 import fr.gemsofrod.encyclopedie.ui.openWebLink
 import fr.gemsofrod.encyclopedie.ui.rememberSampledDrawablePainter
 import fr.gemsofrod.encyclopedie.ui.theme.GorGold
-import fr.gemsofrod.encyclopedie.ui.theme.GorInk
 import fr.gemsofrod.encyclopedie.ui.theme.GorIvory
 import fr.gemsofrod.encyclopedie.ui.theme.GorSage
 import java.time.LocalDate
@@ -129,7 +128,8 @@ fun HomeScreen(
                 subtitle = stringResource(R.string.home_gemmologie_subtitle),
                 onClick = onGemmologieClick,
                 photo = "gem_saphir_bleu",
-                tilt = tilt
+                tilt = tilt,
+                newsKey = "categories"
             )
             HomeSectionCard(
                 title = stringResource(R.string.birth_title),
@@ -137,7 +137,7 @@ fun HomeScreen(
                 onClick = onBirthStoneClick,
                 photo = "gem_amethyste_facette",
                 tilt = tilt,
-                badge = stringResource(R.string.home_new_badge)
+                newsKey = "birth_stone"
             )
             HomeSectionCard(
                 title = stringResource(R.string.home_lapidaire_title),
@@ -193,6 +193,7 @@ fun HomeScreen(
                     onClick = onGemmesOrganiquesClick,
                     photo = "gem_perle_facette",
                     tilt = tilt,
+                    newsKey = "gemmes_organiques",
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -356,7 +357,7 @@ private fun HomeSectionCard(
     onClick: () -> Unit,
     photo: String,
     tilt: State<Offset>,
-    badge: String? = null
+    newsKey: String? = null
 ) {
     PhotoCard(
         onClick = onClick,
@@ -372,17 +373,7 @@ private fun HomeSectionCard(
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
-                if (badge != null) {
-                    Text(
-                        text = badge,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = GorInk,
-                        modifier = Modifier
-                            .background(GorGold, RoundedCornerShape(10.dp))
-                            .padding(horizontal = 8.dp, vertical = 3.dp)
-                    )
-                }
+                NewBadge(newsKey)
                 WholeWordText(text = title, style = MaterialTheme.typography.headlineSmall, color = Color.White)
                 Text(
                     text = subtitle,
@@ -403,7 +394,8 @@ private fun HomeTile(
     onClick: () -> Unit,
     photo: String,
     tilt: State<Offset>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    newsKey: String? = null
 ) {
     PhotoCard(
         onClick = onClick,
@@ -423,6 +415,7 @@ private fun HomeTile(
             verticalArrangement = Arrangement.spacedBy(3.dp),
             modifier = Modifier.align(Alignment.BottomStart).padding(14.dp)
         ) {
+            NewBadge(newsKey)
             WholeWordText(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,

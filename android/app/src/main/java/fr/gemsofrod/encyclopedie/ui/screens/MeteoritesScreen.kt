@@ -107,8 +107,8 @@ fun MeteoritesMenuScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onBackground
                     )
-                    MenuCard(stringResource(R.string.meteorites_classification_title), stringResource(R.string.meteorites_classification_subtitle), Icons.Filled.AccountTree, onClassificationClick)
-                    MenuCard(stringResource(R.string.meteorite_comparer_title), stringResource(R.string.meteorite_comparer_subtitle), Icons.AutoMirrored.Filled.CompareArrows, onComparerClick)
+                    MenuCard(stringResource(R.string.meteorites_classification_title), stringResource(R.string.meteorites_classification_subtitle), Icons.Filled.AccountTree, onClick = onClassificationClick)
+                    MenuCard(stringResource(R.string.meteorite_comparer_title), stringResource(R.string.meteorite_comparer_subtitle), Icons.AutoMirrored.Filled.CompareArrows, onClick = onComparerClick)
                 }
 
                 MeteoriteFamille.entries.forEach { famille ->

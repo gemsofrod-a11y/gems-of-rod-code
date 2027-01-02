@@ -58,9 +58,11 @@ import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.Gem
 import fr.gemsofrod.encyclopedie.data.GemColorCategory
 import fr.gemsofrod.encyclopedie.data.GemsRepository
+import fr.gemsofrod.encyclopedie.data.NewsRepository
 import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
 import fr.gemsofrod.encyclopedie.ui.components.MenuCard
+import fr.gemsofrod.encyclopedie.ui.components.NewBadge
 import fr.gemsofrod.encyclopedie.ui.components.RotatingGem
 import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.labelRes
@@ -132,6 +134,7 @@ fun GemmologieMenuScreen(
                         title = stringResource(R.string.gemmologie_couleur_title),
                         subtitle = stringResource(R.string.gemmologie_couleur_subtitle),
                         icon = Icons.Filled.Palette,
+                        newsKey = "couleur_list",
                         onClick = onCouleurClick
                     )
                     MenuCard(
@@ -144,6 +147,7 @@ fun GemmologieMenuScreen(
                         title = stringResource(R.string.places_title),
                         subtitle = stringResource(R.string.places_subtitle),
                         icon = Icons.Filled.Place,
+                        newsKey = "world_places",
                         onClick = onLieuxClick
                     )
                     MenuCard(
@@ -168,6 +172,7 @@ fun GemmologieMenuScreen(
                         title = stringResource(R.string.gemmologie_crystal_systems_title),
                         subtitle = stringResource(R.string.gemmologie_crystal_systems_subtitle),
                         icon = Icons.Filled.Hexagon,
+                        newsKey = "crystal_systems",
                         onClick = onCristauxClick
                     )
                 }
@@ -247,6 +252,7 @@ private fun SearchResultRow(gem: Gem, onClick: () -> Unit) {
         ) {
             RotatingGem(category = gem.couleur, phase = gem.id.length * 5f, modifier = Modifier.size(42.dp))
             Column(modifier = Modifier.weight(1f)) {
+                NewBadge(NewsRepository.gem(gem.id), Modifier.padding(bottom = 4.dp))
                 WholeWordText(
                     text = localizedGem.nom,
                     style = MaterialTheme.typography.titleMedium,
@@ -288,6 +294,7 @@ private fun CategoryCard(category: GemColorCategory, count: Int, tilt: State<Off
                 tilt = tilt,
                 modifier = Modifier.fillMaxSize().padding(6.dp)
             )
+            NewBadge(NewsRepository.color(category), Modifier.align(Alignment.TopStart).padding(8.dp))
         }
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp)) {
             WholeWordText(

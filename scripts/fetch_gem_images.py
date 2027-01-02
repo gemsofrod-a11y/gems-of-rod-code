@@ -21,6 +21,7 @@ pas dans le bac à sable de développement qui bloque les hôtes d'images.
 
 import html
 import json
+import os
 import re
 import sys
 import time
@@ -32,7 +33,7 @@ from typing import Optional
 
 API_URL = "https://commons.wikimedia.org/w/api.php"
 OPENVERSE_API_URL = "https://api.openverse.org/v1/images/"
-USER_AGENT = "GemsOfRodEncyclopedieBot/1.0 (contact: gemsofrod@gmail.com)"
+USER_AGENT = "GemEncyclopediaImageFetcher/1.0 (python-urllib)"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DRAWABLE_DIR = REPO_ROOT / "android/app/src/androidMain/res/drawable-nodpi"
@@ -332,6 +333,56 @@ GEMS = [
     ("coquillage-benitier-geant", ['Tridacna gigas shell', 'Giant clam shell'], ['tridacna gigas', 'giant clam'], (BRUTE,)),
     ("coquillage-moule-perliere-eau-douce", ['Margaritifera margaritifera shell', 'Freshwater pearl mussel shell'], ['margaritifera margaritifera', 'freshwater pearl mussel'], (BRUTE,)),
     ("coquillage-nautile", ['Nautilus pompilius shell', 'Nautilus shell cross section'], ['nautilus pompilius', 'nautilus shell'], (BRUTE, FACETTEE)),
+    # Lot 1 des pierres manquantes (v10.14)
+    ("heliotrope", ['Bloodstone heliotrope', 'Heliotrope chalcedony', 'Bloodstone chalcedony'], ['heliotrope', 'bloodstone'], (BRUTE, FACETTEE)),
+    ("agate-mousse", ['Moss agate', 'Dendritic agate'], ['moss agate', 'dendritic agate'], (BRUTE, FACETTEE)),
+    ("agate-de-feu", ['Fire agate'], ['fire agate'], (BRUTE, FACETTEE)),
+    ("sardonyx", ['Sardonyx'], ['sardonyx'], (BRUTE, FACETTEE)),
+    ("prasiolite", ['Prasiolite', 'Green quartz prasiolite'], ['prasiolite'], (BRUTE, FACETTEE)),
+    ("jaspe-ocean", ['Ocean jasper', 'Orbicular jasper Madagascar', 'Orbicular jasper'], ['ocean jasper', 'orbicular jasper'], (BRUTE, FACETTEE)),
+    ("calcedoine-chromifere", ['Chrome chalcedony', 'Mtorolite'], ['chrome chalcedony', 'mtorolite'], (BRUTE, FACETTEE)),
+    ("larvikite", ['Larvikite'], ['larvikite'], (BRUTE, FACETTEE)),
+    ("shungite", ['Shungite'], ['shungite'], (BRUTE, FACETTEE)),
+    ("nuummite", ['Nuummite'], ['nuummite'], (BRUTE, FACETTEE)),
+    ("magnesite", ['Magnesite'], ['magnesite'], (BRUTE, FACETTEE)),
+    ("septaria", ['Septarian nodule', 'Septarian concretion', 'Septaria'], ['septaria'], (BRUTE, FACETTEE)),
+    ("bronzite", ['Bronzite'], ['bronzite'], (BRUTE, FACETTEE)),
+    ("nacre", ['Mother of pearl', 'Nacre shell'], ['nacre', 'mother of pearl', 'mother-of-pearl'], (BRUTE, FACETTEE)),
+    ("colombianite", ['Colombianite', 'Cali glass', 'Piedra rayo'], ['colombianite', 'cali glass'], (BRUTE, FACETTEE)),
+    ("tektite", ['Indochinite tektite', 'Tektite', 'Australite'], ['tektite', 'indochinite', 'australite'], (BRUTE, FACETTEE)),
+    ("oeil-de-chat", ["Cat's eye chrysoberyl", 'Cymophane'], ['chrysoberyl', 'cymophane'], (BRUTE, FACETTEE)),
+    ("grenat-mali", ['Mali garnet', 'Grossular andradite Mali', 'Grandite garnet Mali'], ['mali'], (BRUTE, FACETTEE)),
+    ("grenat-melanite", ['Melanite', 'Melanite garnet'], ['melanite'], (BRUTE, FACETTEE)),
+    ("triphane", ['Triphane spodumene', 'Yellow spodumene', 'Spodumene crystal'], ['triphane', 'spodumene'], (BRUTE, FACETTEE)),
+    ("bresilianite", ['Brazilianite'], ['brazilianite'], (BRUTE, FACETTEE)),
+    ("clinohumite", ['Clinohumite'], ['clinohumite'], (BRUTE, FACETTEE)),
+    ("dravite", ['Dravite', 'Dravite tourmaline'], ['dravite'], (BRUTE, FACETTEE)),
+    ("moissanite", ['Moissanite'], ['moissanite'], (BRUTE, FACETTEE)),
+    ("saphir-du-carmel", ['Carmeltazite', 'Carmel sapphire'], ['carmeltazite', 'carmel sapphire'], (BRUTE, FACETTEE)),
+    ("musgravite", ['Musgravite', 'Magnesiotaaffeite'], ['musgravite', 'magnesiotaaffeite'], (BRUTE, FACETTEE)),
+    ("pezzottaite", ['Pezzottaite'], ['pezzottaite'], (BRUTE, FACETTEE)),
+    ("poudretteite", ['Poudretteite'], ['poudretteite'], (BRUTE, FACETTEE)),
+    ("serendibite", ['Serendibite'], ['serendibite'], (BRUTE, FACETTEE)),
+    ("tugtupite", ['Tugtupite'], ['tugtupite'], (BRUTE, FACETTEE)),
+    ("ekanite", ['Ekanite'], ['ekanite'], (BRUTE, FACETTEE)),
+    ("johnkoivulaite", ['Johnkoivulaite'], ['johnkoivulaite'], (BRUTE, FACETTEE)),
+    ("cassiterite", ['Cassiterite'], ['cassiterite'], (BRUTE, FACETTEE)),
+    ("cuprite", ['Cuprite'], ['cuprite'], (BRUTE, FACETTEE)),
+    ("wulfenite", ['Wulfenite'], ['wulfenite'], (BRUTE, FACETTEE)),
+    ("willemite", ['Willemite'], ['willemite'], (BRUTE, FACETTEE)),
+    ("anatase", ['Anatase crystal', 'Anatase'], ['anatase'], (BRUTE, FACETTEE)),
+    ("amblygonite", ['Amblygonite'], ['amblygonite'], (BRUTE, FACETTEE)),
+    ("herderite", ['Herderite', 'Hydroxylherderite'], ['herderite'], (BRUTE, FACETTEE)),
+    ("pollucite", ['Pollucite'], ['pollucite'], (BRUTE, FACETTEE)),
+    ("datolite", ['Datolite'], ['datolite'], (BRUTE, FACETTEE)),
+    ("beryllonite", ['Beryllonite'], ['beryllonite'], (BRUTE, FACETTEE)),
+    ("anglesite", ['Anglesite'], ['anglesite'], (BRUTE, FACETTEE)),
+    ("triplite", ['Triplite'], ['triplite'], (BRUTE, FACETTEE)),
+    ("natrolite", ['Natrolite'], ['natrolite'], (BRUTE, FACETTEE)),
+    ("zincite", ['Zincite'], ['zincite'], (BRUTE, FACETTEE)),
+    ("phosphophyllite", ['Phosphophyllite'], ['phosphophyllite'], (BRUTE, FACETTEE)),
+    ("liddicoatite", ['Liddicoatite'], ['liddicoatite'], (BRUTE, FACETTEE)),
+    ("vanadinite", ['Vanadinite'], ['vanadinite'], (BRUTE, FACETTEE)),
 ]
 
 # Photos dédiées aux inclusions typiques (macro/loupe), distinctes des photos
@@ -788,29 +839,42 @@ ALLOWED_LICENSE_RE = re.compile(
 )
 DISALLOWED_LICENSE_TOKENS = ("nc", "nd")
 
-REQUEST_DELAY_SECONDS = 0.6
+REQUEST_DELAY_SECONDS = 1.0
+MAX_RUN_SECONDS = 50 * 60
 MAX_RETRIES = 4
 
 
-def _sleep_for_retry(attempt: int, error: urllib.error.HTTPError) -> None:
+# Au-delà de cette pause demandée par un site (limite de requêtes atteinte),
+# on ne l'interroge plus jusqu'à la fin du run au lieu d'attendre des heures.
+MAX_RETRY_DELAY_SECONDS = 90
+_paused_hosts: set = set()
+
+
+def _retry_delay(attempt: int, error: urllib.error.HTTPError) -> float:
     retry_after = error.headers.get("Retry-After") if error.headers else None
     try:
-        delay = float(retry_after) if retry_after else 2.0 * (attempt + 1)
+        return float(retry_after) if retry_after else 5.0 * (attempt + 1)
     except ValueError:
-        delay = 2.0 * (attempt + 1)
-    print(f"  [i] HTTP 429, nouvelle tentative dans {delay:.0f}s...", file=sys.stderr)
-    time.sleep(delay)
+        return 5.0 * (attempt + 1)
 
 
 def _urlopen_with_retry(req: urllib.request.Request):
+    host = urllib.parse.urlparse(req.full_url).netloc
+    if host in _paused_hosts:
+        raise RuntimeError(f"{host} : limite de requêtes atteinte, site laissé au repos")
     for attempt in range(MAX_RETRIES):
         try:
             return urllib.request.urlopen(req, timeout=30)
         except urllib.error.HTTPError as exc:
-            if exc.code == 429 and attempt < MAX_RETRIES - 1:
-                _sleep_for_retry(attempt, exc)
-                continue
-            raise
+            if exc.code != 429:
+                raise
+            delay = _retry_delay(attempt, exc)
+            if delay > MAX_RETRY_DELAY_SECONDS or attempt == MAX_RETRIES - 1:
+                _paused_hosts.add(host)
+                print(f"  [i] {host} demande {delay:.0f}s de pause : plus interrogé", file=sys.stderr)
+                raise
+            print(f"  [i] HTTP 429, nouvelle tentative dans {delay:.0f}s...", file=sys.stderr)
+            time.sleep(delay)
     raise RuntimeError("unreachable")
 
 
@@ -840,31 +904,32 @@ def license_is_free(license_short: str) -> bool:
     return bool(ALLOWED_LICENSE_RE.match(normalized))
 
 
+_image_infos: dict = {}
+
+
 def search_candidates(query: str, limit: int = 15) -> list:
+    """Titres trouvés, avec leurs fiches (licence, auteur, taille) lues dans la
+    même requête : une seule par recherche, au lieu d'une par image."""
     data = api_get({
         "action": "query",
-        "list": "search",
-        "srsearch": query,
-        "srnamespace": 6,
-        "srlimit": limit,
+        "generator": "search",
+        "gsrsearch": query,
+        "gsrnamespace": 6,
+        "gsrlimit": limit,
+        "prop": "imageinfo",
+        "iiprop": "url|extmetadata|size",
+        "iiextmetadatafilter": "LicenseShortName|ImageDescription|Artist",
+        "iiurlwidth": 1024,
     })
-    return [item["title"] for item in data.get("query", {}).get("search", [])]
+    pages = sorted(data.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 0))
+    for page in pages:
+        infos = page.get("imageinfo")
+        _image_infos[page["title"]] = infos[0] if infos else None
+    return [page["title"] for page in pages]
 
 
 def image_info(title: str) -> Optional[dict]:
-    data = api_get({
-        "action": "query",
-        "titles": title,
-        "prop": "imageinfo",
-        "iiprop": "url|extmetadata|size",
-        "iiurlwidth": 1024,
-    })
-    pages = data.get("query", {}).get("pages", {})
-    for page in pages.values():
-        infos = page.get("imageinfo")
-        if infos:
-            return infos[0]
-    return None
+    return _image_infos.get(title)
 
 
 def build_queries(term: str, image_type: str) -> list:
@@ -1131,7 +1196,12 @@ def main() -> None:
     KOTLIN_OUT.parent.mkdir(parents=True, exist_ok=True)
 
     credits = load_credits()
-    total_slots = sum(len(types) for _, _, _, types in GEMS)
+    # GEM_IDS : « toutes », une liste séparée par des virgules, ou vide pour
+    # les seules pierres jamais cherchées (absentes du fichier de crédits).
+    wanted = {g.strip() for g in os.environ.get("GEM_IDS", "").split(",") if g.strip()}
+    gems = [g for g in GEMS if wanted == {"toutes"} or g[0] in (wanted or {g[0]} - credits.keys())]
+    inclusion_gems = [g for g in INCLUSION_GEMS if wanted == {"toutes"} or g[0] in wanted]
+    total_slots = sum(len(types) for _, _, _, types in gems)
     print(f"{total_slots} photo(s) à couvrir au total (brute + facettée pour la plupart des gemmes).")
 
     report_lines = [
@@ -1144,7 +1214,11 @@ def main() -> None:
         "|---|---|---|",
     ]
 
-    for gem_id, terms, keywords, types in GEMS:
+    started = time.monotonic()
+    for gem_id, terms, keywords, types in gems:
+        if time.monotonic() - started > MAX_RUN_SECONDS:
+            print(f"Temps imparti écoulé : reprise à {gem_id} au prochain run.")
+            break
         gem_credits = {c["type"]: c for c in credits.get(gem_id, [])}
         status = {}
 
@@ -1212,7 +1286,12 @@ def main() -> None:
             }
             status[image_type] = f"✅ [{result['title']}]({result['source_url']})"
 
-        credits[gem_id] = list(gem_credits.values())
+        # Une recherche coupée par la limite d'un site n'est pas une réponse :
+        # la pierre reste « jamais cherchée » et sera reprise au run suivant.
+        if gem_credits or urllib.parse.urlparse(API_URL).netloc not in _paused_hosts:
+            credits[gem_id] = list(gem_credits.values())
+            save_credits(credits)
+            write_kotlin(credits)
         report_lines.append(
             f"| {gem_id} | {status.get(BRUTE, '—')} | {status.get(FACETTEE, '—')} |"
         )
@@ -1230,7 +1309,7 @@ def main() -> None:
     ]
     inclusion_found = 0
 
-    for gem_id, terms, keywords in INCLUSION_GEMS:
+    for gem_id, terms, keywords in inclusion_gems:
         gem_credits = {c["type"]: c for c in credits.get(gem_id, [])}
         existing = gem_credits.get(INCLUSION)
         status_line = None
@@ -1299,7 +1378,7 @@ def main() -> None:
     report_lines.append(f"**{found} / {total_slots}** photos récupérées au total.")
     report_lines.extend(inclusion_report_lines)
     report_lines.append("")
-    report_lines.append(f"**{inclusion_found} / {len(INCLUSION_GEMS)}** photos d'inclusions récupérées.")
+    report_lines.append(f"**{inclusion_found} / {len(inclusion_gems)}** photos d'inclusions récupérées.")
     REPORT_OUT.write_text("\n".join(report_lines) + "\n", encoding="utf-8")
 
     print(f"\n{found}/{total_slots} photos récupérées.")

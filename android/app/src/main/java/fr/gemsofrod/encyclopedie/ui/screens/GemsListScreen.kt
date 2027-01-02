@@ -38,10 +38,12 @@ import fr.gemsofrod.encyclopedie.R
 import fr.gemsofrod.encyclopedie.data.Gem
 import fr.gemsofrod.encyclopedie.data.GemImageType
 import fr.gemsofrod.encyclopedie.data.GemImages
+import fr.gemsofrod.encyclopedie.data.NewsRepository
 import fr.gemsofrod.encyclopedie.data.matchesSearch
 import fr.gemsofrod.encyclopedie.ui.components.CatalogSearchField
 import fr.gemsofrod.encyclopedie.ui.components.GemCard
 import fr.gemsofrod.encyclopedie.ui.components.GemTopBar
+import fr.gemsofrod.encyclopedie.ui.components.NewBadge
 import fr.gemsofrod.encyclopedie.ui.components.RotatingGem
 import fr.gemsofrod.encyclopedie.ui.components.WholeWordText
 import fr.gemsofrod.encyclopedie.ui.components.premiumCardBorder
@@ -139,6 +141,7 @@ private fun GemRow(gem: Gem, onClick: () -> Unit) {
                 RotatingGem(category = gem.couleur, modifier = Modifier.size(48.dp))
             }
             Column(modifier = Modifier.weight(1f)) {
+                NewBadge(NewsRepository.gem(gem.id), Modifier.padding(bottom = 4.dp))
                 WholeWordText(
                     text = localizedGem.nom,
                     style = MaterialTheme.typography.titleMedium,

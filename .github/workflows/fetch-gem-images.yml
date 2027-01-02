@@ -5,7 +5,11 @@ on:
     paths:
       - "scripts/fetch_gem_images.py"
       - ".github/workflows/fetch-gem-images.yml"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      gems:
+        description: "Pierres à chercher (ids séparés par des virgules), « toutes », ou vide = jamais cherchées"
+        default: ""
 
 permissions:
   contents: write
@@ -22,9 +26,13 @@ jobs:
           python-version: "3.12"
 
       - name: Fetch royalty-free gem photos from Wikimedia Commons
-        run: python3 scripts/fetch_gem_images.py
+        timeout-minutes: 90
+        env:
+          GEM_IDS: ${{ inputs.gems }}
+        run: python3 -u scripts/fetch_gem_images.py
 
       - name: Commit and push generated images and credits
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

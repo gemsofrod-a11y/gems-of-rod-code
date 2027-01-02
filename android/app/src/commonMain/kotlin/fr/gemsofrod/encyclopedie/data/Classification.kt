@@ -39,6 +39,7 @@ object GemFamilies {
 object GemOrigins {
     private val countryAliases: Map<String, String> = mapOf(
         "Myanmar" to "Birmanie",
+        "Australie occidentale" to "Australie",
         "Congo" to "République démocratique du Congo",
         "Angleterre" to "Royaume-Uni",
         "Écosse" to "Royaume-Uni",

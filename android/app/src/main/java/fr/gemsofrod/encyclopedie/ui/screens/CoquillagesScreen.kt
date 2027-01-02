@@ -108,8 +108,8 @@ fun CoquillagesMenuScreen(
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onBackground
                     )
-                    MenuCard(stringResource(R.string.coquillages_classification_title), stringResource(R.string.coquillages_classification_subtitle), Icons.Filled.AccountTree, onClassificationClick)
-                    MenuCard(stringResource(R.string.coquillage_comparer_title), stringResource(R.string.coquillage_comparer_subtitle), Icons.AutoMirrored.Filled.CompareArrows, onComparerClick)
+                    MenuCard(stringResource(R.string.coquillages_classification_title), stringResource(R.string.coquillages_classification_subtitle), Icons.Filled.AccountTree, onClick = onClassificationClick)
+                    MenuCard(stringResource(R.string.coquillage_comparer_title), stringResource(R.string.coquillage_comparer_subtitle), Icons.AutoMirrored.Filled.CompareArrows, onClick = onComparerClick)
                 }
 
                 CoquillageFamille.entries.forEach { famille ->
