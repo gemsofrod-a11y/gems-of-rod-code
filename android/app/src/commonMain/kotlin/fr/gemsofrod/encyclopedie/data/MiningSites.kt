@@ -42,7 +42,7 @@ object MiningSites {
         MiningSite("Australie", "Lightning Ridge", 148.0f, -29.4f, "Лайтнинг-Ридж", "闪电岭"),
         MiningSite("Australie", "Broken Hill", 141.5f, -32.0f, "Брокен-Хилл", "布罗肯希尔"),
         MiningSite("Australie", "Marlborough", 149.9f, -22.8f, "Марлборо", "马尔堡"),
-        MiningSite("Australie occidentale", "Widgiemooltha", 121.6f, -31.5f, "Виджимулта", "威吉穆尔萨"),
+        MiningSite("Australie", "Widgiemooltha", 121.6f, -31.5f, "Виджимулта", "威吉穆尔萨"),
         MiningSite("Autriche", "Knappenwand", 12.4f, 47.2f, "Кнаппенванд", "克纳彭万德"),
         MiningSite("Birmanie", "Mogok", 96.5f, 22.9f, "Могок", "抹谷"),
         MiningSite("Birmanie", "Hpakant", 96.3f, 25.6f, "Пхакан", "帕敢", listOf("Hpakant", "Tawmaw")),

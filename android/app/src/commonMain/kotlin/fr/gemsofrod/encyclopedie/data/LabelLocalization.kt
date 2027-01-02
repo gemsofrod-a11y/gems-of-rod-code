@@ -35,7 +35,7 @@ object LabelLocalization {
         "Calcédoine" to mapOf("en" to "Chalcedony", "es" to "Calcedonia", "it" to "Calcedonio", "de" to "Chalcedon", "pt" to "Calcedónia", "zh" to "玉髓", "ru" to "Халцедон", "nl" to "Calcedoon"),
         "Astrophyllite" to mapOf("en" to "Astrophyllite", "es" to "Astrofilita", "it" to "Astrofillite", "de" to "Astrophyllit", "pt" to "Astrofilite", "zh" to "星叶石", "ru" to "Астрофиллит", "nl" to "Astrofylliet"),
         "Gypse" to mapOf("en" to "Gypsum", "es" to "Yeso", "it" to "Gesso", "de" to "Gips", "pt" to "Gesso", "zh" to "石膏", "ru" to "Гипс", "nl" to "Gips"),
-        "Libéthénite" to mapOf("en" to "Libethenite", "es" to "Libethenita", "it" to "Libethenite", "de" to "Libethenit", "pt" to "Libetenite", "zh" to "磷铜矿", "ru" to "Либетенит", "nl" to "Libetheniet"),
+        "Libéthénite" to mapOf("en" to "Libethenite", "es" to "Libetenita", "it" to "Libetenite", "de" to "Libethenit", "pt" to "Libetenite", "zh" to "磷铜矿", "ru" to "Либетенит", "nl" to "Libethenite"),
         "Vivianite" to mapOf("en" to "Vivianite", "es" to "Vivianita", "it" to "Vivianite", "de" to "Vivianit", "pt" to "Vivianite", "zh" to "蓝铁矿", "ru" to "Вивианит", "nl" to "Vivianiet"),
         "Wolframite" to mapOf("en" to "Wolframite", "es" to "Wolframita", "it" to "Wolframite", "de" to "Wolframit", "pt" to "Volframite", "zh" to "黑钨矿", "ru" to "Вольфрамит", "nl" to "Wolframiet"),
         "Brésilianite" to mapOf("en" to "Brazilianite", "es" to "Brasilianita", "it" to "Brasilianite", "de" to "Brasilianit", "pt" to "Brasilianite", "zh" to "巴西石", "ru" to "Бразилианит", "nl" to "Brazilianiet"),
