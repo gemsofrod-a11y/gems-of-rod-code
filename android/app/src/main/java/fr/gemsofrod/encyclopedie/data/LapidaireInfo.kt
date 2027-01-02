@@ -408,10 +408,6 @@ object LapidaireInfo {
                 legende = "Diagramme du trajet de la lumière selon la profondeur du pavillon : trop peu profond, bien proportionné, ou trop profond."
             ),
             LapidaireDiagram(
-                id = "moulin_taille_historique",
-                legende = "Gravure ancienne représentant un moulin à tailler le diamant — la mécanique du plateau rotatif, inchangée dans son principe depuis des siècles."
-            ),
-            LapidaireDiagram(
                 id = "machine_facettage_moderne",
                 legende = "Machine à facettes moderne : mât, quille et plateau, tels que décrits ci-dessus."
             ),
@@ -863,10 +859,6 @@ object LapidaireInfo {
             LapidaireDiagram(
                 id = "trajet_lumiere_pavillon",
                 legende = "Diagram of the light path depending on pavilion depth: too shallow, well-proportioned, or too deep."
-            ),
-            LapidaireDiagram(
-                id = "moulin_taille_historique",
-                legende = "Antique engraving of a diamond cutting mill — the mechanics of the rotating lap, essentially unchanged in principle for centuries."
             ),
             LapidaireDiagram(
                 id = "machine_facettage_moderne",
@@ -1322,10 +1314,6 @@ object LapidaireInfo {
                 legende = "Diagrama del trayecto de la luz según la profundidad del pabellón: demasiado poco profundo, bien proporcionado, o demasiado profundo."
             ),
             LapidaireDiagram(
-                id = "moulin_taille_historique",
-                legende = "Grabado antiguo que representa un molino para tallar diamantes — la mecánica del plato giratorio, prácticamente inalterada en su principio desde hace siglos."
-            ),
-            LapidaireDiagram(
                 id = "machine_facettage_moderne",
                 legende = "Máquina de tallar facetas moderna: mástil, caña y plato, tal como se describen más arriba."
             ),
@@ -1777,10 +1765,6 @@ object LapidaireInfo {
             LapidaireDiagram(
                 id = "trajet_lumiere_pavillon",
                 legende = "Diagramma del percorso della luce in base alla profondità del padiglione: troppo poco profondo, ben proporzionato, o troppo profondo."
-            ),
-            LapidaireDiagram(
-                id = "moulin_taille_historique",
-                legende = "Incisione antica che raffigura un mulino per tagliare i diamanti — la meccanica del piatto rotante, di principio pressoché invariata da secoli."
             ),
             LapidaireDiagram(
                 id = "machine_facettage_moderne",
@@ -2236,10 +2220,6 @@ object LapidaireInfo {
                 legende = "Diagramm des Lichtwegs je nach Pavillontiefe: zu flach, gut proportioniert oder zu tief."
             ),
             LapidaireDiagram(
-                id = "moulin_taille_historique",
-                legende = "Alter Stich einer Diamantschleifmühle — die Mechanik der rotierenden Scheibe, im Prinzip seit Jahrhunderten unverändert."
-            ),
-            LapidaireDiagram(
                 id = "machine_facettage_moderne",
                 legende = "Eine moderne Facettiermaschine: Mast, Pinole und Lap, wie oben beschrieben."
             ),
@@ -2691,10 +2671,6 @@ object LapidaireInfo {
             LapidaireDiagram(
                 id = "trajet_lumiere_pavillon",
                 legende = "Diagrama do trajeto da luz conforme a profundidade do pavilhão: pouco profundo, bem proporcionado ou profundo demais."
-            ),
-            LapidaireDiagram(
-                id = "moulin_taille_historique",
-                legende = "Gravura antiga representando um moinho de lapidar diamantes — a mecânica do prato rotativo, praticamente inalterada no seu princípio há séculos."
             ),
             LapidaireDiagram(
                 id = "machine_facettage_moderne",
@@ -3150,10 +3126,6 @@ object LapidaireInfo {
                 legende = "Схема хода света в зависимости от глубины павильона: слишком мелкий, хорошо пропорционированный или слишком глубокий."
             ),
             LapidaireDiagram(
-                id = "moulin_taille_historique",
-                legende = "Старинная гравюра, изображающая мельницу для огранки алмазов — механика вращающейся планшайбы, принципиально не изменившаяся за века."
-            ),
-            LapidaireDiagram(
                 id = "machine_facettage_moderne",
                 legende = "Современный огранной станок: мачта, квиль и планшайба, как описано выше."
             ),
@@ -3607,10 +3579,6 @@ object LapidaireInfo {
                 legende = "Diagram van het lichtpad afhankelijk van de paviljoendiepte: te ondiep, goed geproportioneerd, of te diep."
             ),
             LapidaireDiagram(
-                id = "moulin_taille_historique",
-                legende = "Oude gravure van een diamantslijpmolen — de mechaniek van de roterende schijf, in principe al eeuwenlang ongewijzigd."
-            ),
-            LapidaireDiagram(
                 id = "machine_facettage_moderne",
                 legende = "Een moderne facetteermachine: mast, pen en lap, zoals hierboven beschreven."
             ),
@@ -4062,10 +4030,6 @@ object LapidaireInfo {
             LapidaireDiagram(
                 id = "trajet_lumiere_pavillon",
                 legende = "根据亭部深度展示光路的示意图：过浅、比例良好或过深。"
-            ),
-            LapidaireDiagram(
-                id = "moulin_taille_historique",
-                legende = "描绘古代钻石切磨磨坊的古版画——旋转磨盘的机械原理，数百年来基本未变。"
             ),
             LapidaireDiagram(
                 id = "machine_facettage_moderne",

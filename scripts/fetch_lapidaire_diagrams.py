@@ -35,7 +35,7 @@ from typing import Optional
 
 API_URL = "https://commons.wikimedia.org/w/api.php"
 OPENVERSE_API_URL = "https://api.openverse.org/v1/images/"
-USER_AGENT = "GemsOfRodEncyclopedieBot/1.0 (contact: gemsofrod@gmail.com)"
+USER_AGENT = "GemEncyclopediaImageFetcher/1.0 (python-urllib)"
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DRAWABLE_DIR = REPO_ROOT / "android/app/src/androidMain/res/drawable-nodpi"
@@ -67,11 +67,6 @@ DIAGRAMS = [
             "Gemstone light path pavilion diagram",
         ],
         ["diamond", "light", "cut", "pavilion", "reflection", "brilliance"],
-    ),
-    (
-        "moulin_taille_historique",
-        ["Diamond cutting mill engraving", "Diamond cutter's wheel engraving", "Diamond polishing mill 18th century"],
-        ["diamond", "mill", "wheel", "cutting", "cutter"],
     ),
     (
         "machine_facettage_moderne",

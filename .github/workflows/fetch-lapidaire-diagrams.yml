@@ -1,10 +1,7 @@
 name: Fetch lapidaire diagrams
 
 on:
-  push:
-    paths:
-      - "scripts/fetch_lapidaire_diagrams.py"
-      - ".github/workflows/fetch-lapidaire-diagrams.yml"
+  # À la main seulement : chaque image ajoutée doit être regardée avant de livrer.
   workflow_dispatch: {}
 
 permissions:
