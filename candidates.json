@@ -1,0 +1,898 @@
+{
+ "diamant": [
+  {
+   "file": "diamant_00.jpg",
+   "title": "File:Diamond & caliper.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "Mauro Cateb",
+   "description": "Brilliant-cut diamond of 0.14 carats. Caliber measuring a diameter of 1/8 inch, equal to 3.175mm.",
+   "width": 2182,
+   "height": 2510
+  },
+  {
+   "file": "diamant_01.jpg",
+   "title": "File:Diamond face trigons scale.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Gump Stump",
+   "description": "One face of an octahedral uncut (rough) diamond, including scale. Note the trigons on the diamond surface. The diamond is 0.9 carats, white (approximately GIA 'E' grade), with no significant internal inclusions. Taken on a Leitz Laborlux 12 Pol polarizing transmitted light microscope, using a Diagno",
+   "width": 1600,
+   "height": 1200
+  },
+  {
+   "file": "diamant_02.jpg",
+   "title": "File:Diamond-1043376.jpg",
+   "license": "Public domain",
+   "artist": "Jerry Cone",
+   "description": "Diamond Locality: Russia Field of view: 4.5 mm Description: These diamonds were a gift from Mark Andrews. Thanks Mark. He obtained them from Paul Krush of GemHunt.",
+   "width": 5292,
+   "height": 3372
+  },
+  {
+   "file": "diamant_03.jpg",
+   "title": "File:Diamond-1128734.jpg",
+   "license": "Public domain",
+   "artist": "Jerry Cone",
+   "description": "Diamond Locality: Russia Field of view: 1.8 mm Description: These diamonds were a gift from Mark Andrews. Thanks Mark. He obtained them from Paul Krush of GemHunt.",
+   "width": 5292,
+   "height": 3372
+  },
+  {
+   "file": "diamant_04.jpg",
+   "title": "File:Diamond-249288.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Diamond Locality: Democratic Republic of Congo (Zaïre) (Locality at mindat.org) Size: 0.4 x 0.4 x 0.4 cm (largest). A fine 5-piece set of five crystallized diamonds from Zaire. Two crystals are frosted, interpenetrating cubes of different yellow color; the large diamond is a gemmy, yellow, cuboctahe",
+   "width": 750,
+   "height": 355
+  },
+  {
+   "file": "diamant_05.jpg",
+   "title": "File:Diamond-249289.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Diamond Locality: Democratic Republic of Congo (Zaïre) (Locality at mindat.org) Size: 0.4 x 0.4 x 0.4 cm (largest). A fine 5-piece set of five crystallized diamonds from Zaire. Two crystals are frosted, interpenetrating cubes of different yellow color; the large diamond is a gemmy, yellow, cuboctahe",
+   "width": 600,
+   "height": 568
+  },
+  {
+   "file": "diamant_06.jpg",
+   "title": "File:Diamond-260146.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Diamond Locality: Crater of Diamonds State Park (Arkansas Diamond Corp. Mine; Mauney Mine; Ozark Mine; Prairie Creek Lamproite), Murfreesboro, Pike County, Arkansas, USA (Locality at mindat.org) Size: 0.3 x 0.2 x 0.1 cm. A lustrous, gemmy, 0.06 carat, transparent, rounded, octahedral, white diamond ",
+   "width": 600,
+   "height": 450
+  },
+  {
+   "file": "diamant_07.jpg",
+   "title": "File:Diamond-arg01a.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Diamond Locality: Argyle mine (Argyle AK1 pipe), Lake Argyle area, Kimberley, Western Australia, Australia Size: thumbnail, 0.9 x 0.8 x 0.8 cm Diamond 3.6 carats. Very gemmy with slightly fancy color",
+   "width": 600,
+   "height": 581
+  },
+  {
+   "file": "diamant_08.jpg",
+   "title": "File:Diamond-arg01b.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Diamond Locality: Argyle mine (Argyle AK1 pipe), Lake Argyle area, Kimberley, Western Australia, Australia Size: thumbnail, 0.9 x 0.8 x 0.8 cm Diamond 3.6 carats. Very gemmy with slightly fancy color",
+   "width": 541,
+   "height": 600
+  },
+  {
+   "file": "diamant_09.jpg",
+   "title": "File:Diamond-arg03b.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Diamond Locality: Argyle mine (Argyle AK1 pipe), Lake Argyle area, Kimberley, Western Australia, Australia Size: thumbnail, 0.9 x 0.9 x 0.8 cm Diamond 3.8 carats. Very gemmy with a slightly rounded look to it",
+   "width": 1000,
+   "height": 850
+  },
+  {
+   "file": "diamant_10.jpg",
+   "title": "File:Diamond-arg04b.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Diamond Locality: Argyle mine (Argyle AK1 pipe), Lake Argyle area, Kimberley, Western Australia, Australia Size: thumbnail, 0.9 x 0.8 x 0.8 cm Diamond 3 carats, very gemmy and sharp!",
+   "width": 1000,
+   "height": 815
+  },
+  {
+   "file": "diamant_11.jpg",
+   "title": "File:Diamond-arg07a.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Diamond Locality: Argyle mine (Argyle AK1 pipe), Lake Argyle area, Kimberley, Western Australia, Australia Size: thumbnail, 0.9 x 0.9 x 0.8 cm Diamond 4.27 carats3 carats, sharp, cleaner than most here, and VERY gemmy and impressive",
+   "width": 600,
+   "height": 546
+  },
+  {
+   "file": "diamant_12.jpg",
+   "title": "File:Diamond-arg07b.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Diamond Locality: Argyle mine (Argyle AK1 pipe), Lake Argyle area, Kimberley, Western Australia, Australia Size: thumbnail, 0.9 x 0.9 x 0.8 cm Diamond 4.27 carats3 carats, sharp, cleaner than most here, and VERY gemmy and impressive",
+   "width": 600,
+   "height": 520
+  },
+  {
+   "file": "diamant_13.jpg",
+   "title": "File:Diamond-arg12a.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Diamond Locality: Argyle mine (Argyle AK1 pipe), Lake Argyle area, Kimberley, Western Australia, Australia Size: thumbnail, 0.7 x 0.4 x 0.4 cm Diamond 1.64 carats - an unusual DOUBLET, existing as a floater cluster of high quality, very sharp and gemmy!",
+   "width": 600,
+   "height": 504
+  }
+ ],
+ "alexandrite": [
+  {
+   "file": "alexandrite_00.jpg",
+   "title": "File:Alexandrite 1(Zimbabwe).jpg",
+   "license": "Public domain",
+   "artist": "Parent Géry",
+   "description": "Crystal of alexandrite",
+   "width": 4288,
+   "height": 2848
+  },
+  {
+   "file": "alexandrite_01.jpg",
+   "title": "File:Alexandrite 2(Zimbabwe).jpg",
+   "license": "Public domain",
+   "artist": "Parent Géry",
+   "description": "Crystal of alexandrite",
+   "width": 4288,
+   "height": 2848
+  },
+  {
+   "file": "alexandrite_02.jpg",
+   "title": "File:Alexandrite 26.75cts.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Original uploader was User: at en.wikipedia",
+   "description": "Alexandrite Cushion, 26.75 cts. Bluish green in daylight and purple red under incandescent light, alexandrites this large are extremely rare. Labels First row: en:Alexandrite, en:Chrysoberyl",
+   "width": 1365,
+   "height": 643
+  },
+  {
+   "file": "alexandrite_03.jpg",
+   "title": "File:Alexandrite 26.75ctsCropped.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "",
+   "description": "",
+   "width": 699,
+   "height": 643
+  },
+  {
+   "file": "alexandrite_04.jpg",
+   "title": "File:Alexandrite 3(Zimbabwe).jpg",
+   "license": "Public domain",
+   "artist": "Parent Géry",
+   "description": "Crystal of alexandrite",
+   "width": 4288,
+   "height": 2848
+  },
+  {
+   "file": "alexandrite_05.jpg",
+   "title": "File:Alexandrite 4(Zimbabwe).jpg",
+   "license": "Public domain",
+   "artist": "Parent Géry",
+   "description": "Crystal of alexandrite",
+   "width": 4288,
+   "height": 2848
+  },
+  {
+   "file": "alexandrite_06.jpg",
+   "title": "File:Alexandrite 5(Zimbabwe).jpg",
+   "license": "Public domain",
+   "artist": "Parent Géry",
+   "description": "Crystal of alexandrite",
+   "width": 4288,
+   "height": 2848
+  },
+  {
+   "file": "alexandrite_07.jpg",
+   "title": "File:Alexandrite ring.jpg",
+   "license": "CC BY 2.0",
+   "artist": "christina rutz",
+   "description": "alexandrite diamond ring",
+   "width": 1280,
+   "height": 653
+  },
+  {
+   "file": "alexandrite_08.jpg",
+   "title": "File:Alexandrite.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Vzb83",
+   "description": "Alexandrite crystal in daylight (left) and fluorescent light (right). The specimen is from Brazil.",
+   "width": 500,
+   "height": 246
+  },
+  {
+   "file": "alexandrite_09.jpg",
+   "title": "File:Alexandrite1(1).jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Salexmccoy",
+   "description": "Натуральный александрит",
+   "width": 500,
+   "height": 314
+  },
+  {
+   "file": "alexandrite_10.jpg",
+   "title": "File:Carolina-bespoke custom made-diamond alexandrite engagement ring-Lizunova Fine Jewels-Sydney-jeweller Chifley Square.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "YippeeD",
+   "description": "Carolina-bespoke custom made-diamond alexandrite engagement ring-Lizunova Fine Jewels-Sydney-jeweller-Chifley Square https://www.lizunova.com/search?type=product&q=carolina",
+   "width": 1024,
+   "height": 1024
+  },
+  {
+   "file": "alexandrite_11.jpg",
+   "title": "File:Chrysoberyl-249310.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Chrysoberyl (Var.: Alexandrite) Locality: Carnaiba Mine, Pindobaçu, Campo Formoso District, Bahia, Northeast Region, Brazil (Locality at mindat.org) Size: 5.3 x 4.0 x 2.3 cm. Alexandrite is the rare green variety (can be gemmy) of chrysoberyl that exibits a color change in natural and artificial lig",
+   "width": 750,
+   "height": 624
+  },
+  {
+   "file": "alexandrite_12.jpg",
+   "title": "File:Chrysoberyl-249311.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Chrysoberyl (Var.: Alexandrite) Locality: Carnaiba Mine, Pindobaçu, Campo Formoso District, Bahia, Northeast Region, Brazil (Locality at mindat.org) Size: 5.3 x 4.0 x 2.3 cm. Alexandrite is the rare green variety (can be gemmy) of chrysoberyl that exibits a color change in natural and artificial lig",
+   "width": 700,
+   "height": 476
+  },
+  {
+   "file": "alexandrite_13.jpg",
+   "title": "File:Kyawthuite displayed at the Natural History Museum of Los Angeles County.jpg",
+   "license": "CC0",
+   "artist": "AmeteurAngeleno",
+   "description": "A pedestal at the Natural History Museum of Los Angeles County, displaying the only known piece of kyawthuite, as well as various other gemstones.",
+   "width": 4032,
+   "height": 1908
+  }
+ ],
+ "topaze-blanche": [
+  {
+   "file": "topaze-blanche_00.jpg",
+   "title": "File:Topaz (GeoDIL number - 247).jpg",
+   "license": "CC0",
+   "artist": "Shannon Heinle",
+   "description": "Topaz is a common gemstone, sometimes confused with citrine. Chemically, it is an aluminum silicate fluoride hydroxide, Al2SiO4(F,OH)3. The crystals in this photo come from Topaz Mountain, in the Thomas Range, Utah. They are in a light gray to white rhyolite, some of which can be seen in the photo (",
+   "width": 2092,
+   "height": 1884
+  },
+  {
+   "file": "topaze-blanche_01.jpg",
+   "title": "File:Topaz (GeoDIL number - 248).jpg",
+   "license": "CC0",
+   "artist": "Nessa Eull",
+   "description": "Topaz, a common gemstone, is sometimes confused with citrine. Chemically, it is an aluminum silicate fluoride hydroxide, Al2SiO4(F,OH)3. The crystals in this photo come from near Durango, Mexico.",
+   "width": 2446,
+   "height": 1567
+  },
+  {
+   "file": "topaze-blanche_02.jpg",
+   "title": "File:Topaz (GeoDIL number - 2530).jpg",
+   "license": "CC0",
+   "artist": "Darla Sondrol",
+   "description": "Topaz, Al2SiO4(F,OH)3 (aluminum silicate fluoride hydroxide), is a common gemstone that has been used for centuries in jewelry. Its golden brown to yellow color is classic but is confused with the less valuable citrine, which is sold under the name topaz. The blue topaz that is often confused with a",
+   "width": 1536,
+   "height": 1436
+  },
+  {
+   "file": "topaze-blanche_03.jpg",
+   "title": "File:Topaz (GeoDIL number - 2531).jpg",
+   "license": "CC0",
+   "artist": "Darla Sondrol",
+   "description": "Topaz, Al2SiO4(F,OH)3 (aluminum silicate fluoride hydroxide), is a common gemstone that has been used for centuries in jewelry. Its golden brown to yellow color is classic but is confused with the less valuable citrine, which is sold under the name topaz. The blue topaz that is often confused with a",
+   "width": 940,
+   "height": 660
+  },
+  {
+   "file": "topaze-blanche_04.jpg",
+   "title": "File:Topaz (GeoDIL number - 263).jpg",
+   "license": "CC0",
+   "artist": "Shannon Heinle",
+   "description": "Topaz is a common gemstone, sometimes confused with citrine. Chemically, it is an aluminum silicate fluoride hydroxide, Al2SiO4(F,OH)3. The crystals in this photo come from Topaz Mountain, in the Thomas Range, Utah. They are in a light gray to white rhyolite, some of which can be seen in the photo (",
+   "width": 1402,
+   "height": 1372
+  },
+  {
+   "file": "topaze-blanche_05.jpg",
+   "title": "File:Topaz - Cleveland Museum of Natural History (33634328234).jpg",
+   "license": "CC BY-SA 2.0",
+   "artist": "Tim Evanson from Cleveland Heights, Ohio, USA",
+   "description": "Uncut topaz from Brazil on display at the Cleveland Museum of Art in Cleveland, Ohio.",
+   "width": 2164,
+   "height": 2500
+  },
+  {
+   "file": "topaze-blanche_06.jpg",
+   "title": "File:Topaz 21.jpg",
+   "license": "Public domain",
+   "artist": "Géry PARENT",
+   "description": "topaz var. blue topaz : Virgem da Lapa, Jequitinhonha valley, Minas Gerais, Brazil",
+   "width": 4288,
+   "height": 2848
+  },
+  {
+   "file": "topaze-blanche_07.jpg",
+   "title": "File:Topaz with irradiated fragment - Smithsonian Museum of Natural History - 2012-05-17.jpg",
+   "license": "CC BY-SA 2.0",
+   "artist": "Tim Evanson",
+   "description": "A large block of topaz and a small sample of irradiated topaz (in bright blue) on display in the Hall of Gems and Minerals at the Smithsonian Museum of Natural History in Washington, D.C. Topaz is a mineral of composed of two aluminum atoms, a silicon atom, and four oxygen atoms, with two fluorine h",
+   "width": 2000,
+   "height": 1737
+  },
+  {
+   "file": "topaze-blanche_08.jpg",
+   "title": "File:Topaz, mica 1.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Géry PARENT",
+   "description": "topaz var. blue topaz, mica var. lepidolite : Virgem da Lapa, Jequitinhonha Valley, Minas Gerais, Brazil",
+   "width": 4033,
+   "height": 2848
+  },
+  {
+   "file": "topaze-blanche_09.jpg",
+   "title": "File:Topaz, mica 2.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Géry PARENT",
+   "description": "topaz var. blue topaz, mica var. lepidolite : Virgem da Lapa, Jequitinhonha valley, Minas Gerais, Brazil",
+   "width": 4059,
+   "height": 2699
+  },
+  {
+   "file": "topaze-blanche_10.jpg",
+   "title": "File:Topaz, mica-01.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Géry PARENT",
+   "description": "topaz var. blue topaz, mica var. lepidolite : Virgem da Lapa, Jequitinhonha Valley, Minas Gerais, Brazil",
+   "width": 3996,
+   "height": 2848
+  },
+  {
+   "file": "topaze-blanche_11.jpg",
+   "title": "File:TOPAZE8.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "Didier Descouens",
+   "description": "Topaz cut - Xanda Mine, Virgem da Lapa, Araçuaí Pegmatite District, Eastern Brazilian Pegmatite Province, Minas Gerais, Southeast Region, Brazil (3.2x2.2cm)",
+   "width": 1789,
+   "height": 1817
+  },
+  {
+   "file": "topaze-blanche_12.jpg",
+   "title": "File:Topaz & Albite (4739134873).jpg",
+   "license": "CC BY 2.0",
+   "artist": "Ed Uthman from Houston, TX, USA",
+   "description": "Topaz & Albite",
+   "width": 6048,
+   "height": 4032
+  },
+  {
+   "file": "topaze-blanche_13.jpg",
+   "title": "File:Topaz (48724490442).jpg",
+   "license": "CC BY 2.0",
+   "artist": "Auckland Museum  Collections from Auckland, Aotearoa New Zealand",
+   "description": "Name : Topaz Accession Number : GE9331 Part of the Geology collection For more details visit <a href=\"https://www.aucklandmuseum.com/collections-research/collections/record/am_naturalsciences-object-114500\" rel=\"noreferrer nofollow\">www.aucklandmuseum.com/collections</a> Images released under a CC-B",
+   "width": 8688,
+   "height": 5792
+  }
+ ],
+ "phenakite": [
+  {
+   "file": "phenakite_00.jpg",
+   "title": "File:Phenakite (GeoDIL number - 262).jpg",
+   "license": "CC0",
+   "artist": "Dexter Perkins",
+   "description": "Phenakite is Be2SiO4, beryllium silicate. These pieces range up to 1 cm in longest dimension. Phenakite is a rare mineral found in pegmatites and sometimes used as a gemstone. It is often associated with other gemstones including topaz, beryl (emerald), chrysoberyl and smoky quartz.",
+   "width": 3040,
+   "height": 2016
+  },
+  {
+   "file": "phenakite_01.jpg",
+   "title": "File:Phenakite crystal, Volyn, Zhytomyr Oblast, Ukraine.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "Adam Kelliher / Rubble Rock and Gem",
+   "description": "Phenakite from Zhytomyr Oblast, Ukraine. Natural, untreated. Photo by Adam Kelliher / Rubble Rock and Gem.",
+   "width": 3840,
+   "height": 3840
+  },
+  {
+   "file": "phenakite_02.jpg",
+   "title": "File:Phenakite-133032.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Phenakite Locality: Klein Spitzkopje (Kleine Spitzkoppe) granite stock, Swakopmund, Swakopmund District, Erongo Region, Namibia (Locality at mindat.org) A rare locality specimen of Namibian phenakite! This specimen is just covered with gemmy, lustrous crystals all over its surface, perche on crystal",
+   "width": 800,
+   "height": 723
+  },
+  {
+   "file": "phenakite_03.jpg",
+   "title": "File:Phenakite-242463.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Phenakite Locality: Mogok, Pyin Oo Lwin District, Mandalay Division, Burma (Myanmar) (Locality at mindat.org) Size: 1.4 x 1.2 x 0.9 cm. A beautiful, water-clear, sharply terminated, gem phenakite crystal from a classic locale, the deposits at Mogok, Burma. This sharp crystal has a lightly frosted, p",
+   "width": 550,
+   "height": 600
+  },
+  {
+   "file": "phenakite_04.jpg",
+   "title": "File:Phenakite-250997.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Phenakite Locality: North Sugarloaf Mt. locality, Bethlehem, Grafton County, New Hampshire, USA (Locality at mindat.org) Size: 4.5 x 3.5 x 2.5 cm. This specimen is regarded as the finest gem phenakite crystal found in the US and certainly must be a candidate in world ranking as well. It is from the ",
+   "width": 800,
+   "height": 585
+  },
+  {
+   "file": "phenakite_05.jpg",
+   "title": "File:Phenakite-262069.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Phenakite Locality: Jos Plateau, Plateau State, Nigeria (Locality at mindat.org) Size: 2.0 x 1.9 x 1.5 cm. In person this is a total gem. It looks for all-the-world like a garnet at first glance and like no phenakite I have seen before, with typical surface complexity. But it is, instead, one of the",
+   "width": 1020,
+   "height": 1024
+  },
+  {
+   "file": "phenakite_06.jpg",
+   "title": "File:Phenakite-262071.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Phenakite Locality: Jos Plateau, Plateau State, Nigeria (Locality at mindat.org) Size: 4.2 x 3.7 x 2.9 cm. A huge specimen of cutting grade phenakite, 59-grams, that is among the largest saved from cutting, this is a total gem in person. It looks for all-the-world like a garnet at first glance and l",
+   "width": 779,
+   "height": 1024
+  },
+  {
+   "file": "phenakite_07.jpg",
+   "title": "File:Phenakite-262072.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Phenakite Locality: Jos Plateau, Plateau State, Nigeria (Locality at mindat.org) Size: 5.1 x 3.8 x 3.4 cm. At 100 grams in mass, this is my single largest specimen by far, and one of the 2 largest saved from the cutting mills that have any good form at all (to my knowledge of the find). The crystal ",
+   "width": 816,
+   "height": 1024
+  },
+  {
+   "file": "phenakite_08.jpg",
+   "title": "File:Phenakite-262074.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Phenakite Locality: Jos Plateau, Plateau State, Nigeria (Locality at mindat.org) Size: 3.3 x 2.8 x 1.9 cm. A very gemmy, absolutely pristine , 100% gem clean phenakite specimen. It is mesmerizing in its complexity and in its jewel-like form. The crystal itself is absolutely colorless, a pure colorle",
+   "width": 1024,
+   "height": 787
+  },
+  {
+   "file": "phenakite_09.jpg",
+   "title": "File:Phenakite-262077.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Phenakite Locality: Jos Plateau, Plateau State, Nigeria (Locality at mindat.org) Size: 3.5 x 3.0 x 2.2 cm. A robust, complex crystal weighing 37 grams, and just mesmerizing in its complexity and clarity. Complete-all-around except for the bottom face, it is like a faceted garnet in appearance, more ",
+   "width": 1024,
+   "height": 816
+  },
+  {
+   "file": "phenakite_10.jpg",
+   "title": "File:Phenakite-262079.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Phenakite Locality: Jos Plateau, Plateau State, Nigeria (Locality at mindat.org) Size: 2.9 x 2.2 x 2.1 cm. Razor-sharp crystallography makes this one stand out. In person this 14-gram floater is a total gem. It glows with sparkle, internal and external. The piece has more robust crystal faces than m",
+   "width": 816,
+   "height": 1024
+  },
+  {
+   "file": "phenakite_11.jpg",
+   "title": "File:Phenakite-262081.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Phenakite Locality: Jos Plateau, Plateau State, Nigeria (Locality at mindat.org) Size: 4.4 x 3.6 x 3.1 cm. A huge 60-gram specimen of cutting grade phenakite that is among the largest saved from cutting, this is a total gem in person. It looks for all-the-world like a garnet at first glance and like",
+   "width": 835,
+   "height": 1024
+  },
+  {
+   "file": "phenakite_12.jpg",
+   "title": "File:Phenakite-262082.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Phenakite Locality: Jos Plateau, Plateau State, Nigeria (Locality at mindat.org) Size: 2.6 x 1.7 x 1.4 cm. A 30-gram specimen that is among the few crystals saved from cutting with such elongate crystal form, and a normal looking termination atop, this is a total gem in person. There is a thumbprint",
+   "width": 640,
+   "height": 1024
+  },
+  {
+   "file": "phenakite_13.jpg",
+   "title": "File:Phenakite-262084.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Phenakite Locality: Jos Plateau, Plateau State, Nigeria (Locality at mindat.org) Size: 3.0 x 2.4 x 1.9 cm. A sharp and exceedingly gemmy 20-gram crystal, showing the lustrous, brilliant faces of this find. Excellent presentation on the front display face, and it is a floater all-around, as well. The",
+   "width": 797,
+   "height": 1024
+  }
+ ],
+ "hematite": [
+  {
+   "file": "hematite_00.jpg",
+   "title": "File:Hematite.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "DanielCD~commonswiki",
+   "description": "Hematite, taken by myself on 3-13-05. This is Kidney ore hematite from Michigan. The yellow is the reflection of the lamp I used for lighting (which could probably be done better). The surface is very shiny. Hematite is a type of iron ore.",
+   "width": 1641,
+   "height": 1581
+  },
+  {
+   "file": "hematite_01.jpg",
+   "title": "File:Hematite NHMLA.png",
+   "license": "CC BY-SA 4.0",
+   "artist": "Eric Polk",
+   "description": "Sample of Hematite collected from Cavradischlucht, Switzerland. On display at the Natural History Museum of Los Angeles County, Los Angeles, California, USA.",
+   "width": 2913,
+   "height": 1525
+  },
+  {
+   "file": "hematite_02.jpg",
+   "title": "File:Hematite-Rutile-57088.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Hematite, Rutile Locality: Cavradi gorge, Curnera Valley, Tujetsch (Tavetsch), Vorderrhein Valley, Grischun (Grisons; Graubünden), Switzerland (Locality at mindat.org) A fine Swiss hematite cluster, with the traditional stacked, flattened crystal form, and high luster which does not show up in the p",
+   "width": 600,
+   "height": 472
+  },
+  {
+   "file": "hematite_03.jpg",
+   "title": "File:Hematite Calcite Vein.jpg",
+   "license": "CC BY 4.0",
+   "artist": "Daniel Dróżdż",
+   "description": "A calcite-hematite microvein, found in Wiry, Poland",
+   "width": 1235,
+   "height": 926
+  },
+  {
+   "file": "hematite_04.jpg",
+   "title": "File:Hematite-turgite 2.jpg",
+   "license": "CC BY 2.0",
+   "artist": "James St. John",
+   "description": "Hematite, possibly from Tennessee, USA. (Indiana State Museum collection, Indianapolis, Indiana, USA) A mineral is a naturally-occurring, solid, inorganic, crystalline substance having a fairly definite chemical composition and having fairly definite physical properties. At its simplest, a mineral i",
+   "width": 2867,
+   "height": 2476
+  },
+  {
+   "file": "hematite_05.jpg",
+   "title": "File:Hematite-turgite 3.jpg",
+   "license": "CC BY 2.0",
+   "artist": "James St. John",
+   "description": "Hematite, possibly from Tennessee, USA. (Indiana State Museum collection, Indianapolis, Indiana, USA) A mineral is a naturally-occurring, solid, inorganic, crystalline substance having a fairly definite chemical composition and having fairly definite physical properties. At its simplest, a mineral i",
+   "width": 2904,
+   "height": 2411
+  },
+  {
+   "file": "hematite_06.jpg",
+   "title": "File:Hematite-turgite 1.jpg",
+   "license": "CC BY 2.0",
+   "artist": "James St. John",
+   "description": "Hematite, possibly from Tennessee, USA. (Indiana State Museum collection, Indianapolis, Indiana, USA) A mineral is a naturally-occurring, solid, inorganic, crystalline substance having a fairly definite chemical composition and having fairly definite physical properties. At its simplest, a mineral i",
+   "width": 3059,
+   "height": 2595
+  },
+  {
+   "file": "hematite_07.jpg",
+   "title": "File:Hematite (Cavradi Gorge, Switzerland) 5.jpg",
+   "license": "CC BY 2.0",
+   "artist": "James St. John",
+   "description": "Hematite from Switzerland. A mineral is a naturally-occurring, solid, inorganic, crystalline substance having a fairly definite chemical composition and having fairly definite physical properties. At its simplest, a mineral is a naturally-occurring solid chemical. Currently, there are over 6100 name",
+   "width": 3016,
+   "height": 2083
+  },
+  {
+   "file": "hematite_08.jpg",
+   "title": "File:Hematite (Cavradi Gorge, Switzerland) 3.jpg",
+   "license": "CC BY 2.0",
+   "artist": "James St. John",
+   "description": "Hematite from Switzerland. A mineral is a naturally-occurring, solid, inorganic, crystalline substance having a fairly definite chemical composition and having fairly definite physical properties. At its simplest, a mineral is a naturally-occurring solid chemical. Currently, there are over 6100 name",
+   "width": 2676,
+   "height": 1762
+  },
+  {
+   "file": "hematite_09.jpg",
+   "title": "File:Hematite (Cavradi Gorge, Switzerland) 4.jpg",
+   "license": "CC BY 2.0",
+   "artist": "James St. John",
+   "description": "Hematite from Switzerland. A mineral is a naturally-occurring, solid, inorganic, crystalline substance having a fairly definite chemical composition and having fairly definite physical properties. At its simplest, a mineral is a naturally-occurring solid chemical. Currently, there are over 6100 name",
+   "width": 2599,
+   "height": 1748
+  },
+  {
+   "file": "hematite_10.jpg",
+   "title": "File:Hematite (Cavradi Gorge, Switzerland) 1.jpg",
+   "license": "CC BY 2.0",
+   "artist": "James St. John",
+   "description": "Hematite from Switzerland. A mineral is a naturally-occurring, solid, inorganic, crystalline substance having a fairly definite chemical composition and having fairly definite physical properties. At its simplest, a mineral is a naturally-occurring solid chemical. Currently, there are over 6100 name",
+   "width": 2324,
+   "height": 823
+  },
+  {
+   "file": "hematite_11.jpg",
+   "title": "File:Hematite (Florence Mine, near Egremont, England).jpg",
+   "license": "CC BY 2.0",
+   "artist": "James St. John",
+   "description": "Hematite (\"kidney ore\") from Brazil. A mineral is a naturally-occurring, solid, inorganic, crystalline substance having a fairly definite chemical composition and having fairly definite physical properties. At its simplest, a mineral is a naturally-occurring solid chemical. Currently, there are over",
+   "width": 2433,
+   "height": 1626
+  },
+  {
+   "file": "hematite_12.jpg",
+   "title": "File:Hematite (Cavradi Gorge, Switzerland) 2.jpg",
+   "license": "CC BY 2.0",
+   "artist": "James St. John",
+   "description": "Hematite from Switzerland. A mineral is a naturally-occurring, solid, inorganic, crystalline substance having a fairly definite chemical composition and having fairly definite physical properties. At its simplest, a mineral is a naturally-occurring solid chemical. Currently, there are over 6100 name",
+   "width": 2556,
+   "height": 859
+  },
+  {
+   "file": "hematite_13.jpg",
+   "title": "File:Hematite (Ouro Preto area, Minas Gerais State, Brazil) 2.jpg",
+   "license": "CC BY 2.0",
+   "artist": "James St. John",
+   "description": "\"Hematite rose\" from Brazil. A mineral is a naturally-occurring, solid, inorganic, crystalline substance having a fairly definite chemical composition and having fairly definite physical properties. At its simplest, a mineral is a naturally-occurring solid chemical. Currently, there are over 6000 na",
+   "width": 2286,
+   "height": 1719
+  }
+ ],
+ "opale-commune": [
+  {
+   "file": "opale-commune_00.jpg",
+   "title": "File:Opal-143037.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Robert M. Lavinsky",
+   "description": "Opal Locality: Virgin Valley District, Humboldt County, Nevada, USA (Locality at mindat.org) Size: 4.6 x 4.5 x 3.2 cm. Dazzling large piece of Opal from the famous Virgin Valley deposits. This Opal has gorgeous red, green, and blue flashes with gem Opal on both top and bottom. With its oval shape, i",
+   "width": 500,
+   "height": 434
+  },
+  {
+   "file": "opale-commune_01.jpg",
+   "title": "File:Opal (8030287889).jpg",
+   "license": "CC BY 2.0",
+   "artist": "Tony Hisgett from Birmingham, UK",
+   "description": "Part of the Rocks and Minerals display in the Royal Ontario Museum Toronto",
+   "width": 3224,
+   "height": 2224
+  },
+  {
+   "file": "opale-commune_02.jpg",
+   "title": "File:Opal 01 10x (25735474408).jpg",
+   "license": "Public domain",
+   "artist": "Randolph Black from Grass Lake, MI, United States",
+   "description": "Opal 01 10x Photomicrograph From personal collection 18010136OpalB",
+   "width": 3435,
+   "height": 2748
+  },
+  {
+   "file": "opale-commune_03.jpg",
+   "title": "File:Opal 2 (8030289337).jpg",
+   "license": "CC BY 2.0",
+   "artist": "Tony Hisgett from Birmingham, UK",
+   "description": "Part of the Rocks and Minerals display in the Royal Ontario Museum Toronto",
+   "width": 2300,
+   "height": 1840
+  },
+  {
+   "file": "opale-commune_04.jpg",
+   "title": "File:Opal boi morte.JPG",
+   "license": "CC BY-SA 2.5",
+   "artist": "Tom Epaminondas",
+   "description": "Opal from Boi Morto, Piaui, Brazil",
+   "width": 1280,
+   "height": 960
+  },
+  {
+   "file": "opale-commune_05.jpg",
+   "title": "File:Opal in a museum.jpg",
+   "license": "CC BY 4.0",
+   "artist": "Daria Sitnikova",
+   "description": "Opal",
+   "width": 4032,
+   "height": 3024
+  },
+  {
+   "file": "opale-commune_06.jpg",
+   "title": "File:Opal in ironstone nodule, Queensland, Australia - Natural History Museum, London - DSC05714.jpg",
+   "license": "CC0",
+   "artist": "Daderot",
+   "description": "Exhibit in the Natural History Museum, London, UK.",
+   "width": 5472,
+   "height": 3648
+  },
+  {
+   "file": "opale-commune_07.jpg",
+   "title": "File:Opal mleczny, Szklary.JPG",
+   "license": "CC BY-SA 3.0",
+   "artist": "No machine-readable author provided. Kluka assumed (based on copyright claims).",
+   "description": "opal mleczny, pochodzenie Polska, Sudety; autor zdjęcia Piotr Gut",
+   "width": 640,
+   "height": 480
+  },
+  {
+   "file": "opale-commune_08.jpg",
+   "title": "File:Opal Pineapple, Musee de Mineralogie, Paris, 2025.jpg",
+   "license": "CC BY 4.0",
+   "artist": "Animalculum",
+   "description": "Opal \"Pineapple\" from White Cliffs, NSW, Australia in Musee de Mineralogie, Paris",
+   "width": 2086,
+   "height": 2781
+  },
+  {
+   "file": "opale-commune_09.jpg",
+   "title": "File:Opal polished.jpg",
+   "license": "Public domain",
+   "artist": "",
+   "description": "",
+   "width": 807,
+   "height": 542
+  },
+  {
+   "file": "opale-commune_10.jpg",
+   "title": "File:Opal szklary 2.JPG",
+   "license": "CC BY-SA 4.0",
+   "artist": "Piotr Sosnowski",
+   "description": "Opal veins. Szklary near Ząbkowice Ślaskie, Szklary serpentinite massif (Fore-Sudetic Block), Lower Silesia, Poland.",
+   "width": 800,
+   "height": 578
+  },
+  {
+   "file": "opale-commune_11.jpg",
+   "title": "File:Opal unknown provenance MNHN Minéralogie.jpg",
+   "license": "CC BY 4.0",
+   "artist": "Marie-Lan Taÿ Pamart",
+   "description": "Opal, unknown provenance. Gallery of Mineralogy and Geology of the French National Museum of Natural History in Paris.",
+   "width": 5000,
+   "height": 4000
+  },
+  {
+   "file": "opale-commune_12.jpg",
+   "title": "File:Opal, Canadian Museum of Nature, Ottawa.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "Salwa Farwaneh",
+   "description": "Canadian Museum of Nature, Ottawa",
+   "width": 2048,
+   "height": 1536
+  },
+  {
+   "file": "opale-commune_13.jpg",
+   "title": "File:Opal, Musee de Mineralogie, Paris, 2025, 2.jpg",
+   "license": "CC BY 4.0",
+   "artist": "Animalculum",
+   "description": "Opal from Queensland, Australia in Musee de Mineralogie, Paris",
+   "width": 1974,
+   "height": 2530
+  }
+ ],
+ "natrolite": [
+  {
+   "file": "natrolite_00.jpg",
+   "title": "File:Natrolite crystal cluster, Tirrhist, Imilchil area, Morocco.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "Adam Kelliher / Rubble Rock and Gem",
+   "description": "A radiating cluster of white natrolite crystals from Tirrhist, Imilchil area, Midelt Province, Morocco. Photo: Adam Kelliher / Rubble Rock and Gem.",
+   "width": 2400,
+   "height": 2400
+  },
+  {
+   "file": "natrolite_01.jpg",
+   "title": "File:Natrolite (48724416512).jpg",
+   "license": "CC BY 2.0",
+   "artist": "Auckland Museum  Collections from Auckland, Aotearoa New Zealand",
+   "description": "Name : Natrolite Accession Number : GE15726 Part of the Geology collection For more details visit <a href=\"https://www.aucklandmuseum.com/collections-research/collections/record/am_naturalsciences-object-823095\" rel=\"noreferrer nofollow\">www.aucklandmuseum.com/collections</a> Images released under a",
+   "width": 8688,
+   "height": 5792
+  },
+  {
+   "file": "natrolite_02.jpg",
+   "title": "File:Natrolite (GeoDIL number - 84).jpg",
+   "license": "CC0",
+   "artist": "Shannon Heinle",
+   "description": "Natrolite is a hydrated sodium aluminum silicate. Natrolite is a common zeolite mineral. Natrolite is a fine specimen in itself but it often is an accessory to other minerals. Natrolite's structure allows large ions and molecules to reside and actually move around inside the overall framework. The s",
+   "width": 2628,
+   "height": 1584
+  },
+  {
+   "file": "natrolite_03.jpg",
+   "title": "File:Natrolite - Monzoni, Val di Fassa, Italia 01.jpg",
+   "license": "CC BY-SA 3.0",
+   "artist": "Aangelo",
+   "description": "Natrolite, radiated aggregate - Monzoni, Val di Fassa, Trentino, Italy",
+   "width": 3264,
+   "height": 2448
+  },
+  {
+   "file": "natrolite_04.jpg",
+   "title": "File:Natrolite - Rice NW Museum.JPG",
+   "license": "CC BY 3.0",
+   "artist": "M.O. Stevens",
+   "description": "In the collections of the w:Rice Northwest Museum of Rocks and Minerals in Hillsboro, Oregon, USA. w:Natrolite, from Kings Valley, w:Benton County, Oregon, USA.",
+   "width": 2228,
+   "height": 1930
+  },
+  {
+   "file": "natrolite_05.jpg",
+   "title": "File:Natrolite di Altavilla.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "Roberto Battiston",
+   "description": "Natrolite di Altavilla Vicentina della collezione mineralogica del museo di archeologia e scienze naturali G. Zannato",
+   "width": 4608,
+   "height": 3456
+  },
+  {
+   "file": "natrolite_06.jpg",
+   "title": "File:Natrolite in Diorite.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "Derbrauni",
+   "description": "Natrolite in Diorite from Ronez, St. John (Jersey) at La Hougue Bie museum",
+   "width": 3264,
+   "height": 2448
+  },
+  {
+   "file": "natrolite_07.jpg",
+   "title": "File:Natrolite in periyar university geology museum.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "ShiluGeo1PU",
+   "description": "Tectosilicate mineral",
+   "width": 720,
+   "height": 1280
+  },
+  {
+   "file": "natrolite_08.jpg",
+   "title": "File:Natrolite with calcite.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "Marek Novotňák",
+   "description": "Delicate crystals of natrolite and calcite. Lokality: Mariánská skála, Czech republic.Rock sample belongs to Geo collection of author.",
+   "width": 2000,
+   "height": 1333
+  },
+  {
+   "file": "natrolite_09.jpg",
+   "title": "File:Natrolite with chabazite (GeoDIL number - 82).jpg",
+   "license": "CC0",
+   "artist": "Shannon Heinle",
+   "description": "Natrolite is a hydrated sodium aluminum silicate. Natrolite is a common zeolite mineral. Natrolite is a fine specimen in itself but it often is an accessory to other minerals. Natrolite's structure allows large ions and molecules to reside and actually move around inside the overall framework. The s",
+   "width": 1864,
+   "height": 1376
+  },
+  {
+   "file": "natrolite_10.jpg",
+   "title": "File:Natrolite, Musee de Mineralogie, Paris, 2025.jpg",
+   "license": "CC BY 4.0",
+   "artist": "Animalculum",
+   "description": "Natrolite from Czechia in Musee de Mineralogie, Paris",
+   "width": 2834,
+   "height": 3779
+  },
+  {
+   "file": "natrolite_11.jpg",
+   "title": "File:Natrolite, préhnite, quartz 300.4.6090.JPG",
+   "license": "CC BY-SA 4.0",
+   "artist": "Géry PARENT",
+   "description": "crystals of natrolite, crystals of prehnite, crystals of quartz : Bombay Quarry, Mumbai District (Bombay District), Maharashtra, India",
+   "width": 1981,
+   "height": 1316
+  },
+  {
+   "file": "natrolite_12.jpg",
+   "title": "File:Natrolite, préhnite, quartz 300.4.6117.JPG",
+   "license": "CC BY-SA 4.0",
+   "artist": "Géry PARENT",
+   "description": "crystals of natrolite, crystals of prehnite, crystals of quartz : Bombay Quarry, Mumbai District (Bombay District), Maharashtra, India",
+   "width": 1981,
+   "height": 1316
+  },
+  {
+   "file": "natrolite_13.jpg",
+   "title": "File:Natrolite, préhnite, quartz 300.4.6336.JPG",
+   "license": "CC BY-SA 4.0",
+   "artist": "Géry PARENT",
+   "description": "crystals of natrolite, crystals of prehnite, crystals of quartz : Bombay Quarry, Mumbai District (Bombay District), Maharashtra, India",
+   "width": 1981,
+   "height": 1316
+  }
+ ]
+}
