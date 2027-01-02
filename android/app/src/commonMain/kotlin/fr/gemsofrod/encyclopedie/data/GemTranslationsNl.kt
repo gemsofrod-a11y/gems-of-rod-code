@@ -1447,6 +1447,7 @@ object GemTranslationsNl {
             descriptionCourte = "De doorschijnende, parelmoerachtige variëteit van gips, zo zacht dat ze met de vingernagel te krassen is.",
             descriptionLongue = "Seleniet dankt zijn naam aan Selene, de Griekse maangodin, vanwege zijn melkachtige, parelmoerachtige glans. Het is de doorzichtige tot doorschijnende variëteit van gips, met bladvormige of vezelige kristallen — het referentiemineraal voor hardheid 2 op de schaal van Mohs, zacht genoeg om met de vingernagel te krassen. De Naica-mijn in Mexico onthulde zijn spectaculairste vorm: de \"grot van de reuzenkristallen\", waar selenietbalken van meer dan 10 meter zich honderdduizenden jaren lang vormden in een met heet water verzadigde ondergrondse kamer.",
             particularites = "Hardheid 2 (referentiemineraal van de Mohs-schaal); licht oplosbaar in water, nooit meer dan droog afvegen.",
+            inclusions = "Vloeistofholtes, soms met een bewegende bel, en fijne klei- of zanddeeltjes die tijdens de groei zijn ingesloten.",
             lithotherapie = "Veelvuldig gebruikt in kristalgenezing om andere stenen te zuiveren en op te laden; seleniet zou de geest kalmeren en mentale helderheid bevorderen."
         ),
         "rhodizite" to GemTranslation(

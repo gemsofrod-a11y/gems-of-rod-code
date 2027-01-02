@@ -1447,6 +1447,7 @@ object GemTranslationsIt {
             descriptionCourte = "La varietà traslucida e madreperlacea del gesso, così tenera da rigarsi con l'unghia.",
             descriptionLongue = "La selenite prende il nome da Selene, dea greca della Luna, per il suo splendore madreperlaceo e latteo. È la varietà trasparente o traslucida del gesso, in cristalli lamellari o fibrosi — il minerale di riferimento del grado 2 della scala di durezza di Mohs, abbastanza tenero da rigarsi con l'unghia. La miniera di Naica, in Messico, ne ha rivelato la forma più spettacolare: la «grotta dei cristalli giganti», dove travi di selenite lunghe oltre 10 metri si sono formate in centinaia di migliaia di anni in una camera sotterranea satura d'acqua calda.",
             particularites = "Durezza 2 (minerale di riferimento della scala di Mohs); leggermente solubile in acqua, da pulire solo con un panno asciutto.",
+            inclusions = "Tasche di liquido, talvolta con una bolla mobile, e fini particelle di argilla o sabbia intrappolate durante la crescita.",
             lithotherapie = "Molto usata in litoterapia per purificare e ricaricare le altre pietre, la selenite è ritenuta capace di calmare la mente e favorire la chiarezza mentale."
         ),
         "rhodizite" to GemTranslation(
