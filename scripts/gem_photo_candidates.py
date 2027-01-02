@@ -22,31 +22,59 @@ OUT = Path(os.environ.get("CANDIDATES_DIR", "candidates"))
 PER_GEM = 14
 THUMB_WIDTH = 330  # largeur de vignette standard de Wikimedia, toujours servie
 MAX_RUN_SECONDS = 40 * 60
+CUT_WORDS = ("cut", "facet", "gem", "cabochon", "polish", "jewel", "carv")
+# Catégorie Wikimedia quand elle ne porte pas le nom du premier terme de recherche
+CATEGORIES = {
+    "agate-mousse": ["Moss agate", "Dendritic agate"],
+    "calcedoine-chromifere": ["Chrome chalcedony", "Mtorolite"],
+    "septaria": ["Septarian concretions"],
+    "nacre": ["Nacre"],
+    "tektite": ["Tektites", "Indochinites"],
+    "oeil-de-chat": ["Chrysoberyl cat's eye", "Chrysoberyl"],
+    "grenat-mali": ["Grossular", "Mali garnet"],
+    "grenat-melanite": ["Melanite"],
+    "triphane": ["Triphane", "Spodumene"],
+    "bresilianite": ["Brazilianite"],
+    "anatase": ["Anatase"],
+    "musgravite": ["Musgravite", "Magnesiotaaffeite-6N'3S"],
+    "herderite": ["Herderite", "Hydroxylherderite"],
+    "liddicoatite": ["Liddicoatite", "Fluor-liddicoatite"],
+    "shungite": ["Shungite"],
+}
 DRAWING_WORDS = ("structure", "-3d-", "diagram", "map of", "spectrum", "unit cell")
 
 
-def search(query: str, limit: int) -> list:
+def read_pages(listing: dict) -> list:
+    """Fichiers d'une recherche ou d'une catégorie, avec leurs fiches."""
     params = {
         "action": "query",
-        "generator": "search",
-        "gsrsearch": query,
-        "gsrnamespace": 6,
-        "gsrlimit": limit,
+        **listing,
         "prop": "imageinfo",
         "iiprop": "url|extmetadata|size",
         "iiextmetadatafilter": "LicenseShortName|ImageDescription|Artist",
         "iiurlwidth": THUMB_WIDTH,
     }
-    pages: dict = {}
-    more: dict = {}
-    for _ in range(4):  # les fiches arrivent parfois en plusieurs réponses
-        data = fetch.api_get({**params, **more})
-        for key, page in data.get("query", {}).get("pages", {}).items():
-            pages.setdefault(key, {}).update(page)
-        more = {k: v for k, v in data.get("continue", {}).items() if k == "iistart" or k == "continue" or k.startswith("ii")}
-        if "gsroffset" in data.get("continue", {}) or not data.get("continue"):
-            break
-    return sorted(pages.values(), key=lambda p: p.get("index", 0))
+    pages = fetch.api_get(params).get("query", {}).get("pages", {}).values()
+    return sorted(pages, key=lambda p: p.get("index", 0))
+
+
+def search(query: str) -> list:
+    return read_pages({"generator": "search", "gsrsearch": query, "gsrnamespace": 6, "gsrlimit": 30})
+
+
+def category(name: str) -> list:
+    """Photos d'une catégorie, celles de ses sous-catégories de pierres taillées d'abord.
+
+    Les catégories ne passent pas par le moteur de recherche de Wikimedia,
+    souvent saturé (« cirrussearch-too-busy-error »)."""
+    listing = {"action": "query", "list": "categorymembers", "cmtitle": f"Category:{name}", "cmtype": "subcat", "cmlimit": 50}
+    subs = [m["title"] for m in fetch.api_get(listing).get("query", {}).get("categorymembers", [])]
+    cut = [t for t in subs if any(w in t.lower() for w in CUT_WORDS)]
+    others = [t for t in subs if t not in cut]
+    pages = []
+    for title in [*cut[:3], f"Category:{name}", *others[:3]]:
+        pages += read_pages({"generator": "categorymembers", "gcmtitle": title, "gcmtype": "file", "gcmlimit": 50})
+    return pages
 
 
 def usable(page: dict, keywords: list):
@@ -84,22 +112,29 @@ def main() -> None:
             print(f"Temps imparti écoulé, reprendre à {gem_id}.")
             break
         kept: dict = {}
-        # d'abord les pierres taillées, plus rares, puis tout le reste
-        queries = [f"{terms[0]} (faceted OR cut OR cabochon OR gemstone OR polished)", *terms]
-        for n, query in enumerate(queries):
+
+        def keep(pages: list, words: list) -> None:
+            items = [x for x in (usable(p, words) for p in pages) if x]
+            # les pierres taillées, plus rares, passent devant
+            items.sort(key=lambda x: not any(w in f"{x['title']} {x['description']}".lower() for w in CUT_WORDS[:4]))
+            print(f"  {len(pages)} page(s), {len(items)} utilisable(s)")
+            for item in items:
+                if len(kept) < PER_GEM:
+                    kept.setdefault(item["title"], item)
+
+        for name in CATEGORIES.get(gem_id, [terms[0]]):
             try:
-                pages = search(query, 30)
+                # une catégorie large (spodumène, grossulaire) garde le filtre des mots
+                keep(category(name), keywords if gem_id in ("grenat-mali", "oeil-de-chat") else [""])
+            except Exception as exc:  # noqa: BLE001
+                print(f"  [!] {gem_id} catégorie {name} : {exc}", file=sys.stderr)
+        for query in terms:
+            if len(kept) >= PER_GEM // 2:
+                break
+            try:
+                keep(search(query), keywords)
             except Exception as exc:  # noqa: BLE001
                 print(f"  [!] {gem_id} « {query} » : {exc}", file=sys.stderr)
-                continue
-            print(f"  « {query} » : {len(pages)} page(s), {sum(1 for p in pages if p.get('imageinfo'))} avec fiche, {sum(1 for p in pages if usable(p, keywords))} utilisable(s)")
-            room = PER_GEM // 2 if n == 0 else PER_GEM
-            for page in pages:
-                if len(kept) >= room:
-                    break
-                item = usable(page, keywords)
-                if item:
-                    kept.setdefault(item["title"], item)
         items = []
         for item in kept.values():
             name = f"{gem_id}_{len(items):02d}.jpg"
