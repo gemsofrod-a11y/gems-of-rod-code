@@ -39,6 +39,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DRAWABLE_DIR = REPO_ROOT / "android/app/src/androidMain/res/drawable-nodpi"
 KOTLIN_OUT = REPO_ROOT / "android/app/src/commonMain/kotlin/fr/gemsofrod/encyclopedie/data/GemImages.kt"
 CREDITS_JSON = REPO_ROOT / "android/gem_image_credits.json"
+# Un titre retenu ici prime sur la recherche automatique (voir gem_photo_candidates.py)
+PICKS_JSON = Path(__file__).with_name("gem_photo_picks.json")
 REPORT_OUT = REPO_ROOT / "android/IMAGE_FETCH_REPORT.md"
 
 BRUTE = "BRUTE"
@@ -919,7 +921,7 @@ def search_candidates(query: str, limit: int = 15) -> list:
         "prop": "imageinfo",
         "iiprop": "url|extmetadata|size",
         "iiextmetadatafilter": "LicenseShortName|ImageDescription|Artist",
-        "iiurlwidth": 1024,
+        "iiurlwidth": 960,  # largeur standard : les autres sont vite refusées (429)
     })
     pages = sorted(data.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 0))
     for page in pages:
@@ -980,7 +982,9 @@ def pick_image(terms: list, keywords: list, image_type: str, already_used_titles
 
                 description = strip_html(extmeta.get("ImageDescription", {}).get("value", ""))
                 haystack = f"{lower_title} {description.lower()}"
-                if any(tok in haystack for tok in excluded_tokens):
+                # « Locality: … » figure dans presque toute légende de minéral :
+                # ces mots ne trahissent une photo de site que dans le titre.
+                if any(tok in haystack for tok in excluded_tokens if tok not in ("locality", "location")):
                     continue
                 if not any(kw in haystack for kw in keywords):
                     continue
@@ -1191,11 +1195,37 @@ def write_kotlin(credits: dict) -> None:
     KOTLIN_OUT.write_text("\n".join(kotlin_lines), encoding="utf-8")
 
 
+def picked_image(title: str) -> dict:
+    """Photo choisie à l'œil (gem_photo_picks.json) : pas de recherche ni de filtre, sauf la licence."""
+    data = api_get({
+        "action": "query",
+        "titles": title,
+        "prop": "imageinfo",
+        "iiprop": "url|extmetadata|size",
+        "iiextmetadatafilter": "LicenseShortName|Artist",
+        "iiurlwidth": 960,
+    })
+    info = next(iter(data["query"]["pages"].values()))["imageinfo"][0]
+    meta = info.get("extmetadata", {})
+    license_short = meta.get("LicenseShortName", {}).get("value", "")
+    if not license_is_free(license_short):
+        raise ValueError(f"licence non libre : {license_short}")
+    return {
+        "title": title,
+        "download_url": info.get("thumburl") or info.get("url"),
+        "license": license_short,
+        "artist": strip_html(meta.get("Artist", {}).get("value", "")) or "Auteur non renseigné",
+        "source_url": f"https://commons.wikimedia.org/wiki/{title.replace(' ', '_')}",
+    }
+
+
 def main() -> None:
     DRAWABLE_DIR.mkdir(parents=True, exist_ok=True)
     KOTLIN_OUT.parent.mkdir(parents=True, exist_ok=True)
 
     credits = load_credits()
+    # Photos choisies à l'œil : { pierre : { "BRUTE" | "FACETTEE" : titre Commons } }
+    picks = json.loads(PICKS_JSON.read_text(encoding="utf-8"))
     # GEM_IDS : « toutes », une liste séparée par des virgules, ou vide pour
     # les seules pierres jamais cherchées (absentes du fichier de crédits).
     wanted = {g.strip() for g in os.environ.get("GEM_IDS", "").split(",") if g.strip()}
@@ -1224,8 +1254,9 @@ def main() -> None:
 
         for image_type in types:
             existing = gem_credits.get(image_type)
+            picked = picks.get(gem_id, {}).get(image_type)
 
-            if existing:
+            if existing and picked in (None, existing["title"]):
                 existing_dest = DRAWABLE_DIR / f"{existing['resource_name']}.jpg"
                 if existing_dest.exists():
                     status[image_type] = f"♻️ [{existing['title']}]({existing['source_url']})"
@@ -1236,7 +1267,19 @@ def main() -> None:
             already_used = {c["title"] for c in gem_credits.values()}
             result = None
 
-            if (gem_id, image_type) in GIVE_UP_SLOTS:
+            if picked:
+                print(f"-> {gem_id} [{image_type}]: photo choisie « {picked} »")
+                try:
+                    result = picked_image(picked)
+                except Exception as exc:  # noqa: BLE001
+                    print(f"  [!] photo choisie indisponible : {exc}", file=sys.stderr)
+                    status[image_type] = "❌ photo choisie indisponible"
+                    continue
+            elif gem_id in picks:
+                # pierre déjà regardée à l'œil : rien d'acceptable pour ce créneau
+                status[image_type] = "—"
+                continue
+            elif (gem_id, image_type) in GIVE_UP_SLOTS:
                 # Wikimedia ET Openverse ont déjà été essayés (et exclus)
                 # pour ce créneau : on ne retente plus automatiquement à
                 # chaque run (sinon chaque modif du script relance une
